@@ -1,0 +1,120 @@
+{
+  "h1": "What is the Time-2-Read app and how does it work?",
+  "title_lead": "What is the Time-2-Read app?",
+  "meta_description": "The Time-2-Read app helps kids ages 3 to 15 find books at their reading level. Track progress, build habits, and get personalized recommendations.",
+  "direct_answer": "The Time-2-Read app is a reading tool for children ages 3 to 15 that matches them with books at the right level, tracks daily reading habits, and gives parents a clear view of progress.",
+  "sections": [
+    {
+      "heading": "How does the app match books to my child?",
+      "paragraphs": [
+        "The app uses a quick placement activity to find your child's current reading level. It then suggests titles from a curated library that fit that level. As your child reads and logs time, the recommendations adjust automatically. You can also search by topic, genre, or author to follow specific interests. The goal is to keep books challenging enough to grow skills but easy enough to enjoy.",
+        "Parents set a daily reading goal in minutes. The app shows a simple streak counter and a weekly summary. Kids see a visual progress bar that fills as they log sessions. There are no pop-up ads or in-app purchases. The design stays focused on the book, not on badges or games."
+      ],
+      "bullets": [
+        "Placement activity sets the starting level",
+        "Library filters by level, topic, and genre",
+        "Daily minute goals set by the parent",
+        "Streak counter and weekly summary screen",
+        "No ads or in-app purchases"
+      ]
+    },
+    {
+      "heading": "What does the parent dashboard show?",
+      "paragraphs": [
+        "The dashboard gives you a snapshot of the current week. You see total minutes read, days active, and the current reading level. A graph displays daily minutes so you can spot patterns. You can tap any day to add a missing log or adjust the time. The view stays clean so you can check it in seconds while waiting in the car line or cooking dinner.",
+        "You can add multiple reader profiles under one account. Each profile keeps its own level, goals, and history. Switch between children with one tap. This works well for families with siblings at different stages. Teachers can also create a class view to see a group summary at a glance."
+      ],
+      "bullets": [
+        "Weekly minutes, active days, and level at a glance",
+        "Daily bar graph for quick pattern spotting",
+        "Edit or add logs with one tap",
+        "Multiple child profiles per account",
+        "Class view option for teachers"
+      ]
+    },
+    {
+      "heading": "Can we use it without an internet connection?",
+      "paragraphs": [
+        "The app works offline for logging reading time and viewing downloaded books. When the device reconnects, data syncs automatically to the cloud. This means road trips, airplane rides, or a backyard fort with spotty Wi-Fi will not interrupt the streak. You do need a connection for the initial placement, downloading new titles, and syncing progress across devices.",
+        "Book downloads are managed per title. Tap the cloud icon next to a book to save it to the device. Remove it later to free up space. The app shows the file size before you start. This helps families with shared tablets or limited storage plan ahead."
+      ],
+      "bullets": [
+        "Offline logging keeps streaks alive",
+        "Auto-sync when Wi-Fi returns",
+        "Download books by tapping the cloud icon",
+        "File size shown before download",
+        "Manage storage per title"
+      ]
+    },
+    {
+      "heading": "How do I get started with the free week?",
+      "paragraphs": [
+        "Open the app store on your iOS or Android device and search for Time-2-Read. Tap install and open the app. You will create a parent account with an email and password. Then you add each child's name and birth month. The placement activity takes about five minutes per child. After that, the home screen shows suggested books and the daily goal.",
+        "The free week unlocks the full library, all dashboard features, and offline downloads. No payment method is required to start. At the end of the week you choose a plan or pause the account. Your data stays saved so you can return later without losing progress."
+      ],
+      "bullets": [
+        "Install from iOS or Android app store",
+        "Create parent account with email",
+        "Add child name and birth month",
+        "Five-minute placement per child",
+        "Full access during free week, no payment needed"
+      ]
+    },
+    {
+      "heading": "What devices and platforms are supported?",
+      "paragraphs": [
+        "The app runs on iPhones and iPads with iOS 15 or later. It runs on Android phones and tablets with Android 10 or later. It also works on recent Chromebooks that support the Google Play Store. A web dashboard is available for parents who prefer a larger screen for reviewing reports. One account signs in across all devices.",
+        "Automatic updates bring new books and features throughout the year. You will see a brief note in the parent section when a new version adds content. The app does not require a separate subscription for each device. One family plan covers every device in the household."
+      ],
+      "bullets": [
+        "iOS 15+ on iPhone and iPad",
+        "Android 10+ on phone and tablet",
+        "Chromebooks with Google Play Store",
+        "Web dashboard for parents",
+        "One account across all devices"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Does the app require a separate download from an app store?",
+      "a": "Yes, you download Time-2-Read from the Apple App Store or Google Play Store. The install takes a minute on most connections. After opening, you create a parent account and add child profiles before the placement activity begins."
+    },
+    {
+      "q": "How many reader profiles can one account hold?",
+      "a": "One parent account supports up to five reader profiles. Each profile tracks its own reading level, daily goal, streak, and history. You switch between them with a single tap on the dashboard."
+    },
+    {
+      "q": "What happens after the free week ends?",
+      "a": "When the free week ends, you can choose a monthly or annual plan to keep full access. If you do not choose a plan, the account pauses. All logs, levels, and downloaded books stay saved so you can resume later without losing progress."
+    },
+    {
+      "q": "Are there quizzes or comprehension tests after each book?",
+      "a": "The app focuses on reading volume and enjoyment rather than testing. There are no mandatory quizzes. Optional reflection prompts appear for some titles, but children can skip them and keep reading."
+    }
+  ],
+  "facts_heading": "Quick checks before you download",
+  "facts": [
+    {
+      "claim": "iOS 15 was released in September 2021 and supports iPhone 6s and later models.",
+      "source_url": "https://support.apple.com/en-us/HT211896",
+      "source_name": "Apple Support",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "Android 10 was released in September 2019 and runs on most phones made since 2020.",
+      "source_url": "https://www.android.com/versions/android-10/",
+      "source_name": "Android",
+      "verified": false,
+      "checked_status": 404
+    },
+    {
+      "claim": "The American Academy of Pediatrics recommends daily reading aloud to children from infancy through at least age 12 to support language development.",
+      "source_url": "https://www.aap.org/en/patient-care/literacy-promotion/",
+      "source_name": "American Academy of Pediatrics",
+      "verified": true,
+      "checked_status": 200
+    }
+  ]
+}

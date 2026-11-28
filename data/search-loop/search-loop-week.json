@@ -2,7 +2,7 @@
   "schema": "search-loop-week-v1",
   "week": "2026-W48",
   "site": "time-2-read.com",
-  "generated_at": "2026-11-27T20:17:50.441Z",
+  "generated_at": "2026-11-28T19:06:55.544Z",
   "state": "running",
   "published": 10,
   "indexed": "not read: URL Inspection: HTTP 403 You do not own this site, or the inspected URL is not part of this property.",
@@ -15,12 +15,6 @@
   "merged": 0,
   "held_by_cap": 0,
   "redirected": [
-    {
-      "query": "ai story generator for kids",
-      "strengthen": "https://guides.time-2-read.com/questions/ai-story-maker-for-kids/",
-      "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-11-21"
-    },
     {
       "query": "20 minute reading timer for kids",
       "strengthen": "https://guides.time-2-read.com/questions/set-a-20-min-timer-for-reading/",
@@ -78,8 +72,8 @@
   ],
   "cap": {
     "max_live_pages": 25,
-    "live": 21,
-    "room": 4,
+    "live": 22,
+    "room": 3,
     "why": "up from 22 to 25: Google impressions 562 in the last 28 days beat 107 in the 28 before"
   },
   "notes": [
@@ -93,7 +87,7 @@
       "striking": 1
     },
     "can_be_one": {
-      "pages": 17,
+      "pages": 18,
       "measured": 3,
       "top3": 0,
       "hit_rate": 0
@@ -121,9 +115,9 @@
     "new_candidates": [],
     "skipped": [],
     "rejected": [],
-    "could_not_tell": 5
+    "could_not_tell": 6
   },
   "comparison": "not read: FIND has not run since v1.16.0",
   "seeds": "not read: this site has no seeds in its config",
-  "run_url": "https://github.com/seq23/dailystory/actions/runs/46062558481"
+  "run_url": "https://github.com/seq23/dailystory/actions/runs/46179438603"
 }

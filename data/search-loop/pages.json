@@ -1466,6 +1466,53 @@
         "b5 FAQ answer is 34 words (aim 40-60): \"Will the tool save my child's name or ideas?\"",
         "b5 FAQ answer is 30 words (aim 40-60): \"Are the stories free to print and share?\"",
         "b5 FAQ answer is 35 words (aim 40-60): \"What if the story has words my child cannot read y\""
+      ],
+      "indexnow_at": "2026-11-28"
+    },
+    {
+      "slug": "time2read-app",
+      "query": "time2read app",
+      "lane": "can_be_one",
+      "score": 27.5,
+      "scores": {
+        "striking": 24.4,
+        "can_be_one": 27.5
+      },
+      "reasons": [
+        "easy-win neighbour of \"time2read login\" (top 3 with 1 impressions)",
+        "people search it (autocomplete or impressions)"
+      ],
+      "signals": {
+        "words": 2,
+        "question": false,
+        "gsc_position": 21,
+        "gsc_impressions": 3,
+        "gsc_page": "https://time-2-read.com/",
+        "neighbour": {
+          "sim": 0.5,
+          "of": "time2read login",
+          "why": "top 3 with 1 impressions"
+        },
+        "top10": "not read: no BRAVE_SEARCH_API_KEY"
+      },
+      "rel": "questions/time2read-app/index.html",
+      "route": "/questions/time2read-app/",
+      "url": "https://guides.time-2-read.com/questions/time2read-app/",
+      "published_at": "2026-11-28",
+      "status": "live",
+      "hash": "03fbfc99720f4e211bef7fb38b09e89fffcf7b694f977a96429e463ff7507a46",
+      "model": "free-route",
+      "facts": [
+        "https://support.apple.com/en-us/HT211896",
+        "https://www.aap.org/en/patient-care/literacy-promotion/"
+      ],
+      "linked_from": [],
+      "checks": {},
+      "gate_notes": [
+        "b4 direct answer under the H1 is 34 words (aim 40-60)",
+        "b5 FAQ answer is 37 words (aim 40-60): \"Does the app require a separate download from an a\"",
+        "b5 FAQ answer is 32 words (aim 40-60): \"How many reader profiles can one account hold?\"",
+        "b5 FAQ answer is 31 words (aim 40-60): \"Are there quizzes or comprehension tests after eac\""
       ]
     }
   ],
@@ -3610,6 +3657,46 @@
         "b5 FAQ answer is 22 words (aim 40-60): \"Should I count audiobooks on the reading log?\"",
         "b5 FAQ answer is 29 words (aim 40-60): \"How long should each reading session be?\"",
         "facts: needs at least 2 distinct sources whose URLs answered 200 (found 0); these failed the check, replace each with a page that exists: https://www.ed.gov/early-learning/resources (HTTP 403: this site refuses automated checks, so cite a different publisher); https://www.nea.org/advocating-for-change/new-from-nea/parents-guide-reading-success (HTTP 403: this site refuses automated checks, so cite a different publisher); https://www.literacyworldwide.org/blog/literacy-now/2021/03/15/family-engagement-in-literacy (HTTP 404)"
+      ]
+    },
+    {
+      "query": "reading comprehension stories for kids",
+      "at": "2026-11-28",
+      "gate": 2,
+      "reason": [
+        "b4 direct answer under the H1 is 22 words (aim 40-60)",
+        "invented: unsourced statistic \"Aim for the instructional sweet spot where they read with about 90-95% accuracy \""
+      ]
+    },
+    {
+      "query": "reading comprehension passages for kids",
+      "at": "2026-11-28",
+      "gate": 2,
+      "reason": [
+        "b4 direct answer under the H1 is 29 words (aim 40-60)",
+        "invented: unsourced statistic \"The right fit lets them read with 90 to 95 percent accuracy so they can focus on\""
+      ]
+    },
+    {
+      "query": "my child doesn t want to learn how to read",
+      "at": "2026-11-28",
+      "gate": 2,
+      "reason": [
+        "b4 direct answer under the H1 is 26 words (aim 40-60)",
+        "facts: needs at least 2 distinct sources whose URLs answered 200 (found 1); these failed the check, replace each with a page that exists: https://www.readingrockets.org/article/choice-matters (HTTP 403: this site refuses automated checks, so cite a different publisher); https://www.aft.org/ae/summer2021/neuman (HTTP 404); https://www.readingrockets.org/article/graphic-novels-welcome-everyone (HTTP 403: this site refuses automated checks, so cite a different publisher)",
+        "invented: unsourced statistic \"A child who cannot read 95 percent of the words on a page independently will fee\""
+      ]
+    },
+    {
+      "query": "easy to read short stories for preschoolers",
+      "at": "2026-11-28",
+      "gate": 2,
+      "reason": [
+        "b4 direct answer under the H1 is 28 words (aim 40-60)",
+        "b5 FAQ answer is 27 words (aim 40-60): \"How long should a preschool story time last?\"",
+        "b5 FAQ answer is 28 words (aim 40-60): \"Do pictures help preschoolers read?\"",
+        "b5 FAQ answer is 23 words (aim 40-60): \"Can you read the same story every night?\"",
+        "b5 FAQ answer is 27 words (aim 40-60): \"Should preschoolers read aloud to you?\""
       ]
     }
   ],
