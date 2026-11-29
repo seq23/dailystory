@@ -1513,7 +1513,8 @@
         "b5 FAQ answer is 37 words (aim 40-60): \"Does the app require a separate download from an a\"",
         "b5 FAQ answer is 32 words (aim 40-60): \"How many reader profiles can one account hold?\"",
         "b5 FAQ answer is 31 words (aim 40-60): \"Are there quizzes or comprehension tests after eac\""
-      ]
+      ],
+      "indexnow_at": "2026-11-29"
     }
   ],
   "dropped": [
@@ -3697,6 +3698,39 @@
         "b5 FAQ answer is 28 words (aim 40-60): \"Do pictures help preschoolers read?\"",
         "b5 FAQ answer is 23 words (aim 40-60): \"Can you read the same story every night?\"",
         "b5 FAQ answer is 27 words (aim 40-60): \"Should preschoolers read aloud to you?\""
+      ]
+    },
+    {
+      "query": "what is a reading log",
+      "at": "2026-11-29",
+      "gate": 2,
+      "reason": [
+        "b5 FAQ answer is 19 words (aim 40-60): \"Do I need a reading log for school?\"",
+        "b5 FAQ answer is 23 words (aim 40-60): \"Can a reading log work for a reluctant reader?\"",
+        "b5 FAQ answer is 16 words (aim 40-60): \"Should I log audiobooks?\"",
+        "b5 FAQ answer is 24 words (aim 40-60): \"How long should we keep a reading log?\"",
+        "facts: needs at least 2 distinct sources whose URLs answered 200 (found 1); these failed the check, replace each with a page that exists: https://www.readingrockets.org/topics/early-literacy-development/articles/creating-readers (HTTP 403: this site refuses automated checks, so cite a different publisher)"
+      ]
+    },
+    {
+      "query": "what does reading log mean",
+      "at": "2026-11-29",
+      "gate": 2,
+      "reason": [
+        "b5 FAQ answer is 28 words (aim 40-60): \"Do I need a reading log if my child reads every ni\"",
+        "b5 FAQ answer is 23 words (aim 40-60): \"Should my child log books read aloud to them?\"",
+        "b5 FAQ answer is 29 words (aim 40-60): \"Can a reading log replace a book report?\"",
+        "facts: needs at least 2 distinct sources whose URLs answered 200 (found 1); these failed the check, replace each with a page that exists: https://www2.ed.gov/parents/read/resources/readingtips/readingtips.pdf (HTTP 403: this site refuses automated checks, so cite a different publisher); https://publications.aap.org/pediatrics/article/138/2/e20162141/52739/Literacy-Promotion-An-Essential-Component-of-Primary (HTTP 403: this site refuses automated checks, so cite a different publisher)"
+      ]
+    },
+    {
+      "query": "what is reading comprehension for kindergarten",
+      "at": "2026-11-29",
+      "gate": 2,
+      "reason": [
+        "b5 FAQ answer is 29 words (aim 40-60): \"How long should a read-aloud session last?\"",
+        "b5 FAQ answer is 28 words (aim 40-60): \"What if my child wants the same book every night?\"",
+        "facts: needs at least 2 distinct sources whose URLs answered 200 (found 1); these failed the check, replace each with a page that exists: https://www.readingrockets.org/article/reading-aloud-builds-knowledge (HTTP 403: this site refuses automated checks, so cite a different publisher); https://www.corestandards.org/ELA-Literacy/RL/K/ (HTTP 404)"
       ]
     }
   ],
