@@ -1,0 +1,83 @@
+{
+  "h1": "My Toddler Doesn't Want to Read: What Can I Do?",
+  "title_lead": "My Toddler Doesn't Want to Read",
+  "meta_description": "It is normal for toddlers to resist reading. Keep it short, playful, and pressure-free so your child can grow comfortable with books.",
+  "direct_answer": "Toddler reading resistance is a common phase where a young child pushes away books or refuses to sit for stories. It is usually not a sign of a problem. It often means the child wants to move, choose, or play instead of sitting still.",
+  "sections": [
+    {
+      "heading": "Why do toddlers push books away?",
+      "paragraphs": [
+        "Toddlers are built to move. Sitting still for a story can feel like a big ask when there are blocks to stack, puddles to jump in, and snacks to find. A child who refuses a book may simply need more running time first. Some toddlers also want to hold the book, turn the pages, or chew the corner rather than listen to the words. That is still reading behavior. It is exploration."
+      ],
+      "bullets": [
+        "Short attention spans are normal at this age",
+        "Physical play often comes before quiet time",
+        "Handling books counts as early literacy",
+        "Choice helps a toddler feel in control"
+      ]
+    },
+    {
+      "heading": "How can I make reading feel inviting?",
+      "paragraphs": [
+        "Keep sessions brief. One page or two minutes is a win. Let your toddler pick the book from two or three options. Sit on the floor together instead of demanding lap time. Read with silly voices, point to pictures, and pause to let your child comment. If your child walks away, let it go. You can try again later or tomorrow. The goal is a happy connection with books, not a finished story."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "What counts as reading at this age?",
+      "paragraphs": [
+        "Looking at pictures, turning pages, carrying a book around, and asking you to read the same page over and over all count. Toddlers learn how books work by handling them. They learn language by hearing you talk about the pictures. You do not need to read every word. You do not need to finish the book. A few minutes of shared attention is enough."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "When should I look for more support?",
+      "paragraphs": [
+        "Most toddlers go through phases of liking and disliking books. If your child never shows interest in pictures, avoids pointing, or you feel worried about language development, talk with your pediatrician or a children's librarian. They can help you think about next steps. You do not need to wait for a specific age to ask questions."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "What if my child only wants the same book?",
+      "paragraphs": [
+        "Repetition is normal and helpful. Hearing the same story again helps toddlers learn words and predict what happens next. It also gives them comfort. You can add a new book alongside the favorite, but there is no need to force variety. Let the phase run its course."
+      ],
+      "bullets": []
+    }
+  ],
+  "faq": [
+    {
+      "q": "How long should I try to read each day?",
+      "a": "Aim for a few minutes at a time, spread across the day. Two minutes after breakfast and two minutes before bed works well. Stop before your child gets restless. Short, happy moments add up more than one long session."
+    },
+    {
+      "q": "My toddler rips pages. Should I stop offering books?",
+      "a": "No. Offer board books or cloth books that can handle rough hands. Teach gentle page turning by showing how you do it. Ripping is often curiosity, not destruction. Keep books available and supervise play with paper pages."
+    },
+    {
+      "q": "Is listening to audiobooks the same as reading together?",
+      "a": "Audiobooks can be a nice addition, but they do not replace the closeness of sharing a book with you. Your voice, your lap, and your reactions help your child connect words to feelings. Use both if you like."
+    },
+    {
+      "q": "What if I do not enjoy reading aloud myself?",
+      "a": "You do not have to perform. Talk about the pictures, ask what your child sees, or make up your own story. Your presence matters more than perfect reading. Wordless picture books are a great low-pressure option."
+    }
+  ],
+  "facts_heading": "Tips to help you plan a relaxed reading routine",
+  "facts": [
+    {
+      "claim": "The American Academy of Pediatrics recommends sharing books with children starting at birth to support early relationships and language.",
+      "source_url": "https://www.aap.org/en/patient-care/early-childhood/early-brain-and-child-development/literacy-toolkit/",
+      "source_name": "American Academy of Pediatrics",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "Zero to Three notes that children from birth to age three learn language best through back-and-forth interaction with caring adults.",
+      "source_url": "https://www.zerotothree.org/",
+      "source_name": "Zero to Three",
+      "verified": true,
+      "checked_status": 200
+    }
+  ]
+}

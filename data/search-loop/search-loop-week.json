@@ -1,32 +1,20 @@
 {
   "schema": "search-loop-week-v1",
-  "week": "2026-W48",
+  "week": "2026-W49",
   "site": "time-2-read.com",
-  "generated_at": "2026-11-29T19:32:35.228Z",
+  "generated_at": "2026-12-01T00:19:56.639Z",
   "state": "running",
-  "published": 7,
+  "published": 5,
   "indexed": "not read: URL Inspection: HTTP 403 You do not own this site, or the inspected URL is not part of this property.",
   "pace": 10,
   "ai_visitors": 0,
-  "ai_bot_hits": 13,
+  "ai_bot_hits": 0,
   "conversions": "not read: no conversion source configured for this site (form fills / checkouts)",
   "wins": 0,
   "undone": 0,
   "merged": 0,
   "held_by_cap": 0,
   "redirected": [
-    {
-      "query": "summer reading list for kids going into 6th grade",
-      "strengthen": "https://guides.time-2-read.com/questions/summer-reading-list-for-kids-going-into-4th-grade/",
-      "matched_by": "high token overlap (0.78 >= 0.6)",
-      "at": "2026-11-23"
-    },
-    {
-      "query": "my child doesnt want to read",
-      "strengthen": "https://guides.time-2-read.com/questions/what-to-do-if-your-child-doesnt-want-to-read/",
-      "matched_by": "high token overlap (0.75 >= 0.6)",
-      "at": "2026-11-23"
-    },
     {
       "query": "summer reading list for kids",
       "strengthen": "https://guides.time-2-read.com/questions/summer-reading-list-for-kids-going-into-4th-grade/",
@@ -56,17 +44,35 @@
       "strengthen": "https://guides.time-2-read.com/questions/summer-reading-list-for-kids-going-into-4th-grade/",
       "matched_by": "high token overlap (0.78 >= 0.6)",
       "at": "2026-11-26"
+    },
+    {
+      "query": "how to read 2 books",
+      "strengthen": "https://guides.time-2-read.com/questions/time-2-read-books/",
+      "matched_by": "same wording",
+      "at": "2026-11-30"
+    },
+    {
+      "query": "what is level 2 reading books",
+      "strengthen": "https://guides.time-2-read.com/questions/kids-level-1-reading-books-free/",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-11-30"
     }
   ],
   "cap": {
-    "max_live_pages": 25,
-    "live": 22,
-    "room": 3,
-    "why": "up from 22 to 25: Google impressions 562 in the last 28 days beat 107 in the 28 before"
+    "max_live_pages": 28,
+    "live": 23,
+    "room": 5,
+    "why": "up from 25 to 28: Google impressions 661 in the last 28 days beat 216 in the 28 before"
   },
   "notes": [
     "not read: AI answer misses (Boss OS does not know guides.time-2-read.com (HTTP 404)); could not tell this run",
-    "BUILD published 0 of quota 3: 3 draft(s) failed the gate and were dropped; 0 got no answer from the free model and stay queued",
+    "FIND bing_webmaster: not read: BING_WEBMASTER_API_KEY is not set",
+    "FIND api.bing.com: not read: unavailable after 3 failures (last http 204)",
+    "FIND top10: not read: no BRAVE_SEARCH_API_KEY",
+    "cap: up from 25 to 28: Google impressions 661 in the last 28 days beat 216 in the 28 before",
+    "BUILD distinct gate: 2 search(es) had the same intent as an existing page and became strengthen briefs, not new pages (pages.json \"redirected\")",
+    "BUILD gate notes (not blocking): 1 published page(s) are outside a length or style aim; each is listed under gate_notes in pages.json",
+    "IndexNow: 1 new page(s) not live yet; submitted when they answer 200",
     "not read: index status for the pages 14-42 days old (URL Inspection: HTTP 403 You do not own this site, or the inspected URL is not part of this property.)"
   ],
   "lanes": {
@@ -76,12 +82,12 @@
     },
     "can_be_one": {
       "pages": 18,
-      "measured": 3,
+      "measured": 4,
       "top3": 0,
       "hit_rate": 0
     },
     "striking": {
-      "pages": 11,
+      "pages": 12,
       "measured": 2,
       "top3": 0,
       "hit_rate": 0
@@ -105,7 +111,12 @@
     "rejected": [],
     "could_not_tell": 7
   },
-  "comparison": "not read: FIND has not run since v1.16.0",
+  "comparison": {
+    "pulled": "ok: 0 row(s)",
+    "candidates": 0,
+    "confirmed": 0,
+    "queued": []
+  },
   "seeds": "not read: this site has no seeds in its config",
-  "run_url": "https://github.com/seq23/dailystory/actions/runs/46301458939"
+  "run_url": "https://github.com/seq23/dailystory/actions/runs/46544286025"
 }

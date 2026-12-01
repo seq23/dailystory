@@ -1,18 +1,52 @@
 {
   "schema": "search-loop-targets-v1",
   "site": "time-2-read.com",
-  "week": "2026-W48",
-  "generated_at": "2026-11-23T22:54:30.690Z",
+  "week": "2026-W49",
+  "generated_at": "2026-12-01T00:19:56.639Z",
   "sources": {
-    "search_console": "ok: 50 rows",
+    "search_console": "ok: 49 rows",
+    "comparison_pull": "ok: 0 row(s)",
     "bing_webmaster": "not read: BING_WEBMASTER_API_KEY is not set",
-    "easy_wins": "ok: 5 easy win(s) in Search Console",
+    "easy_wins": "ok: 3 easy win(s) in Search Console",
     "suggestqueries.google.com": "ok",
     "api.bing.com": "not read: unavailable after 3 failures (last http 204)",
-    "relevance_screen": "ok: kept 61 of 114 (free model)",
+    "relevance_screen": "ok: kept 71 of 101 (free model)",
     "top10": "not read: no BRAVE_SEARCH_API_KEY"
   },
   "targets": [
+    {
+      "query": "time 2 read app",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "its time to read",
+          "why": "top 3 with 1 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 10
+        },
+        "top10": "not read: no BRAVE_SEARCH_API_KEY"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 57.5
+      },
+      "score": 57.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"its time to read\" (top 3 with 1 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
     {
       "query": "reading 20 minutes a day statistics",
       "variants": [],
@@ -25,7 +59,7 @@
         "unanswered": {
           "words": 5,
           "covered": 0.4,
-          "parts_best_position": 4.7,
+          "parts_best_position": 5,
           "parts_rows": 7
         },
         "top10": "not read: no BRAVE_SEARCH_API_KEY"
@@ -34,35 +68,12 @@
         "striking": 54.5,
         "can_be_one": 40
       },
-      "score": 40,
-      "kind": "new",
-      "lane": "can_be_one",
-      "reasons": [
-        "no site page answers this 5-word question, and the site holds its parts at position 4.7",
-        "people search it (autocomplete or impressions)"
-      ]
-    },
-    {
-      "query": "20 minute reading timer for kids",
-      "variants": [],
-      "signals": {
-        "words": 6,
-        "question": false,
-        "gsc_position": 10,
-        "gsc_impressions": 1,
-        "gsc_page": "https://time-2-read.com/20-minute-reading-log",
-        "google_suggest": true,
-        "top10": "not read: no BRAVE_SEARCH_API_KEY"
-      },
-      "scores": {
-        "striking": 65.4,
-        "can_be_one": 0
-      },
-      "score": 65.4,
+      "score": 54.5,
       "kind": "new",
       "lane": "striking",
       "reasons": [
-        "already ranks 10 in Search Console (1 impressions)"
+        "already ranks 9 in Search Console (2 impressions)",
+        "can-be-#1 score 40 too (taken by the striking lane's turn)"
       ]
     },
     {
@@ -93,219 +104,6 @@
       ]
     },
     {
-      "query": "summer reading list for kids going into 2nd grade",
-      "variants": [],
-      "signals": {
-        "words": 9,
-        "question": false,
-        "google_suggest": true,
-        "unanswered": {
-          "words": 8,
-          "covered": 0.25,
-          "parts_best_position": 10,
-          "parts_rows": 1
-        },
-        "top10": "not read: no BRAVE_SEARCH_API_KEY"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 40
-      },
-      "score": 40,
-      "kind": "new",
-      "lane": "can_be_one",
-      "reasons": [
-        "no site page answers this 8-word question, and the site holds its parts at position 10",
-        "people search it (autocomplete or impressions)"
-      ]
-    },
-    {
-      "query": "time to read app",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "gsc_position": 11,
-        "gsc_impressions": 1,
-        "gsc_page": "https://time-2-read.com/",
-        "neighbour": {
-          "sim": 0.67,
-          "of": "its time to read",
-          "why": "top 3 with 1 impressions"
-        },
-        "top10": "not read: no BRAVE_SEARCH_API_KEY"
-      },
-      "scores": {
-        "striking": 48.5,
-        "can_be_one": 33.5
-      },
-      "score": 48.5,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "already ranks 11 in Search Console (1 impressions)",
-        "can-be-#1 score 33.5 too (taken by the striking lane's turn)"
-      ]
-    },
-    {
-      "query": "summer reading list for kids going into 1st grade",
-      "variants": [],
-      "signals": {
-        "words": 9,
-        "question": false,
-        "google_suggest": true,
-        "unanswered": {
-          "words": 8,
-          "covered": 0.25,
-          "parts_best_position": 10,
-          "parts_rows": 1
-        },
-        "top10": "not read: no BRAVE_SEARCH_API_KEY"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 40
-      },
-      "score": 40,
-      "kind": "new",
-      "lane": "can_be_one",
-      "reasons": [
-        "no site page answers this 8-word question, and the site holds its parts at position 10",
-        "people search it (autocomplete or impressions)"
-      ]
-    },
-    {
-      "query": "summer reading list for kids going into 5th grade",
-      "variants": [],
-      "signals": {
-        "words": 9,
-        "question": false,
-        "google_suggest": true,
-        "unanswered": {
-          "words": 8,
-          "covered": 0.25,
-          "parts_best_position": 10,
-          "parts_rows": 1
-        },
-        "top10": "not read: no BRAVE_SEARCH_API_KEY"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 40
-      },
-      "score": 40,
-      "kind": "new",
-      "lane": "can_be_one",
-      "reasons": [
-        "no site page answers this 8-word question, and the site holds its parts at position 10",
-        "people search it (autocomplete or impressions)"
-      ]
-    },
-    {
-      "query": "time 2 read",
-      "variants": [],
-      "signals": {
-        "words": 3,
-        "question": false,
-        "gsc_position": 10,
-        "gsc_impressions": 1,
-        "gsc_page": "https://time-2-read.com/about",
-        "neighbour": {
-          "sim": 0.67,
-          "of": "its time to read",
-          "why": "top 3 with 1 impressions"
-        },
-        "top10": "not read: no BRAVE_SEARCH_API_KEY"
-      },
-      "scores": {
-        "striking": 40.4,
-        "can_be_one": 33.5
-      },
-      "score": 40.4,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "already ranks 10 in Search Console (1 impressions)",
-        "can-be-#1 score 33.5 too (taken by the striking lane's turn)"
-      ]
-    },
-    {
-      "query": "summer reading list for kids going into 4th grade",
-      "variants": [],
-      "signals": {
-        "words": 9,
-        "question": false,
-        "google_suggest": true,
-        "unanswered": {
-          "words": 8,
-          "covered": 0.25,
-          "parts_best_position": 10,
-          "parts_rows": 1
-        },
-        "top10": "not read: no BRAVE_SEARCH_API_KEY"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 40
-      },
-      "score": 40,
-      "kind": "new",
-      "lane": "can_be_one",
-      "reasons": [
-        "no site page answers this 8-word question, and the site holds its parts at position 10",
-        "people search it (autocomplete or impressions)"
-      ]
-    },
-    {
-      "query": "summer reading list for kids going into 6th grade",
-      "variants": [],
-      "signals": {
-        "words": 9,
-        "question": false,
-        "google_suggest": true,
-        "unanswered": {
-          "words": 8,
-          "covered": 0.25,
-          "parts_best_position": 10,
-          "parts_rows": 1
-        },
-        "top10": "not read: no BRAVE_SEARCH_API_KEY"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 40
-      },
-      "score": 40,
-      "kind": "new",
-      "lane": "can_be_one",
-      "reasons": [
-        "no site page answers this 8-word question, and the site holds its parts at position 10",
-        "people search it (autocomplete or impressions)"
-      ]
-    },
-    {
-      "query": "software for struggling readers",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "gsc_position": 17,
-        "gsc_impressions": 2,
-        "gsc_page": "https://time-2-read.com/reading-app-for-kids-struggling-to-read",
-        "top10": "not read: no BRAVE_SEARCH_API_KEY"
-      },
-      "scores": {
-        "striking": 40,
-        "can_be_one": 0
-      },
-      "score": 40,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "already ranks 17 in Search Console (2 impressions)"
-      ]
-    },
-    {
       "query": "if you read 20 minutes a day how many books",
       "variants": [],
       "signals": {
@@ -315,7 +113,7 @@
         "unanswered": {
           "words": 7,
           "covered": 0.43,
-          "parts_best_position": 4.7,
+          "parts_best_position": 5,
           "parts_rows": 7
         },
         "top10": "not read: no BRAVE_SEARCH_API_KEY"
@@ -328,8 +126,36 @@
       "kind": "new",
       "lane": "can_be_one",
       "reasons": [
-        "no site page answers this 7-word question, and the site holds its parts at position 4.7",
+        "no site page answers this 7-word question, and the site holds its parts at position 5",
         "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "time to read app",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "gsc_position": 10.5,
+        "gsc_impressions": 2,
+        "gsc_page": "https://time-2-read.com/",
+        "neighbour": {
+          "sim": 0.67,
+          "of": "its time to read",
+          "why": "top 3 with 1 impressions"
+        },
+        "top10": "not read: no BRAVE_SEARCH_API_KEY"
+      },
+      "scores": {
+        "striking": 51.8,
+        "can_be_one": 33.5
+      },
+      "score": 51.8,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "already ranks 10.5 in Search Console (2 impressions)",
+        "can-be-#1 score 33.5 too (taken by the striking lane's turn)"
       ]
     },
     {
@@ -342,7 +168,7 @@
         "unanswered": {
           "words": 5,
           "covered": 0.4,
-          "parts_best_position": 10,
+          "parts_best_position": 5,
           "parts_rows": 1
         },
         "top10": "not read: no BRAVE_SEARCH_API_KEY"
@@ -355,61 +181,7 @@
       "kind": "new",
       "lane": "can_be_one",
       "reasons": [
-        "no site page answers this 5-word question, and the site holds its parts at position 10",
-        "people search it (autocomplete or impressions)"
-      ]
-    },
-    {
-      "query": "what is the average time to read a 300 page book",
-      "variants": [],
-      "signals": {
-        "words": 11,
-        "question": true,
-        "google_suggest": true,
-        "unanswered": {
-          "words": 6,
-          "covered": 0.33,
-          "parts_best_position": 3,
-          "parts_rows": 7
-        },
-        "top10": "not read: no BRAVE_SEARCH_API_KEY"
-      },
-      "scores": {
-        "striking": 30,
-        "can_be_one": 40
-      },
-      "score": 30,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)",
-        "can-be-#1 score 40 too (taken by the striking lane's turn)"
-      ]
-    },
-    {
-      "query": "reading comprehension passages with questions for kids",
-      "variants": [],
-      "signals": {
-        "words": 7,
-        "question": false,
-        "google_suggest": true,
-        "unanswered": {
-          "words": 5,
-          "covered": 0.4,
-          "parts_best_position": 10,
-          "parts_rows": 1
-        },
-        "top10": "not read: no BRAVE_SEARCH_API_KEY"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 40
-      },
-      "score": 40,
-      "kind": "new",
-      "lane": "can_be_one",
-      "reasons": [
-        "no site page answers this 5-word question, and the site holds its parts at position 10",
+        "no site page answers this 5-word question, and the site holds its parts at position 5",
         "people search it (autocomplete or impressions)"
       ]
     },
@@ -423,7 +195,7 @@
         "unanswered": {
           "words": 5,
           "covered": 0.4,
-          "parts_best_position": 10,
+          "parts_best_position": 5,
           "parts_rows": 1
         },
         "top10": "not read: no BRAVE_SEARCH_API_KEY"
@@ -436,28 +208,30 @@
       "kind": "new",
       "lane": "can_be_one",
       "reasons": [
-        "no site page answers this 5-word question, and the site holds its parts at position 10",
+        "no site page answers this 5-word question, and the site holds its parts at position 5",
         "people search it (autocomplete or impressions)"
       ]
     },
     {
-      "query": "how many minutes should a kid read a day",
+      "query": "timetowerreading com",
       "variants": [],
       "signals": {
-        "words": 9,
-        "question": true,
-        "google_suggest": true,
+        "words": 2,
+        "question": false,
+        "gsc_position": 8,
+        "gsc_impressions": 1,
+        "gsc_page": "https://time-2-read.com/",
         "top10": "not read: no BRAVE_SEARCH_API_KEY"
       },
       "scores": {
-        "striking": 30,
+        "striking": 44,
         "can_be_one": 0
       },
-      "score": 30,
+      "score": 44,
       "kind": "new",
       "lane": "striking",
       "reasons": [
-        "autocomplete demand (google/bing)"
+        "already ranks 8 in Search Console (1 impressions)"
       ]
     },
     {
@@ -515,6 +289,236 @@
       ]
     },
     {
+      "query": "time 2 read",
+      "variants": [],
+      "signals": {
+        "words": 3,
+        "question": false,
+        "gsc_position": 10,
+        "gsc_impressions": 1,
+        "gsc_page": "https://time-2-read.com/about",
+        "neighbour": {
+          "sim": 0.67,
+          "of": "its time to read",
+          "why": "top 3 with 1 impressions"
+        },
+        "top10": "not read: no BRAVE_SEARCH_API_KEY"
+      },
+      "scores": {
+        "striking": 40.4,
+        "can_be_one": 33.5
+      },
+      "score": 40.4,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "already ranks 10 in Search Console (1 impressions)",
+        "can-be-#1 score 33.5 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
+      "query": "time 2 read workbook grade 1",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "google_suggest": true,
+        "unanswered": {
+          "words": 6,
+          "covered": 0.33,
+          "parts_best_position": 1,
+          "parts_rows": 10
+        },
+        "top10": "not read: no BRAVE_SEARCH_API_KEY"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 40
+      },
+      "score": 40,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "no site page answers this 6-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "time 2 read grade 1",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "unanswered": {
+          "words": 5,
+          "covered": 0.4,
+          "parts_best_position": 1,
+          "parts_rows": 10
+        },
+        "top10": "not read: no BRAVE_SEARCH_API_KEY"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 40
+      },
+      "score": 40,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "software for struggling readers",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "gsc_position": 17,
+        "gsc_impressions": 2,
+        "gsc_page": "https://time-2-read.com/reading-app-for-kids-struggling-to-read",
+        "top10": "not read: no BRAVE_SEARCH_API_KEY"
+      },
+      "scores": {
+        "striking": 40,
+        "can_be_one": 0
+      },
+      "score": 40,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "already ranks 17 in Search Console (2 impressions)"
+      ]
+    },
+    {
+      "query": "time 2 read workbook grade 0",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "google_suggest": true,
+        "unanswered": {
+          "words": 6,
+          "covered": 0.33,
+          "parts_best_position": 1,
+          "parts_rows": 10
+        },
+        "top10": "not read: no BRAVE_SEARCH_API_KEY"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 40
+      },
+      "score": 40,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "no site page answers this 6-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "time 2 read teachers guide",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "unanswered": {
+          "words": 5,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 10
+        },
+        "top10": "not read: no BRAVE_SEARCH_API_KEY"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 40
+      },
+      "score": 40,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "how many minutes should a kid read a day",
+      "variants": [],
+      "signals": {
+        "words": 9,
+        "question": true,
+        "google_suggest": true,
+        "top10": "not read: no BRAVE_SEARCH_API_KEY"
+      },
+      "scores": {
+        "striking": 30,
+        "can_be_one": 0
+      },
+      "score": 30,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "time reading for kids",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.67,
+          "of": "its time to read",
+          "why": "top 3 with 1 impressions"
+        },
+        "top10": "not read: no BRAVE_SEARCH_API_KEY"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 33.5
+      },
+      "score": 33.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"its time to read\" (top 3 with 1 impressions)",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "time reading program books",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "its time to read",
+          "why": "top 3 with 1 impressions"
+        },
+        "top10": "not read: no BRAVE_SEARCH_API_KEY"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 27.5
+      },
+      "score": 27.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"its time to read\" (top 3 with 1 impressions)",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
       "query": "how long should children read a day",
       "variants": [],
       "signals": {
@@ -535,30 +539,28 @@
       ]
     },
     {
-      "query": "time2read app",
+      "query": "reading time 2nd grade",
       "variants": [],
       "signals": {
-        "words": 2,
+        "words": 4,
         "question": false,
-        "gsc_position": 21,
-        "gsc_impressions": 3,
-        "gsc_page": "https://time-2-read.com/",
+        "google_suggest": true,
         "neighbour": {
           "sim": 0.5,
-          "of": "time2read login",
+          "of": "its time to read",
           "why": "top 3 with 1 impressions"
         },
         "top10": "not read: no BRAVE_SEARCH_API_KEY"
       },
       "scores": {
-        "striking": 24.4,
+        "striking": 25,
         "can_be_one": 27.5
       },
       "score": 27.5,
       "kind": "new",
       "lane": "can_be_one",
       "reasons": [
-        "easy-win neighbour of \"time2read login\" (top 3 with 1 impressions)",
+        "easy-win neighbour of \"its time to read\" (top 3 with 1 impressions)",
         "people search it (autocomplete or impressions)"
       ]
     },
@@ -607,26 +609,6 @@
       "variants": [],
       "signals": {
         "words": 8,
-        "question": true,
-        "google_suggest": true,
-        "top10": "not read: no BRAVE_SEARCH_API_KEY"
-      },
-      "scores": {
-        "striking": 30,
-        "can_be_one": 0
-      },
-      "score": 30,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "how to improve 2nd grade reading",
-      "variants": [],
-      "signals": {
-        "words": 6,
         "question": true,
         "google_suggest": true,
         "top10": "not read: no BRAVE_SEARCH_API_KEY"
@@ -723,6 +705,26 @@
       ]
     },
     {
+      "query": "what to do when a child refuses to read",
+      "variants": [],
+      "signals": {
+        "words": 9,
+        "question": true,
+        "google_suggest": true,
+        "top10": "not read: no BRAVE_SEARCH_API_KEY"
+      },
+      "scores": {
+        "striking": 30,
+        "can_be_one": 0
+      },
+      "score": 30,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
       "query": "what is a reading log for students",
       "variants": [],
       "signals": {
@@ -743,10 +745,10 @@
       ]
     },
     {
-      "query": "how to make an ai generated story",
+      "query": "what is a signature log",
       "variants": [],
       "signals": {
-        "words": 7,
+        "words": 5,
         "question": true,
         "google_suggest": true,
         "top10": "not read: no BRAVE_SEARCH_API_KEY"
@@ -763,10 +765,52 @@
       ]
     },
     {
-      "query": "what to do if your child doesnt want to read",
+      "query": "what is a parent signature",
       "variants": [],
       "signals": {
-        "words": 10,
+        "words": 5,
+        "question": true,
+        "google_suggest": true,
+        "top10": "not read: no BRAVE_SEARCH_API_KEY"
+      },
+      "scores": {
+        "striking": 30,
+        "can_be_one": 0
+      },
+      "score": 30,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "how to read 2 books",
+      "variants": [
+        "what is books 2 read"
+      ],
+      "signals": {
+        "words": 5,
+        "question": true,
+        "google_suggest": true,
+        "top10": "not read: no BRAVE_SEARCH_API_KEY"
+      },
+      "scores": {
+        "striking": 30,
+        "can_be_one": 0
+      },
+      "score": 30,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "how to read 2 3",
+      "variants": [],
+      "signals": {
+        "words": 5,
         "question": true,
         "google_suggest": true,
         "top10": "not read: no BRAVE_SEARCH_API_KEY"
@@ -843,6 +887,26 @@
       ]
     },
     {
+      "query": "what is level 2 reading books",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": true,
+        "google_suggest": true,
+        "top10": "not read: no BRAVE_SEARCH_API_KEY"
+      },
+      "scores": {
+        "striking": 30,
+        "can_be_one": 0
+      },
+      "score": 30,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
       "query": "my child doesnt want to read",
       "variants": [],
       "signals": {
@@ -883,6 +947,26 @@
       ]
     },
     {
+      "query": "my toddler doesnt want to read",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: no BRAVE_SEARCH_API_KEY"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
       "query": "my son doesnt like to read",
       "variants": [],
       "signals": {
@@ -903,12 +987,13 @@
       ]
     },
     {
-      "query": "help second grader read better",
+      "query": "help my second grader read better",
       "variants": [
-        "how can i help my second grader read better"
+        "how can i help my second grader read better",
+        "how to help a second grader read"
       ],
       "signals": {
-        "words": 5,
+        "words": 6,
         "question": false,
         "google_suggest": true,
         "top10": "not read: no BRAVE_SEARCH_API_KEY"
@@ -949,26 +1034,6 @@
     },
     {
       "query": "summer reading log for kids",
-      "variants": [],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "google_suggest": true,
-        "top10": "not read: no BRAVE_SEARCH_API_KEY"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "summer reading list for kids",
       "variants": [],
       "signals": {
         "words": 5,
@@ -1032,26 +1097,6 @@
       "variants": [
         "best ai story generator for kids"
       ],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "google_suggest": true,
-        "top10": "not read: no BRAVE_SEARCH_API_KEY"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "ai story generator for children",
-      "variants": [],
       "signals": {
         "words": 5,
         "question": false,
@@ -1270,12 +1315,30 @@
       ]
     },
     {
-      "query": "reading app for homeschooling",
-      "variants": [
-        "best reading app for homeschool"
-      ],
+      "query": "learning apps for homeschooling",
+      "variants": [],
       "signals": {
         "words": 4,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: no BRAVE_SEARCH_API_KEY"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "apps to use for homeschooling",
+      "variants": [],
+      "signals": {
+        "words": 5,
         "question": false,
         "google_suggest": true,
         "top10": "not read: no BRAVE_SEARCH_API_KEY"
@@ -1316,6 +1379,146 @@
       "variants": [],
       "signals": {
         "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: no BRAVE_SEARCH_API_KEY"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "time 2 read grade 3",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: no BRAVE_SEARCH_API_KEY"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "20 minute reading timer for kids",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: no BRAVE_SEARCH_API_KEY"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "20 minute reading timer with music",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: no BRAVE_SEARCH_API_KEY"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "20 minute silent reading timer",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: no BRAVE_SEARCH_API_KEY"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "reading timer 20 minutes",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: no BRAVE_SEARCH_API_KEY"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "silent reading timer 20 minutes",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: no BRAVE_SEARCH_API_KEY"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "20 min reading timer",
+      "variants": [],
+      "signals": {
+        "words": 4,
         "question": false,
         "google_suggest": true,
         "top10": "not read: no BRAVE_SEARCH_API_KEY"
@@ -1374,67 +1577,22 @@
   ],
   "strengthen": [
     {
-      "query": "summer reading list for kids going into 5th grade",
-      "page": "/questions/summer-reading-list-for-kids-going-into-4th-grade/",
-      "url": "https://guides.time-2-read.com/questions/summer-reading-list-for-kids-going-into-4th-grade/",
-      "score": 40,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.78 >= 0.6)",
-      "at": "2026-11-26"
-    },
-    {
-      "query": "summer reading list for kids going into 1st grade",
-      "page": "/questions/summer-reading-list-for-kids-going-into-4th-grade/",
-      "url": "https://guides.time-2-read.com/questions/summer-reading-list-for-kids-going-into-4th-grade/",
-      "score": 40,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.78 >= 0.6)",
-      "at": "2026-11-26"
-    },
-    {
-      "query": "summer reading list for kids going into 2nd grade",
-      "page": "/questions/summer-reading-list-for-kids-going-into-4th-grade/",
-      "url": "https://guides.time-2-read.com/questions/summer-reading-list-for-kids-going-into-4th-grade/",
-      "score": 40,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.78 >= 0.6)",
-      "at": "2026-11-26"
-    },
-    {
-      "query": "how many minutes should a kid read a day",
-      "page": "/questions/how-many-minutes-should-students-read-each-day/",
-      "url": "https://guides.time-2-read.com/questions/how-many-minutes-should-students-read-each-day/",
+      "query": "what is level 2 reading books",
+      "page": "/questions/kids-level-1-reading-books-free/",
+      "url": "https://guides.time-2-read.com/questions/kids-level-1-reading-books-free/",
       "score": 30,
       "from": "distinct-gate",
-      "matched_by": "high token overlap (0.67 >= 0.6)",
-      "at": "2026-11-25"
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-11-30"
     },
     {
-      "query": "summer reading list for kids",
-      "page": "/questions/summer-reading-list-for-kids-going-into-4th-grade/",
-      "url": "https://guides.time-2-read.com/questions/summer-reading-list-for-kids-going-into-4th-grade/",
-      "score": 25,
+      "query": "how to read 2 books",
+      "page": "/questions/time-2-read-books/",
+      "url": "https://guides.time-2-read.com/questions/time-2-read-books/",
+      "score": 30,
       "from": "distinct-gate",
-      "matched_by": "same 4 intent words plus modifiers",
-      "at": "2026-11-24"
-    },
-    {
-      "query": "my child doesnt want to read",
-      "page": "/questions/what-to-do-if-your-child-doesnt-want-to-read/",
-      "url": "https://guides.time-2-read.com/questions/what-to-do-if-your-child-doesnt-want-to-read/",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.75 >= 0.6)",
-      "at": "2026-11-23"
-    },
-    {
-      "query": "summer reading list for kids going into 6th grade",
-      "page": "/questions/summer-reading-list-for-kids-going-into-4th-grade/",
-      "url": "https://guides.time-2-read.com/questions/summer-reading-list-for-kids-going-into-4th-grade/",
-      "score": 40,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.78 >= 0.6)",
-      "at": "2026-11-23"
+      "matched_by": "same wording",
+      "at": "2026-11-30"
     },
     {
       "query": "times read",
@@ -1442,15 +1600,15 @@
       "signals": {
         "words": 2,
         "question": false,
-        "gsc_position": 12,
-        "gsc_impressions": 1,
+        "gsc_position": 9,
+        "gsc_impressions": 2,
         "gsc_page": "https://time-2-read.com/"
       },
       "scores": {
-        "striking": 36.7,
+        "striking": 44.5,
         "can_be_one": 0
       },
-      "score": 36.7,
+      "score": 44.5,
       "page": "/questions/reading-15-minute-timer/"
     },
     {
@@ -1467,6 +1625,81 @@
       },
       "score": 30,
       "page": "/questions/ai-story-maker-for-kids/"
+    },
+    {
+      "query": "summer reading list for kids",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "page": "/questions/summer-reading-list-for-kids-going-into-4th-grade/"
+    },
+    {
+      "query": "summer reading list for kids going into 2nd grade",
+      "variants": [],
+      "signals": {
+        "words": 9,
+        "question": false,
+        "google_suggest": true
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "page": "/questions/summer-reading-list-for-kids-going-into-4th-grade/"
+    },
+    {
+      "query": "summer reading list for kids going into 1st grade",
+      "variants": [],
+      "signals": {
+        "words": 9,
+        "question": false,
+        "google_suggest": true
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "page": "/questions/summer-reading-list-for-kids-going-into-4th-grade/"
+    },
+    {
+      "query": "summer reading list for kids going into 5th grade",
+      "variants": [],
+      "signals": {
+        "words": 9,
+        "question": false,
+        "google_suggest": true
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "page": "/questions/summer-reading-list-for-kids-going-into-4th-grade/"
+    },
+    {
+      "query": "summer reading list for kids going into 6th grade",
+      "variants": [],
+      "signals": {
+        "words": 9,
+        "question": false,
+        "google_suggest": true
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "page": "/questions/summer-reading-list-for-kids-going-into-4th-grade/"
     },
     {
       "query": "20 minute reading timer",
