@@ -468,7 +468,20 @@
           "after_hash": "c3ad6e508f9bc66f9112f789228daec5402d10d779ce7a7894cb0adbbf7065a8"
         }
       ],
-      "checks": {},
+      "checks": {
+        "w2": {
+          "at": "2026-12-02",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": null,
+          "checkpoint": "w2",
+          "lane": "can_be_one",
+          "top3": false
+        }
+      },
       "gate_notes": [
         "b4 direct answer under the H1 is 32 words (aim 40-60)",
         "b5 FAQ answer is 37 words (aim 40-60): \"What if my child only wants graphic novels during \"",
@@ -514,7 +527,20 @@
         "https://www.commonsense.org/education/articles/media-use-by-tweens-and-teens"
       ],
       "linked_from": [],
-      "checks": {},
+      "checks": {
+        "w2": {
+          "at": "2026-12-02",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": null,
+          "checkpoint": "w2",
+          "lane": "can_be_one",
+          "top3": false
+        }
+      },
       "gate_notes": [
         "b5 FAQ answer is 35 words (aim 40-60): \"Can I pause the timer for interruptions?\"",
         "b5 FAQ answer is 31 words (aim 40-60): \"Should the timer be visible to the child?\"",
@@ -529,7 +555,8 @@
         "20 minute reading timer with music",
         "reading timer 20 minutes",
         "20 minute reading timer for kids",
-        "20 minute silent reading timer"
+        "20 minute silent reading timer",
+        "20 min reading timer"
       ],
       "indexnow_at": "2026-11-19"
     },
@@ -570,7 +597,20 @@
         "https://en.wikipedia.org/wiki/Pomodoro_Technique"
       ],
       "linked_from": [],
-      "checks": {},
+      "checks": {
+        "w2": {
+          "at": "2026-12-02",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": null,
+          "checkpoint": "w2",
+          "lane": "can_be_one",
+          "top3": false
+        }
+      },
       "gate_notes": [
         "b5 FAQ answer is 31 words (aim 40-60): \"Can I use the timer for audiobooks?\"",
         "b5 FAQ answer is 32 words (aim 40-60): \"Should I require a summary after every session?\"",
@@ -1576,7 +1616,102 @@
         "b5 FAQ answer is 37 words (aim 40-60): \"My toddler rips pages. Should I stop offering book\"",
         "b5 FAQ answer is 38 words (aim 40-60): \"Is listening to audiobooks the same as reading tog\"",
         "b5 FAQ answer is 36 words (aim 40-60): \"What if I do not enjoy reading aloud myself?\""
-      ]
+      ],
+      "indexnow_at": "2026-12-02"
+    },
+    {
+      "slug": "apps-to-use-for-homeschooling",
+      "query": "apps to use for homeschooling",
+      "lane": "striking",
+      "score": 25,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: no BRAVE_SEARCH_API_KEY"
+      },
+      "rel": "questions/apps-to-use-for-homeschooling/index.html",
+      "route": "/questions/apps-to-use-for-homeschooling/",
+      "url": "https://guides.time-2-read.com/questions/apps-to-use-for-homeschooling/",
+      "published_at": "2026-12-02",
+      "status": "removed",
+      "hash": "b9773febd6115e3323146ca524f9c2751080590262a6761728f5d42dcb6a4fce",
+      "model": "free-route",
+      "facts": [
+        "https://www.aap.org/en/patient-care/media-and-children/",
+        "https://hslda.org/legal"
+      ],
+      "linked_from": [],
+      "checks": {},
+      "gate_notes": [
+        "b4 direct answer under the H1 is 32 words (aim 40-60)",
+        "b5 FAQ answer is 38 words (aim 40-60): \"Do I need a different app for each child?\"",
+        "b5 FAQ answer is 39 words (aim 40-60): \"How do I handle internet outages?\""
+      ],
+      "removed": {
+        "reason": "claims gate: no-screens \"screen-free\""
+      }
+    },
+    {
+      "slug": "silent-reading-timer-20-minutes",
+      "query": "silent reading timer 20 minutes",
+      "lane": "striking",
+      "score": 25,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: no BRAVE_SEARCH_API_KEY"
+      },
+      "rel": "questions/silent-reading-timer-20-minutes/index.html",
+      "route": "/questions/silent-reading-timer-20-minutes/",
+      "url": "https://guides.time-2-read.com/questions/silent-reading-timer-20-minutes/",
+      "published_at": "2026-12-02",
+      "status": "removed",
+      "hash": "414b935c40003f8ff19561322d0dda814167c7d32feb3ebe6864f183bc7661d3",
+      "model": "free-route",
+      "facts": [
+        "https://www.aap.org/en/patient-care/literacy-promotion/",
+        "https://developingchild.harvard.edu/science/key-concepts/executive-function/"
+      ],
+      "linked_from": [
+        {
+          "rel": "questions/set-a-20-min-timer-for-reading/index.html",
+          "route": "/questions/set-a-20-min-timer-for-reading/",
+          "before_hash": "2487a4dbd54254e7556734e7eedb52b4f2d9c48406047b4a998b6e2c8c6ac0b2",
+          "after_hash": "ffe42519647b16bb9dac47263363a13903baf30be0323c53e7108478ffecf3d5"
+        },
+        {
+          "rel": "questions/reading-15-minute-timer/index.html",
+          "route": "/questions/reading-15-minute-timer/",
+          "before_hash": "c5e3047f6dff49a834530660b8ae69a94b20f88b8c11a946190d7f97ae6dc728",
+          "after_hash": "848442d41ca464b4f2aa3eab9decfee9241ccf0f075116f0f21351de145b8cfc"
+        }
+      ],
+      "checks": {},
+      "gate_notes": [
+        "b5 FAQ answer is 30 words (aim 40-60): \"Does a silent timer work for children who cannot t\"",
+        "b5 FAQ answer is 30 words (aim 40-60): \"Should I require a specific book during the timed \"",
+        "b5 FAQ answer is 30 words (aim 40-60): \"Can I use a silent timer for partner reading or re\"",
+        "b5 FAQ answer is 36 words (aim 40-60): \"What is the best way to handle a child who watches\""
+      ],
+      "removed": {
+        "reason": "claims gate: medical \"Treat\""
+      }
     }
   ],
   "dropped": [
@@ -3933,6 +4068,36 @@
         "b5 FAQ answer is 24 words (aim 40-60): \"Should the log list reading level?\"",
         "b9 423 words of visible text (under 450, 75% of the 600 aim) — thin"
       ]
+    },
+    {
+      "query": "free reading log with parent signature",
+      "at": "2026-12-02",
+      "gate": 2,
+      "reason": [
+        "b4 direct answer under the H1 is 28 words (aim 40-60)",
+        "facts: needs at least 2 distinct sources whose URLs answered 200 (found 0); these failed the check, replace each with a page that exists: https://www.readwritethink.org/classroom-resources/printouts/reading-log-30098.html (HTTP 404); https://www.scholastic.com/parents/books-and-reading/reading-resources/developing-reading-skills/reading-log-printable.html (HTTP 404); https://www.readingrockets.org/article/reading-logs (HTTP 404)"
+      ]
+    },
+    {
+      "query": "reading log sheet with parent signature",
+      "at": "2026-12-02",
+      "gate": 2,
+      "reason": [
+        "b4 direct answer under the H1 is 29 words (aim 40-60)",
+        "b5 FAQ answer is 25 words (aim 40-60): \"Do I need to sign every single day?\"",
+        "b5 FAQ answer is 21 words (aim 40-60): \"What if we forget to sign one night?\"",
+        "b5 FAQ answer is 26 words (aim 40-60): \"Can I use a notebook instead of a printed sheet?\"",
+        "b5 FAQ answer is 20 words (aim 40-60): \"Should I count audiobooks on the reading log?\""
+      ]
+    },
+    {
+      "query": "easy to read short stories for preschoolers",
+      "at": "2026-12-02",
+      "gate": 2,
+      "reason": [
+        "b5 FAQ answer is 27 words (aim 40-60): \"Is it okay to read the same story every night?\"",
+        "facts: needs at least 2 distinct sources whose URLs answered 200 (found 1); these failed the check, replace each with a page that exists: https://www.ala.org/pla/initiatives/digitalequity (HTTP 404); https://ies.ed.gov/ncee/wwc/Docs/InterventionReports/wwc_dialogicreading_020807.pdf (HTTP 404)"
+      ]
     }
   ],
   "redirected": [
@@ -4214,6 +4379,16 @@
       "kind": "engine",
       "matched_by": "high token overlap (0.60 >= 0.6)",
       "matched_text": "kids level 1 reading books free",
+      "stage": "search"
+    },
+    {
+      "query": "20 min reading timer",
+      "at": "2026-12-02",
+      "url": "https://guides.time-2-read.com/questions/set-a-20-min-timer-for-reading/",
+      "route": "/questions/set-a-20-min-timer-for-reading/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.80 >= 0.6)",
+      "matched_text": "set a 20 min timer for reading",
       "stage": "search"
     }
   ]

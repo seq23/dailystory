@@ -398,6 +398,23 @@
         "since": "2026-11-30T00:19:56.074Z",
         "until": "2026-12-01T00:19:56.074Z"
       }
+    },
+    "2026-12-02": {
+      "ai_visitors": {
+        "total": 0,
+        "by_engine": {},
+        "by_path": {},
+        "source": "pages-analytics-engine"
+      },
+      "ai_bot_hits": {
+        "total": 0,
+        "by_bot": {}
+      },
+      "pages_logged": 9,
+      "window": {
+        "since": "2026-12-01T09:24:20.324Z",
+        "until": "2026-12-02T09:24:20.324Z"
+      }
     }
   }
 }
