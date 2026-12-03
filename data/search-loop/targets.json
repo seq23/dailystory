@@ -1577,6 +1577,15 @@
   ],
   "strengthen": [
     {
+      "query": "how to read 2 3",
+      "page": "/questions/time-2-read-books/",
+      "url": "https://guides.time-2-read.com/questions/time-2-read-books/",
+      "score": 30,
+      "from": "distinct-gate",
+      "matched_by": "same wording",
+      "at": "2026-12-03"
+    },
+    {
       "query": "20 min reading timer",
       "page": "/questions/set-a-20-min-timer-for-reading/",
       "url": "https://guides.time-2-read.com/questions/set-a-20-min-timer-for-reading/",

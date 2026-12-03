@@ -2,9 +2,9 @@
   "schema": "search-loop-week-v1",
   "week": "2026-W49",
   "site": "time-2-read.com",
-  "generated_at": "2026-12-02T09:24:21.176Z",
+  "generated_at": "2026-12-03T13:49:40.974Z",
   "state": "running",
-  "published": 6,
+  "published": 5,
   "indexed": "not read: URL Inspection: HTTP 403 You do not own this site, or the inspected URL is not part of this property.",
   "pace": 10,
   "ai_visitors": 0,
@@ -15,24 +15,6 @@
   "merged": 0,
   "held_by_cap": 0,
   "redirected": [
-    {
-      "query": "summer reading list for kids going into 2nd grade",
-      "strengthen": "https://guides.time-2-read.com/questions/summer-reading-list-for-kids-going-into-4th-grade/",
-      "matched_by": "high token overlap (0.78 >= 0.6)",
-      "at": "2026-11-26"
-    },
-    {
-      "query": "summer reading list for kids going into 1st grade",
-      "strengthen": "https://guides.time-2-read.com/questions/summer-reading-list-for-kids-going-into-4th-grade/",
-      "matched_by": "high token overlap (0.78 >= 0.6)",
-      "at": "2026-11-26"
-    },
-    {
-      "query": "summer reading list for kids going into 5th grade",
-      "strengthen": "https://guides.time-2-read.com/questions/summer-reading-list-for-kids-going-into-4th-grade/",
-      "matched_by": "high token overlap (0.78 >= 0.6)",
-      "at": "2026-11-26"
-    },
     {
       "query": "how to read 2 books",
       "strengthen": "https://guides.time-2-read.com/questions/time-2-read-books/",
@@ -50,18 +32,24 @@
       "strengthen": "https://guides.time-2-read.com/questions/set-a-20-min-timer-for-reading/",
       "matched_by": "high token overlap (0.80 >= 0.6)",
       "at": "2026-12-02"
+    },
+    {
+      "query": "how to read 2 3",
+      "strengthen": "https://guides.time-2-read.com/questions/time-2-read-books/",
+      "matched_by": "same wording",
+      "at": "2026-12-03"
     }
   ],
   "cap": {
     "max_live_pages": 28,
-    "live": 25,
-    "room": 3,
+    "live": 23,
+    "room": 5,
     "why": "up from 25 to 28: Google impressions 661 in the last 28 days beat 216 in the 28 before"
   },
   "notes": [
     "not read: AI answer misses (Boss OS does not know guides.time-2-read.com (HTTP 404)); could not tell this run",
     "BUILD distinct gate: 1 search(es) had the same intent as an existing page and became strengthen briefs, not new pages (pages.json \"redirected\")",
-    "BUILD gate notes (not blocking): 2 published page(s) are outside a length or style aim; each is listed under gate_notes in pages.json",
+    "BUILD published 0 of quota 5: 5 draft(s) failed the gate and were dropped; 0 got no answer from the free model and stay queued",
     "not read: index status for the pages 14-42 days old (URL Inspection: HTTP 403 You do not own this site, or the inspected URL is not part of this property.)"
   ],
   "lanes": {
@@ -71,7 +59,7 @@
     },
     "can_be_one": {
       "pages": 18,
-      "measured": 7,
+      "measured": 8,
       "top3": 0,
       "hit_rate": 0
     },
@@ -107,5 +95,5 @@
     "queued": []
   },
   "seeds": "not read: this site has no seeds in its config",
-  "run_url": "https://github.com/seq23/dailystory/actions/runs/46850612553"
+  "run_url": "https://github.com/seq23/dailystory/actions/runs/47119777410"
 }

@@ -311,7 +311,8 @@
       ],
       "extra_queries": [
         "childrens books you can personalize",
-        "how to read 2 books"
+        "how to read 2 books",
+        "how to read 2 3"
       ],
       "indexnow_at": "2026-11-08"
     },
@@ -764,7 +765,20 @@
         "https://en.wikipedia.org/wiki/Decodable_text"
       ],
       "linked_from": [],
-      "checks": {},
+      "checks": {
+        "w2": {
+          "at": "2026-12-03",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": "not read: no free analytics source configured for this site (analytics.ai_referrals)",
+          "indexed": null,
+          "checkpoint": "w2",
+          "lane": "can_be_one",
+          "top3": false
+        }
+      },
       "gate_notes": [
         "b5 FAQ answer is 32 words (aim 40-60): \"Can audiobooks count as real reading practice?\"",
         "b5 FAQ answer is 30 words (aim 40-60): \"Should I make my child reread the same book?\"",
@@ -4098,6 +4112,62 @@
         "b5 FAQ answer is 27 words (aim 40-60): \"Is it okay to read the same story every night?\"",
         "facts: needs at least 2 distinct sources whose URLs answered 200 (found 1); these failed the check, replace each with a page that exists: https://www.ala.org/pla/initiatives/digitalequity (HTTP 404); https://ies.ed.gov/ncee/wwc/Docs/InterventionReports/wwc_dialogicreading_020807.pdf (HTTP 404)"
       ]
+    },
+    {
+      "query": "time reading program books",
+      "at": "2026-12-03",
+      "gate": 2,
+      "reason": [
+        "b5 FAQ answer is 25 words (aim 40-60): \"Do I need special books for a time reading program\"",
+        "b5 FAQ answer is 23 words (aim 40-60): \"Can this work in a classroom?\"",
+        "b5 FAQ answer is 20 words (aim 40-60): \"What if my child wants to stop before the timer en\"",
+        "b5 FAQ answer is 10 words (aim 40-60): \"Are stories available in English only?\"",
+        "facts: needs at least 2 distinct sources whose URLs answered 200 (found 0); these failed the check, replace each with a page that exists: https://www.readingrockets.org/article/reading-aloud-children (HTTP 404); https://www.healthychildren.org/English/ages-stages/gradeschool/school/Pages/Reading-To-Your-Child.aspx (HTTP 404)"
+      ]
+    },
+    {
+      "query": "reading time 2nd grade",
+      "at": "2026-12-03",
+      "gate": 2,
+      "reason": [
+        "b5 FAQ answer is 28 words (aim 40-60): \"Should reading happen every day?\"",
+        "b5 FAQ answer is 25 words (aim 40-60): \"Do comics and graphic novels count?\"",
+        "b5 FAQ answer is 22 words (aim 40-60): \"Can I read to my child instead?\"",
+        "b5 FAQ answer is 19 words (aim 40-60): \"What if the book is too hard?\"",
+        "b5 FAQ answer is 28 words (aim 40-60): \"How do I track reading time?\""
+      ]
+    },
+    {
+      "query": "timetowerreading com",
+      "at": "2026-12-03",
+      "gate": 2,
+      "reason": [
+        "b5 FAQ answer is 24 words (aim 40-60): \"Is timetowerreading com the same as Time-2-Read?\"",
+        "b5 FAQ answer is 27 words (aim 40-60): \"What ages does Time-2-Read serve?\"",
+        "b5 FAQ answer is 28 words (aim 40-60): \"Where is Time-2-Read located online?\"",
+        "facts: needs at least 2 distinct sources whose URLs answered 200 (found 1); these failed the check, replace each with a page that exists: https://www.healthychildren.org/English/ages-stages/gradeschool/school/Pages/Reading-Aloud-to-Your-Child.aspx (HTTP 404)"
+      ]
+    },
+    {
+      "query": "what to do when a child refuses to read",
+      "at": "2026-12-03",
+      "gate": 2,
+      "reason": [
+        "b5 FAQ answer is 26 words (aim 40-60): \"What if my child only wants to read the same book?\"",
+        "b5 FAQ answer is 27 words (aim 40-60): \"Should I reward my child for reading?\"",
+        "b5 FAQ answer is 26 words (aim 40-60): \"How long should reading time last?\"",
+        "facts: needs at least 2 distinct sources whose URLs answered 200 (found 0); these failed the check, replace each with a page that exists: https://www.healthychildren.org/English/ages-stages/gradeschool/school/Pages/Reading-Books-with-Children.aspx (HTTP 404); https://www.readingrockets.org/article/reading-tips-parents (HTTP 404)"
+      ]
+    },
+    {
+      "query": "what is a signature log",
+      "at": "2026-12-03",
+      "gate": 2,
+      "reason": [
+        "b5 FAQ answer is 28 words (aim 40-60): \"Can a signature log work for older readers?\"",
+        "b5 FAQ answer is 19 words (aim 40-60): \"Do I need a special notebook?\"",
+        "facts: needs at least 2 distinct sources whose URLs answered 200 (found 0); these failed the check, replace each with a page that exists: https://www.readingrockets.org/article/reading-aloud-children (HTTP 404); https://www.literacyworldwide.org/blog/literacy-daily/2016/06/07/choice-matters (HTTP 404)"
+      ]
     }
   ],
   "redirected": [
@@ -4390,6 +4460,16 @@
       "matched_by": "high token overlap (0.80 >= 0.6)",
       "matched_text": "set a 20 min timer for reading",
       "stage": "search"
+    },
+    {
+      "query": "how to read 2 3",
+      "at": "2026-12-03",
+      "url": "https://guides.time-2-read.com/questions/time-2-read-books/",
+      "route": "/questions/time-2-read-books/",
+      "kind": "engine",
+      "matched_by": "same wording",
+      "matched_text": "time 2 read books",
+      "stage": "draft"
     }
   ]
 }
