@@ -2,13 +2,13 @@
   "schema": "search-loop-week-v1",
   "week": "2026-W49",
   "site": "time-2-read.com",
-  "generated_at": "2026-12-03T13:49:40.974Z",
+  "generated_at": "2026-12-04T19:52:55.689Z",
   "state": "running",
-  "published": 5,
+  "published": 4,
   "indexed": "not read: URL Inspection: HTTP 403 You do not own this site, or the inspected URL is not part of this property.",
   "pace": 10,
   "ai_visitors": 0,
-  "ai_bot_hits": 0,
+  "ai_bot_hits": 5,
   "conversions": "not read: no conversion source configured for this site (form fills / checkouts)",
   "wins": 0,
   "undone": 0,
@@ -48,8 +48,7 @@
   },
   "notes": [
     "not read: AI answer misses (Boss OS does not know guides.time-2-read.com (HTTP 404)); could not tell this run",
-    "BUILD distinct gate: 1 search(es) had the same intent as an existing page and became strengthen briefs, not new pages (pages.json \"redirected\")",
-    "BUILD published 0 of quota 5: 5 draft(s) failed the gate and were dropped; 0 got no answer from the free model and stay queued",
+    "BUILD published 0 of quota 5: 0 draft(s) failed the gate and were dropped; 0 got no answer from the free model and stay queued",
     "not read: index status for the pages 14-42 days old (URL Inspection: HTTP 403 You do not own this site, or the inspected URL is not part of this property.)"
   ],
   "lanes": {
@@ -59,13 +58,13 @@
     },
     "can_be_one": {
       "pages": 18,
-      "measured": 8,
+      "measured": 11,
       "top3": 0,
       "hit_rate": 0
     },
     "striking": {
       "pages": 14,
-      "measured": 2,
+      "measured": 3,
       "top3": 0,
       "hit_rate": 0
     },
@@ -95,5 +94,5 @@
     "queued": []
   },
   "seeds": "not read: this site has no seeds in its config",
-  "run_url": "https://github.com/seq23/dailystory/actions/runs/47119777410"
+  "run_url": "https://github.com/seq23/dailystory/actions/runs/47412825434"
 }

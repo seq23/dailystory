@@ -50,6 +50,18 @@
           "checkpoint": "w2",
           "lane": "can_be_one",
           "top3": false
+        },
+        "w4": {
+          "at": "2026-12-04",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": null,
+          "checkpoint": "w4",
+          "lane": "can_be_one",
+          "top3": false
         }
       },
       "gate_notes": [
@@ -105,6 +117,18 @@
           "checkpoint": "w2",
           "lane": "striking",
           "top3": false
+        },
+        "w4": {
+          "at": "2026-12-04",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": null,
+          "checkpoint": "w4",
+          "lane": "striking",
+          "top3": false
         }
       },
       "gate_notes": [
@@ -156,6 +180,18 @@
           "ai_visits_today": 0,
           "indexed": null,
           "checkpoint": "w2",
+          "lane": "striking",
+          "top3": false
+        },
+        "w4": {
+          "at": "2026-12-04",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": null,
+          "checkpoint": "w4",
           "lane": "striking",
           "top3": false
         }
@@ -830,7 +866,20 @@
           "after_hash": "fe9d8a89618950b5f388240975dcb478704fd63f45ee394eb1e90b924382bd87"
         }
       ],
-      "checks": {},
+      "checks": {
+        "w2": {
+          "at": "2026-12-04",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": null,
+          "checkpoint": "w2",
+          "lane": "striking",
+          "top3": false
+        }
+      },
       "gate_notes": [
         "b5 FAQ answer is 39 words (aim 40-60): \"What if my child reads well but still refuses?\"",
         "b5 FAQ answer is 39 words (aim 40-60): \"When should I seek extra support?\""
@@ -874,7 +923,20 @@
         "https://www.nichd.nih.gov/research/supported/Pages/nrp.aspx"
       ],
       "linked_from": [],
-      "checks": {},
+      "checks": {
+        "w2": {
+          "at": "2026-12-04",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": null,
+          "checkpoint": "w2",
+          "lane": "can_be_one",
+          "top3": false
+        }
+      },
       "gate_notes": [
         "b4 direct answer under the H1 is 35 words (aim 40-60)",
         "b5 FAQ answer is 35 words (aim 40-60): \"Is an AI story maker a replacement for books?\"",
@@ -924,7 +986,20 @@
         "https://nces.ed.gov/pubs2000/2000026.pdf"
       ],
       "linked_from": [],
-      "checks": {},
+      "checks": {
+        "w2": {
+          "at": "2026-12-04",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": null,
+          "checkpoint": "w2",
+          "lane": "can_be_one",
+          "top3": false
+        }
+      },
       "gate_notes": [
         "b4 direct answer under the H1 is 35 words (aim 40-60)",
         "b5 FAQ answer is 35 words (aim 40-60): \"Do bedtime stories help with reading skills?\""
@@ -1009,7 +1084,20 @@
         "https://en.wikipedia.org/wiki/Shared_reading"
       ],
       "linked_from": [],
-      "checks": {},
+      "checks": {
+        "w2": {
+          "at": "2026-12-04",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": null,
+          "checkpoint": "w2",
+          "lane": "can_be_one",
+          "top3": false
+        }
+      },
       "gate_notes": [
         "b5 FAQ answer is 38 words (aim 40-60): \"How long should a bedtime story last?\"",
         "b5 FAQ answer is 37 words (aim 40-60): \"What if my child wants a scary story at bedtime?\"",
