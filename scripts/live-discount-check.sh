@@ -5,8 +5,8 @@
 # Why: #195 rewrote the sign-up form's code step (apply-discount-code -> _shared/discountRedeem.ts
 # -> public.redeem_discount_code). Tests run that code on stubs; only a call to the live project
 # shows the deployed functions, the migration's table and function, and the guess counter work
-# together. The deploy workflow runs this after every deploy (job `discount-live-check`), and the
-# PR's Outcome reads that job's result on main.
+# together. .github/workflows/discount-live-check.yml runs this after every deploy and every day,
+# and the PRs' Outcome reads that workflow's newest run on main.
 #
 # What it touches (everything is marked TEST and removed again, pass or fail):
 #   - a TEST account discount-check+<run>@example.test (reserved domain: no mail can reach it),
@@ -111,4 +111,5 @@ c=$(admin -o "$TMP/uses.json" -w "%{http_code}" "$BASE/rest/v1/discount_codes?id
 [ "$c" = "200" ] && jq -e 'length == 1 and .[0].current_uses == 1' "$TMP/uses.json" >/dev/null \
   || die "use count: HTTP $c $(head -c 200 "$TMP/uses.json") (want exactly 1 use taken)"
 echo "ok: exactly one use taken from the TEST code"
+echo "OUTPUT 1 test-redemptions"
 echo "live discount check: PASS ($CODE on $EMAIL, run $RUN)"

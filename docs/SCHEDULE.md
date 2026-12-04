@@ -8,6 +8,7 @@ schedule); see the notes below for what moved.
 | Job | Workflow | When | Cron |
 |---|---|---|---|
 | entity backlink watch | `entity-backlink-watch.yml` | Thu 07:20 CT | `20 7 * * 4` |
+| Discount live check | `discount-live-check.yml` | every day 05:50 CT, and after each Edge Functions deploy | `50 5 * * *` |
 | Lifecycle emails | `lifecycle-emails.yml` | `23 * * * *` (UTC; repeating, no fixed hour) | `23 * * * *` |
 | Monitor Runware Generate Image | `monitor-runware-generate.yml` | every day 01:00 CT | `0 1 * * *` |
 | Ops report: traffic alert | `ops-reports.yml` | 1st of the month 04:00 CT | `0 4 1 * *` |
@@ -22,6 +23,11 @@ schedule); see the notes below for what moved.
   (owner ruling, 1 Nov 2026): weekly maintenance, refresh and metrics jobs run there, staggered
   at least 15 minutes apart, never two in the same slot. Publishing, link checks and
   self-healing are not upkeep and keep their own days.
+
+## Changed on 4 Dec 2026
+- The live TEST discount-code redemption moved out of `deploy-functions.yml` into its own
+  `discount-live-check.yml`: it runs after each Edge Functions deploy and every day at 05:50 CT. Inside the
+  deploy it ran only on a person's push to main (bot commits start no workflow), so it ran once.
 
 ## Changed on 23 Nov 2026
 - The traffic alert and the quarterly cost report moved from Supabase pg_cron (which called them
