@@ -80,7 +80,11 @@ const Subprocessors = () => {
           Third-party services that process data on behalf of Time-2-Read
         </p>
         <p className="text-sm text-muted-foreground">
-          Last updated: November 22, 2026
+          Last updated: December 5, 2026
+        </p>
+        <p className="text-sm text-muted-foreground mt-1" data-testid="latest-change">
+          December 5, 2026: OpenRouter removed. A child’s story text, quizzes and word help now go only to
+          Cloudflare Workers AI, and OpenAI now receives only voice clips.
         </p>
       </header>
 

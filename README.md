@@ -176,7 +176,7 @@ npm run dev
 - **Frontend**: React 18, TypeScript, Vite
 - **UI Framework**: shadcn-ui, Tailwind CSS
 - **Backend**: Supabase (Auth, Database, Edge Functions)
-- **AI Services**: OpenAI GPT-4, DALL-E 3
+- **AI Services**: Cloudflare Workers AI, Gemma 4 26B (story text, quizzes, word help: the only model that writes children's stories); OpenAI (speech-to-text, DALL-E fallback pictures)
 - **Image Generation**: Runware Flux, OpenAI fallbacks
 - **State Management**: TanStack Query
 - **Routing**: React Router v6

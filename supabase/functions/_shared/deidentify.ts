@@ -1,10 +1,9 @@
 // Children's names never reach a free model (26 Oct 2026, owner rule).
 //
-// Free endpoints (OpenRouter ":free", Workers AI free allocation) may log or train
-// on inputs, and story prompts carry the child's name. Before a request leaves on
-// those routes every known name is swapped for a placeholder ("Kiki"), and the
-// placeholder is swapped back in the text that returns. One helper, used by every
-// function on the free route through storyTextProvider.ts.
+// Story prompts carry the child's name. Before a request leaves for the one text
+// route (Workers AI direct, since 5 Dec 2026) every known name is swapped for a
+// placeholder ("Kiki"), and the placeholder is swapped back in the text that
+// returns. One helper, used by every function through storyTextProvider.ts.
 // Guard: src/test/guards/story-text-provider.test.ts (the outgoing free body
 // contains no real name).
 

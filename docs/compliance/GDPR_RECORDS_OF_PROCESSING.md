@@ -71,11 +71,11 @@
 | **Categories of Personal Data** | Reading preferences, grade level, interests, and the reader’s typed request; story and quiz prompts have the reader’s name replaced by a stand-in (other names typed into a request are sent as written); text a reader asks to spell, translate or define is sent as written to routes that do not train on it |
 | **Legal Basis** | Contract (Art. 6(1)(b)) - service delivery |
 | **Source of Data** | User preferences and profile |
-| **Recipients** | OpenRouter, Cloudflare Workers AI, Lovable AI Gateway and, only when they fail, OpenAI (processors; story text with the reader’s name replaced by a stand-in, except OpenAI, which receives the child’s first name; text a reader asks to spell, translate or define only to Workers AI, OpenRouter’s paid model and OpenAI). Anthropic is no longer called (22 Nov 2026). Full list: /subprocessors |
+| **Recipients** | Cloudflare Workers AI (story text, quizzes and word help; the only AI text model, with no other tried when it fails) and the Lovable AI Gateway (a story page’s text, to describe its picture) (processors; text with the reader’s name replaced by a stand-in; text a reader asks to spell, translate or define, as written, to Workers AI only). OpenRouter and OpenAI no longer receive story text (5 Dec 2026); Anthropic is no longer called (22 Nov 2026). Full list: /subprocessors |
 | **Transfers to Third Countries** | USA |
 | **Transfer Safeguards** | The DPA each processor signed or accepted, as shown on /subprocessors (Lovable AI Gateway: in progress) |
-| **Retention Period** | Prompts: OpenAI keeps chat prompts up to 30 days for abuse monitoring; OpenRouter’s free models may log prompts (its paid model: zero retention); Generated stories: until session ends or saved |
-| **Technical Measures** | Story and quiz prompts have the reader’s name replaced by a stand-in; text a reader asks to spell, translate or define never reaches a free model; function logs record lengths, not the text; session isolation |
+| **Retention Period** | Prompts: Cloudflare Workers AI keeps no inputs or outputs after the request; Generated stories: until session ends or saved |
+| **Technical Measures** | Story and quiz prompts have the reader’s name replaced by a stand-in; children’s text goes to one AI text route only, Workers AI called directly (never through a logging gateway); function logs record lengths, not the text; session isolation |
 
 ### 3.4 Image Generation
 
@@ -234,6 +234,7 @@
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
 | 1.0 | 2026-01-22 | Compliance | Initial creation |
+| 1.1 | 2026-12-05 | Compliance | Story generation: Cloudflare Workers AI is the only AI text recipient; OpenRouter and OpenAI removed for text |
 
 ---
 

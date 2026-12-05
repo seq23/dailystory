@@ -1,7 +1,7 @@
 # Security Questionnaire Answer Bank
 
 **Company:** Spry VSL LLC (dba Time-2-Read)  
-**Last Updated:** 2026-03-24  
+**Last Updated:** 2026-12-05  
 **Contact:** privacy@time-2-read.com
 
 Use this document to quickly respond to enterprise security questionnaires, procurement forms, and vendor risk assessments.
@@ -57,7 +57,7 @@ A: Yes — first name, grade level, and reading preferences only. Parental conse
 A: No. We do not sell, rent, or share personal data with third parties for advertising or marketing purposes.
 
 **Q15: Do you use personal data to train AI models?**  
-A: We do not train AI models. OpenAI does not train on API data. OpenRouter’s free models may log or train on the prompts they receive, which have the reader’s name replaced by a stand-in (other names typed into a request are sent as written); text a reader asks to spell, translate or define never goes to a free model; the paid model is set to no data collection and zero retention. Each vendor’s terms are linked on [/subprocessors](/subprocessors).
+A: We do not train AI models. Story text, quizzes and word help are written only by Cloudflare Workers AI, which does not use Workers AI content to train models and keeps no inputs or outputs after the request. OpenAI receives only voice clips and does not train on API data. Since 5 Dec 2026 no story text goes to OpenRouter or OpenAI. Each vendor’s terms are linked on [/subprocessors](/subprocessors).
 
 **Q16: What is your data retention policy?**  
 A: Debug logs: 30 days. Security audit logs: 90 days. Inactive accounts: anonymized after 3 years. Active accounts: retained for duration of the account.
@@ -93,7 +93,7 @@ A: Via the `delete-user-account` edge function which performs cascading deletion
 A: Yes. Inactive accounts are automatically anonymized after 3 years via the `anonymize_old_user_data` database function.
 
 **Q27: What data do AI providers receive?**  
-A: OpenAI receives story prompts only when the other text models fail, including the child’s first name (replaced by a stand-in for a school account), and text a reader asks to spell, translate or define when the other models fail, and keeps chat prompts up to 30 days for abuse monitoring; it also receives short voice clips recorded after a tap on the microphone by a signed-in account. ElevenLabs receives story text, which includes the child’s first name when the story uses it, the words a reader taps to hear, and in voice mode what the reader says to the voice helper. Runware receives the picture scene and the reader’s avatar look, age and favorite color, never a name. OpenRouter, Cloudflare Workers AI and the Lovable AI Gateway receive story text and quizzes with the reader’s name replaced by a stand-in; other names typed into a request are sent as written. Text a reader asks to spell, translate or define is sent as written and goes only to Workers AI, OpenRouter’s paid model (no data collection, zero retention) and OpenAI, never a free model. No AI provider receives an email or address. The current list is [/subprocessors](/subprocessors).
+A: Cloudflare Workers AI writes story text and quizzes and answers word help: it receives story prompts (the reader’s age, grade, favorites, hobbies and typed request) and quizzes with the reader’s name replaced by a stand-in (other names typed into a request are sent as written), and text a reader asks to spell, translate or define, as written. When Workers AI does not answer, no other AI model is tried: the app serves its own backup story or quiz, leaves spelling as typed, shows no translation, and looks a word up in its own dictionary or the Free Dictionary API. OpenAI receives only short voice clips recorded after a tap on the microphone by a signed-in account. ElevenLabs receives story text, which includes the child’s first name when the story uses it, the words a reader taps to hear, and in voice mode what the reader says to the voice helper. Runware receives the picture scene and the reader’s avatar look, age and favorite color, never a name. The Lovable AI Gateway receives a story page’s text, to describe its picture, with the reader’s name replaced by a stand-in; other names on the page are sent as written. No AI provider receives an email or address. The current list is [/subprocessors](/subprocessors).
 
 **Q28: Do you store voice recordings?**  
 A: No. Text-to-speech is server-side via ElevenLabs. Audio is generated on-demand and streamed; no recordings are stored.
@@ -320,7 +320,7 @@ A: DPIAs are conducted when introducing new processing activities that may impac
 ## SECTION 7 — THIRD-PARTY / SUBPROCESSORS (Q96–Q107)
 
 **Q96: Who are your subprocessors?**  
-A: Supabase (database/auth), Stripe (payments), Resend (email), ClassLink (school rosters), OpenRouter (AI story text), Cloudflare Workers AI (AI story text), OpenAI (AI story text and speech-to-text), Lovable AI Gateway (Google Gemini) (story page text), ElevenLabs (text-to-speech), Runware (image generation), Free Dictionary API (word definitions), Cloudflare (hosting/CDN), GitHub (source code/CI/CD). Anthropic is no longer called (22 Nov 2026). The current list, with what each receives, is at [/subprocessors](/subprocessors).
+A: Supabase (database/auth), Stripe (payments), Resend (email), ClassLink (school rosters), Cloudflare Workers AI (AI story text, quizzes and word help), OpenAI (speech-to-text), Lovable AI Gateway (Google Gemini) (story page text), ElevenLabs (text-to-speech), Runware (image generation), Free Dictionary API (word definitions), Cloudflare (hosting/CDN), GitHub (source code/CI/CD). Anthropic is no longer called (22 Nov 2026); OpenRouter is no longer called and OpenAI no longer receives story text (5 Dec 2026). The current list, with what each receives, is at [/subprocessors](/subprocessors).
 
 **Q97: Do you have DPAs with your vendors?**  
 A: Yes. DPAs signed with 6 of 9 vendors (Supabase, Stripe, Resend, Cloudflare, GitHub, OpenAI). Remaining 3 (ElevenLabs, Runware, Anthropic) are in progress. See `docs/compliance/VENDOR_DPA_TRACKER.md`.
@@ -329,7 +329,7 @@ A: Yes. DPAs signed with 6 of 9 vendors (Supabase, Stripe, Resend, Cloudflare, G
 A: Public list at [/subprocessors](/subprocessors) (/vendors now moves there).
 
 **Q99: Do vendors have access to personal data?**  
-A: Yes. Supabase (accounts and child profiles), Stripe (payment info), Resend (email addresses) and ClassLink (student names and roster ids for a connected school) process personal data. AI vendors do too: OpenAI receives story prompts only when the other text models fail, including the child’s first name (replaced by a stand-in for a school account), and text a reader asks to spell, translate or define when the other models fail, and voice clips after a tap on the microphone; ElevenLabs receives story text, which includes the child’s first name when the story uses it, tapped words and voice-mode speech; Runware receives the picture scene and the reader’s avatar look, age and favorite color, never a name; OpenRouter, Cloudflare Workers AI and the Lovable AI Gateway receive story text and quizzes with the reader’s name replaced by a stand-in; other names typed into a request are sent as written. Text a reader asks to spell, translate or define is sent as written and goes only to Workers AI, OpenRouter’s paid model (no data collection, zero retention) and OpenAI, never a free model. Exactly what each vendor receives is on [/subprocessors](/subprocessors).
+A: Yes. Supabase (accounts and child profiles), Stripe (payment info), Resend (email addresses) and ClassLink (student names and roster ids for a connected school) process personal data. AI vendors do too: Cloudflare Workers AI receives story prompts (age, grade, favorites, hobbies and typed request) and quizzes with the reader’s name replaced by a stand-in (other names typed into a request are sent as written), and text a reader asks to spell, translate or define, as written; it is the only AI text model, and none other is tried when it fails; OpenAI receives only voice clips after a tap on the microphone; ElevenLabs receives story text, which includes the child’s first name when the story uses it, tapped words and voice-mode speech; Runware receives the picture scene and the reader’s avatar look, age and favorite color, never a name; the Lovable AI Gateway receives a story page’s text with the reader’s name replaced by a stand-in; other names on the page are sent as written. Exactly what each vendor receives is on [/subprocessors](/subprocessors).
 
 **Q100: How do you assess vendor risk?**  
 A: Vendors are tiered: High Risk (stores accounts, payments and email), Medium Risk (runs the AI features; prompts and voice clips can carry personal information), Low Risk (hosts and builds the site; Cloudflare sees IP addresses). See `docs/compliance/VENDOR_DPA_TRACKER.md`.

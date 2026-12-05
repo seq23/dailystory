@@ -251,7 +251,8 @@ personal_info_incidents (
 |--------|---------|------------|
 | Supabase | Database, Auth | ✅ Available |
 | Stripe | Payments | ✅ Available |
-| OpenAI | AI Story Generation | ✅ Available |
+| Cloudflare Workers AI | AI Story Generation | ✅ Available |
+| OpenAI | Speech-to-text | ✅ Available |
 | Anthropic | AI Fallback | ⚠️ Pending |
 | ElevenLabs | Voice/TTS | ⚠️ Pending |
 | Runware | Image Generation | ⚠️ Pending |

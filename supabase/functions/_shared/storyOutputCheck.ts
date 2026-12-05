@@ -2,9 +2,9 @@
 //
 // Live, a free reasoning model's planning text was shown as page 1 of a story:
 //   "Let me analyze the requirements carefully: Continuous narrative with"
-// (thinking, not story, and cut off). storyTextProvider.ts now asks OpenRouter for
-// no reasoning, strips <think> blocks, and runs one of these checks on every
-// answer; a rejected answer moves the chain to the next model.
+// (thinking, not story, and cut off). storyTextProvider.ts now asks Workers AI for
+// no thinking, strips <think> blocks, and runs one of these checks on every
+// answer; a rejected answer gets one more try, then the caller serves its backup.
 // Guard: src/test/guards/story-text-provider.test.ts (that exact text is a fixture).
 
 /** Remove reasoning a model put in its answer: <think>…</think>, or an unclosed <think> to the end. */
