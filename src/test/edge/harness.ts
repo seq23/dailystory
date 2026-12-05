@@ -77,6 +77,9 @@ export async function runFunction(name: string, req: Request, mode: AiMode, rout
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
     const body = typeof init?.body === "string" ? init.body : init?.body ? "[non-string body]" : "";
     outbound.push({ url, body });
+    // A test's own answer comes first, for AI hosts too (voice mode: Whisper, chat and Cora differ).
+    const own = route ? await route(url, init) : undefined;
+    if (own) return own;
     if (isAiUrl(url)) {
       if (mode === "fail" || (mode === "workers-ai-down" && new URL(url).host === "api.cloudflare.com")) return new Response("upstream down", { status: 503 });
       if (mode === "audio") return new Response(FAKE_MP3.slice(), { status: 200, headers: { "Content-Type": "audio/mpeg" } });
@@ -88,8 +91,6 @@ export async function runFunction(name: string, req: Request, mode: AiMode, rout
       const content = lastUserText(body) || "ok";
       return new Response(JSON.stringify({ choices: [{ message: { role: "assistant", content }, finish_reason: "stop" }], usage: { prompt_tokens: 1, completion_tokens: 1 } }), { status: 200, headers: { "Content-Type": "application/json" } });
     }
-    const routed = route ? await route(url, init) : undefined;
-    if (routed) return routed;
     return new Response(JSON.stringify({ data: [] }), { status: 200, headers: { "Content-Type": "application/json" } });
   }));
 

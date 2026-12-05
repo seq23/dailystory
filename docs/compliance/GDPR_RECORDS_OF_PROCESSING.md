@@ -96,10 +96,10 @@
 | Field | Description |
 |-------|-------------|
 | **Purpose** | Read stories aloud to users |
-| **Categories of Personal Data** | Story text, which includes the child’s first name when the story uses it; words a reader taps to hear; what the reader says in voice mode |
+| **Categories of Personal Data** | Story text, which includes the child’s first name when the story uses it; words a reader taps to hear; in voice mode, what the reader says, the story title (which can include the child’s first name), the page being read, the word last tapped and the last few lines of the conversation |
 | **Legal Basis** | Contract (Art. 6(1)(b)) |
 | **Source of Data** | Generated story content |
-| **Recipients** | ElevenLabs (processor) for home accounts and voice mode; Cloudflare Workers AI (processor) reads aloud for linked and school accounts |
+| **Recipients** | ElevenLabs (processor) reads aloud and runs voice mode for home accounts; Cloudflare Workers AI (processor) reads aloud and runs voice mode for linked and school accounts (OpenAI’s paid API writes the voice-mode answer only when Workers AI fails); recordings are not stored |
 | **Transfers to Third Countries** | USA/EU |
 | **Transfer Safeguards** | Standard API Terms (DPA in progress) |
 | **Retention Period** | Audio: transient only |
@@ -170,7 +170,7 @@
 | Stripe | USA/EU | Standard Contractual Clauses | PCI DSS, SOC 2 |
 | OpenAI | USA | OpenAI DPA (SCCs where it provides them) | DPA signed |
 | Resend | USA | Standard Contractual Clauses | DPA |
-| ElevenLabs (home accounts and voice mode) | USA/EU | Standard API Terms | DPA in progress |
+| ElevenLabs (home accounts: reading aloud and voice mode) | USA/EU | Standard API Terms | DPA in progress |
 | Runware | EU/USA | Standard API Terms | DPA in progress |
 | Anthropic | USA | None needed: no longer called (22 Nov 2026) | DPA in progress |
 
@@ -236,6 +236,7 @@
 | 1.0 | 2026-01-22 | Compliance | Initial creation |
 | 1.1 | 2026-12-05 | Compliance | Story generation: Cloudflare Workers AI first, OpenAI paid API only when Workers AI fails or gives an unusable answer; OpenRouter removed |
 | 1.2 | 2026-12-05 | Compliance | Reading aloud for linked and school accounts: Cloudflare Workers AI (Deepgram Aura-2, voice Cora) instead of ElevenLabs; home accounts unchanged |
+| 1.3 | 2026-12-05 | Compliance | Voice mode for linked and school accounts: Cloudflare Workers AI (Whisper hears, the children’s text route answers, Cora speaks) instead of ElevenLabs; home accounts unchanged; guests sign in for voice mode |
 
 ---
 

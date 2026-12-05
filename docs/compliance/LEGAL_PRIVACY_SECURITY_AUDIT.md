@@ -251,10 +251,10 @@ personal_info_incidents (
 |--------|---------|------------|
 | Supabase | Database, Auth | ✅ Available |
 | Stripe | Payments | ✅ Available |
-| Cloudflare Workers AI | AI Story Generation | ✅ Available |
+| Cloudflare Workers AI | AI Story Generation; reading aloud and voice mode for linked and school accounts | ✅ Available |
 | OpenAI | AI story text only when Workers AI fails or gives an unusable answer; Speech-to-text | ✅ Available |
 | Anthropic | AI Fallback | ⚠️ Pending |
-| ElevenLabs | Voice/TTS on home accounts; voice mode | ⚠️ Pending |
+| ElevenLabs | Voice/TTS and voice mode on home accounts | ⚠️ Pending |
 | Runware | Image Generation | ⚠️ Pending |
 | Resend | Email Delivery | ⚠️ Pending |
 

@@ -26,6 +26,12 @@ export const SCHOOL_VOICE = { model: "@cf/deepgram/aura-2-en", speaker: "cora" }
 /** The read-aloud route per lane. Family is ElevenLabs as before. */
 export const VOICE_ROUTE = { school: "workers-ai", family: "elevenlabs" } as const satisfies Record<PrivacyLane, string>;
 
+/**
+ * Voice mode's service per lane (her ruling 5 Dec 2026): ElevenLabs Conversational AI for home
+ * accounts; Cloudflare (Whisper, the children's text route, Cora: ./voiceMode.ts) for the rest.
+ */
+export const VOICE_MODE_ROUTE = { school: "cloudflare", family: "elevenlabs" } as const satisfies Record<PrivacyLane, string>;
+
 /** Workers AI prices Aura-2 at $0.03 per 1,000 characters (model page, 5 Dec 2026). */
 export const SCHOOL_VOICE_USD_PER_CHAR = 0.03 / 1000;
 
@@ -46,9 +52,11 @@ export class VoiceRouteRefused extends Error {
 }
 
 /**
- * The route door. On the school lane (or with no lane at all) only the Workers AI Aura-2
- * English URL on api.cloudflare.com may be called; every other host, ElevenLabs first of all,
- * is refused before the request exists. The family lane may call ElevenLabs.
+ * The route door, for reading aloud and for voice mode (./voiceMode.ts). On the school lane (or
+ * with no lane at all) only Workers AI on api.cloudflare.com may be called: Aura-2 English (the
+ * voice) or Whisper large v3 turbo (hearing the child). Every other host, ElevenLabs first of
+ * all (its voices and its conversational agents alike), is refused before the request exists.
+ * The family lane may call ElevenLabs.
  */
 export function assertVoiceRoute(lane: PrivacyLane | undefined, url: string): void {
   let u: URL;
@@ -66,7 +74,7 @@ export function assertVoiceRoute(lane: PrivacyLane | undefined, url: string): vo
 
 function isSchoolVoiceUrl(u: URL): boolean {
   return u.protocol === "https:" && u.hostname === "api.cloudflare.com" && u.search === "" &&
-    /^\/client\/v4\/accounts\/[^/]+\/ai\/run\/@cf\/deepgram\/aura-2-en$/.test(u.pathname);
+    /^\/client\/v4\/accounts\/[^/]+\/ai\/run\/@cf\/(deepgram\/aura-2-en|openai\/whisper-large-v3-turbo)$/.test(u.pathname);
 }
 
 export type FetchLike = (url: string, init?: RequestInit) => Promise<Response>;
@@ -116,8 +124,9 @@ export async function speakForSchool(
   const pieces = splitForVoice(text);
   if (!pieces.length) return { ok: false, reason: "no-text" };
   const url = workersAiVoiceUrl(account);
-  const parts: Uint8Array[] = [];
-  for (const piece of pieces) {
+  // All pieces at once (review of #199): one after another, a long page took up to 12 s a
+  // piece and outlasted the app's 15 s wait. Together they take as long as the slowest one.
+  const one = async (piece: string): Promise<Uint8Array | string> => {
     let res: Response;
     try {
       res = await voiceFetch("school", url, {
@@ -128,13 +137,17 @@ export async function speakForSchool(
       }, opts.fetchImpl);
     } catch (e) {
       if (e instanceof VoiceRouteRefused) throw e;
-      return { ok: false, reason: "workers-ai-timeout-or-network" };
+      return "workers-ai-timeout-or-network";
     }
-    if (!res.ok) return { ok: false, reason: `workers-ai-status:${res.status}` };
+    if (!res.ok) return `workers-ai-status:${res.status}`;
     const audio = await audioOf(res);
-    if (!audio || audio.byteLength < 2) return { ok: false, reason: "workers-ai-no-audio" };
-    parts.push(audio);
-  }
+    if (!audio || audio.byteLength < 2) return "workers-ai-no-audio";
+    return audio;
+  };
+  const results = await Promise.all(pieces.map(one));
+  const failed = results.find((r): r is string => typeof r === "string");
+  if (failed) return { ok: false, reason: failed };
+  const parts = results as Uint8Array[];
   const total = parts.reduce((n, p) => n + p.byteLength, 0);
   const audio = new Uint8Array(total);
   let at = 0;

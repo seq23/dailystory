@@ -68,6 +68,14 @@ export const FUNCTION_LIMITS: Record<string, FunctionLimits> = {
     guestIp: [{ window: TEN_MIN, max: 80 }, { window: DAY, max: 300 }],
     allPerFunction: { window: DAY, max: 3000 },
   },
+  // Voice mode on Cloudflare (../voice-mode-turn): one call per thing the child says. Signed-in
+  // only, as voice-to-text. A conversation lasts at most 10 minutes; a turn every 5 s is 120.
+  "voice-mode-turn": {
+    user: [{ window: TEN_MIN, max: 120 }, { window: DAY, max: 600 }],
+    guest: [],
+    guestIp: [],
+    allPerFunction: PAID_CALL_LIMITS.allPerFunction,
+  },
   // Speech-to-text of a child's voice clip; signed-in only (parental consent, R-KID-02).
   "voice-to-text": {
     user: PAID_CALL_LIMITS.user,

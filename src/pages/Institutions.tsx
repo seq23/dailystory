@@ -908,7 +908,9 @@ export default function Institutions() {
                   {/* Where a linked or school reader's text goes (her yes 5 Dec 2026, wording from the
                       review of #198, account settings checked 5 Dec 2026). Matches TEXT_CHAIN in
                       supabase/functions/_shared/storyTextProvider.ts and /subprocessors. Read-aloud:
-                      VOICE_ROUTE in supabase/functions/_shared/readAloudVoice.ts (her pick 5 Dec 2026). */}
+                      VOICE_ROUTE in supabase/functions/_shared/readAloudVoice.ts (her pick 5 Dec 2026).
+                      Voice mode: VOICE_MODE_ROUTE there and supabase/functions/_shared/voiceMode.ts
+                      (her ruling 5 Dec 2026). */}
                   <ul className="list-disc pl-5 space-y-1" data-testid="school-ai-text">
                     <li>
                       For linked and school accounts, story pages and quizzes are written by
@@ -933,8 +935,13 @@ export default function Institutions() {
                       AI models.
                     </li>
                     <li>
-                      Voice mode, where a reader talks with the reading helper, still uses ElevenLabs,
-                      which hears what the reader says.
+                      In voice mode, where a reader talks with the reading helper, Cloudflare's
+                      Workers AI hears what the reader says, writes the helper's answer and speaks it.
+                      Along with the reader's voice it gets the story title (which can include the
+                      reader's name), the page being read, the word the reader last tapped and the
+                      last few lines of the conversation. If Workers AI fails, the answer may be
+                      written by OpenAI's paid API, as above. Cloudflare states it does not keep this
+                      after answering or use it to train AI models. We do not store the recording.
                     </li>
                     <li>Pictures are turned off.</li>
                     <li>

@@ -19,6 +19,7 @@
       "provider_model_ids": [
         "@cf/google/gemma-4-26b-a4b-it",
         "@cf/deepgram/aura-2-en",
+        "@cf/openai/whisper-large-v3-turbo",
         "gpt-6-luna",
         "gpt-image-1",
         "whisper-1",
@@ -135,7 +136,7 @@
       "voice_chain": {
         "decided": "2026-12-05",
         "quote": "Cora works",
-        "applies_to": "reading a story aloud and tapped words read aloud (elevenlabs-tts-smart, elevenlabs-tts). Voice mode (elevenlabs-agent-signed-url) is not part of this chain.",
+        "applies_to": "reading a story aloud and tapped words read aloud (elevenlabs-tts-smart, elevenlabs-tts). Voice mode has its own record: voice_mode_chain.",
         "read_by": "supabase/functions/_shared/readAloudVoice.ts (kept equal to this block by src/test/guards/school-read-aloud.test.ts)",
         "school_lane": {
           "route": "workers-ai",
@@ -152,6 +153,36 @@
           "route": "elevenlabs",
           "note": "unchanged: Charlotte"
         }
+      },
+      "voice_mode_chain": {
+        "decided": "2026-12-05",
+        "quote": "OK YES DO THE MOVE OFF ELEVEN LABS AND SWITCH TO CLOUDFLARE",
+        "applies_to": "voice mode, where a reader talks with the reading helper (elevenlabs-agent-signed-url decides the service; voice-mode-turn runs a Cloudflare turn)",
+        "read_by": "supabase/functions/_shared/readAloudVoice.ts VOICE_MODE_ROUTE and supabase/functions/_shared/voiceMode.ts (kept equal to this block by src/test/guards/voice-mode.test.ts)",
+        "school_lane": {
+          "route": "cloudflare",
+          "hearing": {
+            "model": "@cf/openai/whisper-large-v3-turbo",
+            "called": "directly on api.cloudflare.com/client/v4/accounts/*/ai/run/@cf/openai/whisper-large-v3-turbo",
+            "price": "$0.000513 per audio minute"
+          },
+          "reply": "text_chain above (Workers AI, then the paid OpenAI API with store:false), with the ElevenLabs agent's prompt and knowledge base copied word for word",
+          "voice": {
+            "model": "@cf/deepgram/aura-2-en",
+            "speaker": "cora",
+            "price": "$0.03 per 1,000 characters"
+          },
+          "sent": "the reader's speech (a WAV clip), the story title, the page being read, the word the reader last tapped, and up to the last 6 turns of the conversation (held by the browser only)",
+          "never": "ElevenLabs, on any path: a Cloudflare failure answers \"Let's try that again.\" in the device's own voice",
+          "stored": "nothing: no audio, transcript, title, page or reply is stored or logged; cost rows only",
+          "decided_by": "public.institution_ai_lane via supabase/functions/_shared/privacyLane.ts for signed-in accounts, failing closed to the school lane",
+          "why": "Cloudflare's published terms, read 5 Dec 2026: 'Cloudflare does not use Customer Content processed by Workers AI to train AI models' and it does not retain inputs or outputs after they are no longer needed to answer (developers.cloudflare.com/workers-ai/platform/data-usage/); the Whisper and Aura-2 model pages list them as Cloudflare-hosted with zero data retention."
+        },
+        "family_lane": {
+          "route": "elevenlabs",
+          "note": "unchanged: ElevenLabs Conversational AI, the app's one configured agent"
+        },
+        "guest_pass": "refused (sign in): a child's voice clip needs a signed-in account, as voice-to-text; never ElevenLabs"
       }
     }
   ]

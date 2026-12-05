@@ -6,9 +6,13 @@ import { toast } from 'sonner';
 
 import { useCharlotteAudioCoordination } from './useCharlotteAudioCoordination';
 import { DebugLogger } from '@/services/DebugLogger';
+import { useCloudVoiceMode } from './useCloudVoiceMode';
 
 /**
- * Hook to integrate the main UI voice buttons with the SimpleVoiceCommands system
+ * Hook to integrate the main UI voice buttons with voice mode. The server decides the service
+ * (supabase/functions/elevenlabs-agent-signed-url): ElevenLabs for home accounts; Cloudflare
+ * (./useCloudVoiceMode.ts) for linked and school accounts. A Cloudflare answer never opens an
+ * ElevenLabs session.
  */
 export const useVoiceIntegration = () => {
   const voiceSystemRef = useRef<any>(null);
@@ -270,13 +274,25 @@ export const useVoiceIntegration = () => {
     }
   });
 
+  // The same actions the ElevenLabs agent calls as tools, run for the Cloudflare helper.
+  const cloud = useCloudVoiceMode((action, args) => {
+    const tool = (clientTools as Record<string, (a?: unknown) => unknown>)[action];
+    if (tool) tool(args);
+  });
+
   const handleVoiceToggle = useCallback(async () => {
+    if (cloud.active) {
+      cloud.stop();
+      return;
+    }
     if (status === 'connected') {
       DebugLogger.log('audio', 'Voice session already connected, ending...');
       // Restore natural pronunciation when ending voice session
       // Natural pronunciation restored (conversation mode no longer needed)
       await endSession();
     } else {
+      // In the tap, before anything waits: lets the Cloudflare helper's voice play on iPad.
+      cloud.prepare();
       try {
         DebugLogger.log('audio', 'Starting voice command session via integration hook...');
         
@@ -317,7 +333,17 @@ export const useVoiceIntegration = () => {
           return;
         }
         
-        if (!data?.signed_url) {
+        // Linked and school accounts: voice mode on Cloudflare, never ElevenLabs.
+        if (data?.mode === 'cloudflare') {
+          window.dispatchEvent(new CustomEvent('voice:status', { 
+            detail: { status: 'idle', system: 'elevenlabs' } 
+          }));
+          await cloud.start(typeof data.greeting === 'string' ? data.greeting : '');
+          return;
+        }
+        cloud.release();
+
+        if (data?.mode !== 'elevenlabs' || !data?.signed_url) {
           DebugLogger.error('audio', 'No signed URL in response:', data);
           toast.error('No signed URL received from ElevenLabs');
           // Conversation mode cleanup no longer needed
@@ -337,15 +363,20 @@ export const useVoiceIntegration = () => {
         window.dispatchEvent(new CustomEvent('voice:status', { 
           detail: { status: 'idle', system: 'elevenlabs' } 
         }));
+      } finally {
+        // Unless Cloudflare voice mode is now running, let its audio context go.
+        cloud.release();
       }
     }
-  }, [status, startSession, endSession]);
+  }, [status, startSession, endSession, cloud]);
 
   return {
-    status,
-    isSpeaking,
+    status: cloud.active ? 'connected' : status,
+    isSpeaking: cloud.active ? cloud.phase === 'speaking' : isSpeaking,
     handleVoiceToggle,
-    isConnected: status === 'connected',
-    isConnecting: status === 'connecting'
+    isConnected: cloud.active ? cloud.phase !== 'starting' : status === 'connected',
+    isConnecting: cloud.active ? cloud.phase === 'starting' : status === 'connecting',
+    /** Cloudflare voice mode: "Listening..." / "Thinking..." / "Speaking..."; null otherwise. */
+    voicePhaseLabel: cloud.phaseLabel,
   };
 };

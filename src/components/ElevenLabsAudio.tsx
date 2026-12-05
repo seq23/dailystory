@@ -57,7 +57,7 @@ export const ElevenLabsAudio = forwardRef<ElevenLabsAudioHandle, ElevenLabsAudio
 }: ElevenLabsAudioProps, ref) => {
   const { t } = useTranslation();
   const { isMobileOrTablet, isCapacitor } = useIsMobile();
-  const { handleVoiceToggle, isConnected: voiceConnected, isConnecting: voiceConnecting } = useVoiceIntegration();
+  const { handleVoiceToggle, isConnected: voiceConnected, isConnecting: voiceConnecting, voicePhaseLabel } = useVoiceIntegration();
   const { toast, dismiss } = useToast();
 
   // Use consolidated audio hook
@@ -304,7 +304,7 @@ export const ElevenLabsAudio = forwardRef<ElevenLabsAudioHandle, ElevenLabsAudio
               <Loader2 className="w-3.5 h-3.5 absolute -right-3 -top-2 animate-spin text-muted-foreground" />
             )}
           </span>
-          {voiceConnected ? uiText("Stop Talking") : voiceConnecting ? uiText("Connecting...") : uiText("Talk to Buddy")}
+          {voicePhaseLabel ? uiText(voicePhaseLabel) : voiceConnected ? uiText("Stop Talking") : voiceConnecting ? uiText("Connecting...") : uiText("Talk to Buddy")}
         </Button>
       ) : (
         <TooltipProvider>

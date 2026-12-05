@@ -20,7 +20,7 @@ import Privacy from "@/pages/Privacy";
 import DataTransfers from "@/pages/DataTransfers";
 import { DPA_LABEL, subprocessors, type DpaStatus, type Subprocessor } from "@/data/subprocessors";
 import { TEXT_CHAIN } from "../../../supabase/functions/_shared/storyTextProvider";
-import { VOICE_ROUTE } from "../../../supabase/functions/_shared/readAloudVoice";
+import { VOICE_MODE_ROUTE, VOICE_ROUTE } from "../../../supabase/functions/_shared/readAloudVoice";
 
 const root = join(__dirname, "../../..");
 afterEach(cleanup);
@@ -317,13 +317,22 @@ describe("/subprocessors", () => {
     expect(VOICE_ROUTE).toEqual({ school: "workers-ai", family: "elevenlabs" });
     const wai = subprocessors.find((v) => v.name === "Cloudflare Workers AI")!;
     const el = subprocessors.find((v) => v.name === "ElevenLabs")!;
-    expect(wai.role).toMatch(/reads stories aloud for linked and school accounts/);
+    expect(wai.role).toMatch(/for linked and school accounts, reads stories aloud and runs voice mode/);
     expect(wai.dataProcessed).toMatch(/For linked and school accounts it also reads aloud: the finished story, including the reader’s first name when the story uses it/);
     expect(wai.dataProcessed).toMatch(/if it fails, the device’s own voice reads instead, never ElevenLabs/);
-    expect(el.role).toMatch(/reads stories aloud on home accounts/);
+    expect(el.role).toMatch(/reads stories aloud and runs the talking voice helper, on home accounts/);
     expect(el.dataProcessed).toMatch(/^Home accounts: story text/);
-    expect(el.dataProcessed).toMatch(/Linked and school accounts: nothing for reading aloud/);
-    const READS_ALOUD = /aloud|text-to-speech|\bTTS\b|narrat|story text|tapped words|words a reader taps/i;
+    expect(el.dataProcessed).toMatch(/Linked and school accounts and signed-out guests: nothing/);
+    // Voice mode (her ruling 5 Dec 2026): Cloudflare for linked and school accounts, with what it
+    // sends besides the voice (review of #199: a title can carry the reader's name), attributed.
+    expect(VOICE_MODE_ROUTE).toEqual({ school: "cloudflare", family: "elevenlabs" });
+    expect(wai.dataProcessed).toMatch(/For linked and school accounts it also runs voice mode, where a reader talks with the reading helper: the reader’s voice, the story title \(which can include the reader’s name\), the page being read, the word the reader last tapped and the last few lines of the conversation/);
+    expect(wai.dataProcessed).toMatch(/if it fails, the device’s own voice says so, never ElevenLabs/);
+    expect(wai.dataProcessed).toMatch(/Cloudflare states it does not use Workers AI content to train AI models and does not keep inputs or outputs after the request$/);
+    expect(wai.dataProcessed).not.toMatch(/Cloudflare does not use|keeps no inputs/);
+    expect(el.dataProcessed).toMatch(/In voice mode: what the reader says to the voice helper, the story title \(which can include the reader’s name\) and any word the reader asks about/);
+    expect(el.purpose).not.toMatch(/signed-in accounts/);
+    const READS_ALOUD = /aloud|text-to-speech|\bTTS\b|narrat|story text|tapped words|words a reader taps|voice mode|voice helper/i;
     // Qualified: it says home accounts, or it says ElevenLabs is not used to read to schools.
     const QUALIFIED = /home accounts?|never called to read aloud|instead of ElevenLabs|from ElevenLabs to/i;
     const sales = readdirSync(join(root, "docs/sales")).filter((f) => f.endsWith(".md")).map((f) => `docs/sales/${f}`);
@@ -340,6 +349,6 @@ describe("/subprocessors", () => {
     }
     expect(stale).toEqual([]);
     page();
-    expect(screen.getByTestId("latest-change").textContent).toMatch(/Reading aloud for linked and school accounts moved from ElevenLabs to Cloudflare Workers AI/);
+    expect(screen.getByTestId("latest-change").textContent!.replace(/\s+/g, " ")).toMatch(/Reading aloud and voice mode for linked and school accounts moved from ElevenLabs to Cloudflare Workers AI/);
   });
 });

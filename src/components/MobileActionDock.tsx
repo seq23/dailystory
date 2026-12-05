@@ -39,7 +39,7 @@ export const MobileActionDock: React.FC<MobileActionDockProps> = ({
   const { isMobileOrTablet } = useIsMobile();
   
   // Direct voice integration for mobile dock
-  const { status: voiceStatus, isSpeaking, handleVoiceToggle, isConnected, isConnecting } = useVoiceIntegration();
+  const { status: voiceStatus, isSpeaking, handleVoiceToggle, isConnected, isConnecting, voicePhaseLabel } = useVoiceIntegration();
 
   const [vcLevel, setVcLevel] = useState(0);
   useEffect(() => {
@@ -142,7 +142,7 @@ export const MobileActionDock: React.FC<MobileActionDockProps> = ({
               >
                 <Mic className={cn("w-5 h-5 transition-transform", isSpeaking && "animate-pulse")} style={{ transform: isConnected ? `scale(${1 + vcLevel * 0.05})` : undefined }} />
                 <span className="text-[11px] leading-none">
-                  {isConnecting ? "Connecting..." : isConnected ? "Buddy" : "Buddy"}
+                  {voicePhaseLabel ?? (isConnecting ? "Connecting..." : "Buddy")}
                 </span>
               </MobileOptimizedButton>
             ) : (
@@ -164,7 +164,7 @@ export const MobileActionDock: React.FC<MobileActionDockProps> = ({
                       >
                         <Mic className={cn("w-5 h-5 transition-transform", isSpeaking && "animate-pulse")} style={{ transform: isConnected ? `scale(${1 + vcLevel * 0.05})` : undefined }} />
                         <span className="text-[11px] leading-none">
-                          {isConnecting ? "Connecting..." : isConnected ? "Buddy" : "Buddy"}
+                          {voicePhaseLabel ?? (isConnecting ? "Connecting..." : "Buddy")}
                         </span>
                       </Button>
                     </span>

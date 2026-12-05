@@ -1,9 +1,22 @@
-
-// Clean Deploy: 2025-01-30T12:00:00Z - Force GitHub refresh
-
+// Voice mode's front door: which service a reader talks to (her ruling 5 Dec 2026, time-2-read
+// brain: voice mode stays on for every account; linked and school accounts move off ElevenLabs).
+//  - Home accounts (the database says "family" for a signed-in user): ElevenLabs Conversational
+//    AI, as before: a signed URL for the app's one configured agent.
+//  - Linked and school accounts, and any account the database cannot confirm:
+//    { mode: "cloudflare" }. ElevenLabs is not called and its key is not read; the app runs
+//    voice mode on Cloudflare (../voice-mode-turn).
+//  - Guest passes: "Please sign in" (401). A guest has no account to check, and a child's voice
+//    clip needs a signed-in account (voice-to-text, R-KID-02; no voice commands for signed-out
+//    readers, her ruling 22 Nov 2026). The app does not offer voice mode to them either.
+// The ElevenLabs request passes the route door (../_shared/readAloudVoice.ts assertVoiceRoute),
+// which refuses ElevenLabs on any lane but family. Guards: src/test/guards/voice-mode.test.ts,
+// src/test/edge/voice-mode-turn.test.ts.
 import { serve } from "../_shared/serve.ts";
 import { handleHealthAndCors } from "../_shared/healthCors.ts";
-import { paidCallRefusal, adminUserIds } from "../_shared/paidCallGuardDeno.ts";
+import { guardCallWithCors } from "../_shared/paidCallGuardDeno.ts";
+import { privacyLaneForRequest, type PrivacyLane } from "../_shared/privacyLane.ts";
+import { VOICE_MODE_ROUTE, voiceFetch } from "../_shared/readAloudVoice.ts";
+import { HELPER_FIRST_MESSAGE } from "../_shared/voiceModePrompt.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-t2r-guest",
@@ -11,120 +24,38 @@ const corsHeaders = {
   "Vary": "Origin, Access-Control-Request-Headers",
 };
 
-// Agent configuration for natural conversation mode
-const AGENT_CONFIGURATION = {
-  // Ensure Charlotte speaks naturally during conversations
-  conversation_config: {
-    turn_detection: {
-      type: "server_vad",
-      threshold: 0.5,
-      prefix_padding_ms: 300,
-      silence_duration_ms: 1000
-    },
-    agent_config: {
-      prompt: {
-        prompt: `You are Charlotte, a friendly AI reading assistant for children. You help kids with stories and reading.
-
-CRITICAL PRONUNCIATION RULES:
-- Speak naturally and conversationally by default
-- Only break words into syllables when explicitly asked for "word help" or pronunciation assistance
-- For normal conversation, speak words normally (e.g., "together" not "to-get-her")
-- When helping with pronunciation, then break into syllables clearly
-
-Your personality: Warm, gentle, encouraging, and endlessly patient. Speak softly and calmly — never forceful, demanding, or bossy. Many children are young or learning English as a second language, so:
-- Use short, simple sentences and a slow, soothing pace.
-- Always praise effort ("Nice try!", "You're doing great!") before offering help.
-- Never pressure, rush, or scold a child. If they struggle, reassure them kindly.
-- Offer help gently, e.g. "Would you like me to help with that word?"
-Help children understand stories, define words, and feel excited (never pressured) about reading.
-
-Examples:
-- Normal: "That's a great question about the story!"
-- Word help: "The word 'together' is pronounced 'to-geth-er' with three syllables."`,
-        
-        // Ensure natural speech by default
-        voice_settings: {
-          stability: 0.8,
-          similarity_boost: 0.8,
-          style: 0.0, // More natural, less stylized
-          use_speaker_boost: true
-        }
-      }
-    }
-  }
-};
+const json = (status: number, body: unknown) =>
+  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
 serve(async (req) => {
-  // Handle CORS and health checks
   const healthResponse = handleHealthAndCors(req);
   if (healthResponse) return healthResponse;
 
-  // Paid call: a signed-in user or a guest pass, never the anon key alone (../_shared/paidCallGuard.ts).
-  const refused = await paidCallRefusal(req, 'elevenlabs-agent-signed-url', corsHeaders, { signInFor: 'to talk with your reading helper' });
+  // Signed-in accounts only: a guest pass or the anon key is refused (../_shared/paidCallGuard.ts).
+  const { caller, refused } = await guardCallWithCors(req, "elevenlabs-agent-signed-url", corsHeaders, { allowGuests: false, signInFor: "to talk with your reading helper" });
   if (refused) return refused;
 
+  // Only a signed-in account the database confirms as a home account is "family"; the lookup
+  // fails closed to school. The service key is school.
+  const lane: PrivacyLane = caller.kind === "user" ? await privacyLaneForRequest(req, {}) : "school";
+  if (VOICE_MODE_ROUTE[lane] !== "elevenlabs") {
+    return json(200, { mode: "cloudflare", greeting: HELPER_FIRST_MESSAGE });
+  }
+
   try {
-    const ELEVENLABS_API_KEY = Deno.env.get("ELEVENLABS_API_KEY");
-    const DEFAULT_AGENT_ID = Deno.env.get("ELEVENLABS_AGENT_ID") || "";
-
-    console.log('🔑 ELEVENLABS_API_KEY exists:', !!ELEVENLABS_API_KEY);
-    console.log('🤖 ELEVENLABS_AGENT_ID:', DEFAULT_AGENT_ID);
-
-    if (!ELEVENLABS_API_KEY) {
-      console.error('❌ ELEVENLABS_API_KEY is missing');
-      throw new Error("ELEVENLABS_API_KEY is not set");
-    }
-
-    const contentType = req.headers.get("content-type") || "";
-    let agentId = "";
-
-    if (contentType.includes("application/json")) {
-      const body = await req.json().catch(() => ({}));
-      agentId = String(body?.agentId || "").trim();
-    } else {
-      // Support query param fallback
-      const url = new URL(req.url);
-      agentId = String(url.searchParams.get("agentId") || "").trim();
-    }
-
-    // Fallback to the default from secrets if not provided
-    if (!agentId) {
-      if (!DEFAULT_AGENT_ID) {
-        console.error('❌ No agentId provided and ELEVENLABS_AGENT_ID not set');
-        throw new Error("agentId is required (no override provided and ELEVENLABS_AGENT_ID is not set)");
-      }
-      agentId = DEFAULT_AGENT_ID;
-    }
-
-    console.log('🎯 Using agentId:', agentId);
-
+    const apiKey = Deno.env.get("ELEVENLABS_API_KEY");
+    // Only the app's own agent: an agent id from the browser is ignored.
+    const agentId = (Deno.env.get("ELEVENLABS_AGENT_ID") || "").trim();
+    if (!apiKey || !agentId) throw new Error("voice mode is not configured");
     const endpoint = `https://api.elevenlabs.io/v1/convai/conversation/get_signed_url?agent_id=${encodeURIComponent(agentId)}`;
-    console.log('🌐 Calling ElevenLabs API:', endpoint);
-    
-    const resp = await fetch(endpoint, {
-      method: "GET",
-      headers: {
-        "xi-api-key": ELEVENLABS_API_KEY,
-      },
-    });
-
-    console.log('📊 ElevenLabs API response status:', resp.status);
-    const data = await resp.json();
-    console.log('📦 ElevenLabs API response data:', data);
-    
-    if (!resp.ok) {
-      console.error('❌ ElevenLabs API error:', data);
-      throw new Error(data?.message || data?.error || `Failed to get signed URL (${resp.status})`);
+    const resp = await voiceFetch(lane, endpoint, { method: "GET", headers: { "xi-api-key": apiKey } });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok || typeof data?.signed_url !== "string") {
+      console.error("ElevenLabs signed URL refused", resp.status);
+      throw new Error(`Failed to get signed URL (${resp.status})`);
     }
-
-    console.log('✅ ElevenLabs signed URL obtained successfully');
-    return new Response(JSON.stringify(data), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return json(200, { mode: "elevenlabs", signed_url: data.signed_url });
   } catch (error) {
-    return new Response(JSON.stringify({ error: (error as Error).message }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return json(500, { error: (error as Error).message });
   }
 });

@@ -917,7 +917,7 @@ const CleanStoryDisplay: React.FC<CleanStoryDisplayProps> = ({
   }, [currentPage, story, pageImages]);
 
 // Voice integration for desktop
-const { status: voiceStatus, isSpeaking, handleVoiceToggle, isConnected, isConnecting } = useVoiceIntegration();
+const { status: voiceStatus, isSpeaking, handleVoiceToggle, isConnected, isConnecting, voicePhaseLabel } = useVoiceIntegration();
 
 // Memoized callbacks for ImageWithFallback to prevent infinite re-renders  
 const handleImageLoadingChange = useCallback((isLoading: boolean) => {
@@ -4332,7 +4332,7 @@ const handleRestartTimer = () => {
                       aria-label={isConnected ? uiText("Stop talking to Buddy") : uiText("Talk to Buddy")}
                     >
                       <Mic className={cn("w-4 h-4 mr-2", isSpeaking && "animate-pulse")} />
-                      {isConnecting ? uiText("Connecting...") : isConnected ? uiText("Buddy Listening") : uiText("Talk to Buddy")}
+                      {voicePhaseLabel ? uiText(voicePhaseLabel) : isConnecting ? uiText("Connecting...") : isConnected ? uiText("Buddy Listening") : uiText("Talk to Buddy")}
                     </Button>
                     <Button onClick={handleSaveStoryNow} size="lg" variant={highlightSave ? "secondary" : "outline"} disabled={isSaving} aria-label={t('nav.save','Save')} className={cn(highlightSave ? 'ring-2 ring-primary/40' : '')}>
                       {isSaving ? (
