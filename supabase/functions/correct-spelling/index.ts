@@ -1,10 +1,9 @@
 // Clean Deploy: 2025-01-30T12:00:00Z - Force GitHub refresh
 
 import { chatCompletionWithFallback, modelOf } from "../_shared/storyTextProvider.ts";
-import { privacyLaneForRequest, withPrivacyLane } from "../_shared/privacyLane.ts";
 import { plainAnswerProblem } from "../_shared/storyOutputCheck.ts";
 import { handleHealthAndCors } from "../_shared/healthCors.ts";
-import { paidCallRefusal, adminUserIds, readJsonBeforeGuard } from "../_shared/paidCallGuardDeno.ts";
+import { paidCallRefusal, adminUserIds } from "../_shared/paidCallGuardDeno.ts";
 import { logCost, estimateTextCost } from "../_shared/costLogger.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { serve } from "../_shared/serve.ts";
@@ -149,13 +148,4 @@ const handleRequest = async (req: Request): Promise<Response> => {
   }
 };
 
-// School children's text only on no-training/no-retention routes (../_shared/privacyLane.ts):
-// every model call in the handler inherits the lane decided here from the signed-in account.
-serve(async (req: Request) => {
-  if (req.method !== "POST") return handleRequest(req);
-  // Read under the paid-call byte cap (../_shared/paidCallGuard.ts); not JSON → null, and the handler answers it.
-  const { body: laneBody, refused } = await readJsonBeforeGuard(req, corsHeaders);
-  if (refused) return refused;
-  const lane = await privacyLaneForRequest(req, laneBody);
-  return withPrivacyLane(lane, () => handleRequest(req));
-});
+serve(handleRequest);

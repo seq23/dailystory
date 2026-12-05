@@ -2,7 +2,8 @@
 // translation and spelling — every request that carries a child's writing, a story
 // or a child's name.
 //
-// Two routes, in this order, on every lane (her ruling 5 Dec 2026; TEXT_CHAIN):
+// Two routes, in this order, for every account (her ruling 5 Dec 2026; TEXT_CHAIN). Family,
+// partner-code, linked and school accounts take the same path (her ruling 5 Dec 2026: one app):
 //  1. Cloudflare Workers AI, called directly on api.cloudflare.com (never through AI Gateway
 //     logging or caching). Cloudflare does not train on Workers AI customer content and keeps
 //     no inputs or outputs after the request; its DPA is signed. Model: Gemma 4 26B
@@ -14,15 +15,14 @@
 // the chain answers with a refusal and the caller serves its own child-safe backup (Backup
 // Mode stories, the built-in quiz, the free dictionary or built-in definition, the text
 // unchanged at low confidence). OpenRouter and every other host are refused.
-// assertSchoolSafeRequest() is the door: it refuses any request that is not one of these two
+// assertChildTextRoute() is the door: it refuses any request that is not one of these two
 // routes called directly, before the request exists. Names are masked before they leave
 // (./deidentify.ts) and put back in the answer.
 // Policy: config/product_inference.json paid_lanes[product-inference].text_chain.
-// Guards: src/test/guards/story-text-provider.test.ts, school-privacy-lane.test.ts,
+// Guards: src/test/guards/story-text-provider.test.ts, one-app-every-account.test.ts,
 // src/test/edge/child-names-never-leave.test.ts.
 import { deidentify, namesFromCharacterInfo } from "./deidentify.ts";
 import { stripReasoning } from "./storyOutputCheck.ts";
-import { currentPrivacyLane, type PrivacyLane } from "./privacyLane.ts";
 
 export const cloudflareChatUrl = (accountId: string) =>
   `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/v1/chat/completions`;
@@ -52,24 +52,21 @@ export const OPENAI_TEXT_MODEL = "gpt-6-luna";
 export const OPENAI_EXTRA = { reasoning_effort: "low" } as const;
 
 /**
- * The routes a child's text may take, in the order they are tried, on every lane
+ * The routes a child's text may take, in the order they are tried, for every account
  * (her ruling 5 Dec 2026; config/product_inference.json text_chain).
  */
 export const TEXT_CHAIN: readonly Provider[] = ["workers-ai", "openai"];
-/** The same list: no lane has a wider or a different route. */
-export const SCHOOL_SAFE_PROVIDERS: readonly Provider[] = TEXT_CHAIN;
-
 const DIRECT_URL: Record<Provider, (url: string) => boolean> = {
   "workers-ai": (url) => WORKERS_AI_DIRECT.test(url),
   openai: (url) => url === OPENAI_CHAT_URL,
 };
 
 /**
- * The door, checked before any request exists, on every lane: only Workers AI or the paid
+ * The door, checked before any request exists, for every account: only Workers AI or the paid
  * OpenAI API, each called directly; OpenAI only with store:false. Throws otherwise.
  */
-export function assertSchoolSafeRequest(provider: Provider, url: string, body: Record<string, unknown>): void {
-  if (!SCHOOL_SAFE_PROVIDERS.includes(provider)) throw new Error(`child text: ${provider} is not a no-training route`);
+export function assertChildTextRoute(provider: Provider, url: string, body: Record<string, unknown>): void {
+  if (!TEXT_CHAIN.includes(provider)) throw new Error(`child text: ${provider} is not a no-training route`);
   if (/:free$/.test(String(body.model ?? ""))) throw new Error(`child text: ${body.model} is a free route that may log prompts`);
   if (!DIRECT_URL[provider](url)) throw new Error(`child text: ${provider} must be called directly, not through a gateway or another host`);
   if (provider === "openai" && body.store !== false) throw new Error("child text: OpenAI is called only with store:false");
@@ -103,8 +100,6 @@ export interface ProviderResult {
   response: Response;
   provider: Provider;
   attempts: ProviderAttempt[];
-  /** The privacy lane the request was routed on. */
-  lane: PrivacyLane;
 }
 
 type FetchLike = (url: string, init: RequestInit) => Promise<Response>;
@@ -214,11 +209,8 @@ export async function chatCompletionWithFallback(
      * try is cut to the time remaining.
      */
     deadline?: number;
-    /** Privacy lane; defaults to the request's lane (./privacyLane.ts withPrivacyLane), else "family". */
-    lane?: PrivacyLane;
   } = {},
 ): Promise<ProviderResult> {
-  const lane: PrivacyLane = opts.lane ?? currentPrivacyLane() ?? "family";
   const fetchImpl: FetchLike = opts.fetchImpl ?? ((u, i) => fetch(u, i));
   // deno-lint-ignore no-explicit-any
   const env: EnvLike = opts.env ?? ((n) => (globalThis as any).Deno?.env.get(n));
@@ -231,7 +223,7 @@ export async function chatCompletionWithFallback(
   const done = (provider: Provider, model: string | undefined, res: Response, text: string): ProviderResult => {
     attempts.push({ provider, model, status: res.status });
     lastAttempts = attempts;
-    return { response: cleaned(text, restore, provider), provider, attempts: attempts.slice(), lane };
+    return { response: cleaned(text, restore, provider), provider, attempts: attempts.slice() };
   };
 
   const tryOnce = async (
@@ -247,7 +239,7 @@ export async function chatCompletionWithFallback(
       timeoutMs = Math.min(timeoutMs, left);
     }
     try {
-      assertSchoolSafeRequest(provider, url, body as Record<string, unknown>);
+      assertChildTextRoute(provider, url, body as Record<string, unknown>);
     } catch (err) {
       attempts.push({ provider, model, status: null, error: clip(String(err)) });
       return { ok: false, status: null, text: String(err) };
@@ -336,7 +328,6 @@ export async function chatCompletionWithFallback(
     response: lastRefusal ?? new Response(summary || "No text provider is configured", { status: 503, statusText: "No text provider answered" }),
     provider: TEXT_CHAIN[TEXT_CHAIN.length - 1],
     attempts,
-    lane,
   };
 }
 

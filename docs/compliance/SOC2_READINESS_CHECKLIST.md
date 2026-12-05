@@ -113,7 +113,7 @@ SOC 2 evaluates controls across five Trust Service Criteria. This checklist maps
 
 | Control | Status | Implementation |
 |---------|--------|----------------|
-| Vendor DPAs | 🟡 In progress | 6 of 9 signed or accepted; ElevenLabs, Runware and Anthropic in progress (see `VENDOR_DPA_TRACKER.md`) |
+| Vendor DPAs | 🟡 In progress | 7 of 9 signed or accepted; Runware and Anthropic in progress (see `VENDOR_DPA_TRACKER.md`) |
 | Insurance | 🔴 Not yet | Cyber liability insurance not yet obtained |
 | Business continuity plan | 🔴 Not yet | Not formalized |
 

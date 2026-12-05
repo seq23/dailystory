@@ -12,7 +12,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Institutions from "@/pages/Institutions";
 import { EMPTY_WORKSPACE } from "@/lib/institutions/report";
 import { TEXT_CHAIN } from "../../../supabase/functions/_shared/storyTextProvider";
-import { VOICE_ROUTE } from "../../../supabase/functions/_shared/readAloudVoice";
 const mocks = vi.hoisted(() => ({
   load: vi.fn(),
   profiles: vi.fn(async () => [] as Array<{ id: string; display_name: string }>),
@@ -95,8 +94,8 @@ const show = () =>
       <Institutions />
     </MemoryRouter>,
   );
-// The wording agreed for the school page (reviewer's sentence with the 5 Dec 2026 account checks).
-const SCHOOL_AI_TEXT = "For linked and school accounts, story pages and quizzes are written by Cloudflare Workers AI. Cloudflare's published terms say it does not train on this text or keep it after answering. If Workers AI fails or gives an unusable answer, the same request goes to OpenAI's paid API; our account does not share data with OpenAI for training, and OpenAI keeps it for up to 30 days to check for abuse. Before either service sees a story or quiz request, the reader's own first name is swapped for a stand-in. Nothing else is removed: other names, places or details a child types, and any text sent for spelling, translation or word meanings, are sent as written. To read a story or a tapped word aloud, the text, including the reader's first name when the story uses it, goes to Cloudflare's voice service (Workers AI). Cloudflare states it does not keep this text after answering or use it to train AI models. Voice mode, where a reader talks with the reading helper, still uses ElevenLabs, which hears what the reader says. Pictures are turned off. Every service we use is listed on our Subprocessors page.";
+// The wording for the school page: one app for every account (her ruling 5 Dec 2026), each vendor named.
+const SCHOOL_AI_TEXT = "Linked and school accounts get the same app as families: the same stories, pictures, read-aloud voice and talking voice helper. Story pages and quizzes are written by Cloudflare Workers AI. Cloudflare's published terms say it does not train on this text or keep it after answering. If Workers AI fails or gives an unusable answer, the same request goes to OpenAI's paid API; our account does not share data with OpenAI for training, and OpenAI keeps it for up to 30 days to check for abuse. Before either service sees a story or quiz request, the reader's own first name is swapped for a stand-in. Nothing else is removed: other names, places or details a child types, and any text sent for spelling, translation or word meanings, are sent as written. For pictures, the Lovable AI Gateway (Google Gemini) turns each page into a short scene, with the reader's first name swapped for a stand-in, and Runware draws it. Runware keeps pictures for up to 7 days. Our data processing agreements with Runware and Lovable are not signed yet; both are in progress. To read a story aloud, ElevenLabs receives the finished story, including the reader's first name; our ElevenLabs account is set so it is not used to train their models, and ElevenLabs does not say how long it keeps it. In voice mode, ElevenLabs also hears what the reader says to the voice helper. Every service we use is listed on our Subprocessors page.";
 describe("school workspace user journeys", () => {
   it("offers sign-in without loading student data for a signed-out visitor", async () => {
     mocks.user = "";
@@ -280,9 +279,8 @@ describe("school workspace user journeys", () => {
   });
   // Review of #198 (5 Dec 2026): the panel says, word for word, the agreed account of where a linked
   // or school reader's text goes, as bullets for 320 px. Nothing may say "only to AI services that
-  // do not train on or keep it" (OpenAI keeps API data 30 days; ElevenLabs hears voice mode).
-  // Read-aloud (her pick 5 Dec 2026): the school lane's voice route is Workers AI, and the page says so.
-  it("says where linked and school story text goes, word for word, and links the full list", async () => {
+  // do not train on or keep it" (OpenAI keeps API data 30 days; ElevenLabs gets the story).
+  it("says linked and school accounts get the same app, names each vendor, word for word, and links the full list", async () => {
     show();
     await screen.findByRole("button", { name: "Reader A" });
     const list = screen.getByTestId("school-ai-text");
@@ -290,8 +288,8 @@ describe("school workspace user journeys", () => {
     expect(said).toBe(SCHOOL_AI_TEXT);
     expect(within(list).getByRole("link", { name: "Subprocessors page" }).getAttribute("href")).toBe("/subprocessors");
     expect(document.body.textContent).not.toMatch(/do not\s+train on or keep it/);
+    // No promise of a stricter route than the code gives (her ruling 5 Dec 2026).
+    expect(document.body.textContent).not.toMatch(/pictures are (turned |switched )?off|stricter|privacy lane/i);
     expect(TEXT_CHAIN).toEqual(["workers-ai", "openai"]);
-    expect(VOICE_ROUTE.school).toBe("workers-ai");
-    expect(said).not.toMatch(/ElevenLabs receives the finished story/);
   });
 });

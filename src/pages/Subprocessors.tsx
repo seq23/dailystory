@@ -86,7 +86,11 @@ const Subprocessors = () => {
           December 5, 2026: OpenRouter removed. Story text, quizzes and word help are written by Cloudflare
           Workers AI; only when Workers AI fails or gives an unusable answer does OpenAI’s paid API write
           them instead. OpenAI does not train on that text and keeps it for up to 30 days to check for abuse.
-          Reading aloud for linked and school accounts moved from ElevenLabs to Cloudflare Workers AI.
+        </p>
+        <p className="text-sm text-muted-foreground mt-1" data-testid="same-app-change">
+          December 5, 2026: school and linked accounts now get the same app as families. Their story
+          pictures now go through the Lovable AI Gateway and Runware, and ElevenLabs reads their stories
+          aloud and runs the voice helper, as it does for families.
         </p>
       </header>
 
@@ -99,6 +103,10 @@ const Subprocessors = () => {
             </p>
             <p className="text-blue-700 mt-1">
               This page lists every company Time-2-Read sends data to, and what each one receives.
+            </p>
+            <p className="text-blue-700 mt-1" data-testid="same-app">
+              Family, partner-code and school accounts use the same app, so the same companies receive
+              the same data whichever account a child reads on.
             </p>
           </div>
         </div>

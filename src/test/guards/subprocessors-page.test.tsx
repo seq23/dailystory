@@ -20,7 +20,6 @@ import Privacy from "@/pages/Privacy";
 import DataTransfers from "@/pages/DataTransfers";
 import { DPA_LABEL, subprocessors, type DpaStatus, type Subprocessor } from "@/data/subprocessors";
 import { TEXT_CHAIN } from "../../../supabase/functions/_shared/storyTextProvider";
-import { VOICE_ROUTE } from "../../../supabase/functions/_shared/readAloudVoice";
 
 const root = join(__dirname, "../../..");
 afterEach(cleanup);
@@ -161,12 +160,13 @@ describe("/subprocessors", () => {
     expect(subprocessors.filter((s) => !s.hosts.length).map((s) => s.name).sort()).toEqual(["Cloudflare", "GitHub"]);
   });
 
-  it("each DPA badge is what the tracker records: 6 of 9 signed, 3 in progress, the rest in their own table", () => {
+  it("each DPA badge is what the tracker records: 7 of 9 signed, 2 in progress, the rest in their own table", () => {
     const rows = trackerRows(readFileSync(join(root, TRACKER), "utf8"));
     const matrix = rows.filter((r) => r.matrix);
-    // Her ruling, 22 Nov 2026: these six signed (accepting the vendor's terms counts), these three in progress.
-    expect(matrix.filter((r) => r.dpa === "signed").map((r) => r.name).sort()).toEqual(["Cloudflare", "GitHub", "OpenAI", "Resend", "Stripe", "Supabase"]);
-    expect(matrix.filter((r) => r.dpa === "in-progress").map((r) => r.name).sort()).toEqual(["Anthropic", "ElevenLabs", "Runware"]);
+    // Her rulings, 22 Nov 2026 (accepting the vendor's terms counts) and 5 Dec 2026 (ElevenLabs' DPA is part of
+    // the Terms she accepted): these seven signed, these two in progress.
+    expect(matrix.filter((r) => r.dpa === "signed").map((r) => r.name).sort()).toEqual(["Cloudflare", "ElevenLabs", "GitHub", "OpenAI", "Resend", "Stripe", "Supabase"]);
+    expect(matrix.filter((r) => r.dpa === "in-progress").map((r) => r.name).sort()).toEqual(["Anthropic", "Runware"]);
     expect(matrix).toHaveLength(9);
     // Checked against each vendor's live legal page, 22 Nov 2026 (links in the tracker rows).
     expect(Object.fromEntries(rows.filter((r) => !r.matrix).map((r) => [r.name, r.dpa]))).toEqual({
@@ -178,23 +178,24 @@ describe("/subprocessors", () => {
     expect(dpaProblems(subprocessors, rows)).toEqual([]);
     page();
     const shown = (id: string) => screen.queryAllByTestId(id).map((b) => b.closest(".min-w-0")!.querySelector("h3")!.textContent).sort();
-    expect(shown("dpa-signed")).toEqual(["Cloudflare", "GitHub", "OpenAI", "Resend", "Stripe", "Supabase"]);
-    expect(shown("dpa-in-progress")).toEqual(["ElevenLabs", "Lovable AI Gateway (Google Gemini)", "Runware"]);
+    expect(shown("dpa-signed")).toEqual(["Cloudflare", "ElevenLabs", "GitHub", "OpenAI", "Resend", "Stripe", "Supabase"]);
+    expect(shown("dpa-in-progress")).toEqual(["Lovable AI Gateway (Google Gemini)", "Runware"]);
     expect(shown("dpa-signed-cloudflare")).toEqual(["Cloudflare Workers AI"]);
     expect(shown("dpa-school-provider")).toEqual(["ClassLink"]);
     expect(shown("dpa-no-personal-data")).toEqual(["Free Dictionary API"]);
     // Every card carries exactly one badge, with the label its status names.
     expect(screen.getAllByTestId(/^dpa-/)).toHaveLength(subprocessors.length);
     for (const v of subprocessors) expect(screen.getAllByText(DPA_LABEL[v.dpa]).length, v.name).toBeGreaterThan(0);
-    expect(screen.getAllByText("DPA signed")).toHaveLength(6);
-    expect(screen.getAllByText("DPA in progress")).toHaveLength(3);
+    expect(screen.getAllByText("DPA signed")).toHaveLength(7);
+    expect(screen.getAllByText("DPA in progress")).toHaveLength(2);
   });
 
   it("the DPA check catches a badge the tracker does not back, and a signed row with no source", () => {
     const md = readFileSync(join(root, TRACKER), "utf8");
     const rows = trackerRows(md);
     const flip = (name: string, dpa: DpaStatus) => subprocessors.map((v) => (v.name === name ? { ...v, dpa } : v));
-    expect(dpaProblems(flip("ElevenLabs", "signed"), rows)).toEqual(['ElevenLabs: page "signed", tracker "in-progress"']);
+    expect(dpaProblems(flip("Runware", "signed"), rows)).toEqual(['Runware: page "signed", tracker "in-progress"']);
+    expect(dpaProblems(flip("ElevenLabs", "in-progress"), rows)).toEqual(['ElevenLabs: page "in-progress", tracker "signed"']);
     expect(dpaProblems(flip("Lovable AI Gateway (Google Gemini)", "signed-cloudflare"), rows)).toEqual(['Lovable AI Gateway (Google Gemini): page "signed-cloudflare", tracker "in-progress"']);
     // A badge with no tracker row: a vendor added to the page but not to the tracker.
     expect(dpaProblems([...subprocessors, { name: "NewVendor", dpa: "no-personal-data" }], rows)).toEqual(['NewVendor: shows "no-personal-data" but the tracker has no row']);
@@ -308,38 +309,22 @@ describe("/subprocessors", () => {
     expect(container.textContent!.match(STALE)?.[0]).toBeUndefined();
     expect(screen.getByTestId("latest-change").textContent).toMatch(/only when Workers AI fails or gives an unusable answer does OpenAI’s paid API write them/);
   });
-
-  // Her pick, 5 Dec 2026 ("Cora works"): linked and school accounts are read aloud by Cloudflare
-  // Workers AI, never ElevenLabs (supabase/functions/_shared/readAloudVoice.ts VOICE_ROUTE). Any
-  // line in the page data, the compliance, sales or privacy docs or the README that has ElevenLabs
-  // reading aloud must say it is home accounts only; Workers AI must say it reads to schools.
-  it("the page and the docs say who reads aloud on each kind of account, as the code routes it", () => {
-    expect(VOICE_ROUTE).toEqual({ school: "workers-ai", family: "elevenlabs" });
-    const wai = subprocessors.find((v) => v.name === "Cloudflare Workers AI")!;
-    const el = subprocessors.find((v) => v.name === "ElevenLabs")!;
-    expect(wai.role).toMatch(/reads stories aloud for linked and school accounts/);
-    expect(wai.dataProcessed).toMatch(/For linked and school accounts it also reads aloud: the finished story, including the reader’s first name when the story uses it/);
-    expect(wai.dataProcessed).toMatch(/if it fails, the device’s own voice reads instead, never ElevenLabs/);
-    expect(el.role).toMatch(/reads stories aloud on home accounts/);
-    expect(el.dataProcessed).toMatch(/^Home accounts: story text/);
-    expect(el.dataProcessed).toMatch(/Linked and school accounts: nothing for reading aloud/);
-    const READS_ALOUD = /aloud|text-to-speech|\bTTS\b|narrat|story text|tapped words|words a reader taps/i;
-    // Qualified: it says home accounts, or it says ElevenLabs is not used to read to schools.
-    const QUALIFIED = /home accounts?|never called to read aloud|instead of ElevenLabs|from ElevenLabs to/i;
-    const sales = readdirSync(join(root, "docs/sales")).filter((f) => f.endsWith(".md")).map((f) => `docs/sales/${f}`);
-    const files = [...complianceDocs().map((d) => d.path), ...sales, "README.md", "docs/privacy/data-inventory.md", "docs/privacy/coppa-ferpa-readiness.md", "src/data/subprocessors.ts"];
-    const stale: string[] = [];
-    for (const f of files) {
-      for (const [i, line] of readFileSync(join(root, f), "utf8").split("\n").entries()) {
-        // Sentence by sentence (a table row's cells stay together), so one paragraph's other
-        // sentences neither hide nor raise a stale one.
-        for (const part of line.split(/(?<=[.;])\s+/)) {
-          if (/ElevenLabs/.test(part) && READS_ALOUD.test(part) && !QUALIFIED.test(part)) stale.push(`${f}:${i + 1} ${part.slice(0, 80)}`);
-        }
-      }
-    }
-    expect(stale).toEqual([]);
+  // One app for every account (her ruling 5 Dec 2026): the page says so, names the services that now
+  // reach school accounts, and no page or doc promises schools a stricter route than the code gives.
+  it("says school accounts get the same app, and no page or doc promises a stricter school route", () => {
     page();
-    expect(screen.getByTestId("latest-change").textContent).toMatch(/Reading aloud for linked and school accounts moved from ElevenLabs to Cloudflare Workers AI/);
+    expect(screen.getByTestId("same-app").textContent!.replace(/\s+/g, " ")).toBe("Family, partner-code and school accounts use the same app, so the same companies receive the same data whichever account a child reads on.");
+    const change = screen.getByTestId("same-app-change").textContent!.replace(/\s+/g, " ");
+    for (const vendor of ["Lovable AI Gateway", "Runware", "ElevenLabs"]) {
+      expect(change).toContain(vendor);
+      expect(subprocessors.some((v) => v.name.startsWith(vendor))).toBe(true);
+    }
+    const STRICTER = /school (privacy )?lane|stricter (AI )?privacy|pictures (are )?(turned |switched )?off|off for school|Workers AI, never ElevenLabs|hear Cora/i;
+    const sales = readdirSync(join(root, "docs/sales")).filter((f) => f.endsWith(".md")).map((f) => `docs/sales/${f}`);
+    const files = ["README.md", "docs/phase-8-institutions.md", "docs/OPERATIONS.md", "docs/PRICING.md", "docs/privacy/data-inventory.md", "docs/privacy/coppa-ferpa-readiness.md", "docs/privacy/sales-review.md", ...sales];
+    for (const f of files) expect(readFileSync(join(root, f), "utf8").match(STRICTER)?.[0], f).toBeUndefined();
+    for (const { path, text } of complianceDocs()) expect(text.match(STRICTER)?.[0], path).toBeUndefined();
+    const { container } = page();
+    expect(container.textContent!.match(STRICTER)?.[0]).toBeUndefined();
   });
 });

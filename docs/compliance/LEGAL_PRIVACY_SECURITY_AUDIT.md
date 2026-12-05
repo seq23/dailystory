@@ -254,7 +254,7 @@ personal_info_incidents (
 | Cloudflare Workers AI | AI Story Generation | ✅ Available |
 | OpenAI | AI story text only when Workers AI fails or gives an unusable answer; Speech-to-text | ✅ Available |
 | Anthropic | AI Fallback | ⚠️ Pending |
-| ElevenLabs | Voice/TTS on home accounts; voice mode | ⚠️ Pending |
+| ElevenLabs | Voice/TTS | ✅ Accepted: its DPA is part of the Terms of Service we accepted (5 Dec 2026) |
 | Runware | Image Generation | ⚠️ Pending |
 | Resend | Email Delivery | ⚠️ Pending |
 
@@ -577,7 +577,6 @@ All authenticated functions validate JWT tokens and user sessions.
 | Item | Owner | Priority | Notes |
 |------|-------|----------|-------|
 | Sign DPAs with Anthropic | Legal | HIGH | Contact vendor |
-| Sign DPAs with ElevenLabs | Legal | HIGH | Contact vendor |
 | Sign DPAs with Runware | Legal | HIGH | Contact vendor |
 | Sign DPAs with Resend | Legal | HIGH | Contact vendor |
 | Add company mailing address | Admin | MEDIUM | Required for legal pages |

@@ -22,7 +22,7 @@ beforeEach(() => {
   const s = edgeState();
   s.env = { ...ENV };
   s.userIdFor = (t) => (t === USER_TOKEN ? "user-1" : null);
-  s.rpc = { paid_call_hit: null, institution_ai_lane: "family" };
+  s.rpc = { paid_call_hit: null };
   s.tables = { subscribers: [{ subscribed: true, subscription_end: "2999-01-01T00:00:00Z" }] };
 });
 afterEach(() => {

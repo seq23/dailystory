@@ -8,8 +8,6 @@ import {
   TTS_MAX_CHARACTERS,
 } from "../_shared/languageVoiceMap.ts";
 import { identifyCaller, chargeCall } from "../_shared/paidCallGuardDeno.ts";
-import { privacyLaneForRequest } from "../_shared/privacyLane.ts";
-import { SCHOOL_VOICE, SCHOOL_VOICE_USD_PER_CHAR, VOICE_ROUTE, speakForSchool, toBase64, voiceFetch } from "../_shared/readAloudVoice.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-t2r-guest',
@@ -150,8 +148,7 @@ async function handle(req: Request): Promise<Response> {
 
   try {
     console.log('ElevenLabs TTS function called');
-    const body = await req.json();
-    const { text, voice, model, language, userInfo } = body ?? {};
+    const { text, voice, model, language, userInfo } = await req.json();
     
     if (userInfo) {
       const Mapper = await getDifficultyMapper();
@@ -163,14 +160,8 @@ async function handle(req: Request): Promise<Response> {
 
     if (!text) throw new Error('Text is required');
 
-    // Linked and school accounts hear Cora on Workers AI; ElevenLabs is never called for them
-    // (../_shared/readAloudVoice.ts). Decided by the database, failing closed to school; a
-    // voice, model or language the browser sends cannot change that.
-    const lane = await privacyLaneForRequest(req, body);
-    const school = VOICE_ROUTE[lane] === 'workers-ai';
-
-    const elevenLabsApiKey = school ? '' : (Deno.env.get('ELEVENLABS_API_KEY') ?? '');
-    if (!school && !elevenLabsApiKey) throw new Error('ElevenLabs API key not configured');
+    const elevenLabsApiKey = Deno.env.get('ELEVENLABS_API_KEY');
+    if (!elevenLabsApiKey) throw new Error('ElevenLabs API key not configured');
 
     // Voice/model resolution:
     //   - Explicit `voice` from caller wins (backward compatible)
@@ -178,11 +169,7 @@ async function handle(req: Request): Promise<Response> {
     let effectiveVoice: string;
     let effectiveModel: string;
     let voiceSource = 'explicit';
-    if (school) {
-      effectiveVoice = SCHOOL_VOICE.speaker;
-      effectiveModel = SCHOOL_VOICE.model;
-      voiceSource = 'school_lane';
-    } else if (voice && String(voice).trim().length > 0) {
+    if (voice && String(voice).trim().length > 0) {
       effectiveVoice = String(voice);
       effectiveModel = (model && String(model).trim().length > 0) ? String(model) : DEFAULT_ELEVENLABS_MODEL;
     } else {
@@ -212,27 +199,11 @@ async function handle(req: Request): Promise<Response> {
       }), { headers: { 'Content-Type': 'application/json' } });
     }
     
-    console.log(`🔄 Cache MISS — generating via ${school ? 'Workers AI (school lane)' : 'ElevenLabs Flash v2.5'}`);
+    console.log(`🔄 Cache MISS — generating via ElevenLabs Flash v2.5`);
 
     // Only a cache miss spends money, so only a miss is charged to the caller's limit.
     const limited = await chargeCall(caller, 'elevenlabs-tts');
     if (limited) return limited;
-
-    if (school) {
-      const spoken = await speakForSchool(sanitizedText, { env: (n) => Deno.env.get(n) });
-      // A failure is the same error the app already handles (it reads in the browser voice);
-      // never a second voice service.
-      if (!spoken.ok) throw new Error(`Workers AI read-aloud failed: ${spoken.reason}`);
-      setCachedAudio(cacheHash, spoken.audio.buffer as ArrayBuffer);
-      const wordTimestamps = generateEnhancedWordTimings(sanitizedText, effectiveVoice);
-      await trackCost(userInfo?.sessionId, caller.kind === 'user' ? caller.id : null, spoken.characters, SCHOOL_VOICE_USD_PER_CHAR, effectiveModel, 'cloudflare-workers-ai', `ai/run/${effectiveModel}?speaker=${effectiveVoice}&lang=${language || 'en'}`);
-      return new Response(JSON.stringify({
-        audio: toBase64(spoken.audio),
-        contentType: 'audio/mpeg',
-        size: spoken.audio.byteLength,
-        alignment: { words: wordTimestamps }
-      }), { headers: { 'Content-Type': 'application/json' } });
-    }
 
     const apiUrl = `https://api.elevenlabs.io/v1/text-to-speech/${effectiveVoice}`;
     
@@ -250,7 +221,7 @@ async function handle(req: Request): Promise<Response> {
       output_format: "mp3_44100_128"
     };
     
-    const response = await voiceFetch(lane, apiUrl, {
+    const response = await fetch(apiUrl, {
       method: 'POST',
       headers: {
         'Accept': 'audio/mpeg',
@@ -285,7 +256,30 @@ async function handle(req: Request): Promise<Response> {
     console.log('✅ Generated audio:', { size: audioData.byteLength, words: wordTimestamps.length });
 
     // Track cost — Flash v2.5 is ~$0.11/1K chars (half of Turbo)
-    await trackCost(userInfo?.sessionId, caller.kind === 'user' ? caller.id : null, sanitizedText.length, 0.11 / 1000, effectiveModel, 'elevenlabs', `text-to-speech/${effectiveVoice}?lang=${language || 'en'}`);
+    try {
+      const characterCount = sanitizedText.length;
+      const cost = (characterCount / 1000) * 0.11;
+      const sessionId = userInfo?.sessionId || 'unknown';
+      const sb = await getSupabaseClient();
+
+      await sb.from('cost_tracking').insert({
+        session_id: sessionId,
+        user_id: caller.kind === 'user' ? caller.id : null,
+        input_tokens: 0,
+        output_tokens: 0,
+        cost: cost,
+        model_used: effectiveModel,
+        operation_type: 'audio_generation',
+        provider: 'elevenlabs',
+        api_endpoint: `text-to-speech/${effectiveVoice}?lang=${language || 'en'}`,
+        pricing_model: 'characters',
+        quantity_used: characterCount,
+        unit_cost: 0.11 / 1000
+      });
+      console.log(`💰 Cost tracked: $${cost.toFixed(6)} for ${characterCount} chars (Flash v2.5)`);
+    } catch (error) {
+      console.warn('Failed to track cost:', error);
+    }
     
     return new Response(JSON.stringify({ 
       audio: base64Audio,
@@ -297,30 +291,6 @@ async function handle(req: Request): Promise<Response> {
   } catch (error) {
     console.error('Error in elevenlabs-tts:', error);
     throw error;
-  }
-}
-
-async function trackCost(sessionId: string | undefined, userId: string | null, characters: number, unitCost: number, model: string, provider: string, endpoint: string): Promise<void> {
-  try {
-    const cost = characters * unitCost;
-    const sb = await getSupabaseClient();
-    await sb.from('cost_tracking').insert({
-      session_id: sessionId || 'unknown',
-      user_id: userId,
-      input_tokens: 0,
-      output_tokens: 0,
-      cost,
-      model_used: model,
-      operation_type: 'audio_generation',
-      provider,
-      api_endpoint: endpoint,
-      pricing_model: 'characters',
-      quantity_used: characters,
-      unit_cost: unitCost,
-    });
-    console.log(`💰 Cost tracked: $${cost.toFixed(6)} for ${characters} chars (${provider})`);
-  } catch (error) {
-    console.warn('Failed to track cost:', error);
   }
 }
 

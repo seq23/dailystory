@@ -18,7 +18,6 @@
       ],
       "provider_model_ids": [
         "@cf/google/gemma-4-26b-a4b-it",
-        "@cf/deepgram/aura-2-en",
         "gpt-6-luna",
         "gpt-image-1",
         "whisper-1",
@@ -34,7 +33,7 @@
         "quote": "the backup if cloudflare is down needs to be a paid api key for open ai (NOT fucking back up mode --ai should still work) ---if open ai is down then back up mode",
         "applies_to": "story pages (generate-adaptive-story), end-of-story quizzes (generate-quiz), word-dictionary, translate-universal, correct-spelling: every request that carries a child's writing, a story or a child's name",
         "read_by": "supabase/functions/_shared/storyTextProvider.ts (kept equal to this block by src/test/guards/story-text-provider.test.ts)",
-        "privacy_rule": "Two routes on every lane, in this order: Workers AI called directly, then (only when Workers AI fails) the paid OpenAI API called directly with store:false. Before a request leaves, every child's name (and names found in the prompt's Character Info) is replaced with a placeholder and put back in the returned text: supabase/functions/_shared/deidentify.ts. No email or ids are ever in a prompt. assertSchoolSafeRequest() refuses any other route before the request exists.",
+        "privacy_rule": "Two routes for every account (family, partner-code, linked and school alike), in this order: Workers AI called directly, then (only when Workers AI fails) the paid OpenAI API called directly with store:false. Before a request leaves, every child's name (and names found in the prompt's Character Info) is replaced with a placeholder and put back in the returned text: supabase/functions/_shared/deidentify.ts. No email or ids are ever in a prompt. assertChildTextRoute() refuses any other route before the request exists.",
         "order": [
           {
             "tier": "workers-ai",
@@ -96,23 +95,14 @@
             "why": "Not added: no key on the project. Groq terms page gave no readable age clause (needs a manual read); Cerebras terms require the account holder to be 13+ with no child-service clause found. Each needs an owner signup (console.groq.com/keys, cloud.cerebras.ai) before it can be a tier."
           }
         ],
-        "school_lane": {
-          "decided": "2026-10-26 (Phase 8 approval); built 2026-10-31",
-          "applies_to": "story pages, end-of-story quizzes, word definitions, translation and spelling, for any request from an account that is an institution member or owns an app profile linked to a roster child, or that names a linked child profile",
-          "decided_by": "public.institution_ai_lane (supabase/migrations/20261031210000_institution_app_reading.sql), service role only; supabase/functions/_shared/privacyLane.ts reads it and fails closed to the school lane when the account cannot be confirmed",
-          "enforced_in": "supabase/functions/_shared/storyTextProvider.ts assertSchoolSafeRequest(), checked before every request on every lane (5 Dec 2026: every lane takes the same two routes, Workers AI then OpenAI)",
+        "every_account": {
+          "decided": "2026-12-05",
+          "quote": "why are those people getting a different app?! i was intending for us to build tools that help schoool leaeres want to adopt our app and new featurs for methem",
+          "rule": "Family, partner-code, linked and school accounts get the same app: the same text routes, pictures, read-aloud voice and voice helper. There is no school lane in code; supabase/functions/_shared/privacyLane.ts was deleted, and no edge function looks up public.institution_ai_lane to route a request. That database function stays only for lifecycle emails (supabase/functions/_shared/lifecycleEmail/rules.ts: no marketing email to school accounts).",
+          "replaces": "the school privacy lane (decided 2026-10-26, built 2026-10-31): pictures off and, from 2026-12-05 (#199), read-aloud on Workers AI for school accounts. Both removed.",
+          "enforced_in": "supabase/functions/_shared/storyTextProvider.ts assertChildTextRoute(), checked before every request for every account",
           "fail_closed": "neither route answering means the caller's backup content (Backup Mode stories, the story-text quiz, the built-in definition); never a free or training route",
-          "allowed": [
-            {
-              "tier": "workers-ai",
-              "why": "Workers AI data usage (developers.cloudflare.com/workers-ai/platform/data-usage, read 31 Oct 2026): 'Cloudflare does not use Customer Content processed by Workers AI to train AI models' and does not retain inputs or outputs after the request. Called directly on api.cloudflare.com, never through AI Gateway logging or caching. Names masked."
-            },
-            {
-              "tier": "openai",
-              "why": "Only when Workers AI fails (her ruling 5 Dec 2026). The paid OpenAI API called directly with store:false: API data is not used for training; OpenAI keeps it up to 30 days for abuse monitoring (developers.openai.com/api/docs/guides/your-data, read 5 Dec 2026). Names masked."
-            }
-          ],
-          "excluded": [
+          "refused_routes": [
             {
               "tier": "openrouter-free",
               "why": "Free endpoints may log prompts and use them for training; none of the four :free models had a ZDR endpoint on 31 Oct 2026, so none is provably no-training."
@@ -120,37 +110,16 @@
             {
               "tier": "openrouter-paid",
               "why": "No longer in the chain on any lane (4 Dec 2026)."
-            },
-            {
-              "tier": "lovable-gateway / Gemini",
-              "why": "Already out of the text chain (Gemini API terms bar under-18 services); the image scene step that still calls it is skipped for schools, see images."
             }
           ],
           "images": {
-            "decision": "Off for school accounts: runware-generate-image answers success:false (skipped: school-privacy) before any prompt is built, and the client shows its static picture.",
-            "why": "Runware never trains on API data (runware.ai/docs/platform/zero-data-retention, read 31 Oct 2026), but without its enterprise Zero Data Retention it keeps generated images for 7 days, and the scene-writing step sends page text to the Lovable gateway (Gemini). Turn pictures back on for schools only once Runware ZDR is enabled on the account and the scene step uses a school-safe route."
+            "decision": "On for every account (her ruling 2026-12-05). The scene step sends the page text, with the reader's own name swapped for a stand-in, to the Lovable AI gateway (Google Gemini); Runware draws from that scene and the avatar look, never a name.",
+            "terms": "Runware never trains on API data (runware.ai/docs/platform/zero-data-retention, read 31 Oct 2026); without its enterprise Zero Data Retention it keeps generated images up to 7 days. Runware's DPA is in progress, not signed. The Lovable gateway's DPA is in progress."
+          },
+          "read_aloud_and_voice_mode": {
+            "decision": "ElevenLabs for every account (her ruling 2026-12-05): read-aloud (elevenlabs-tts, elevenlabs-tts-smart) and the voice helper (elevenlabs-agent-signed-url).",
+            "terms": "ElevenLabs receives the story text, including the reader's first name when the story uses it (her ruling 2026-11-22), and in voice mode what the reader says. Its DPA is part of the Terms of Service she accepted, so it counts as signed (her ruling 2026-12-05)."
           }
-        }
-      },
-      "voice_chain": {
-        "decided": "2026-12-05",
-        "quote": "Cora works",
-        "applies_to": "reading a story aloud and tapped words read aloud (elevenlabs-tts-smart, elevenlabs-tts). Voice mode (elevenlabs-agent-signed-url) is not part of this chain.",
-        "read_by": "supabase/functions/_shared/readAloudVoice.ts (kept equal to this block by src/test/guards/school-read-aloud.test.ts)",
-        "school_lane": {
-          "route": "workers-ai",
-          "model": "@cf/deepgram/aura-2-en",
-          "speaker": "cora",
-          "called": "directly on api.cloudflare.com/client/v4/accounts/*/ai/run/@cf/deepgram/aura-2-en, never through AI Gateway",
-          "never": "ElevenLabs, on any attempt: a Workers AI failure or missing key answers with the app's browser-voice fallback",
-          "decided_by": "public.institution_ai_lane via supabase/functions/_shared/privacyLane.ts, failing closed to the school lane",
-          "why": "Cloudflare's published terms, read 5 Dec 2026: 'Cloudflare does not use Customer Content processed by Workers AI to train AI models' and it does not retain inputs or outputs after the request (developers.cloudflare.com/workers-ai/platform/data-usage/); the model page lists it as Cloudflare-hosted with zero data retention (developers.cloudflare.com/workers-ai/models/aura-2-en/).",
-          "owner_decision": "her decision 5 Dec 2026: proceed on Cloudflare's published promises; written confirmation requested separately",
-          "price": "$0.03 per 1,000 characters"
-        },
-        "family_lane": {
-          "route": "elevenlabs",
-          "note": "unchanged: Charlotte"
         }
       }
     }

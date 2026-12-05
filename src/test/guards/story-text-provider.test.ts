@@ -18,7 +18,6 @@ import {
   OPENAI_TEXT_MODEL,
   OPENAI_RESERVE_MS,
   PROVIDER_HEADER,
-  SCHOOL_SAFE_PROVIDERS,
   TEXT_CHAIN,
   modelOf,
   textChainConfigured,
@@ -71,7 +70,6 @@ describe("two routes, in this order: Workers AI direct, then the paid OpenAI API
 
   it("the chain is exactly Workers AI, then OpenAI", () => {
     expect(TEXT_CHAIN).toEqual(["workers-ai", "openai"]);
-    expect(SCHOOL_SAFE_PROVIDERS).toEqual(["workers-ai", "openai"]);
   });
 
   it("an answer comes from Workers AI direct, with the measured model and thinking off; OpenAI is not called", async () => {

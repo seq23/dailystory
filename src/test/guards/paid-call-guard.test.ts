@@ -301,7 +301,7 @@ describe("request size: the real bytes, never the Content-Length the client clai
     expect((await guardPaidCall(used, "elevenlabs-tts", fakeDeps())).refusal?.status).toBe(400);
   });
 
-  it("the privacy-lane step before the guard reads under the same cap (correct-spelling, translate-universal)", async () => {
+  it("readJsonCapped reads under the same cap (discount redemption, supabase/functions/_shared/discountRedeem.ts)", async () => {
     const { req, pulled } = streamed(10 * 1024 * 1024, 1024);
     expect(await readJsonCapped(req)).toHaveProperty("status", 413);
     expect(pulled()).toBeLessThan(DEFAULT_MAX_BODY_BYTES + 64 * 1024);
@@ -320,18 +320,13 @@ describe("request size: the real bytes, never the Content-Length the client clai
       .filter((d) => existsSync(join(root, "supabase/functions", d, "index.ts")))
       .filter((d) => /paidCallGuardDeno\.ts/.test(read(`supabase/functions/${d}/index.ts`)));
     expect(guarded.length).toBeGreaterThanOrEqual(15); // 17 until openai-tts and openai-realtime were deleted
-    const laneReaders: string[] = [];
     for (const fn of guarded) {
       const src = read(`supabase/functions/${fn}/index.ts`);
-      // A clone parsed before the guard skips the cap: it must go through readJsonBeforeGuard.
+      // A clone parsed before the guard skips the cap.
       expect(src, fn).not.toMatch(/\.clone\(\)\s*\.\s*(json|text|arrayBuffer|formData|blob)\(/);
-      if (/privacyLaneForRequest\(req, laneBody\)/.test(src)) {
-        expect(src, fn).toMatch(/const \{ body: laneBody, refused \} = await readJsonBeforeGuard\(req, corsHeaders\);\s*\n\s*if \(refused\) return refused;/);
-        laneReaders.push(fn);
-      }
+      // Nothing reads the body before the guard any more (the privacy-lane wrappers went 5 Dec 2026).
+      expect(src, fn).not.toMatch(/readJsonBeforeGuard|laneBody/);
     }
-    // The branch above must check something: translate and spelling read the lane from the capped body.
-    expect(laneReaders.sort()).toEqual(["correct-spelling", "translate-universal"]);
   });
 });
 
@@ -369,16 +364,11 @@ describe("every paid function is wired to the guard", () => {
       const identify = src.indexOf("identifyCaller(req");
       const cache = src.indexOf("await getCachedAudio(");
       const charge = src.indexOf("chargeCall(caller");
-      // Two paid calls since 5 Dec 2026: ElevenLabs (home accounts) and Workers AI (linked and
-      // school accounts, supabase/functions/_shared/readAloudVoice.ts). Both come after the charge.
-      const elevenLabs = src.search(/voiceFetch\(lane,\s*(apiUrl|`https:\/\/api\.elevenlabs\.io\/v1\/text-to-speech)/);
-      const workersAi = src.search(/speakForSchool\(/);
+      const paid = src.search(/fetch\(\s*(apiUrl|`https:\/\/api\.elevenlabs\.io\/v1\/text-to-speech)/);
       expect(identify).toBeGreaterThan(0);
       expect(identify).toBeLessThan(cache);
       expect(cache).toBeLessThan(charge);
-      expect(elevenLabs).toBeGreaterThan(0);
-      expect(workersAi).toBeGreaterThan(0);
-      expect(charge).toBeLessThan(Math.min(elevenLabs, workersAi));
+      expect(charge).toBeLessThan(paid);
     }
   });
 

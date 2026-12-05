@@ -109,7 +109,7 @@
   - [x] Cloudflare Workers AI (AI Story Generation)
   - [x] OpenAI (AI story text only when Workers AI fails or gives an unusable answer; Speech-to-text)
   - [x] Runware (AI Image Generation)
-  - [x] ElevenLabs (Text-to-Speech on home accounts; voice mode)
+  - [x] ElevenLabs (Text-to-Speech)
   - [x] Stripe (Payments)
   - [x] Resend (Email)
   - [x] Cloudflare (Hosting & CDN)
@@ -151,7 +151,7 @@
 - [x] No email capture without clear opt-in
 - [x] Data access request supported (export-user-data edge function)
 - [x] Deletion request supported (delete-user-account edge function)
-- [x] No voice recording claims (server-side TTS only: ElevenLabs for home accounts, Cloudflare Workers AI for linked and school accounts)
+- [x] No voice recording claims (server-side TTS only via ElevenLabs)
 - [x] No geolocation collection claims (not collected)
 
 ---

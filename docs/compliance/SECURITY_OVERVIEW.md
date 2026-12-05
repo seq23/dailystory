@@ -90,11 +90,11 @@ The complete current list, with exactly what each vendor receives and which have
 | Vendor | Purpose | Data Access | Key Certifications |
 |---|---|---|---|
 | Supabase | Database & Auth | Full user data | SOC 2 Type II |
-| Cloudflare Workers AI | Story text, quizzes and word help (first route); reading aloud for linked and school accounts | Story prompts and quizzes with the reader’s name replaced by a stand-in; text a reader asks to spell, translate or define, as written; for linked and school accounts, the finished story read aloud, including the reader’s first name when the story uses it, and words a reader taps to hear; not used for training, not kept after the request | — |
+| Cloudflare Workers AI | Story text, quizzes and word help (first route) | Story prompts and quizzes with the reader’s name replaced by a stand-in; text a reader asks to spell, translate or define, as written; not used for training, not kept after the request | — |
 | OpenAI | Story text, quizzes and word help only when Workers AI fails or gives an unusable answer; speech-to-text | The same story prompts and quizzes with the reader’s name replaced, and text to spell, translate or define, only when Workers AI fails or gives an unusable answer, through OpenAI’s paid API with storage off; OpenAI does not train on API data and keeps it up to 30 days for abuse monitoring (no zero data retention); voice clips after a tap on the microphone | Enterprise API security |
 | Anthropic | AI fallback, no longer called | Nothing since 22 Nov 2026 | Enterprise API security |
 | Runware | Image generation | Picture scene, avatar look, age and favorite color; never a name | — |
-| ElevenLabs | Text-to-speech (home accounts); voice mode | Home accounts: story text, including the child’s first name when the story uses it, and words a reader taps; linked and school accounts: nothing for reading aloud; every signed-in account: what the reader says in voice mode | — |
+| ElevenLabs | Text-to-speech | Story text, including the child’s first name when the story uses it; tapped words; voice-mode speech | — |
 | Stripe | Payments | Email, payment info | PCI DSS Level 1, SOC 2 |
 | Resend | Email delivery | Email addresses | SOC 2 Type II |
 | Cloudflare | Hosting/CDN | IP, request metadata | SOC 2, ISO 27001 |

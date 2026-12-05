@@ -34,8 +34,8 @@ classes, import a roster from a CSV file, record reading sessions and dated leve
 and quiz checks, and see student and class growth reports. School administrators
 see every class in their school and assign teachers. A classroom profile can be
 linked to a roster child so its in-app reading shows in the class view, kept
-apart from teacher records. School accounts use a stricter AI privacy lane with
-pictures off; the reader's first name is masked in story and quiz requests. We set up each school and its first administrator.
+apart from teacher records. School and linked accounts get the same app as
+families, pictures and voice included; the reader's first name is masked in story and quiz requests. We set up each school and its first administrator.
 
 Still planned, not built: student sign-in or SSO, live roster connections, copying
 home family accounts into school reports, institutional billing, and a district-wide

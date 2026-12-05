@@ -58,7 +58,7 @@ describe.skipIf(!OUT)("text model measurement (live, by hand)", () => {
         OPENAI_API_KEY: wai ? "" : process.env.OPENAI_API_KEY ?? "",
       };
       s.userIdFor = (t) => (t === USER_TOKEN ? "user-1" : null);
-      s.rpc = { paid_call_hit: null, institution_ai_lane: "family" };
+      s.rpc = { paid_call_hit: null };
       s.tables = { subscribers: [{ subscribed: true, subscription_end: "2999-01-01T00:00:00Z" }] };
       const t0 = Date.now();
       const run = await runFunction(c.fn, post(c.fn, c.body), "live", undefined, (url, body) => {

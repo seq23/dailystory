@@ -905,15 +905,17 @@ export default function Institutions() {
                     Nothing read before the link is copied. Household profiles
                     on other accounts cannot be linked.
                   </p>
-                  {/* Where a linked or school reader's text goes (her yes 5 Dec 2026, wording from the
-                      review of #198, account settings checked 5 Dec 2026). Matches TEXT_CHAIN in
-                      supabase/functions/_shared/storyTextProvider.ts and /subprocessors. Read-aloud:
-                      VOICE_ROUTE in supabase/functions/_shared/readAloudVoice.ts (her pick 5 Dec 2026). */}
+                  {/* One app for every account (her ruling 5 Dec 2026): what a linked or school reader
+                      gets and which service receives what. Matches TEXT_CHAIN in
+                      supabase/functions/_shared/storyTextProvider.ts, src/data/subprocessors.ts and /subprocessors. */}
                   <ul className="list-disc pl-5 space-y-1" data-testid="school-ai-text">
                     <li>
-                      For linked and school accounts, story pages and quizzes are written by
-                      Cloudflare Workers AI. Cloudflare's published terms say it does not train on
-                      this text or keep it after answering.
+                      Linked and school accounts get the same app as families: the same stories,
+                      pictures, read-aloud voice and talking voice helper.
+                    </li>
+                    <li>
+                      Story pages and quizzes are written by Cloudflare Workers AI. Cloudflare's
+                      published terms say it does not train on this text or keep it after answering.
                     </li>
                     <li>
                       If Workers AI fails or gives an unusable answer, the same request goes to
@@ -927,16 +929,17 @@ export default function Institutions() {
                       meanings, are sent as written.
                     </li>
                     <li>
-                      To read a story or a tapped word aloud, the text, including the reader's first
-                      name when the story uses it, goes to Cloudflare's voice service (Workers AI).
-                      Cloudflare states it does not keep this text after answering or use it to train
-                      AI models.
+                      For pictures, the Lovable AI Gateway (Google Gemini) turns each page into a
+                      short scene, with the reader's first name swapped for a stand-in, and Runware
+                      draws it. Runware keeps pictures for up to 7 days. Our data processing
+                      agreements with Runware and Lovable are not signed yet; both are in progress.
                     </li>
                     <li>
-                      Voice mode, where a reader talks with the reading helper, still uses ElevenLabs,
-                      which hears what the reader says.
+                      To read a story aloud, ElevenLabs receives the finished story, including the
+                      reader's first name; our ElevenLabs account is set so it is not used to train
+                      their models, and ElevenLabs does not say how long it keeps it. In voice mode,
+                      ElevenLabs also hears what the reader says to the voice helper.
                     </li>
-                    <li>Pictures are turned off.</li>
                     <li>
                       Every service we use is listed on our{" "}
                       <Link to="/subprocessors" className="underline">Subprocessors page</Link>.

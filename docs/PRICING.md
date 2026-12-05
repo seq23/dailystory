@@ -82,14 +82,6 @@ Market as of Oct 2026, from comparison sites (re-check before the next change):
 - **Premium readers hear Charlotte** (ElevenLabs Flash v2.5). "Premium" here is the paid
   status (a subscription or an active override, from `subscribers`), set in
   `AuthenticatedApp`; a signed-in account on its 3 free stories is not premium for the voice.
-- **Linked and school accounts hear Cora instead of Charlotte** (her pick 5 Dec 2026, "Cora works"):
-  Cloudflare Workers AI, Deepgram Aura-2 English, voice `cora`, called directly on
-  api.cloudflare.com, never through AI Gateway. The server decides by the account
-  (`public.institution_ai_lane`, failing closed to school), whatever voice the browser asks for,
-  and ElevenLabs is never called for these accounts: when Workers AI fails or its key is missing,
-  the page is read once in the browser voice, as below. Price: $0.03 per 1,000 characters on her
-  Cloudflare account, logged as `cost_tracking` provider `cloudflare-workers-ai`. Code and route
-  door: `supabase/functions/_shared/readAloudVoice.ts`.
 - **Premium narration is capped by her ElevenLabs credit balance.** The account is on the
   Free plan with pay-as-you-go credits (23,736 credits, 0 used this cycle on 25 Oct 2026).
   When the credits run out, ElevenLabs refuses (out of credits or quota, 401/402/429), and so
