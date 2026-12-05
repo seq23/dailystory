@@ -3,7 +3,7 @@
 // never on a bump, never run past 15 s, and close the mic in a quiet room after 30 s.
 import { describe, expect, it } from "vitest";
 import {
-  EndOfSpeech, END_SILENCE_MS, IDLE_LISTEN_MS, MAX_UTTERANCE_MS, PHASE_LABEL, encodeWav16k, rmsOf,
+  EndOfSpeech, END_SILENCE_MS, IDLE_LISTEN_MS, MAX_UTTERANCE_MS, PHASE_LABEL, encodeWav16k, parseSse, pcm16ToFloat32, rmsOf,
 } from "@/lib/voiceModeAudio";
 import { VOICE_MODE_MAX_AUDIO_BYTES } from "../../../supabase/functions/_shared/voiceMode";
 
@@ -99,5 +99,21 @@ describe("the clip", () => {
 
   it("the button names each state the child can see", () => {
     expect(PHASE_LABEL).toEqual({ starting: "Starting...", listening: "Listening...", thinking: "Thinking...", speaking: "Speaking..." });
+  });
+});
+
+describe("the streamed reply", () => {
+  it("events are read as they complete; a half-arrived event waits for the rest", () => {
+    const first = parseSse('event: meta\ndata: {"ok":true}\n\nevent: audio\ndata: AQA');
+    expect(first.events).toEqual([{ event: "meta", data: '{"ok":true}' }]);
+    expect(first.rest).toBe("event: audio\ndata: AQA");
+    const second = parseSse(first.rest + "CAA==\n\nevent: end\ndata: {}\n\n");
+    expect(second.events).toEqual([{ event: "audio", data: "AQACAA==" }, { event: "end", data: "{}" }]);
+    expect(second.rest).toBe("");
+  });
+
+  it("16-bit PCM becomes samples between -1 and 1", () => {
+    const s = pcm16ToFloat32(new Uint8Array([0x00, 0x80, 0xff, 0x7f, 0x00, 0x00]));
+    expect([...s]).toEqual([-1, 0x7fff / 0x8000, 0]);
   });
 });

@@ -7,7 +7,10 @@
 //  2. The helper's answer: the children's text route (./storyTextProvider.ts: Workers AI first,
 //     then the paid OpenAI API with store:false), with the helper persona and rules copied from
 //     the ElevenLabs agent (./voiceModePrompt.ts). When both fail: "Let's try that again."
-//  3. Speaking the reply: Cora on Workers AI (./readAloudVoice.ts speakForSchool).
+//  3. Speaking the reply: Cora on Workers AI, streamed as it is voiced (./readAloudVoice.ts
+//     streamForSchool): the answer is a server-sent event stream, "meta" (what was heard, the
+//     reply, the action, timings), then "audio" events (base64 16-bit PCM, 24 kHz, mono), then
+//     "end". The greeting ({ greet: true }) is the agent's fixed first message, streamed the same way.
 // What leaves with the child's speech: the story title, the page being read, the word the reader
 // last tapped, and the last few turns of this conversation (all held by the browser only).
 // Audio is never stored or logged; the transcript, title, page and reply are never stored or
@@ -19,9 +22,9 @@ import type { CostEntry } from "./costLogger.ts";
 import { estimateTextCost } from "./costLogger.ts";
 import type { PaidCaller } from "./paidCallGuard.ts";
 import { chatCompletionWithFallback, modelOf } from "./storyTextProvider.ts";
-import { SCHOOL_VOICE, SCHOOL_VOICE_USD_PER_CHAR, speakForSchool, toBase64, voiceFetch, VoiceRouteRefused, type FetchLike } from "./readAloudVoice.ts";
+import { SCHOOL_VOICE, SCHOOL_VOICE_STREAM_RATE, SCHOOL_VOICE_USD_PER_CHAR, streamForSchool, toBase64, voiceFetch, VoiceRouteRefused, type FetchLike } from "./readAloudVoice.ts";
 import { parseModelJson } from "./wordFallback.ts";
-import { HELPER_KNOWLEDGE, HELPER_LIMITS, HELPER_PROMPT, VOICE_ACTIONS, VOICE_MODE_RULES, type VoiceAction } from "./voiceModePrompt.ts";
+import { HELPER_FIRST_MESSAGE, HELPER_KNOWLEDGE, HELPER_LIMITS, HELPER_PROMPT, VOICE_ACTIONS, VOICE_MODE_RULES, type VoiceAction } from "./voiceModePrompt.ts";
 
 export const VOICE_MODE_STT = { model: "@cf/openai/whisper-large-v3-turbo" } as const;
 /** Workers AI models API, read 5 Dec 2026: $0.000513 per audio minute. */
@@ -40,7 +43,9 @@ export const CONTEXT_LIMITS = { title: 200, page: 4000, word: 60, turns: 6, turn
 
 const STT_TIMEOUT_MS = 6_000;
 const REPLY_DEADLINE_MS = 9_000;
-const VOICE_TIMEOUT_MS = 6_000;
+/** The first sound must arrive within this; the whole voice stream is cut at VOICE_TOTAL_MS. */
+const VOICE_START_MS = 6_000;
+const VOICE_TOTAL_MS = 60_000;
 
 export function whisperUrl(accountId: string): string {
   return `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${VOICE_MODE_STT.model}`;
@@ -180,17 +185,46 @@ export async function handleVoiceModeTurn(req: Request, deps: VoiceModeDeps): Pr
 
   const { caller, refused } = await deps.guard(req);
   if (refused) return refused;
-  const read = readTurnRequest(await deps.readBody(req).catch(() => null));
+  const raw = await deps.readBody(req).catch(() => null);
+  const userId = caller.kind === "user" ? caller.id : null;
+  const net = deps.fetchImpl ? { fetchImpl: deps.fetchImpl } : {};
+
+  /** Cora speaks the text as a stream, or null when she cannot start (the device speaks). */
+  const speak = async (text: string, metaAtFirstSound: () => Record<string, unknown>): Promise<Response | null> => {
+    const voiced = await streamForSchool(text, { env: deps.env, ...net, startMs: VOICE_START_MS, totalMs: VOICE_TOTAL_MS });
+    const meta = metaAtFirstSound();
+    if ("reason" in voiced) {
+      console.warn(`[voice-mode] voice failed: ${voiced.reason}; the device reads the reply`);
+      return null;
+    }
+    deps.logCost({
+      sessionId: "voice-mode", userId, provider: "workers-ai", operationType: "voice_mode_voice", modelUsed: SCHOOL_VOICE.model,
+      cost: voiced.characters * SCHOOL_VOICE_USD_PER_CHAR, pricingModel: "characters", quantityUsed: voiced.characters,
+      unitCost: SCHOOL_VOICE_USD_PER_CHAR, apiEndpoint: `ai/run/${SCHOOL_VOICE.model}?speaker=${SCHOOL_VOICE.speaker}`,
+    });
+    return new Response(voiceEvents({ ...meta, voice: "cora", sampleRate: SCHOOL_VOICE_STREAM_RATE }, voiced.body), {
+      status: 200,
+      headers: { ...deps.cors, "Content-Type": "text/event-stream", "Cache-Control": "no-store" },
+    });
+  };
+
+  // deno-lint-ignore no-explicit-any
+  if ((raw as any)?.greet === true) {
+    const limitedGreet = await deps.charge(caller);
+    if (limitedGreet) return limitedGreet;
+    const meta = { ok: true, greeting: true, say: HELPER_FIRST_MESSAGE };
+    return (await speak(HELPER_FIRST_MESSAGE, () => meta)) ?? json(200, { ...meta, voice: "device" });
+  }
+
+  const read = readTurnRequest(raw);
   if ("error" in read) return json(read.status, { ok: false, error: read.error });
 
-  const limited = await deps.charge(caller);
-  if (limited) return limited;
-
-  const userId = caller.kind === "user" ? caller.id : null;
   const seconds = wavSeconds(base64Bytes(read.audio));
 
-  const net = deps.fetchImpl ? { fetchImpl: deps.fetchImpl } : {};
-  const heard = await hearForSchool(read.audio, { env: deps.env, ...net });
+  // The call limit is checked while Whisper listens (it saves the child ~0.1 s); a refusal still
+  // stops the turn before any answer is written or spoken.
+  const [limited, heard] = await Promise.all([deps.charge(caller), hearForSchool(read.audio, { env: deps.env, ...net })]);
+  if (limited) return limited;
   const tHeard = now();
   if (heard.ok) {
     deps.logCost({
@@ -225,23 +259,54 @@ export async function handleVoiceModeTurn(req: Request, deps: VoiceModeDeps): Pr
     inputTokens: usage.prompt_tokens || 0, outputTokens: usage.completion_tokens || 0, apiEndpoint: "/v1/chat/completions",
   });
 
-  const spoken = await speakForSchool(reply.say, { env: deps.env, ...net, timeoutMs: VOICE_TIMEOUT_MS });
-  const tSpoken = now();
-  if (spoken.ok) {
-    deps.logCost({
-      sessionId: "voice-mode", userId, provider: "workers-ai", operationType: "voice_mode_voice", modelUsed: SCHOOL_VOICE.model,
-      cost: spoken.characters * SCHOOL_VOICE_USD_PER_CHAR, pricingModel: "characters", quantityUsed: spoken.characters,
-      unitCost: SCHOOL_VOICE_USD_PER_CHAR, apiEndpoint: `ai/run/${SCHOOL_VOICE.model}?speaker=${SCHOOL_VOICE.speaker}`,
-    });
-  } else if ("reason" in spoken) {
-    console.warn(`[voice-mode] voice failed: ${spoken.reason}; the device reads the reply`);
-  }
-  const timings = { hearingMs: tHeard - t0, replyMs: tReplied - tHeard, voiceMs: tSpoken - tReplied, totalMs: tSpoken - t0 };
-  console.log(`[voice-mode] turn ok`, { ...timings, provider, audioSeconds: Number(seconds.toFixed(2)), action: reply.action });
-  return json(200, {
-    ok: true, heard: true, transcript: heard.text, ...reply,
-    audio: spoken.ok ? toBase64(spoken.audio) : null,
-    voice: spoken.ok ? "cora" : "device",
-    timings,
+  const meta = { ok: true, heard: true, transcript: heard.text, ...reply };
+  const timings = { hearingMs: tHeard - t0, replyMs: tReplied - tHeard };
+  // Timed when Cora's first sound is in hand: the server's share of the child's wait.
+  const streamed = await speak(reply.say, () => ({ ...meta, timings: { ...timings, voiceStartMs: now() - tReplied, totalMs: now() - t0 } }));
+  console.log(`[voice-mode] turn ok`, { ...timings, firstSoundMs: now() - t0, provider, audioSeconds: Number(seconds.toFixed(2)), action: reply.action, voice: streamed ? "cora" : "device" });
+  return streamed ?? json(200, { ...meta, voice: "device", timings });
+}
+
+/** "meta", then each piece of PCM as an "audio" event (an even number of bytes), then "end". */
+export function voiceEvents(meta: Record<string, unknown>, pcm: ReadableStream<Uint8Array>): ReadableStream<Uint8Array> {
+  const enc = new TextEncoder();
+  const event = (name: string, data: string) => enc.encode(`event: ${name}\ndata: ${data}\n\n`);
+  const reader = pcm.getReader();
+  let carry: Uint8Array | null = null;
+  let started = false;
+  return new ReadableStream<Uint8Array>({
+    async pull(c) {
+      if (!started) {
+        started = true;
+        c.enqueue(event("meta", JSON.stringify(meta)));
+        return;
+      }
+      try {
+        const { done, value } = await reader.read();
+        if (done) {
+          c.enqueue(event("end", JSON.stringify({ ok: true })));
+          c.close();
+          return;
+        }
+        let bytes = value;
+        if (carry) {
+          const joined = new Uint8Array(carry.length + value.length);
+          joined.set(carry);
+          joined.set(value, carry.length);
+          bytes = joined;
+          carry = null;
+        }
+        if (bytes.length % 2) {
+          carry = bytes.slice(bytes.length - 1);
+          bytes = bytes.subarray(0, bytes.length - 1);
+        }
+        if (bytes.length) c.enqueue(event("audio", toBase64(bytes)));
+      } catch {
+        console.warn("[voice-mode] voice stream broke off");
+        c.enqueue(event("end", JSON.stringify({ ok: false })));
+        c.close();
+      }
+    },
+    cancel() { void reader.cancel().catch(() => {}); },
   });
 }

@@ -9,7 +9,7 @@
 //    Nothing the child said, and no story text, is logged or stored; each stage's cost is logged.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { edgeState } from "./state";
-import { ENV, FAKE_MP3, runFunction, tokenFor, type Route, type Run } from "./harness";
+import { ENV, runFunction, tokenFor, type Route, type Run } from "./harness";
 import { issueGuestPass } from "../../../supabase/functions/_shared/paidCallGuard";
 import { HELPER_FIRST_MESSAGE, HELPER_PROMPT } from "../../../supabase/functions/_shared/voiceModePrompt";
 
@@ -32,20 +32,38 @@ function wav(seconds = 1): string {
   return Buffer.alloc(bytes).toString("base64");
 }
 
+/** Four PCM samples standing in for Cora's stream, sent in two pieces split mid-sample. */
+const PCM = new Uint8Array([1, 0, 2, 0, 3, 0, 4, 0]);
+const coraStream = () => new Response(new ReadableStream<Uint8Array>({
+  start(c) { c.enqueue(PCM.slice(0, 3)); c.enqueue(PCM.slice(3)); c.close(); },
+}), { status: 200, headers: { "Content-Type": "audio/mpeg" } });
+
+/** The server-sent events of a streamed answer. */
+function events(text: string): Array<{ event: string; data: string }> {
+  return text.split("\n\n").filter(Boolean).map((b) => ({
+    event: /^event: (.*)$/m.exec(b)?.[1] ?? "",
+    data: /^data: (.*)$/m.exec(b)?.[1] ?? "",
+  }));
+}
+const metaOf = (r: Run) => JSON.parse(events(r.text).find((e) => e.event === "meta")!.data);
+const pcmOf = (r: Run) => Buffer.concat(events(r.text).filter((e) => e.event === "audio").map((e) => Buffer.from(e.data, "base64")));
+
 const elevenLabs = (r: Run) => r.outbound.filter((o) => /elevenlabs/i.test(o.url));
 const aiCalls = (r: Run) => r.outbound.filter((o) => !o.url.startsWith(ENV.SUPABASE_URL));
 const chatAnswer = (content: string) =>
   new Response(JSON.stringify({ choices: [{ message: { role: "assistant", content }, finish_reason: "stop" }], usage: { prompt_tokens: 1500, completion_tokens: 40 } }), { status: 200, headers: { "Content-Type": "application/json" } });
 
-interface Up { whisper?: Response | "down"; chat?: Response | "down"; openai?: Response | "down"; cora?: Response | "down" }
+type Answer = Response | "down" | (() => Response);
+interface Up { whisper?: Answer; chat?: Answer; openai?: Answer; cora?: Answer }
 /** Each Cloudflare service's answer; every one works unless the test says otherwise. */
 function services(up: Up = {}): Route {
-  const pick = (v: Response | "down" | undefined, ok: () => Response) => (v === "down" ? new Response("upstream down", { status: 503 }) : v ? v.clone() : ok());
+  const pick = (v: Answer | undefined, ok: () => Response) =>
+    v === "down" ? new Response("upstream down", { status: 503 }) : typeof v === "function" ? v() : v ? v.clone() : ok();
   return (url) => {
     if (WHISPER.test(url)) return pick(up.whisper, () => Response.json({ result: { text: ` ${HEARD} `, transcription_info: { duration: 1 } } }));
     if (CHAT.test(url)) return pick(up.chat, () => chatAnswer(JSON.stringify(REPLY)));
     if (url === OPENAI) return pick(up.openai, () => chatAnswer(JSON.stringify({ ...REPLY, say: "OpenAI answered." })));
-    if (CORA.test(url)) return pick(up.cora, () => new Response(FAKE_MP3.slice(), { status: 200, headers: { "Content-Type": "audio/mpeg" } }));
+    if (CORA.test(url)) return pick(up.cora, coraStream);
     if (/elevenlabs\.io/.test(url)) return Response.json({ signed_url: "wss://api.elevenlabs.io/v1/convai/conversation?token=test" });
     return undefined;
   };
@@ -102,14 +120,35 @@ describe("voice-mode-turn: one turn on Cloudflare", () => {
   it("hears, answers and speaks on Workers AI only, each called directly; never ElevenLabs", async () => {
     const r = await turn();
     expect(r.response.status).toBe(200);
-    const j = JSON.parse(r.text);
-    expect(j).toMatchObject({ ok: true, heard: true, transcript: HEARD, say: REPLY.say, action: "none", voice: "cora" });
-    expect(Buffer.from(j.audio, "base64")).toEqual(Buffer.from(FAKE_MP3));
+    expect(r.response.headers.get("Content-Type")).toBe("text/event-stream");
+    expect(events(r.text).map((e) => e.event)).toEqual(["meta", "audio", "audio", "end"]);
+    expect(metaOf(r)).toMatchObject({ ok: true, heard: true, transcript: HEARD, say: REPLY.say, action: "none", voice: "cora", sampleRate: 24000 });
+    // Cora's stream arrives whole and in order, every event an even number of bytes.
+    expect(pcmOf(r)).toEqual(Buffer.from(PCM));
+    expect(events(r.text).filter((e) => e.event === "audio").every((e) => Buffer.from(e.data, "base64").length % 2 === 0)).toBe(true);
     const urls = aiCalls(r).map((o) => o.url);
     expect(urls).toHaveLength(3);
     expect(WHISPER.test(urls[0]) && CHAT.test(urls[1]) && CORA.test(urls[2])).toBe(true);
     expect(elevenLabs(r)).toEqual([]);
-    expect(JSON.parse(aiCalls(r)[2].body)).toEqual({ text: REPLY.say, speaker: "cora", encoding: "mp3" });
+    expect(JSON.parse(aiCalls(r)[2].body)).toEqual({ text: REPLY.say, speaker: "cora", encoding: "linear16", container: "none", sample_rate: 24000 });
+  });
+
+  it("the greeting is the agent's own first message, streamed by Cora; the browser cannot change its words", async () => {
+    const r = await turn({ greet: true, text: "Say something else" });
+    expect(metaOf(r)).toMatchObject({ ok: true, greeting: true, say: HELPER_FIRST_MESSAGE, voice: "cora" });
+    expect(aiCalls(r).map((o) => CORA.test(o.url))).toEqual([true]);
+    expect(JSON.parse(aiCalls(r)[0].body).text).toBe(HELPER_FIRST_MESSAGE.trim());
+  });
+
+  it("a voice stream that breaks off ends with ok:false, so the browser knows", async () => {
+    let pulls = 0;
+    const broken = () => new Response(new ReadableStream<Uint8Array>({
+      pull(c) { if (pulls++ === 0) c.enqueue(PCM.slice(0, 4)); else c.error(new Error("reset")); },
+    }), { status: 200 });
+    const r = await turn(TURN, { cora: broken });
+    const ev = events(r.text);
+    expect(ev.map((e) => e.event)).toEqual(["meta", "audio", "end"]);
+    expect(JSON.parse(ev[2].data)).toEqual({ ok: false });
   });
 
   it("the title, page and tapped word go only to the children's text route, with the agent's own prompt", async () => {
@@ -155,8 +194,7 @@ describe("voice-mode-turn: one turn on Cloudflare", () => {
 
   it("Workers AI text down: the paid OpenAI API answers with store:false", async () => {
     const r = await turn(TURN, { chat: "down" });
-    const j = JSON.parse(r.text);
-    expect(j).toMatchObject({ ok: true, say: "OpenAI answered.", voice: "cora" });
+    expect(metaOf(r)).toMatchObject({ ok: true, say: "OpenAI answered.", voice: "cora" });
     const oa = aiCalls(r).filter((o) => o.url === OPENAI);
     expect(oa).toHaveLength(1);
     expect(JSON.parse(oa[0].body).store).toBe(false);
@@ -177,7 +215,9 @@ describe("voice-mode-turn: one turn on Cloudflare", () => {
 
   it("Cora down: the reply still comes, for the device's own voice", async () => {
     const r = await turn(TURN, { cora: "down" });
-    expect(JSON.parse(r.text)).toMatchObject({ ok: true, say: REPLY.say, audio: null, voice: "device" });
+    expect(r.response.headers.get("Content-Type")).toBe("application/json");
+    expect(JSON.parse(r.text)).toMatchObject({ ok: true, say: REPLY.say, voice: "device" });
+    expect(JSON.parse(r.text).audio).toBeUndefined();
     expect(elevenLabs(r)).toEqual([]);
   });
 

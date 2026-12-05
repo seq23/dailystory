@@ -35,10 +35,19 @@ export const VOICE_MODE_ROUTE = { school: "cloudflare", family: "elevenlabs" } a
 /** Workers AI prices Aura-2 at $0.03 per 1,000 characters (model page, 5 Dec 2026). */
 export const SCHOOL_VOICE_USD_PER_CHAR = 0.03 / 1000;
 
-/** Longest text sent in one request; longer text is split at sentence ends and the MP3s joined. */
-export const SCHOOL_VOICE_MAX_CHARS = 1900;
+/**
+ * Longest text sent in one request; longer text is split at sentence ends, every piece is voiced
+ * at once, and the MP3s are joined in order. Measured live 5 Dec 2026: Aura-2 on Workers AI
+ * voices about 1.5x faster than it speaks (112 characters in 5.2 s, 448 in 18.8 s, 1,008 in
+ * 43.7 s), so a piece over ~250 characters outlasts the 12 s limit. 27 pieces of 150 characters
+ * at once all finished in 8.6 s, under the app's 15 s wait (review of #199, item 5).
+ */
+export const SCHOOL_VOICE_MAX_CHARS = 150;
 
 const SCHOOL_VOICE_DEADLINE_MS = 12000;
+
+/** Voice mode's reply is streamed as it is voiced: raw 16-bit PCM at this rate, mono. */
+export const SCHOOL_VOICE_STREAM_RATE = 24000;
 
 export function workersAiVoiceUrl(accountId: string): string {
   return `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${SCHOOL_VOICE.model}`;
@@ -180,4 +189,62 @@ export function toBase64(bytes: Uint8Array): string {
   let binary = "";
   for (let i = 0; i < bytes.length; i += 32768) binary += String.fromCharCode(...bytes.subarray(i, i + 32768));
   return btoa(binary);
+}
+
+export type SchoolVoiceStream =
+  | { ok: true; body: ReadableStream<Uint8Array>; characters: number }
+  | { ok: false; reason: string };
+
+/**
+ * Cora voices the text as a stream (voice mode): the first sound arrives in about 0.3 s instead of
+ * after the whole reply is voiced. Raw 16-bit PCM, SCHOOL_VOICE_STREAM_RATE, mono. The answer must
+ * start within startMs; the whole stream is cut at totalMs. Any failure before the stream starts
+ * is { ok: false }; nothing else is tried.
+ */
+export async function streamForSchool(
+  text: string,
+  opts: { env: (name: string) => string | undefined; fetchImpl?: FetchLike; startMs?: number; totalMs?: number },
+): Promise<SchoolVoiceStream> {
+  const account = opts.env("CLOUDFLARE_ACCOUNT_ID");
+  const token = opts.env("CLOUDFLARE_WORKERS_AI_TOKEN");
+  if (!account || !token) return { ok: false, reason: "workers-ai-key-missing" };
+  const t = text.trim();
+  if (!t) return { ok: false, reason: "no-text" };
+  const ctl = new AbortController();
+  const total = setTimeout(() => ctl.abort(), opts.totalMs ?? 60_000);
+  const start = setTimeout(() => ctl.abort(), opts.startMs ?? 6_000);
+  let res: Response;
+  try {
+    res = await voiceFetch("school", workersAiVoiceUrl(account), {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ text: t, speaker: SCHOOL_VOICE.speaker, encoding: "linear16", container: "none", sample_rate: SCHOOL_VOICE_STREAM_RATE }),
+      signal: ctl.signal,
+    }, opts.fetchImpl);
+  } catch (e) {
+    clearTimeout(total);
+    clearTimeout(start);
+    if (e instanceof VoiceRouteRefused) throw e;
+    return { ok: false, reason: "workers-ai-timeout-or-network" };
+  } finally {
+    clearTimeout(start);
+  }
+  if (!res.ok || !res.body) {
+    clearTimeout(total);
+    return { ok: false, reason: `workers-ai-status:${res.status}` };
+  }
+  const reader = res.body.getReader();
+  const body = new ReadableStream<Uint8Array>({
+    async pull(c) {
+      try {
+        const { done, value } = await reader.read();
+        if (done) { clearTimeout(total); c.close(); } else c.enqueue(value);
+      } catch (e) {
+        clearTimeout(total);
+        c.error(e);
+      }
+    },
+    cancel() { clearTimeout(total); ctl.abort(); },
+  });
+  return { ok: true, body, characters: t.length };
 }

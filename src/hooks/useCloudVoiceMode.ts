@@ -16,7 +16,7 @@ import { toast } from "sonner";
 import { DebugLogger } from "@/services/DebugLogger";
 import { currentNarrationProvider } from "@/services/narrationRouter";
 import {
-  EndOfSpeech, PHASE_LABEL, PRE_ROLL_MS, base64ToBytes, bytesToBase64, encodeWav16k, rmsOf, type VoicePhase,
+  EndOfSpeech, PHASE_LABEL, PRE_ROLL_MS, base64ToBytes, bytesToBase64, encodeWav16k, parseSse, pcm16ToFloat32, rmsOf, type VoicePhase,
 } from "@/lib/voiceModeAudio";
 
 export const TRY_AGAIN = "Let's try that again.";
@@ -47,6 +47,45 @@ export function speakOnDevice(text: string): Promise<void> {
       resolve();
     }
   });
+}
+
+/** An answer from voice-mode-turn: its "meta", and the open stream of the voice when Cora speaks. */
+interface VoiceStream {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  meta: any;
+  reader: ReadableStreamDefaultReader<Uint8Array>;
+  rest: string;
+}
+
+/** Call voice-mode-turn. Null on any failure (the caller says "Let's try that again."). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function callVoiceMode(body: Record<string, unknown>, signal?: AbortSignal): Promise<{ meta: any; stream: VoiceStream | null } | null> {
+  try {
+    const res = await supabase.functions.invoke("voice-mode-turn", { body, ...(signal ? { signal } : {}) });
+    if (res.error) return null;
+    // A server-sent event stream comes back as the Response itself: read up to "meta".
+    if (res.data instanceof Response && res.data.body) {
+      const reader = res.data.body.getReader();
+      const decoder = new TextDecoder();
+      let text = "";
+      for (;;) {
+        const { events, rest } = parseSse(text);
+        const meta = events.find((e) => e.event === "meta");
+        if (meta) {
+          // Events after meta in the same read are put back in front of the rest.
+          const after = events.slice(events.indexOf(meta) + 1).map((e) => `event: ${e.event}\ndata: ${e.data}\n\n`).join("");
+          const parsed = JSON.parse(meta.data);
+          return { meta: parsed, stream: { meta: parsed, reader, rest: after + rest } };
+        }
+        const { done, value } = await reader.read();
+        if (done) return null;
+        text += decoder.decode(value, { stream: true });
+      }
+    }
+    return { meta: res.data, stream: null };
+  } catch {
+    return null;
+  }
 }
 
 export function useCloudVoiceMode(runAction: VoiceActionRunner) {
@@ -115,31 +154,78 @@ export function useCloudVoiceMode(runAction: VoiceActionRunner) {
 
   useEffect(() => () => stop(), [stop]);
 
-  /** Play MP3 bytes through the tap-unlocked audio context; resolves when done (or on failure, false). */
-  const playMp3 = useCallback(async (bytes: Uint8Array): Promise<boolean> => {
+  /**
+   * Play the reply as it arrives: the "audio" events of the stream (16-bit PCM) are queued back
+   * to back on the tap-unlocked audio context. Resolves when the last sound has played: true if
+   * any sound played, false if none came (the caller then uses the device's voice).
+   */
+  const playStream = useCallback(async (stream: VoiceStream, onFirstSound: () => void): Promise<boolean> => {
     const ctx = ctxRef.current;
     if (!ctx) return false;
+    const rate = Number(stream.meta.sampleRate) || 24000;
+    const decoder = new TextDecoder();
+    let text = stream.rest;
+    let next = 0;
+    let played = false;
+    let pending: Float32Array[] = [];
+    let pendingLen = 0;
+    const flush = () => {
+      if (!pendingLen) return;
+      const buf = ctx.createBuffer(1, pendingLen, rate);
+      const ch = buf.getChannelData(0);
+      let at = 0;
+      for (const p of pending) { ch.set(p, at); at += p.length; }
+      pending = [];
+      pendingLen = 0;
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(ctx.destination);
+      // A small lead on the first piece, so the next one arrives before this one ends.
+      next = Math.max(next, ctx.currentTime + (played ? 0.02 : 0.12));
+      src.start(next);
+      next += buf.duration;
+      playingRef.current = src;
+      if (!played) { played = true; onFirstSound(); }
+    };
     try {
-      const buf = await ctx.decodeAudioData(bytes.slice().buffer);
-      return await new Promise<boolean>((resolve) => {
-        const src = ctx.createBufferSource();
-        src.buffer = buf;
-        src.connect(ctx.destination);
-        src.onended = () => resolve(true);
-        playingRef.current = src;
-        src.start();
-      });
+      for (;;) {
+        const { events, rest } = parseSse(text);
+        text = rest;
+        let ended = false;
+        for (const ev of events) {
+          if (ev.event === "audio") {
+            const samples = pcm16ToFloat32(base64ToBytes(ev.data));
+            pending.push(samples);
+            pendingLen += samples.length;
+            // About 0.1 s at a time: few nodes, and the first sound soon.
+            if (pendingLen >= rate / 10) flush();
+          } else if (ev.event === "end") ended = true;
+        }
+        if (ended || isOff()) break;
+        const { done, value } = await stream.reader.read();
+        if (done) break;
+        text += decoder.decode(value, { stream: true });
+      }
     } catch (e) {
-      DebugLogger.error("audio", "voice mode: reply audio could not play", e);
-      return false;
+      DebugLogger.error("audio", "voice mode: the reply stream broke off", e);
     }
+    flush();
+    void stream.reader.cancel().catch(() => {});
+    if (!played) return false;
+    // Wait for the queued sound to finish (or for stop).
+    while (!isOff() && ctx.currentTime < next) await new Promise((r) => setTimeout(r, 50));
+    return true;
   }, []);
 
-  const say = useCallback(async (text: string, audioB64: string | null) => {
+  /** The reply: Cora's stream when there is one, else (or if it gives no sound) the device's voice. */
+  const say = useCallback(async (text: string, stream: VoiceStream | null, onFirstSound: () => void = () => {}) => {
     setPhase("speaking");
-    const played = audioB64 ? await playMp3(base64ToBytes(audioB64)) : false;
-    if (!played && phaseRef.current === "speaking") await speakOnDevice(text);
-  }, [playMp3, setPhase]);
+    const played = stream ? await playStream(stream, onFirstSound) : false;
+    if (!played && !isOff()) {
+      onFirstSound();
+      await speakOnDevice(text);
+    }
+  }, [playStream, setPhase]);
 
   const listenRef = useRef<() => void>(() => {});
 
@@ -155,17 +241,10 @@ export function useCloudVoiceMode(runAction: VoiceActionRunner) {
       word: String(w().__hoveredWord || w().__lastSelectedWord || "").trim().slice(0, 60),
       history: historyRef.current.slice(-HISTORY_TURNS),
     };
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    let data: any = null;
-    try {
-      const res = await supabase.functions.invoke("voice-mode-turn", { body, signal: ctl.signal });
-      data = res.error ? null : res.data;
-    } catch {
-      data = null;
-    } finally {
-      clearTimeout(timer);
-    }
+    const answer = await callVoiceMode(body, ctl.signal);
+    clearTimeout(timer);
     if (isOff()) return;
+    const data = answer?.meta;
 
     if (data?.ok && data.heard === false) return listenRef.current();
     if (!data?.ok || typeof data.say !== "string") {
@@ -180,12 +259,12 @@ export function useCloudVoiceMode(runAction: VoiceActionRunner) {
     historyRef.current.push({ role: "helper", text: data.say });
     historyRef.current = historyRef.current.slice(-HISTORY_TURNS);
 
-    // How long the child waited: from the end of their speech to the start of the reply.
-    const waitedMs = Date.now() - speechEndedAt;
-    (w().__voiceModeLatency ||= []).push({ waitedMs, server: data.timings ?? null, voice: data.voice });
-    DebugLogger.log("audio", "voice mode turn", { waitedMs, server: data.timings, voice: data.voice, action: data.action });
-
-    await say(data.say, data.audio ?? null);
+    // How long the child waited: from the end of their speech to the first sound of the reply.
+    await say(data.say, answer?.stream ?? null, () => {
+      const waitedMs = Date.now() - speechEndedAt;
+      (w().__voiceModeLatency ||= []).push({ waitedMs, server: data.timings ?? null, voice: answer?.stream ? "cora" : "device" });
+      DebugLogger.log("audio", "voice mode turn", { waitedMs, server: data.timings, action: data.action });
+    });
     if (isOff()) return;
     const action = typeof data.action === "string" ? data.action : "none";
     if (action !== "none") runActionRef.current(action, { word: data.word || undefined, answer: data.answer || undefined });
@@ -252,16 +331,11 @@ export function useCloudVoiceMode(runAction: VoiceActionRunner) {
     }
     timerRef.current = setTimeout(() => stop("That was a lot of talking! Tap the microphone to start again."), MAX_CONVERSATION_MS);
     if (greeting) {
-      // The read-aloud function sends these accounts to Cora on Workers AI, and caches it.
-      let audio: string | null = null;
-      // A reader on the browser voice tier hears the greeting in the device's voice.
-      if (currentNarrationProvider() === 'browser') audio = null;
-      else try {
-        const { data } = await supabase.functions.invoke("elevenlabs-tts", { body: { text: greeting, language: "en" } });
-        audio = typeof data?.audio === "string" ? data.audio : null;
-      } catch { audio = null; }
+      // The helper's fixed greeting, voiced by Cora on Workers AI; the device's voice if that fails
+      // or the reader is on the browser voice tier.
+      const answer = currentNarrationProvider() === 'browser' ? null : await callVoiceMode({ greet: true });
       if (isOff()) return;
-      await say(greeting, audio);
+      await say(greeting, answer?.stream ?? null);
       if (isOff()) return;
     }
     listen();

@@ -7,7 +7,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import {
-  assertVoiceRoute, speakForSchool, splitForVoice, VOICE_MODE_ROUTE, VoiceRouteRefused, workersAiVoiceUrl,
+  assertVoiceRoute, SCHOOL_VOICE_MAX_CHARS, speakForSchool, splitForVoice, VOICE_MODE_ROUTE, VoiceRouteRefused, workersAiVoiceUrl,
 } from "../../../supabase/functions/_shared/readAloudVoice";
 import {
   CONTEXT_LIMITS, helperSystemPrompt, readHelperReply, readTurnRequest, VOICE_MODE_MAX_AUDIO_BYTES, VOICE_MODE_STT, whisperUrl,
@@ -144,6 +144,14 @@ describe("long read-aloud pages are voiced in parallel (review of #199)", () => 
     if (r.ok) expect([...r.audio]).toEqual(pieces.flatMap((_, i) => [i, i]));
   });
 
+  it("each piece is short enough to be voiced inside the 12 s limit (Aura-2 voices ~1.5x faster than it speaks)", () => {
+    // Measured live 5 Dec 2026: 448 characters took 18.8 s; 150 took under 9 s, 27 at once.
+    expect(SCHOOL_VOICE_MAX_CHARS).toBeLessThanOrEqual(150);
+    const pieces = splitForVoice(page.repeat(2));
+    expect(pieces.every((p) => p.length <= SCHOOL_VOICE_MAX_CHARS)).toBe(true);
+    expect(pieces.join(" ").replace(/\s+/g, " ")).toBe(page.repeat(2).trim().replace(/\s+/g, " "));
+  });
+
   it("one piece failing fails the whole page (the device voice reads it), never half a page", async () => {
     let n = 0;
     const r = await speakForSchool(page.repeat(2), {
@@ -166,10 +174,10 @@ describe("the browser never opens ElevenLabs on a Cloudflare answer", () => {
     expect(hook.slice(cloud, guard)).toMatch(/await cloud\.start\([^)]*\);\s*return;/);
   });
 
-  it("the Cloudflare hook calls only voice-mode-turn and the lane-routed read-aloud function", () => {
+  it("the Cloudflare hook calls only voice-mode-turn", () => {
     const hook = read("src/hooks/useCloudVoiceMode.ts");
     const invoked = [...hook.matchAll(/functions\.invoke\(\s*["']([\w-]+)["']/g)].map((m) => m[1]);
-    expect(invoked.sort()).toEqual(["elevenlabs-tts", "voice-mode-turn"]);
+    expect(invoked).toEqual(["voice-mode-turn"]);
     expect(hook).not.toMatch(/useConversation|@11labs|elevenlabs\.io|signed_url/);
   });
 });

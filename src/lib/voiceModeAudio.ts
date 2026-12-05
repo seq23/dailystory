@@ -7,7 +7,7 @@ export const VOICE_MODE_SAMPLE_RATE = 16_000;
 /** The browser stops a clip at 15 s; the server refuses longer ones. */
 export const MAX_UTTERANCE_MS = 15_000;
 /** Silence after speech that ends a turn. Part of the wait the child feels, so kept short. */
-export const END_SILENCE_MS = 700;
+export const END_SILENCE_MS = 600;
 /** Speech shorter than this is a bump or a click, not a turn. */
 export const MIN_SPEECH_MS = 250;
 /** Audio kept from just before speech starts, so the first sound is not cut. */
@@ -137,3 +137,31 @@ export const PHASE_LABEL = {
   speaking: "Speaking...",
 } as const;
 export type VoicePhase = "off" | keyof typeof PHASE_LABEL;
+
+export interface SseEvent { event: string; data: string }
+
+/** Complete server-sent events in the text so far, and the unfinished rest to keep. */
+export function parseSse(text: string): { events: SseEvent[]; rest: string } {
+  const events: SseEvent[] = [];
+  const blocks = text.split("\n\n");
+  const rest = blocks.pop() ?? "";
+  for (const block of blocks) {
+    let event = "message";
+    const data: string[] = [];
+    for (const line of block.split("\n")) {
+      if (line.startsWith("event:")) event = line.slice(6).trim();
+      else if (line.startsWith("data:")) data.push(line.slice(5).trimStart());
+    }
+    if (data.length) events.push({ event, data: data.join("\n") });
+  }
+  return { events, rest };
+}
+
+/** 16-bit little-endian PCM bytes as samples between -1 and 1. */
+export function pcm16ToFloat32(bytes: Uint8Array): Float32Array {
+  const n = Math.floor(bytes.length / 2);
+  const out = new Float32Array(n);
+  const dv = new DataView(bytes.buffer, bytes.byteOffset, n * 2);
+  for (let i = 0; i < n; i++) out[i] = dv.getInt16(i * 2, true) / 0x8000;
+  return out;
+}
