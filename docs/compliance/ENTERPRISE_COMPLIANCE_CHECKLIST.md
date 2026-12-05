@@ -155,8 +155,8 @@
 | Vendor | Category | Data Processed | DPA Status |
 |---|---|---|---|
 | Supabase | Database & Auth | All user data | ✅ DPA accepted |
-| Cloudflare Workers AI | AI story text, quizzes and word help (only AI text model) | Story prompts and quizzes with the reader’s name replaced; text to spell, translate or define, as written; not kept after the request | ✅ DPA signed (Cloudflare) |
-| OpenAI | Speech-to-text | Voice clips after a tap on the microphone | ✅ DPA signed |
+| Cloudflare Workers AI | AI story text, quizzes and word help (first route) | Story prompts and quizzes with the reader’s name replaced; text to spell, translate or define, as written; not kept after the request | ✅ DPA signed (Cloudflare) |
+| OpenAI | Story text, quizzes and word help only when Workers AI is unavailable; speech-to-text | The same story prompts and quizzes with the reader’s name replaced, and text to spell, translate or define, only when Workers AI is unavailable, through OpenAI’s paid API with storage off; OpenAI does not train on API data and keeps it up to 30 days for abuse monitoring (no zero data retention); voice clips after a tap on the microphone | ✅ DPA signed |
 | Stripe | Payments | Email, payment tokens | ✅ DPA (PCI DSS) |
 | Resend | Email | Email addresses | ✅ DPA accepted |
 | Cloudflare | Hosting & CDN | IP addresses, traffic | ✅ DPA (standard) |

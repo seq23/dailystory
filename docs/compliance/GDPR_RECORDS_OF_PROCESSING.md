@@ -71,11 +71,11 @@
 | **Categories of Personal Data** | Reading preferences, grade level, interests, and the reader’s typed request; story and quiz prompts have the reader’s name replaced by a stand-in (other names typed into a request are sent as written); text a reader asks to spell, translate or define is sent as written to routes that do not train on it |
 | **Legal Basis** | Contract (Art. 6(1)(b)) - service delivery |
 | **Source of Data** | User preferences and profile |
-| **Recipients** | Cloudflare Workers AI (story text, quizzes and word help; the only AI text model, with no other tried when it fails) and the Lovable AI Gateway (a story page’s text, to describe its picture) (processors; text with the reader’s name replaced by a stand-in; text a reader asks to spell, translate or define, as written, to Workers AI only). OpenRouter and OpenAI no longer receive story text (5 Dec 2026); Anthropic is no longer called (22 Nov 2026). Full list: /subprocessors |
+| **Recipients** | Cloudflare Workers AI (story text, quizzes and word help), OpenAI through its paid API (the same text, only when Workers AI is unavailable) and the Lovable AI Gateway (a story page’s text, to describe its picture) (processors; text with the reader’s name replaced by a stand-in; text a reader asks to spell, translate or define, as written, to Workers AI or OpenAI only). OpenRouter is no longer called (5 Dec 2026); Anthropic is no longer called (22 Nov 2026). Full list: /subprocessors |
 | **Transfers to Third Countries** | USA |
 | **Transfer Safeguards** | The DPA each processor signed or accepted, as shown on /subprocessors (Lovable AI Gateway: in progress) |
-| **Retention Period** | Prompts: Cloudflare Workers AI keeps no inputs or outputs after the request; Generated stories: until session ends or saved |
-| **Technical Measures** | Story and quiz prompts have the reader’s name replaced by a stand-in; children’s text goes to one AI text route only, Workers AI called directly (never through a logging gateway); function logs record lengths, not the text; session isolation |
+| **Retention Period** | Prompts: Cloudflare Workers AI keeps no inputs or outputs after the request; OpenAI (only when Workers AI is unavailable) keeps API inputs and outputs up to 30 days for abuse monitoring, storage off, no zero data retention; Generated stories: until session ends or saved |
+| **Technical Measures** | Story and quiz prompts have the reader’s name replaced by a stand-in; children’s text goes to Workers AI called directly (never through a logging gateway), and only when it is unavailable to OpenAI’s paid API called directly with storage off; function logs record lengths, not the text; session isolation |
 
 ### 3.4 Image Generation
 
@@ -234,7 +234,7 @@
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
 | 1.0 | 2026-01-22 | Compliance | Initial creation |
-| 1.1 | 2026-12-05 | Compliance | Story generation: Cloudflare Workers AI is the only AI text recipient; OpenRouter and OpenAI removed for text |
+| 1.1 | 2026-12-05 | Compliance | Story generation: Cloudflare Workers AI first, OpenAI paid API only when Workers AI is unavailable; OpenRouter removed |
 
 ---
 
