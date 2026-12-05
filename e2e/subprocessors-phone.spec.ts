@@ -2,6 +2,7 @@
 // answer, nothing runs off the screen, the DPA badges are the tracker's, and the capture is
 // kept. The site has one light theme (no dark class is ever set), so the captures are light only.
 import { expect, test } from '@playwright/test';
+import { subprocessors } from '../src/data/subprocessors';
 
 for (const width of [320, 390] as const) {
   test(`/subprocessors at ${width} px`, async ({ page }, testInfo) => {
@@ -21,7 +22,7 @@ for (const width of [320, 390] as const) {
     }
     // Every vendor card fits too: a clipped card passes the page scrollWidth check (22 Nov 2026 capture).
     const cards = page.locator('section[aria-labelledby^="tier-"] > .grid > *');
-    await expect(cards).toHaveCount(13);
+    await expect(cards).toHaveCount(subprocessors.length);
     for (const card of await cards.all()) {
       const box = await card.boundingBox();
       expect(box!.x + box!.width, `${await card.locator('h3').first().innerText()} card fits the screen`).toBeLessThanOrEqual(width + 1);
@@ -31,7 +32,7 @@ for (const width of [320, 390] as const) {
     // other card its own tracker-backed status, from src/data/subprocessors.ts.
     await expect(page.getByText('DPA signed', { exact: true })).toHaveCount(6);
     await expect(page.getByText('DPA in progress', { exact: true })).toHaveCount(3);
-    await expect(page.getByTestId(/^dpa-/)).toHaveCount(13);
+    await expect(page.getByTestId(/^dpa-/)).toHaveCount(subprocessors.length);
     await page.screenshot({ path: testInfo.outputPath(`subprocessors-${width}.png`), fullPage: true });
   });
 }
