@@ -76,7 +76,7 @@ export async function runFunction(name: string, req: Request, mode: AiMode, rout
     const body = typeof init?.body === "string" ? init.body : init?.body ? "[non-string body]" : "";
     outbound.push({ url, body });
     if (isAiUrl(url)) {
-      if (mode === "fail" || (mode === "workers-ai-down" && url.includes("api.cloudflare.com"))) return new Response("upstream down", { status: 503 });
+      if (mode === "fail" || (mode === "workers-ai-down" && new URL(url).host === "api.cloudflare.com")) return new Response("upstream down", { status: 503 });
       if (mode === "live") {
         const sent = rewrite ? rewrite(url, body) : body;
         outbound[outbound.length - 1] = { url, body: sent };

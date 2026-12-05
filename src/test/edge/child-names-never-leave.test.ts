@@ -125,7 +125,7 @@ describe.each(["echo", "workers-ai-down", "fail"] as AiMode[])("children's text 
     expect(calls.map(unsafeRoute).filter(Boolean)).toEqual([]);
     // Workers AI answering: Workers AI only. Workers AI down: Workers AI first, then OpenAI (one try per call).
     // (An echo is not a usable story or quiz, so there OpenAI is asked next too.)
-    if (mode === "echo") expect(routeOrder(run)).toMatch(/^(W+O?)+$/);
+    if (mode === "echo") expect(routeOrder(run)).toMatch(/^W(W|OW)*O?$/);
     else expect(routeOrder(run)).toMatch(/^(W+O)+$/);
     // An outage ends in each function's own answer, never a crash: a JSON body with no stack trace.
     // Quiz, definitions and spelling answer 200 with their backup (story-text quiz, free dictionary

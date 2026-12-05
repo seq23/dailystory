@@ -62,7 +62,7 @@ describe.skipIf(!OUT)("text model measurement (live, by hand)", () => {
       s.tables = { subscribers: [{ subscribed: true, subscription_end: "2999-01-01T00:00:00Z" }] };
       const t0 = Date.now();
       const run = await runFunction(c.fn, post(c.fn, c.body), "live", undefined, (url, body) => {
-        if (!model || !url.includes("api.openai.com")) return body;
+        if (!model || new URL(url).host !== "api.openai.com") return body;
         return JSON.stringify({ ...JSON.parse(body), model, ...extra });
       });
       results.push({
