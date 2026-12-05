@@ -19,6 +19,7 @@ import Subprocessors, { tierAnswer } from "@/pages/Subprocessors";
 import Privacy from "@/pages/Privacy";
 import DataTransfers from "@/pages/DataTransfers";
 import { DPA_LABEL, subprocessors, type DpaStatus, type Subprocessor } from "@/data/subprocessors";
+import { TEXT_CHAIN } from "../../../supabase/functions/_shared/storyTextProvider";
 
 const root = join(__dirname, "../../..");
 afterEach(cleanup);
@@ -278,5 +279,27 @@ describe("/subprocessors", () => {
     expect(screen.getByRole("link", { name: "OpenAI API data controls →" }).getAttribute("href")).toBe("https://developers.openai.com/api/docs/guides/your-data");
     // Workers AI's "does not train on or keep the text" links Cloudflare's own statement.
     expect(screen.getByRole("link", { name: "Cloudflare Workers AI data usage →" }).getAttribute("href")).toBe("https://developers.cloudflare.com/workers-ai/platform/data-usage/");
+  });
+
+  // Her ruling 5 Dec 2026: Workers AI, then OpenAI's paid API only when Workers AI fails, then
+  // Backup Mode (supabase/functions/_shared/storyTextProvider.ts TEXT_CHAIN). The page and every
+  // compliance doc say exactly that, and no one says OpenAI gets only voice clips.
+  it("the page and the docs state the text order the code enforces, and OpenAI's real retention", () => {
+    expect(TEXT_CHAIN).toEqual(["workers-ai", "openai"]);
+    const wai = subprocessors.find((v) => v.name === "Cloudflare Workers AI")!;
+    const oa = subprocessors.find((v) => v.name === "OpenAI")!;
+    expect(wai.dataProcessed).toMatch(/When Workers AI does not answer, the same request goes to OpenAI/);
+    expect(oa.role).toMatch(/only when Cloudflare Workers AI is unavailable/);
+    expect(oa.dataProcessed).toMatch(/does not use API data to train/);
+    expect(oa.dataProcessed).toMatch(/up to 30 days/);
+    expect(oa.dataProcessed).toMatch(/admin-only tool sends OpenAI a fixed picture description, with no reader’s data/);
+    const STALE = /OpenAI (now )?receives only voice clips|written only by\s+Cloudflare Workers AI|no other AI model is tried|Workers AI only|only Workers AI|goes only to (Cloudflare )?Workers AI/i;
+    for (const { path, text } of complianceDocs()) expect(text.match(STALE)?.[0], path).toBeUndefined();
+    for (const f of ["README.md", "docs/privacy/data-inventory.md", "docs/privacy/coppa-ferpa-readiness.md"]) {
+      expect(readFileSync(join(root, f), "utf8").match(STALE)?.[0], f).toBeUndefined();
+    }
+    const { container } = page();
+    expect(container.textContent!.match(STALE)?.[0]).toBeUndefined();
+    expect(screen.getByTestId("latest-change").textContent).toMatch(/only when Workers AI is unavailable does OpenAI’s paid API write them/);
   });
 });

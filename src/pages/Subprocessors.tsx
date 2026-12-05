@@ -83,8 +83,9 @@ const Subprocessors = () => {
           Last updated: December 5, 2026
         </p>
         <p className="text-sm text-muted-foreground mt-1" data-testid="latest-change">
-          December 5, 2026: OpenRouter removed. Story text, quizzes and word help are now written only by
-          Cloudflare Workers AI, and OpenAI now receives only voice clips.
+          December 5, 2026: OpenRouter removed. Story text, quizzes and word help are written by Cloudflare
+          Workers AI; only when Workers AI is unavailable does OpenAI’s paid API write them instead. OpenAI
+          does not train on that text and keeps it for up to 30 days to monitor for abuse.
         </p>
       </header>
 
