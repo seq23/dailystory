@@ -83,7 +83,7 @@ const Subprocessors = () => {
           Last updated: December 5, 2026
         </p>
         <p className="text-sm text-muted-foreground mt-1" data-testid="latest-change">
-          December 5, 2026: OpenRouter removed. A child’s story text, quizzes and word help now go only to
+          December 5, 2026: OpenRouter removed. Story text, quizzes and word help are now written only by
           Cloudflare Workers AI, and OpenAI now receives only voice clips.
         </p>
       </header>
