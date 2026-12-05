@@ -87,7 +87,7 @@ export const subprocessors: Subprocessor[] = [
     name: "Cloudflare Workers AI",
     role: "writes story text and quizzes and answers word help",
     purpose: "AI text model (Google Gemma) run by Cloudflare; does not train on or keep the text",
-    dataProcessed: "Story prompts (the reader’s age, grade, favorites, hobbies and typed request) and quizzes, with the reader’s name replaced by a stand-in before it leaves (other names typed into a request are sent as written); text a reader asks to spell, translate or define, as written. When Workers AI does not answer, the same request goes to OpenAI (below); only when both fail does the app serve its own backup story or quiz, leave spelling as typed, show no translation, and look a word up in its own dictionary or the Free Dictionary API. Cloudflare does not use Workers AI content to train models and keeps no inputs or outputs after the request",
+    dataProcessed: "Story prompts (the reader’s age, grade, favorites, hobbies and typed request) and quizzes, with the reader’s name replaced by a stand-in before it leaves (other names typed into a request are sent as written); text a reader asks to spell, translate or define, as written. When Workers AI fails or gives an unusable answer, the same request goes to OpenAI (below); only when both fail does the app serve its own backup story or quiz, leave spelling as typed, show no translation, and look a word up in its own dictionary or the Free Dictionary API. Cloudflare does not use Workers AI content to train models and keeps no inputs or outputs after the request",
     source: { label: "Cloudflare Workers AI data usage", url: "https://developers.cloudflare.com/workers-ai/platform/data-usage/" },
     location: "Global (Cloudflare network)",
     privacyUrl: "https://www.cloudflare.com/privacypolicy/",
@@ -97,9 +97,12 @@ export const subprocessors: Subprocessor[] = [
   },
   {
     name: "OpenAI",
-    role: "writes story text, quizzes and word help only when Cloudflare Workers AI is unavailable, and turns voice clips into text",
-    purpose: "Backup AI text model (GPT-6 Luna) through OpenAI’s paid API, used only when Workers AI does not answer; speech-to-text for voice commands and read-aloud practice",
-    dataProcessed: "Only when Cloudflare Workers AI is unavailable: the same story prompts and quizzes (the reader’s age, grade, favorites, hobbies and typed request, with the reader’s name replaced by a stand-in before it leaves; other names typed into a request are sent as written) and text a reader asks to spell, translate or define, as written. These go through OpenAI’s paid API with storage turned off; OpenAI does not use API data to train its models, and keeps it for up to 30 days to monitor for abuse (Time-2-Read does not have OpenAI’s zero data retention). An admin-only tool sends OpenAI a fixed picture description, with no reader’s data, to draw the app’s stand-in pictures. Short voice clips recorded only after a tap on the microphone by a signed-in account (not stored by Time-2-Read; OpenAI’s API data-controls page, checked 22 Nov 2026, lists speech-to-text with no abuse-monitoring retention)",
+    role: "writes story text, quizzes and word help only when Cloudflare Workers AI fails or gives an unusable answer, and turns voice clips into text",
+    purpose: "Backup AI text model (GPT-6 Luna, paid API); speech-to-text",
+    // One line per use, so a parent can read it at 320 px (review of #198, 5 Dec 2026).
+    // Keep "Voice clips" last: its retention claim reads straight into the source link below.
+    // Each line ends ". " before its break, so the voice-retention guard reads the lines apart.
+    dataProcessed: "Backup text, only when Workers AI fails or gives an unusable answer: what Workers AI would have received (the reader’s name swapped for a stand-in in stories and quizzes; other names, and text to spell, translate or define, as written). Storage is off. OpenAI does not use API data to train its models and keeps it up to 30 days to check for abuse (Time-2-Read has no zero data retention). \nAdmin pictures: a fixed picture description, with no reader’s data. \nVoice clips: only after a tap on the microphone, signed-in accounts only; not stored by Time-2-Read; OpenAI’s API data-controls page, checked 22 Nov 2026, lists speech-to-text with no abuse-monitoring retention",
     source: { label: "OpenAI API data controls", url: "https://developers.openai.com/api/docs/guides/your-data" },
     location: "United States",
     privacyUrl: "https://openai.com/policies/privacy-policy",

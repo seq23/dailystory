@@ -288,18 +288,23 @@ describe("/subprocessors", () => {
     expect(TEXT_CHAIN).toEqual(["workers-ai", "openai"]);
     const wai = subprocessors.find((v) => v.name === "Cloudflare Workers AI")!;
     const oa = subprocessors.find((v) => v.name === "OpenAI")!;
-    expect(wai.dataProcessed).toMatch(/When Workers AI does not answer, the same request goes to OpenAI/);
-    expect(oa.role).toMatch(/only when Cloudflare Workers AI is unavailable/);
+    expect(wai.dataProcessed).toMatch(/When Workers AI fails or gives an unusable answer, the same request goes to OpenAI/);
+    expect(oa.role).toMatch(/only when Cloudflare Workers AI fails or gives an unusable answer/);
     expect(oa.dataProcessed).toMatch(/does not use API data to train/);
     expect(oa.dataProcessed).toMatch(/up to 30 days/);
-    expect(oa.dataProcessed).toMatch(/admin-only tool sends OpenAI a fixed picture description, with no reader’s data/);
-    const STALE = /OpenAI (now )?receives only voice clips|written only by\s+Cloudflare Workers AI|no other AI model is tried|Workers AI only|only Workers AI|goes only to (Cloudflare )?Workers AI/i;
+    expect(oa.dataProcessed).toMatch(/Admin pictures: a fixed picture description, with no reader’s data/);
+    // One line per use, voice last (a parent reads it at 320 px).
+    expect(oa.dataProcessed.split("\n").map((l) => l.split(":")[0].trim())).toEqual(["Backup text, only when Workers AI fails or gives an unusable answer", "Admin pictures", "Voice clips"]);
+    const STALE = /OpenAI (now )?receives only voice clips|written only by\s+Cloudflare Workers AI|no other AI model is tried|Workers AI only|only Workers AI|goes only to (Cloudflare )?Workers AI|Workers AI is unavailable|providers that do not (keep|retain)|no-retention routes only|names are masked before any AI request/i;
     for (const { path, text } of complianceDocs()) expect(text.match(STALE)?.[0], path).toBeUndefined();
-    for (const f of ["README.md", "docs/privacy/data-inventory.md", "docs/privacy/coppa-ferpa-readiness.md"]) {
+    // docs/sales too: what we tell a school must match (review of #198, 5 Dec 2026).
+    const sales = readdirSync(join(root, "docs/sales")).filter((f) => f.endsWith(".md")).map((f) => `docs/sales/${f}`);
+    expect(sales.length).toBeGreaterThanOrEqual(10);
+    for (const f of ["README.md", "docs/privacy/data-inventory.md", "docs/privacy/coppa-ferpa-readiness.md", ...sales]) {
       expect(readFileSync(join(root, f), "utf8").match(STALE)?.[0], f).toBeUndefined();
     }
     const { container } = page();
     expect(container.textContent!.match(STALE)?.[0]).toBeUndefined();
-    expect(screen.getByTestId("latest-change").textContent).toMatch(/only when Workers AI is unavailable does OpenAI’s paid API write them/);
+    expect(screen.getByTestId("latest-change").textContent).toMatch(/only when Workers AI fails or gives an unusable answer does OpenAI’s paid API write them/);
   });
 });
