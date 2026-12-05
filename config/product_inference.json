@@ -18,6 +18,7 @@
       ],
       "provider_model_ids": [
         "@cf/google/gemma-4-26b-a4b-it",
+        "@cf/deepgram/aura-2-en",
         "gpt-6-luna",
         "gpt-image-1",
         "whisper-1",
@@ -129,6 +130,27 @@
             "decision": "Off for school accounts: runware-generate-image answers success:false (skipped: school-privacy) before any prompt is built, and the client shows its static picture.",
             "why": "Runware never trains on API data (runware.ai/docs/platform/zero-data-retention, read 31 Oct 2026), but without its enterprise Zero Data Retention it keeps generated images for 7 days, and the scene-writing step sends page text to the Lovable gateway (Gemini). Turn pictures back on for schools only once Runware ZDR is enabled on the account and the scene step uses a school-safe route."
           }
+        }
+      },
+      "voice_chain": {
+        "decided": "2026-12-05",
+        "quote": "Cora works",
+        "applies_to": "reading a story aloud and tapped words read aloud (elevenlabs-tts-smart, elevenlabs-tts). Voice mode (elevenlabs-agent-signed-url) is not part of this chain.",
+        "read_by": "supabase/functions/_shared/readAloudVoice.ts (kept equal to this block by src/test/guards/school-read-aloud.test.ts)",
+        "school_lane": {
+          "route": "workers-ai",
+          "model": "@cf/deepgram/aura-2-en",
+          "speaker": "cora",
+          "called": "directly on api.cloudflare.com/client/v4/accounts/*/ai/run/@cf/deepgram/aura-2-en, never through AI Gateway",
+          "never": "ElevenLabs, on any attempt: a Workers AI failure or missing key answers with the app's browser-voice fallback",
+          "decided_by": "public.institution_ai_lane via supabase/functions/_shared/privacyLane.ts, failing closed to the school lane",
+          "why": "Cloudflare's published terms, read 5 Dec 2026: 'Cloudflare does not use Customer Content processed by Workers AI to train AI models' and it does not retain inputs or outputs after the request (developers.cloudflare.com/workers-ai/platform/data-usage/); the model page lists it as Cloudflare-hosted with zero data retention (developers.cloudflare.com/workers-ai/models/aura-2-en/).",
+          "owner_decision": "her decision 5 Dec 2026: proceed on Cloudflare's published promises; written confirmation requested separately",
+          "price": "$0.03 per 1,000 characters"
+        },
+        "family_lane": {
+          "route": "elevenlabs",
+          "note": "unchanged: Charlotte"
         }
       }
     }

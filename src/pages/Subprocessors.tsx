@@ -86,6 +86,7 @@ const Subprocessors = () => {
           December 5, 2026: OpenRouter removed. Story text, quizzes and word help are written by Cloudflare
           Workers AI; only when Workers AI fails or gives an unusable answer does OpenAI’s paid API write
           them instead. OpenAI does not train on that text and keeps it for up to 30 days to check for abuse.
+          Reading aloud for linked and school accounts moved from ElevenLabs to Cloudflare Workers AI.
         </p>
       </header>
 

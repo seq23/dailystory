@@ -68,9 +68,9 @@ const PAGES: Array<{ path: string; tables: number; stacked: number; setup?: (pag
       await page.getByText('Dated class growth comparisons').click();
       await page.getByRole('button', { name: STUDENTS[0].display_name }).click();
       await expect(page.getByText('Quiz growth by skill (percentage points)')).toBeVisible();
-      // Where linked and school story text goes (review of #198): open, so the capture shows it.
+      // Where linked and school story text goes (review of #198; read-aloud and voice-mode bullets 5 Dec 2026): open, so the capture shows it.
       await page.getByText('Link an app profile to a roster child', { exact: true }).click();
-      await expect(page.getByTestId('school-ai-text').locator('li')).toHaveCount(6);
+      await expect(page.getByTestId('school-ai-text').locator('li')).toHaveCount(7);
     },
   },
   { path: '/amazon/decodable-stories-1', tables: 1, stacked: 0 },

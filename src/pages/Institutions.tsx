@@ -907,7 +907,8 @@ export default function Institutions() {
                   </p>
                   {/* Where a linked or school reader's text goes (her yes 5 Dec 2026, wording from the
                       review of #198, account settings checked 5 Dec 2026). Matches TEXT_CHAIN in
-                      supabase/functions/_shared/storyTextProvider.ts and /subprocessors. */}
+                      supabase/functions/_shared/storyTextProvider.ts and /subprocessors. Read-aloud:
+                      VOICE_ROUTE in supabase/functions/_shared/readAloudVoice.ts (her pick 5 Dec 2026). */}
                   <ul className="list-disc pl-5 space-y-1" data-testid="school-ai-text">
                     <li>
                       For linked and school accounts, story pages and quizzes are written by
@@ -926,9 +927,14 @@ export default function Institutions() {
                       meanings, are sent as written.
                     </li>
                     <li>
-                      To read a story aloud, ElevenLabs receives the finished story, including the
-                      reader's first name; our ElevenLabs account is set so it is not used to train
-                      their models, and ElevenLabs does not say how long it keeps it.
+                      To read a story or a tapped word aloud, the text, including the reader's first
+                      name when the story uses it, goes to Cloudflare's voice service (Workers AI).
+                      Cloudflare states it does not keep this text after answering or use it to train
+                      AI models.
+                    </li>
+                    <li>
+                      Voice mode, where a reader talks with the reading helper, still uses ElevenLabs,
+                      which hears what the reader says.
                     </li>
                     <li>Pictures are turned off.</li>
                     <li>
