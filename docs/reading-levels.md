@@ -50,8 +50,8 @@ Words per page, sentence length and vocabulary tier per grade are in
 
 ## Page length (27 Oct 2026)
 
-Every story page, on every tier (the free OpenRouter models, Cloudflare Workers AI, the
-paid lanes, the practice-word weave and Backup Mode), has a floor: `minWordsPerPage` in
+Every story page, from Cloudflare Workers AI (the one text route since 4 Dec 2026), the
+practice-word weave or Backup Mode, has a floor: `minWordsPerPage` in
 `GRADE_PROFILES` (`supabase/functions/_shared/grades.ts`), 80% of the low end of the
 grade's target so ordinary variation passes. The Reads-at grade decides it.
 

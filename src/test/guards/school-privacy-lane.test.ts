@@ -1,6 +1,7 @@
 // Phase 8 (approved 26 Oct 2026, built 31 Oct 2026): a school child's text goes only to AI
 // routes that neither train on nor keep it, enforced in the router before any request
-// exists, failing closed to backup content. Family routing is unchanged.
+// exists, failing closed to backup content. Since 4 Dec 2026 (the model plan) every lane
+// takes that one route: Workers AI direct. The lane still decides images (off for schools).
 // Router: supabase/functions/_shared/storyTextProvider.ts. Lane: _shared/privacyLane.ts.
 // Policy and reasons: config/product_inference.json text_chain.school_lane.
 import { describe, it, expect, beforeEach } from "vitest";
@@ -11,10 +12,7 @@ import {
   resetProviderCircuit,
   assertSchoolSafeRequest,
   SCHOOL_SAFE_PROVIDERS,
-  OPENAI_CHAT_URL,
-  OPENROUTER_CHAT_URL,
-  OPENROUTER_FREE_MODELS,
-  OPENROUTER_PAID_MODEL,
+  STORY_TEXT_MODEL,
   cloudflareChatUrl,
 } from "../../../supabase/functions/_shared/storyTextProvider";
 import {
@@ -47,78 +45,62 @@ function recorder(reply: (url: string, body: any) => Response) {
     },
   };
 }
-/** A route that may train on or keep a child's text. */
-const isTrainingRoute = (c: Call) =>
-  /:free$/.test(String(c.body.model)) ||
-  (c.url === OPENROUTER_CHAT_URL && !(c.body.provider?.zdr === true && c.body.provider?.data_collection === "deny"));
+/** A route that may train on or keep a child's text: anything but Workers AI direct. */
+const isTrainingRoute = (c: Call) => c.url !== CF_URL || /:free$/.test(String(c.body.model));
 
-describe("school lane: a school child's request never reaches a training route", () => {
+describe("every lane: a child's request never reaches a training route", () => {
   beforeEach(() => resetProviderCircuit());
 
-  it("every provider failing: only school-safe routes were tried, then the caller's backup content", async () => {
+  it.each(["school", "family"] as const)("%s lane, Workers AI failing: only Workers AI was tried, then the caller's backup content", async (lane) => {
     const r = recorder(() => new Response("busy", { status: 503 }));
-    const out = await chatCompletionWithFallback(BODY, { fetchImpl: r.fetchImpl, env, lane: "school" });
+    const out = await chatCompletionWithFallback(BODY, { fetchImpl: r.fetchImpl, env, lane });
     expect(out.response.ok).toBe(false); // the caller serves Backup Mode / the story-text quiz
-    expect(out.lane).toBe("school");
-    expect(r.calls.map((c) => c.url)).toEqual([CF_URL, OPENROUTER_CHAT_URL, OPENAI_CHAT_URL]);
+    expect(out.lane).toBe(lane);
+    expect(r.calls.length).toBeGreaterThan(0);
     expect(r.calls.filter(isTrainingRoute)).toEqual([]);
-    expect(r.calls.some((c) => OPENROUTER_FREE_MODELS.includes(c.body.model))).toBe(false);
-    const paid = r.calls.find((c) => c.url === OPENROUTER_CHAT_URL)!;
-    expect(paid.body.model).toBe(OPENROUTER_PAID_MODEL);
-    expect(paid.body.provider).toEqual({ data_collection: "deny", zdr: true });
-    // The child's name leaves on no route, OpenAI included.
+    expect(r.calls.every((c) => c.body.model === STORY_TEXT_MODEL)).toBe(true);
+    // The child's name leaves on no route.
     expect(r.calls.every((c) => !JSON.stringify(c.body).includes("Aiden"))).toBe(true);
-    expect(out.attempts[0]).toMatchObject({ provider: "openrouter-free", status: null });
-    expect(out.attempts[0].error).toMatch(/school lane/);
   });
 
   it("the lane set for the request reaches calls deep inside the handler, across awaits and timers", async () => {
     const r = recorder(() => new Response("busy", { status: 429 }));
+    let lane: string | undefined;
     await withPrivacyLane("school", async () => {
       await new Promise((resolve) => setTimeout(resolve, 1));
-      await Promise.resolve().then(() => chatCompletionWithFallback(BODY, { fetchImpl: r.fetchImpl, env }));
+      lane = (await Promise.resolve().then(() => chatCompletionWithFallback(BODY, { fetchImpl: r.fetchImpl, env }))).lane;
     });
+    expect(lane).toBe("school");
     expect(r.calls.length).toBeGreaterThan(0);
     expect(r.calls.filter(isTrainingRoute)).toEqual([]);
   });
 
-  it("an answer from a school-safe route has the names put back", async () => {
-    const r = recorder((url) => (url === OPENAI_CHAT_URL ? new Response(answer("Kiki flew to the moon."), { status: 200 }) : new Response("no", { status: 500 })));
+  it("an answer from Workers AI has the names put back", async () => {
+    const r = recorder(() => new Response(answer("Kiki flew to the moon."), { status: 200 }));
     const out = await chatCompletionWithFallback(BODY, { fetchImpl: r.fetchImpl, env, lane: "school" });
-    expect(out.provider).toBe("openai");
+    expect(out.provider).toBe("workers-ai");
     expect((await out.response.json()).choices[0].message.content).toBe("Aiden flew to the moon.");
   });
 
-  it("the door refuses anything that is not a school-safe request, before it exists", () => {
-    expect([...SCHOOL_SAFE_PROVIDERS]).toEqual(["cloudflare-free", "openrouter-paid", "openai"]);
-    expect(() => assertSchoolSafeRequest("openrouter-free", OPENROUTER_CHAT_URL, { model: OPENROUTER_FREE_MODELS[0] })).toThrow(/school lane/);
-    expect(() => assertSchoolSafeRequest("openrouter-paid", OPENROUTER_CHAT_URL, { model: OPENROUTER_PAID_MODEL, provider: { data_collection: "deny" } })).toThrow(/zdr/);
-    expect(() => assertSchoolSafeRequest("openrouter-paid", OPENROUTER_CHAT_URL, { model: OPENROUTER_PAID_MODEL, provider: { zdr: true } })).toThrow(/data_collection/);
-    expect(() => assertSchoolSafeRequest("openrouter-paid", OPENROUTER_CHAT_URL, { model: "x/y:free", provider: { zdr: true, data_collection: "deny" } })).toThrow(/free route/);
-    expect(() => assertSchoolSafeRequest("openai", "https://example.test/v1/chat/completions", { model: "gpt-4o-mini" })).toThrow(/another host/);
-    expect(() => assertSchoolSafeRequest("cloudflare-free", "https://gateway.ai.cloudflare.com/v1/acc/g/workers-ai/v1/chat/completions", { model: "m" })).toThrow(/directly/);
-    expect(() => assertSchoolSafeRequest("openrouter-paid", OPENROUTER_CHAT_URL, { model: OPENROUTER_PAID_MODEL, provider: { zdr: true, data_collection: "deny" } })).not.toThrow();
-    expect(() => assertSchoolSafeRequest("cloudflare-free", CF_URL, { model: "m" })).not.toThrow();
+  it("the door refuses anything that is not Workers AI direct, before it exists", () => {
+    expect([...SCHOOL_SAFE_PROVIDERS]).toEqual(["workers-ai"]);
+    // deno-lint-ignore no-explicit-any
+    const any = (p: string) => p as any;
+    expect(() => assertSchoolSafeRequest(any("openai"), "https://api.openai.com/v1/chat/completions", { model: "gpt-4o-mini" })).toThrow(/not a no-training route/);
+    expect(() => assertSchoolSafeRequest(any("openrouter-paid"), "https://openrouter.ai/api/v1/chat/completions", { model: "m", provider: { zdr: true, data_collection: "deny" } })).toThrow(/not a no-training route/);
+    expect(() => assertSchoolSafeRequest("workers-ai", "https://api.openai.com/v1/chat/completions", { model: STORY_TEXT_MODEL })).toThrow(/directly/);
+    expect(() => assertSchoolSafeRequest("workers-ai", "https://gateway.ai.cloudflare.com/v1/acc/g/workers-ai/v1/chat/completions", { model: "m" })).toThrow(/directly/);
+    expect(() => assertSchoolSafeRequest("workers-ai", CF_URL, { model: "x/y:free" })).toThrow(/free route/);
+    expect(() => assertSchoolSafeRequest("workers-ai", CF_URL, { model: STORY_TEXT_MODEL })).not.toThrow();
   });
 
-  it("family routing for the story chain (freeTier: true) is unchanged: free models first, no zdr flag", async () => {
-    const r = recorder(() => new Response("busy", { status: 429 }));
-    const out = await chatCompletionWithFallback(BODY, { fetchImpl: r.fetchImpl, env, freeTier: true });
-    expect(out.lane).toBe("family");
-    expect(r.calls[0].body.model).toBe(OPENROUTER_FREE_MODELS[0]);
-    expect(r.calls.find((c) => c.body.model === OPENROUTER_PAID_MODEL)!.body.provider).toEqual({ data_collection: "deny" });
-  });
-
-  it("a family request that may carry a child's name (the default) takes only safe routes (R-KID-01, 22 Nov 2026)", async () => {
-    const r = recorder(() => new Response("busy", { status: 429 }));
-    const out = await chatCompletionWithFallback(BODY, { fetchImpl: r.fetchImpl, env });
-    expect(out.lane).toBe("family");
-    expect(r.calls.length).toBeGreaterThan(0);
-    expect(r.calls.filter(isTrainingRoute)).toEqual([]);
-    expect(out.attempts[0]).toMatchObject({ provider: "openrouter-free", status: null });
-    expect(out.attempts[0].error).toMatch(/may carry a child's name/);
-    // Every route failing ends refused, never answered: the caller's backup content answers.
+  it("the door is checked on the family lane too: a request it refuses is never sent", async () => {
+    const r = recorder(() => new Response(answer("Kiki flew to the moon."), { status: 200 }));
+    // An account id that would turn the URL into something other than Workers AI direct.
+    const out = await chatCompletionWithFallback(BODY, { fetchImpl: r.fetchImpl, env: (n) => (n === "CLOUDFLARE_ACCOUNT_ID" ? "acc/../../evil" : ALL_KEYS[n]), lane: "family" });
+    expect(r.calls).toEqual([]);
     expect(out.response.ok).toBe(false);
+    expect(out.attempts[0].error).toMatch(/directly/);
   });
 });
 
@@ -175,7 +157,7 @@ describe("wiring: every child-text function resolves the lane, images are off fo
     const cfg = JSON.parse(read("config/product_inference.json"));
     const school = cfg.paid_lanes[0].text_chain.school_lane;
     expect(school.allowed.map((a: any) => a.tier)).toEqual([...SCHOOL_SAFE_PROVIDERS]);
-    expect(school.excluded.map((e: any) => e.tier)).toContain("openrouter-free");
+    expect(school.excluded.map((e: any) => e.tier)).toEqual(expect.arrayContaining(["openrouter-free", "openrouter-paid", "openai"]));
     expect(school.images.decision).toMatch(/off/i);
     expect(school.fail_closed).toMatch(/backup/i);
   });

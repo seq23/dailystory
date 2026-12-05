@@ -214,7 +214,7 @@ describe("the soft grade-word rule", () => {
   });
   it("the story handler runs the rule after generation, logs it, and feeds grade words into the prompt", () => {
     const h = read("supabase/functions/generate-adaptive-story/streamlined-handler.ts");
-    const gen = h.indexOf("const generated = await generateWithOpenAI(aiPrompt");
+    const gen = h.indexOf("const generated = await generateStoryText(aiPrompt");
     const text = h.indexOf("let storyText = generated.text;");
     expect(text).toBeGreaterThan(gen);
     const rule = h.indexOf("await applyGradeWordRule(storyText, readsAt");

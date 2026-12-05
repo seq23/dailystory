@@ -1,10 +1,10 @@
-// 26 Oct 2026: every live story fell into Backup Mode because OpenAI answered 429
-// "credit_balance_exhausted" and story text had one provider. The owner's final
-// order: OpenRouter :free (rotated) → Workers AI free → OpenRouter paid (prepaid
-// credit only) → OpenAI → backup content. No Gemini (its API terms forbid services
-// used by under-18s). A child's name never leaves on the free/third-party routes.
-// These run the story chain, which opts in to the free tier (freeTier: true, the reader's
-// name masked); every other caller takes safe routes only (school-privacy-lane.test.ts).
+// Children's text has one route (4 Dec 2026, the model plan): Cloudflare Workers AI,
+// called directly, Gemma 4 26B with thinking off. No OpenRouter, no OpenAI, no Gemini,
+// on any lane. Workers AI down, rate-limited, refusing the token, missing its secrets or
+// answering with nothing usable → a refusal, and the caller serves its own backup
+// content. A child's name is masked before it leaves and put back in the answer.
+// 26 Oct 2026 history: every live story fell into Backup Mode on an OpenAI 429
+// "credit_balance_exhausted"; the refusal shapes it taught are kept in isDeadKeyRefusal.
 import { describe, it, expect, beforeEach } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -12,18 +12,15 @@ import {
   chatCompletionWithFallback,
   resetProviderCircuit,
   isDeadKeyRefusal,
-  assertFreeOpenRouterModel,
-  OPENAI_CHAT_URL,
-  OPENROUTER_CHAT_URL,
-  OPENROUTER_FREE_MODELS,
-  OPENROUTER_PAID_MODEL,
-  CLOUDFLARE_FREE_MODEL,
+  STORY_TEXT_MODEL,
+  WORKERS_AI_TRIES,
   cloudflareChatUrl,
 } from "../../../supabase/functions/_shared/storyTextProvider";
 import { deidentify, namesFromCharacterInfo, genderOf } from "../../../supabase/functions/_shared/deidentify";
 import { storyTextProblem, stripReasoning, jsonAnswerProblem } from "../../../supabase/functions/_shared/storyOutputCheck";
 import { MIN_THIRD_PARTY_TOKENS } from "../../../supabase/functions/_shared/storyTextProvider";
 import { parseModelJson, builtInWordEntry, freeDictionaryLookup } from "../../../supabase/functions/_shared/wordFallback";
+import { estimateWorkersAiCost } from "../../../supabase/functions/_shared/costLogger";
 
 const ROOT = join(__dirname, "../../..");
 const read = (p: string) => readFileSync(join(ROOT, p), "utf8");
@@ -31,6 +28,7 @@ const read = (p: string) => readFileSync(join(ROOT, p), "utf8");
 const NO_CREDIT = JSON.stringify({ error: { type: "insufficient_quota", code: "credit_balance_exhausted", message: "You have no credits remaining." } });
 const answer = (text: string) => JSON.stringify({ choices: [{ message: { content: text } }], usage: { prompt_tokens: 1, completion_tokens: 1 } });
 const OK = answer("Kiki the dog looked up at the moon.");
+// Every key the old chain read is set, so a test fails if any of them is still used.
 const ALL_KEYS: Record<string, string> = { OPENROUTER_API_KEY: "or-test", CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_WORKERS_AI_TOKEN: "cf-test", OPENAI_API_KEY: "sk-test" };
 const envOf = (keys: Record<string, string>) => (n: string) => keys[n];
 const STORY_PROMPT = 'Create a never-ending story for Aiden, age 7. Theme: space.\nCharacter Info: {"name":"Aiden","age":7}';
@@ -48,52 +46,57 @@ function scripted(answers: (url: string, body: any, n: number) => Response) {
   return { calls, fetchImpl };
 }
 
-describe("the chain: free first, paid last", () => {
+describe("one route: Workers AI direct, Gemma 4 26B, nothing else", () => {
   beforeEach(() => resetProviderCircuit());
 
-  it("the order is OpenRouter :free (each model) → Workers AI → OpenRouter paid → OpenAI", async () => {
-    const r = scripted(() => new Response("busy", { status: 429 }));
-    const out = await chatCompletionWithFallback(BODY, { freeTier: true, fetchImpl: r.fetchImpl, env: envOf(ALL_KEYS) });
-    expect(out.response.ok).toBe(false);
-    expect(r.calls.map((c) => (c.url === CF_URL ? "cf" : c.url === OPENAI_CHAT_URL ? "openai" : c.body.model))).toEqual([
-      ...OPENROUTER_FREE_MODELS, "cf", OPENROUTER_PAID_MODEL, "openai",
-    ]);
-  });
-
-  it("the first free model that answers writes the story; nothing paid is called", async () => {
-    const r = scripted((url, _b, n) => (n === 1 ? new Response("rate limited", { status: 429 }) : new Response(OK, { status: 200 })));
-    const out = await chatCompletionWithFallback(BODY, { freeTier: true, fetchImpl: r.fetchImpl, env: envOf(ALL_KEYS) });
-    expect(out.provider).toBe("openrouter-free");
-    expect(r.calls.map((c) => c.body.model)).toEqual(OPENROUTER_FREE_MODELS.slice(0, 2));
-    expect(r.calls.every((c) => c.url === OPENROUTER_CHAT_URL && /:free$/.test(c.body.model))).toBe(true);
-  });
-
-  it("a 200 with no text does not count", async () => {
-    const r = scripted((url) => (url === OPENROUTER_CHAT_URL ? new Response(answer(""), { status: 200 }) : new Response(OK, { status: 200 })));
-    const out = await chatCompletionWithFallback(BODY, { freeTier: true, fetchImpl: r.fetchImpl, env: envOf(ALL_KEYS) });
-    expect(out.provider).toBe("cloudflare-free");
-  });
-
-  it("missing keys skip their tiers silently; OpenAI alone still works", async () => {
+  it("an answer comes from Workers AI direct, with the measured model and thinking off", async () => {
     const r = scripted(() => new Response(OK, { status: 200 }));
-    const out = await chatCompletionWithFallback(BODY, { freeTier: true, fetchImpl: r.fetchImpl, env: envOf({ OPENAI_API_KEY: "sk-test" }) });
-    expect(out.provider).toBe("openai");
-    expect(r.calls.map((c) => c.url)).toEqual([OPENAI_CHAT_URL]);
-    expect(out.attempts.map((a) => a.provider)).toEqual(["openai"]);
+    const out = await chatCompletionWithFallback(BODY, { fetchImpl: r.fetchImpl, env: envOf(ALL_KEYS) });
+    expect(out.response.ok).toBe(true);
+    expect(out.provider).toBe("workers-ai");
+    expect(r.calls.map((c) => c.url)).toEqual([CF_URL]);
+    expect(r.calls[0].body.model).toBe(STORY_TEXT_MODEL);
+    expect(STORY_TEXT_MODEL).toBe("@cf/google/gemma-4-26b-a4b-it");
+    expect(r.calls[0].body.chat_template_kwargs).toEqual({ enable_thinking: false });
   });
 
-  it("paid OpenRouter asks for no data collection and stops for 10 minutes on 402 (prepaid credit gone)", async () => {
-    const keys = { OPENROUTER_API_KEY: "or-test", OPENAI_API_KEY: "sk-test" };
-    const r = scripted((url, body) =>
-      url === OPENAI_CHAT_URL ? new Response(OK, { status: 200 })
-      : body.model === OPENROUTER_PAID_MODEL ? new Response("Insufficient credits", { status: 402 })
-      : new Response("busy", { status: 429 }));
-    await chatCompletionWithFallback(BODY, { freeTier: true, fetchImpl: r.fetchImpl, env: envOf(keys), now: () => 1000 });
-    const paid = r.calls.find((c) => c.body.model === OPENROUTER_PAID_MODEL)!;
-    expect(paid.body.provider).toEqual({ data_collection: "deny" });
-    const r2 = scripted((url) => (url === OPENAI_CHAT_URL ? new Response(OK, { status: 200 }) : new Response("busy", { status: 429 })));
-    await chatCompletionWithFallback(BODY, { freeTier: true, fetchImpl: r2.fetchImpl, env: envOf(keys), now: () => 2000 });
-    expect(r2.calls.some((c) => c.body.model === OPENROUTER_PAID_MODEL)).toBe(false);
+  it.each([
+    ["down (503)", () => new Response("upstream error", { status: 503 })],
+    ["rate-limited (429)", () => new Response('{"errors":[{"message":"Capacity temporarily exceeded"}]}', { status: 429 })],
+    ["bad token (401)", () => new Response('{"errors":[{"code":10000,"message":"Authentication error"}]}', { status: 401 })],
+    ["no credit (429 quota)", () => new Response(NO_CREDIT, { status: 429 })],
+    ["a 200 with no text", () => new Response(answer(""), { status: 200 })],
+    ["network failure", () => { throw new TypeError("fetch failed"); }],
+  ] as const)("Workers AI %s: a refusal, and no other host is ever called", async (_l, reply) => {
+    const r = scripted(reply as () => Response);
+    const out = await chatCompletionWithFallback(BODY, { fetchImpl: r.fetchImpl, env: envOf(ALL_KEYS) });
+    expect(out.response.ok).toBe(false);
+    expect(out.provider).toBe("workers-ai");
+    expect(r.calls.length).toBeGreaterThan(0);
+    expect(r.calls.every((c) => c.url === CF_URL)).toBe(true);
+  });
+
+  it("a passing outage gets one more try of the same model; a refused token is not retried and is skipped for 10 minutes", async () => {
+    const r = scripted((_u, _b, n) => (n === 1 ? new Response("busy", { status: 503 }) : new Response(OK, { status: 200 })));
+    expect((await chatCompletionWithFallback(BODY, { fetchImpl: r.fetchImpl, env: envOf(ALL_KEYS) })).response.ok).toBe(true);
+    expect(r.calls.length).toBe(WORKERS_AI_TRIES);
+    const bad = scripted(() => new Response("Authentication error", { status: 401 }));
+    await chatCompletionWithFallback(BODY, { fetchImpl: bad.fetchImpl, env: envOf(ALL_KEYS), now: () => 1000 });
+    expect(bad.calls.length).toBe(1);
+    const later = scripted(() => new Response(OK, { status: 200 }));
+    const skipped = await chatCompletionWithFallback(BODY, { fetchImpl: later.fetchImpl, env: envOf(ALL_KEYS), now: () => 2000 });
+    expect(later.calls.length).toBe(0);
+    expect(skipped.response.ok).toBe(false);
+    expect(skipped.attempts[0].error).toMatch(/refused in the last 10 minutes/);
+  });
+
+  it("missing Workers AI secrets: refused without a single request, even with the OpenAI and OpenRouter keys set", async () => {
+    const r = scripted(() => new Response(OK, { status: 200 }));
+    const out = await chatCompletionWithFallback(BODY, { fetchImpl: r.fetchImpl, env: envOf({ OPENROUTER_API_KEY: "or-test", OPENAI_API_KEY: "sk-test", CLOUDFLARE_ACCOUNT_ID: "acc" }) });
+    expect(out.response.ok).toBe(false);
+    expect(out.response.status).toBe(503);
+    expect(r.calls).toEqual([]);
+    expect(out.attempts[0].error).toMatch(/not set/);
   });
 
   it("the 26 Oct refusal (429 credit_balance_exhausted) is a dead key; a plain 429 is not", () => {
@@ -102,9 +105,9 @@ describe("the chain: free first, paid last", () => {
     expect(isDeadKeyRefusal(429, '{"error":{"type":"requests"}}')).toBe(false);
   });
 
-  it("no Gemini and no Lovable gateway in the text chain", () => {
-    const src = read("supabase/functions/_shared/storyTextProvider.ts");
-    expect(src).not.toMatch(/generativelanguage\.googleapis|ai\.gateway\.lovable|"google\/gemini/);
+  it("the provider source names no other model host: no OpenAI, OpenRouter, Gemini or Lovable gateway", () => {
+    const src = read("supabase/functions/_shared/storyTextProvider.ts").split("\n").filter((l) => !/^\s*(\/\/|\*)/.test(l)).join("\n");
+    expect(src).not.toMatch(/api\.openai\.com|openrouter\.ai|generativelanguage\.googleapis|ai\.gateway\.lovable|"google\/gemini/);
   });
 });
 
@@ -136,26 +139,27 @@ describe("only real story text reaches a page", () => {
     expect(storyTextProblem("<think>Let me analyze</think>" + GOOD_PAGE, "stop")).toBeNull();
   });
 
-  it("a rejected answer moves the chain to the next model, and the page gets the real story", async () => {
+  it("a rejected answer gets one more try of the same model, and the page gets the real story", async () => {
     const r = scripted((_u, _b, n) => new Response(answer(n === 1 ? LIVE_BAD_PAGE : GOOD_PAGE.replace(/Aiden/g, "Kiki")), { status: 200 }));
-    const out = await chatCompletionWithFallback(BODY, { freeTier: true, fetchImpl: r.fetchImpl, env: envOf(ALL_KEYS), accept: (t, f) => storyTextProblem(t, f) });
-    expect(r.calls.map((c) => c.body.model)).toEqual(OPENROUTER_FREE_MODELS.slice(0, 2));
+    const out = await chatCompletionWithFallback(BODY, { fetchImpl: r.fetchImpl, env: envOf(ALL_KEYS), accept: (t, f) => storyTextProblem(t, f) });
+    expect(r.calls.map((c) => [c.url, c.body.model])).toEqual([[CF_URL, STORY_TEXT_MODEL], [CF_URL, STORY_TEXT_MODEL]]);
     expect(out.attempts[0].error).toMatch(/rejected: planning text/);
     expect((await out.response.json()).choices[0].message.content).toBe(GOOD_PAGE);
   });
 
   it("when every model writes planning text, nothing is served (the caller falls back to Backup Mode)", async () => {
     const r = scripted(() => new Response(answer(LIVE_BAD_PAGE), { status: 200 }));
-    const out = await chatCompletionWithFallback(BODY, { freeTier: true, fetchImpl: r.fetchImpl, env: envOf(ALL_KEYS), accept: (t, f) => storyTextProblem(t, f) });
+    const out = await chatCompletionWithFallback(BODY, { fetchImpl: r.fetchImpl, env: envOf(ALL_KEYS), accept: (t, f) => storyTextProblem(t, f) });
     expect(out.response.ok).toBe(false);
+    expect(r.calls.length).toBe(WORKERS_AI_TRIES);
     expect(out.attempts.every((a) => /rejected/.test(a.error ?? ""))).toBe(true);
   });
 
-  it("OpenRouter is asked for no reasoning and a budget that cannot cut a page off; reasoning fields never reach the caller", async () => {
+  it("Workers AI is asked for no thinking and a budget that cannot cut a page off; reasoning fields never reach the caller", async () => {
     const withReasoning = JSON.stringify({ choices: [{ finish_reason: "stop", message: { content: GOOD_PAGE, reasoning: "Let me analyze" } }] });
     const r = scripted(() => new Response(withReasoning, { status: 200 }));
-    const out = await chatCompletionWithFallback({ ...BODY, max_completion_tokens: 150 }, { freeTier: true, fetchImpl: r.fetchImpl, env: envOf(ALL_KEYS) });
-    expect(r.calls[0].body.reasoning).toEqual({ enabled: false, exclude: true });
+    const out = await chatCompletionWithFallback({ ...BODY, max_completion_tokens: 150 }, { fetchImpl: r.fetchImpl, env: envOf(ALL_KEYS) });
+    expect(r.calls[0].body.chat_template_kwargs).toEqual({ enable_thinking: false });
     expect(r.calls[0].body.max_tokens).toBeGreaterThanOrEqual(MIN_THIRD_PARTY_TOKENS);
     expect((await out.response.json()).choices[0].message.reasoning).toBeUndefined();
   });
@@ -177,21 +181,20 @@ describe("only real story text reaches a page", () => {
   });
 });
 
-describe("a child's name never leaves on the free or third-party routes", () => {
+describe("a child's name never leaves, even on the no-training route", () => {
   beforeEach(() => resetProviderCircuit());
 
-  it("the outgoing body to every non-OpenAI tier contains no real name; the returned text has it back", async () => {
-    const r = scripted((url) => (url === OPENAI_CHAT_URL ? new Response(OK, { status: 200 }) : new Response("busy", { status: 429 })));
-    await chatCompletionWithFallback(BODY, { freeTier: true, fetchImpl: r.fetchImpl, env: envOf(ALL_KEYS), privateNames: ["Aiden"] });
-    const thirdParty = r.calls.filter((c) => c.url !== OPENAI_CHAT_URL);
-    expect(thirdParty.length).toBe(OPENROUTER_FREE_MODELS.length + 2);
-    for (const c of thirdParty) {
+  it("every outgoing body contains no real name; the returned text has it back", async () => {
+    const r = scripted(() => new Response("busy", { status: 503 }));
+    await chatCompletionWithFallback(BODY, { fetchImpl: r.fetchImpl, env: envOf(ALL_KEYS), privateNames: ["Aiden"] });
+    expect(r.calls.length).toBe(WORKERS_AI_TRIES);
+    for (const c of r.calls) {
       expect(JSON.stringify(c.body)).not.toMatch(/aiden/i);
       expect(JSON.stringify(c.body)).toContain("Kiki");
     }
     resetProviderCircuit();
     const r2 = scripted(() => new Response(answer("Kiki and Kiki's dog flew to the moon."), { status: 200 }));
-    const out = await chatCompletionWithFallback(BODY, { freeTier: true, fetchImpl: r2.fetchImpl, env: envOf(ALL_KEYS) });
+    const out = await chatCompletionWithFallback(BODY, { fetchImpl: r2.fetchImpl, env: envOf(ALL_KEYS) });
     expect(JSON.stringify(r2.calls[0].body)).not.toMatch(/aiden/i); // name found in Character Info without being passed
     expect((await out.response.json()).choices[0].message.content).toBe("Aiden and Aiden's dog flew to the moon.");
   });
@@ -213,11 +216,11 @@ describe("a child's name never leaves on the free or third-party routes", () => 
     expect(genderOf("prefer-not-to-answer")).toBe("neutral");
   });
 
-  it("a boy's Character Info sends a boy's placeholder on the free route", async () => {
+  it("a boy's Character Info sends a boy's placeholder", async () => {
     resetProviderCircuit();
     const boyBody = { ...BODY, messages: [{ role: "user", content: 'Story for Aiden.\nCharacter Info: {"name":"Aiden","avatarType":"boy"}' }] };
     const r = scripted(() => new Response(answer("Milo saw his dog. He smiled."), { status: 200 }));
-    const out = await chatCompletionWithFallback(boyBody, { freeTier: true, fetchImpl: r.fetchImpl, env: envOf(ALL_KEYS), privateNames: ["Aiden"] });
+    const out = await chatCompletionWithFallback(boyBody, { fetchImpl: r.fetchImpl, env: envOf(ALL_KEYS), privateNames: ["Aiden"] });
     expect(JSON.stringify(r.calls[0].body)).toContain("Milo");
     expect(JSON.stringify(r.calls[0].body)).not.toMatch(/aiden|kiki/i);
     expect((await out.response.json()).choices[0].message.content).toBe("Aiden saw his dog. He smiled.");
@@ -229,54 +232,32 @@ describe("a child's name never leaves on the free or third-party routes", () => 
   });
 });
 
-describe("free models: $0 only, recorded in config", () => {
-  it("every free id is :free, equals config/product_inference.json, and the chain is recorded with a terms check per provider", () => {
+describe("the route is recorded in config", () => {
+  it("config/product_inference.json names the same single route and model, with its measurement and terms check, and excludes the old routes", () => {
     const cfg = JSON.parse(read("config/product_inference.json"));
     const lane = cfg.paid_lanes.find((l: { id: string }) => l.id === "product-inference");
     const chain = lane.text_chain;
-    expect(chain.order.map((t: { tier: string }) => t.tier)).toEqual(["openrouter-free", "cloudflare-free", "openrouter-paid", "openai", "backup-content"]);
-    expect(chain.order[0].models).toEqual([...OPENROUTER_FREE_MODELS]);
-    expect(chain.order[0].max_cost_usd).toBe(0);
-    expect(chain.order[1].models).toEqual([CLOUDFLARE_FREE_MODEL]);
-    expect(chain.order[2].models).toEqual([OPENROUTER_PAID_MODEL]);
-    for (const t of chain.order.slice(0, 4)) expect(String(t.terms_check ?? "").length, t.tier).toBeGreaterThan(60);
-    expect(chain.excluded.map((e: { provider: string }) => e.provider)).toEqual(expect.arrayContaining(["Google Gemini API", "Lovable AI gateway"]));
-    for (const m of OPENROUTER_FREE_MODELS) expect(m).toMatch(/:free$/);
-    expect(() => assertFreeOpenRouterModel("openai/gpt-4o-mini")).toThrow(/not a :free model/);
+    expect(chain.order.map((t: { tier: string }) => t.tier)).toEqual(["workers-ai", "backup-content"]);
+    expect(chain.order[0].models).toEqual([STORY_TEXT_MODEL]);
+    expect(String(chain.order[0].terms_check).length).toBeGreaterThan(60);
+    expect(String(chain.order[0].measured_2026_12_04).length).toBeGreaterThan(60);
+    expect(chain.excluded.map((e: { provider: string }) => e.provider)).toEqual(expect.arrayContaining(["OpenRouter :free models", "OpenAI API", "Google Gemini API", "Lovable AI gateway"]));
+    expect(lane.provider_endpoints).not.toContain("openrouter.ai/api");
   });
 });
 
-describe("word definitions never say 'Unable to get definition'", () => {
-  it("parses fenced JSON from a model", () => {
-    expect(parseModelJson<{ word: string }>('```json\n{"word":"moon"}\n```').word).toBe("moon");
-  });
 
-  it("the free dictionary answers when every model refuses", async () => {
-    const body = [{ word: "confident", phonetic: "/ˈkɒn.fɪ.dənt/", meanings: [{ partOfSpeech: "adjective", definitions: [{ definition: "Sure of yourself." }] }] }];
-    const e = await freeDictionaryLookup("confident", async () => new Response(JSON.stringify(body), { status: 200 }));
-    expect(e?.definition).toBe("Sure of yourself.");
-    expect(await freeDictionaryLookup("zzzz", async () => new Response("{}", { status: 404 }))).toBeNull();
-  });
-
-  it("the built-in entry is kind in every language", () => {
-    for (const lang of ["en", "es", "fr", "pt", "zh", "hi", "ar", "xx"]) {
-      const e = builtInWordEntry("rocket", lang);
-      expect(e.definition).toContain("rocket");
-      expect(e.definition).not.toMatch(/unable|impossible|no se puede|无法/i);
-    }
-  });
-
-  it("word-dictionary, translate-universal and correct-spelling go through the provider chain", () => {
-    for (const fn of ["word-dictionary", "translate-universal", "correct-spelling"]) {
+describe("costs are logged as what really ran", () => {
+  it("spelling, translation, definitions and story pages log Workers AI and its price, never OpenAI", () => {
+    expect(estimateWorkersAiCost(1_000_000, 1_000_000)).toBeCloseTo(0.4, 10);
+    for (const fn of ["correct-spelling", "translate-universal", "word-dictionary"]) {
       const src = read(`supabase/functions/${fn}/index.ts`);
-      expect(src, fn).not.toMatch(/api\.openai\.com\/v1\/chat/);
-      expect(src, fn).toMatch(/chatCompletionWithFallback\(/);
+      expect(src, fn).toMatch(/modelUsed: STORY_TEXT_MODEL,\s*cost: estimateWorkersAiCost\(/);
+      expect(src, fn).not.toMatch(/estimateOpenAIChatCost|provider: 'openai'/);
     }
-    const dict = read("supabase/functions/word-dictionary/index.ts");
-    expect(dict).not.toMatch(/'Unable to get definition'/);
-    expect(dict).toMatch(/freeDictionaryLookup\(/);
-    expect(dict).toMatch(/builtInWordEntry\(/);
-    expect(read("src/services/CharlotteVoiceService.ts")).not.toMatch(/couldn't find the definition/i);
+    const handler = read("supabase/functions/generate-adaptive-story/streamlined-handler.ts");
+    expect(handler).toMatch(/const modelName = STORY_TEXT_MODEL;/);
+    expect(handler).toMatch(/operation_type: 'story_generation',\s*provider: 'workers-ai',/);
   });
 });
 
@@ -288,8 +269,8 @@ describe("generate-adaptive-story wiring", () => {
     expect((handler.match(/chatCompletionWithFallback\(/g) || []).length).toBeGreaterThanOrEqual(2);
   });
 
-  it("starts when any one provider of the chain has a key, and passes the child's name for masking", () => {
-    expect(handler).toMatch(/\['OPENROUTER_API_KEY', 'CLOUDFLARE_WORKERS_AI_TOKEN', 'OPENAI_API_KEY'\]\.some/);
+  it("starts only when both Workers AI secrets are set, and passes the child's name for masking", () => {
+    expect(handler).toMatch(/\['CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_WORKERS_AI_TOKEN'\]\.every/);
     expect(handler).toMatch(/chatCompletionWithFallback\(apiBody, \{\s*privateNames: \[userInfo\?\.name/);
   });
 
@@ -316,24 +297,6 @@ describe("Backup Mode stays as designed, and is reported", () => {
     expect(live).toMatch(/Using fallback page \$\{pageNumber\}[^\n]*\n\s*reportBackupModeUsed\(reason, pageNumber\)/);
     expect(netflix).toMatch(/Using fallback story generation[^\n]*\n\s*reportBackupModeUsed\(reason, null\)/);
     expect(read("src/lib/reportStoryFailure.ts")).toMatch(/from\('story_generation_failures'\)/);
-  });
-});
-
-// 26 Oct 2026: nvidia/nemotron-3-super-120b-a12b:free is still listed on OpenRouter but
-// answers 404 on every call. A dead id in the chain costs every story a wasted round trip.
-describe("a free model that answers 404 is not in the chain", () => {
-  it("the dead id is gone and its slot (last) holds the live replacement, tier order unchanged", () => {
-    expect(OPENROUTER_FREE_MODELS).not.toContain("nvidia/nemotron-3-super-120b-a12b:free");
-    expect([...OPENROUTER_FREE_MODELS]).toEqual([
-      "nvidia/nemotron-3-ultra-550b-a55b:free",
-      "google/gemma-4-31b-it:free",
-      "google/gemma-4-26b-a4b-it:free",
-      "nvidia/nemotron-3.5-super-vl:free",
-    ]);
-    const cfg = JSON.parse(read("config/product_inference.json"));
-    const order = cfg.paid_lanes.find((l: { id: string }) => l.id === "product-inference").text_chain.order[0];
-    expect(order.models).not.toContain("nvidia/nemotron-3-super-120b-a12b:free");
-    expect(order.tested_2026_10_26).toMatch(/nemotron-3\.5-super-vl:free \(200/);
   });
 });
 
