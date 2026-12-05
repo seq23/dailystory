@@ -4,6 +4,8 @@ export interface EdgeState {
   env: Record<string, string>;
   /** Rows a table query answers with, by table name. */
   tables: Record<string, Array<Record<string, unknown>>>;
+  /** Every row a function inserted, by table, in order (reset by runFunction). */
+  inserts?: Array<{ table: string; row: unknown }>;
   /** What each RPC answers. */
   rpc: Record<string, unknown>;
   /** The user id a token belongs to (null = not a user). */

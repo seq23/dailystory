@@ -80,7 +80,12 @@ const Subprocessors = () => {
           Third-party services that process data on behalf of Time-2-Read
         </p>
         <p className="text-sm text-muted-foreground">
-          Last updated: November 22, 2026
+          Last updated: December 5, 2026
+        </p>
+        <p className="text-sm text-muted-foreground mt-1" data-testid="latest-change">
+          December 5, 2026: OpenRouter removed. Story text, quizzes and word help are written by Cloudflare
+          Workers AI; only when Workers AI fails or gives an unusable answer does OpenAI’s paid API write
+          them instead. OpenAI does not train on that text and keeps it for up to 30 days to check for abuse.
         </p>
       </header>
 
@@ -125,7 +130,7 @@ const Subprocessors = () => {
                         </div>
                         <div>
                           <span className="font-medium">Data Processed:</span>{" "}
-                          <span className="text-muted-foreground">{sp.dataProcessed}</span>
+                          <span className="text-muted-foreground whitespace-pre-line">{sp.dataProcessed}</span>
                         </div>
                         <div>
                           <span className="font-medium">Location:</span>{" "}

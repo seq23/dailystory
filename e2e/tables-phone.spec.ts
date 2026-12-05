@@ -68,6 +68,9 @@ const PAGES: Array<{ path: string; tables: number; stacked: number; setup?: (pag
       await page.getByText('Dated class growth comparisons').click();
       await page.getByRole('button', { name: STUDENTS[0].display_name }).click();
       await expect(page.getByText('Quiz growth by skill (percentage points)')).toBeVisible();
+      // Where linked and school story text goes (review of #198): open, so the capture shows it.
+      await page.getByText('Link an app profile to a roster child', { exact: true }).click();
+      await expect(page.getByTestId('school-ai-text').locator('li')).toHaveCount(6);
     },
   },
   { path: '/amazon/decodable-stories-1', tables: 1, stacked: 0 },
@@ -129,6 +132,14 @@ for (const width of [320, 390] as const) {
       expect(cards.filter((c) => c.display !== 'block' || c.unlabelled > 0), `${path}: rows not shown as labelled cards`).toEqual([]);
       // A count of one reads as one: the student report said "1 stories completed".
       expect(await page.locator('body').innerText(), `${path}: plural after a count of one`).not.toMatch(/(^|[^\d.,/])1 (stories|words)\b/);
+      if (path === '/schools') {
+        // Each bullet of the school AI wording sits on screen at this width, with its bullet shown.
+        const items = await page.getByTestId('school-ai-text').evaluate((ul, w) => ({
+          bullet: getComputedStyle(ul).listStyleType,
+          over: [...ul.querySelectorAll('li')].filter((li) => { const b = li.getBoundingClientRect(); return b.left < -1 || b.right > w + 1 || b.width < 150; }).length,
+        }), width);
+        expect(items, `/schools AI wording at ${width} px`).toEqual({ bullet: 'disc', over: 0 });
+      }
       await page.screenshot({ path: testInfo.outputPath(`${path.slice(1).replace(/\//g, '_')}-${width}.png`), fullPage: true });
     });
   }

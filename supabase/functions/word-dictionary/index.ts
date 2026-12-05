@@ -2,9 +2,9 @@ import * as W from "../_shared/wordLists.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "../_shared/serve.ts";
 import { handleHealthAndCors } from "../_shared/healthCors.ts";
-import { logCost, estimateOpenAIChatCost } from "../_shared/costLogger.ts";
+import { logCost, estimateTextCost } from "../_shared/costLogger.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { chatCompletionWithFallback } from "../_shared/storyTextProvider.ts";
+import { chatCompletionWithFallback, modelOf } from "../_shared/storyTextProvider.ts";
 import { privacyLaneForRequest } from "../_shared/privacyLane.ts";
 import { paidCallRefusal, adminUserIds, identifyCaller, chargeCall } from "../_shared/paidCallGuardDeno.ts";
 import { parseModelJson, freeDictionaryLookup, builtInWordEntry } from "../_shared/wordFallback.ts";
@@ -15,8 +15,6 @@ const corsHeaders = {
   'Access-Control-Max-Age': '600',
   'Vary': 'Origin, Access-Control-Request-Headers',
 };
-
-const openAIApiKey = Deno.env.get('OPENAI_API_KEY');
 
 interface WordData {
   word: string;
@@ -303,8 +301,8 @@ serve(async (req) => {
       });
     }
 
-    // No key check here: chatCompletionWithFallback tries OpenAI, then the Lovable
-    // AI gateway, and the catch below falls back to the free dictionary / built-in.
+    // No key check here: chatCompletionWithFallback refuses when Workers AI and OpenAI are
+    // both missing or down, and the catch below falls back to the free dictionary / built-in entry.
 
     // Language-specific prompts
     const languageMap: { [key: string]: string } = {
@@ -320,7 +318,7 @@ serve(async (req) => {
     const targetLanguage = languageMap[userLanguage] || 'English';
     const isEnglish = userLanguage === 'en';
 
-    // Generate comprehensive word data using OpenAI
+    // Generate comprehensive word data (Workers AI, then OpenAI)
     const prompt = isEnglish 
       ? `Provide comprehensive information for the word "${cleanWord}" suitable for a ${userLevel} level reader. Return ONLY a JSON object with this exact structure:
 {
@@ -366,9 +364,8 @@ IMPORTANT: The definition and sampleSentence must be in ${targetLanguage}, but t
     }, { accept: jsonAnswerProblem('definition'), lane: await privacyLaneForRequest(req, reqBody) });
 
     if (!response.ok) {
-      const errorText = await response.text();
-      console.error('OpenAI API error:', errorText);
-      throw new Error(`OpenAI API error: ${response.status}`);
+      console.error('Text chain error:', response.status);
+      throw new Error(`Text chain error: ${response.status}`);
     }
 
     const data = await response.json();
@@ -381,8 +378,8 @@ IMPORTANT: The definition and sampleSentence must be in ${targetLanguage}, but t
       sessionId: 'word-dictionary',
       provider,
       operationType: 'word_definition',
-      modelUsed: 'gpt-4o-mini',
-      cost: estimateOpenAIChatCost('gpt-4o-mini', usage?.prompt_tokens || 80, usage?.completion_tokens || 100),
+      modelUsed: modelOf(provider),
+      cost: estimateTextCost(provider, usage?.prompt_tokens || 80, usage?.completion_tokens || 100),
       inputTokens: usage?.prompt_tokens || 0,
       outputTokens: usage?.completion_tokens || 0,
       apiEndpoint: '/v1/chat/completions',

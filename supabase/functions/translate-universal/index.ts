@@ -1,12 +1,12 @@
 // DIAGNOSTIC REDEPLOY: 2025-01-23T03:00:00Z - Force packaging inclusion
 console.log("[translate-universal] DIAGNOSTIC LOADED: 2025-01-23T03:00:00Z");
-import { chatCompletionWithFallback } from "../_shared/storyTextProvider.ts";
+import { chatCompletionWithFallback, modelOf } from "../_shared/storyTextProvider.ts";
 import { privacyLaneForRequest, withPrivacyLane } from "../_shared/privacyLane.ts";
 import { plainAnswerProblem } from "../_shared/storyOutputCheck.ts";
 import { serve } from "../_shared/serve.ts";
 import { handleHealthAndCors } from "../_shared/healthCors.ts";
 import { paidCallRefusal, adminUserIds, readJsonBeforeGuard } from "../_shared/paidCallGuardDeno.ts";
-import { logCost, estimateOpenAIChatCost } from "../_shared/costLogger.ts";
+import { logCost, estimateTextCost } from "../_shared/costLogger.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -100,7 +100,7 @@ function detectLanguage(text: string): { language: string, confidence: number } 
   return { language: 'en', confidence: 0.6 };
 }
 
-async function detectIfEnglish(text: string, apiKey: string): Promise<boolean> {
+async function detectIfEnglish(text: string): Promise<boolean> {
   try {
     const response = (await chatCompletionWithFallback({
         model: 'gpt-4o-mini',
@@ -135,13 +135,12 @@ async function translateSingleText(
   sourceLanguage: string | undefined,
   context: string | undefined,
   gradeLevel: string | undefined,
-  apiKey: string,
   isToEnglish: boolean = false
 ): Promise<any> {
   
   // For to-English translations, check if already English
   if (isToEnglish) {
-    const isAlreadyEnglish = await detectIfEnglish(text, apiKey);
+    const isAlreadyEnglish = await detectIfEnglish(text);
     if (isAlreadyEnglish) {
       console.log('Text already in English, returning as-is');
       return {
@@ -196,7 +195,7 @@ CRITICAL: For these specific common words that users have reported issues with:
 Always use these exact translations for these words.`
     : 'You are a helpful translation assistant for children learning English. Provide only the translated text, nothing else.';
 
-  const response = (await chatCompletionWithFallback({
+  const { response, provider } = await chatCompletionWithFallback({
       model: 'gpt-4o-mini',
       messages: [
         {
@@ -210,10 +209,10 @@ Always use these exact translations for these words.`
       ],
       max_tokens: isToEnglish ? 100 : 200,
       temperature: isToEnglish ? 0.1 : 0.2,
-    }, { accept: plainAnswerProblem })).response;
+    }, { accept: plainAnswerProblem });
 
   if (!response.ok) {
-    throw new Error(`OpenAI API error: ${response.status}`);
+    throw new Error(`Text chain error: ${response.status}`);
   }
 
   const data = await response.json();
@@ -224,16 +223,16 @@ Always use these exact translations for these words.`
   const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   logCost(sb, {
     sessionId: 'translate-universal',
-    provider: 'openai',
+    provider,
     operationType: isToEnglish ? 'translation_to_english' : 'translation_from_english',
-    modelUsed: 'gpt-4o-mini',
-    cost: estimateOpenAIChatCost('gpt-4o-mini', usage?.prompt_tokens || 30, usage?.completion_tokens || 30),
+    modelUsed: modelOf(provider),
+      cost: estimateTextCost(provider, usage?.prompt_tokens || 30, usage?.completion_tokens || 30),
     inputTokens: usage?.prompt_tokens || 0,
     outputTokens: usage?.completion_tokens || 0,
     apiEndpoint: '/v1/chat/completions',
   });
 
-  // Remove quotes if OpenAI added them
+  // Remove quotes if the model added them
   const cleanTranslatedText = translatedText.replace(/^["']|["']$/g, '');
   
   if (isToEnglish) {
@@ -270,18 +269,6 @@ const handleRequest = async (req: Request): Promise<Response> => {
   if (refused) return refused;
 
   try {
-    // Any one provider of the chain will do (../_shared/storyTextProvider.ts).
-    const openaiApiKey = Deno.env.get('OPENAI_API_KEY') ?? '';
-    if (!openaiApiKey && !Deno.env.get('OPENROUTER_API_KEY') && !Deno.env.get('CLOUDFLARE_WORKERS_AI_TOKEN')) {
-      return new Response(
-        JSON.stringify({ error: 'Translation service not configured' }),
-        { 
-          status: 500, 
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
-        }
-      )
-    }
-
     const requestData: TranslationRequest = await req.json();
     // Never the text itself: a child's writing and story sentences carry names (R-KID-01).
     console.log('Translation request:', { texts: Array.isArray(requestData?.texts) ? requestData.texts.length : 1, targetLanguage: requestData?.targetLanguage });
@@ -346,7 +333,6 @@ const handleRequest = async (req: Request): Promise<Response> => {
               detectedLang, 
               context, 
               gradeLevel, 
-              openaiApiKey,
               targetLanguage === 'en'
             );
             
@@ -390,7 +376,6 @@ const handleRequest = async (req: Request): Promise<Response> => {
           sourceLanguage || 'en', 
           context, 
           gradeLevel, 
-          openaiApiKey,
           false
         );
 
@@ -428,7 +413,6 @@ const handleRequest = async (req: Request): Promise<Response> => {
           sourceLanguage, 
           context, 
           gradeLevel, 
-          openaiApiKey,
           isToEnglish
         );
 

@@ -155,7 +155,8 @@
 | Vendor | Category | Data Processed | DPA Status |
 |---|---|---|---|
 | Supabase | Database & Auth | All user data | ✅ DPA accepted |
-| OpenAI | AI Story Generation (last resort), speech-to-text | Story prompts, only when the other text models fail (age, grade, favorites, hobbies, typed request), including the child’s first name (replaced by a stand-in for a school account), and text a reader asks to spell, translate or define when the other models fail; OpenAI keeps chat prompts up to 30 days for abuse monitoring; voice clips after a tap on the microphone | ✅ DPA signed |
+| Cloudflare Workers AI | AI story text, quizzes and word help (first route) | Story prompts and quizzes with the reader’s name replaced; text to spell, translate or define, as written; not kept after the request | ✅ DPA signed (Cloudflare) |
+| OpenAI | Story text, quizzes and word help only when Workers AI fails or gives an unusable answer; speech-to-text | The same story prompts and quizzes with the reader’s name replaced, and text to spell, translate or define, only when Workers AI fails or gives an unusable answer, through OpenAI’s paid API with storage off; OpenAI does not train on API data and keeps it up to 30 days for abuse monitoring (no zero data retention); voice clips after a tap on the microphone | ✅ DPA signed |
 | Stripe | Payments | Email, payment tokens | ✅ DPA (PCI DSS) |
 | Resend | Email | Email addresses | ✅ DPA accepted |
 | Cloudflare | Hosting & CDN | IP addresses, traffic | ✅ DPA (standard) |
@@ -169,7 +170,7 @@
 | Tier | Vendors | Rationale |
 |---|---|---|
 | **High-risk** (stores personal data) | Supabase, Stripe | Direct PII/payment storage |
-| **Medium-risk** (processes data) | OpenAI, Resend, ElevenLabs, Runware | Processes what we send; ElevenLabs receives the child’s first name in story text to read it aloud; OpenAI keeps chat prompts up to 30 days, Runware keeps images up to 7 days |
+| **Medium-risk** (processes data) | OpenAI, Resend, ElevenLabs, Runware | Processes what we send; ElevenLabs receives the child’s first name in story text to read it aloud; Runware keeps images up to 7 days |
 | **Low-risk** (infra only) | Cloudflare, GitHub | Traffic metadata (Cloudflare) and source code (GitHub) only |
 
 ### Subprocessor Transparency 🟢
@@ -273,7 +274,7 @@
 
 ### "Where is data stored?"
 
-> **United States.** All user data is stored in Supabase (AWS us-east-1). Payment data is processed by Stripe (US/EU regional processing — we never see full card numbers). Static assets are served via Cloudflare's global CDN. AI text, pictures and narration go to the AI vendors listed on `/subprocessors`; some keep what they receive for a set time (OpenAI keeps chat prompts up to 30 days for abuse monitoring; Runware keeps generated images up to 7 days). Where a vendor has signed or accepted a DPA with us, that agreement covers the transfer, including SCCs where it provides them; for ElevenLabs, Runware and the Lovable AI Gateway the DPA is still in progress. Full details at `/data-transfers`.
+> **United States.** All user data is stored in Supabase (AWS us-east-1). Payment data is processed by Stripe (US/EU regional processing — we never see full card numbers). Static assets are served via Cloudflare's global CDN. AI text, pictures and narration go to the AI vendors listed on `/subprocessors`; some keep what they receive for a set time (Runware keeps generated images up to 7 days). Where a vendor has signed or accepted a DPA with us, that agreement covers the transfer, including SCCs where it provides them; for ElevenLabs, Runware and the Lovable AI Gateway the DPA is still in progress. Full details at `/data-transfers`.
 
 ### "Do you sell data?"
 

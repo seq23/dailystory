@@ -73,13 +73,13 @@ describe("2. a story request answers inside the browser's 30 s limit", () => {
   it("no model is started past the deadline, and each try is cut to the time left", async () => {
     let clock = 1_000;
     const fetchImpl = vi.fn(async (_u: string, init: RequestInit) => {
-      clock += 9_000; // each model takes 9 s and is refused
+      clock += 9_000; // each try takes 9 s and is refused
       return new Response("busy", { status: 429 });
     });
     const env = (n: string) => ({ OPENROUTER_API_KEY: "k", CLOUDFLARE_ACCOUNT_ID: "a", CLOUDFLARE_WORKERS_AI_TOKEN: "t", OPENAI_API_KEY: "o" } as Record<string, string>)[n];
-    const r = await chatCompletionWithFallback({ model: "m", messages: [{ role: "user", content: "x" }] }, { fetchImpl, env, now: () => clock, deadline: 1_000 + 20_000 });
-    // 20 s budget, 9 s per try: two tries, then everything else is skipped.
-    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    const r = await chatCompletionWithFallback({ model: "m", messages: [{ role: "user", content: "x" }] }, { fetchImpl, env, now: () => clock, deadline: 1_000 + 12_000 });
+    // 12 s budget, 9 s per try: one try; the retry would start with 3 s left, so it is skipped.
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
     expect(r.attempts.filter((a) => a.error === "skipped: request deadline reached").length).toBeGreaterThan(0);
     expect(MIN_TRY_MS).toBeGreaterThan(0);
   });

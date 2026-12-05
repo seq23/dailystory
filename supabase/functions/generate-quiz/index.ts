@@ -2,14 +2,13 @@
 //
 // Before: one call to a gateway model banned for children's services, the child's
 // name sent as is, no check of what came back, and a 500 when the gateway was down.
-// Now: the same text chain as the story pages (../_shared/storyTextProvider.ts: free
-// OpenRouter models first, Workers AI, OpenRouter paid, OpenAI last), names masked on
-// every free/third-party route, every question checked against the story
+// Now: the same route as the story pages (../_shared/storyTextProvider.ts: Workers AI,
+// then the paid OpenAI API, each called directly), names masked before they leave, every question checked against the story
 // (../_shared/quiz.ts), and a quiz written from the story text itself when no model
 // gives a usable one. A child always gets a quiz; the answer says where it came from.
 // Guard: src/test/guards/story-quiz.test.ts.
 import { serve } from "../_shared/serve.ts";
-import { chatCompletionWithFallback } from "../_shared/storyTextProvider.ts";
+import { chatCompletionWithFallback, STORY_TEXT_MODEL } from "../_shared/storyTextProvider.ts";
 import { privacyLaneForRequest } from "../_shared/privacyLane.ts";
 import { paidCallRefusal, adminUserIds } from "../_shared/paidCallGuardDeno.ts";
 import {
@@ -28,8 +27,6 @@ const corsHeaders = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
-/** The OpenAI-tier model; the other tiers swap in their own (toCompatibleBody). */
-const OPENAI_QUIZ_MODEL = "gpt-4o-mini";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -62,13 +59,13 @@ serve(async (req) => {
   try {
     const { response, provider: p, attempts } = await chatCompletionWithFallback(
       {
-        model: OPENAI_QUIZ_MODEL,
+        model: STORY_TEXT_MODEL,
         messages: buildQuizMessages(story, shape),
         max_tokens: 1800,
         temperature: 0.4,
       },
-      // Output check: planning, cut-off or non-quiz JSON → next model (../_shared/quiz.ts).
-      { privateNames, lane, freeTier: true, accept: (content, finishReason) => quizAnswerProblem(content, finishReason) },
+      // Output check: planning, cut-off or non-quiz JSON → one more try, then the story-text quiz (../_shared/quiz.ts).
+      { privateNames, lane, accept: (content, finishReason) => quizAnswerProblem(content, finishReason) },
     );
     console.log("generate-quiz provider", { provider: p, attempts: attempts.map((a) => `${a.provider} ${a.model ?? ""} ${a.status ?? "-"}`) });
     if (response.ok) {

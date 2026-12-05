@@ -903,10 +903,39 @@ export default function Institutions() {
                     linked, that profile's reading sessions, in-app quizzes and
                     Reads-at changes are recorded here as "From the app".
                     Nothing read before the link is copied. Household profiles
-                    on other accounts cannot be linked. Story text for linked
-                    and school accounts goes only to AI services that do not
-                    train on or keep it, and pictures are turned off.
+                    on other accounts cannot be linked.
                   </p>
+                  {/* Where a linked or school reader's text goes (her yes 5 Dec 2026, wording from the
+                      review of #198, account settings checked 5 Dec 2026). Matches TEXT_CHAIN in
+                      supabase/functions/_shared/storyTextProvider.ts and /subprocessors. */}
+                  <ul className="list-disc pl-5 space-y-1" data-testid="school-ai-text">
+                    <li>
+                      For linked and school accounts, story pages and quizzes are written by
+                      Cloudflare Workers AI. Cloudflare's published terms say it does not train on
+                      this text or keep it after answering.
+                    </li>
+                    <li>
+                      If Workers AI fails or gives an unusable answer, the same request goes to
+                      OpenAI's paid API; our account does not share data with OpenAI for training,
+                      and OpenAI keeps it for up to 30 days to check for abuse.
+                    </li>
+                    <li>
+                      Before either service sees a story or quiz request, the reader's own first
+                      name is swapped for a stand-in. Nothing else is removed: other names, places
+                      or details a child types, and any text sent for spelling, translation or word
+                      meanings, are sent as written.
+                    </li>
+                    <li>
+                      To read a story aloud, ElevenLabs receives the finished story, including the
+                      reader's first name; our ElevenLabs account is set so it is not used to train
+                      their models, and ElevenLabs does not say how long it keeps it.
+                    </li>
+                    <li>Pictures are turned off.</li>
+                    <li>
+                      Every service we use is listed on our{" "}
+                      <Link to="/subprocessors" className="underline">Subprocessors page</Link>.
+                    </li>
+                  </ul>
                   {!students.length || !appProfiles.length ? (
                     <p>
                       {!students.length

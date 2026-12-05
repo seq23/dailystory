@@ -25,6 +25,10 @@ class EdgeCostTracker {
 
   // OpenAI GPT-4o-mini pricing (per 1K tokens)
   private readonly PRICING = {
+    // Story text (4 Dec 2026): Workers AI Gemma 4 26B, $0.10 / $0.30 per million tokens.
+    '@cf/google/gemma-4-26b-a4b-it': { input: 0.0001, output: 0.0003 },
+    // When Workers AI fails (5 Dec 2026): OpenAI GPT-6 Luna, $0.10 / $0.50 per million tokens.
+    'gpt-6-luna': { input: 0.0001, output: 0.0005 },
     'gpt-4o-mini': { input: 0.00015, output: 0.0006 },
     'gpt-4o': { input: 0.003, output: 0.006 },
     'gpt-4': { input: 0.03, output: 0.06 }
@@ -177,7 +181,7 @@ class EdgeCostTracker {
 export const costTracker = EdgeCostTracker.getInstance();
 
 export const checkDailyLimit = () => costTracker.checkDailyLimit();
-export const trackOpenAICost = (inputTokens: number, outputTokens: number, model: string, sessionId: string) => 
+export const trackTextCost = (inputTokens: number, outputTokens: number, model: string, sessionId: string) => 
   costTracker.trackCost(inputTokens, outputTokens, model, sessionId);
 export const getDailyCostSummary = () => costTracker.getDailySummary();
 export const resetDailyCostTracker = () => costTracker.reset();

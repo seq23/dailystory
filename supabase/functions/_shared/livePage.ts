@@ -181,7 +181,7 @@ export function livePageProblem(answer: string, finishReason: string | null | un
   const n = wordCount(page);
   if (n < opts.minWords) return `too short (${n} < ${opts.minWords} words)`;
   const again = repeatedSentence(page);
-  if (again) return `repeats a sentence ("${again.slice(0, 50)}")`;
+  if (again) return "repeats a sentence";
   if (opts.previous && overlapWithPrevious(page, opts.previous) >= NEAR_DUPLICATE_SHARE) return "near-copy of the previous page";
   if (opts.maxSentenceWords) {
     const avg = averageSentenceWords(page);

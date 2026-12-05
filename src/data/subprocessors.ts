@@ -26,15 +26,13 @@ export interface Subprocessor {
   dpa: DpaStatus;
 }
 
-export type DpaStatus = "signed" | "in-progress" | "signed-cloudflare" | "signed-terms" | "school-provider" | "no-personal-data";
+export type DpaStatus = "signed" | "in-progress" | "signed-cloudflare" | "school-provider" | "no-personal-data";
 
 export const DPA_LABEL: Record<DpaStatus, string> = {
   signed: "DPA signed",
   "in-progress": "DPA in progress",
   // Workers AI runs under the same Cloudflare account and Customer DPA as the hosting.
   "signed-cloudflare": "DPA signed (Cloudflare)",
-  // OpenRouter's Terms (s.10.2) incorporate its DPA by reference.
-  "signed-terms": "DPA signed (part of terms)",
   // ClassLink is the school's own roster provider: it sends us the roster; we send it nothing.
   "school-provider": "School’s provider (district DPA)",
   "no-personal-data": "No personal data sent",
@@ -86,21 +84,11 @@ export const subprocessors: Subprocessor[] = [
     hosts: ["classlink.com"],
   },
   {
-    name: "OpenRouter",
-    role: "writes story text and quizzes first, and word help when Workers AI doesn’t answer",
-    purpose: "AI text models (free models first, then one paid model)",
-    dataProcessed: "Story prompts and quizzes, with the reader’s name replaced by a stand-in before it leaves (other names typed into a request are sent as written); free models may log or train on these. Text a reader asks to spell, translate or define, as written, goes only to the paid model, set to no data collection and zero retention",
-    location: "United States",
-    privacyUrl: "https://openrouter.ai/privacy",
-    riskTier: "medium",
-    dpa: "signed-terms",
-    hosts: ["openrouter.ai"],
-  },
-  {
     name: "Cloudflare Workers AI",
-    role: "answers word help first and writes story text when OpenRouter’s free models don’t",
-    purpose: "AI text model (Meta Llama) run by Cloudflare",
-    dataProcessed: "Story prompts and quizzes, with the reader’s name replaced by a stand-in before it leaves (other names typed into a request are sent as written); text a reader asks to spell, translate or define, as written",
+    role: "writes story text and quizzes and answers word help",
+    purpose: "AI text model (Google Gemma) run by Cloudflare; does not train on or keep the text",
+    dataProcessed: "Story prompts (the reader’s age, grade, favorites, hobbies and typed request) and quizzes, with the reader’s name replaced by a stand-in before it leaves (other names typed into a request are sent as written); text a reader asks to spell, translate or define, as written. When Workers AI fails or gives an unusable answer, the same request goes to OpenAI (below); only when both fail does the app serve its own backup story or quiz, leave spelling as typed, show no translation, and look a word up in its own dictionary or the Free Dictionary API. Cloudflare does not use Workers AI content to train models and keeps no inputs or outputs after the request",
+    source: { label: "Cloudflare Workers AI data usage", url: "https://developers.cloudflare.com/workers-ai/platform/data-usage/" },
     location: "Global (Cloudflare network)",
     privacyUrl: "https://www.cloudflare.com/privacypolicy/",
     riskTier: "medium",
@@ -109,9 +97,12 @@ export const subprocessors: Subprocessor[] = [
   },
   {
     name: "OpenAI",
-    role: "writes story text when the other text models fail and turns voice clips into text",
-    purpose: "Last-resort story text model; speech-to-text for voice commands and read-aloud practice",
-    dataProcessed: "Story prompts, used only when the other text models fail: the reader’s age, grade, favorites, hobbies and typed request, including the child’s first name (replaced by a stand-in for a school account), and text a reader asks to spell, translate or define when the other models fail; OpenAI keeps chat prompts up to 30 days for abuse monitoring; short voice clips recorded only after a tap on the microphone by a signed-in account (not stored by Time-2-Read; OpenAI does not train on API data; its API data-controls page, checked 22 Nov 2026, lists speech-to-text with no abuse-monitoring retention)",
+    role: "writes story text, quizzes and word help only when Cloudflare Workers AI fails or gives an unusable answer, and turns voice clips into text",
+    purpose: "Backup AI text model (GPT-6 Luna, paid API); speech-to-text",
+    // One line per use, so a parent can read it at 320 px (review of #198, 5 Dec 2026).
+    // Keep "Voice clips" last: its retention claim reads straight into the source link below.
+    // Each line ends ". " before its break, so the voice-retention guard reads the lines apart.
+    dataProcessed: "Backup text, only when Workers AI fails or gives an unusable answer: what Workers AI would have received (the reader’s name swapped for a stand-in in stories and quizzes; other names, and text to spell, translate or define, as written). Storage is off. OpenAI does not use API data to train its models and keeps it up to 30 days to check for abuse (Time-2-Read has no zero data retention). \nAdmin pictures: a fixed picture description, with no reader’s data. \nVoice clips: only after a tap on the microphone, signed-in accounts only; not stored by Time-2-Read; OpenAI’s API data-controls page, checked 22 Nov 2026, lists speech-to-text with no abuse-monitoring retention",
     source: { label: "OpenAI API data controls", url: "https://developers.openai.com/api/docs/guides/your-data" },
     location: "United States",
     privacyUrl: "https://openai.com/policies/privacy-policy",

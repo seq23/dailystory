@@ -5,7 +5,7 @@ import { parseStoryChoices, storyChoiceInstruction, type StoryChoices } from "..
 
 import { getStoryPrompt, getExpertStoryPrompt, formatUserPrompt, resolvePromptPlaceholders, getExpectedPages, getPerPageTokenLimit, mapGradeToExpertLevel, normalizeGradeFormat, type DifficultyLevel, type ExpertGradeLevel } from "../_shared/storyPrompts.ts";
 import { expertGradeForGrade, audienceThemesForSystemPrompt, type Grade } from "../_shared/grades.ts";
-import { chatCompletionWithFallback, lastProviderAttempts } from "../_shared/storyTextProvider.ts";
+import { chatCompletionWithFallback, lastProviderAttempts, modelOf, PROVIDER_HEADER, textChainConfigured, type Provider } from "../_shared/storyTextProvider.ts";
 import { logStoryFailure } from "../_shared/storyFailureLog.ts";
 import { practiceWordsFromPrompt, missingPracticeWords, practiceWordsRequired, weaveMissingWords } from "../_shared/practiceWords.ts";
 import { storyTextProblem, wholeStoryTextProblem, completePagesOf } from "../_shared/storyOutputCheck.ts";
@@ -36,7 +36,7 @@ import { RequestDeduplicator } from '../_shared/RequestDeduplicator.ts';
 // Phase 2: Cultural context now embedded in StaticDataCache (no external imports needed)
 
 // Import cost tracking and error classification  
-import { checkDailyLimit, trackOpenAICost, getDailyCostSummary } from './CostTracker.ts';
+import { checkDailyLimit, trackTextCost, getDailyCostSummary } from './CostTracker.ts';
 
 // ============================================================================
 // 🚨 CRITICAL RESTORATION: StaticDataCache Integration (ERROR-058 Fix)
@@ -139,13 +139,13 @@ export async function handleStreamlinedGeneration(requestBody: any) {
   
   console.log(`💰 Daily cost check: $${currentCost.toFixed(4)} / $5.00 (Remaining: $${remaining.toFixed(4)})`);
   
-  // PHASE 2: Provider key check. Story text needs ONE provider of the chain in
-  // ../_shared/storyTextProvider.ts (OpenRouter free/paid, Workers AI, OpenAI).
-  const hasTextProvider = ['OPENROUTER_API_KEY', 'CLOUDFLARE_WORKERS_AI_TOKEN', 'OPENAI_API_KEY'].some((k) => !!Deno.env.get(k));
+  // PHASE 2: Provider key check. Story text goes to Workers AI, then the paid OpenAI API
+  // (../_shared/storyTextProvider.ts): at least one of them must have its secrets.
+  const hasTextProvider = textChainConfigured((k) => Deno.env.get(k));
 
   if (!hasTextProvider) {
     console.error('❌ CRITICAL: no text provider key is set');
-    await logStoryFailure({ stage: 'edge', errorType: 'api_key_missing', message: 'no text provider key is set (OPENROUTER_API_KEY, CLOUDFLARE_WORKERS_AI_TOKEN, OPENAI_API_KEY)', providerAttempts: [], sessionId: bundle?.sessionId ?? null, pageNumber: config?.pageNumber ?? null });
+    await logStoryFailure({ stage: 'edge', errorType: 'api_key_missing', message: 'No text provider secrets are set (CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_WORKERS_AI_TOKEN, or OPENAI_API_KEY)', providerAttempts: [], sessionId: bundle?.sessionId ?? null, pageNumber: config?.pageNumber ?? null });
     return new Response(JSON.stringify({
       success: false,
       error: 'No story text provider key is configured. Please check Supabase secrets.',
@@ -467,13 +467,13 @@ Generate a corrected version that addresses these issues while keeping the story
       userPrompt: finalUserPrompt // Already resolved by 4-tier system or enhanced for repair
     };
     
-    // Generate story with OpenAI - pass the effective grade level for token calculation
+    // Generate story text (Workers AI, then OpenAI) - pass the effective grade level for token calculation
     const effectiveGradeLevel = expertGrade ? 
       (parseInt(expertGrade.replace('grade', '')) || bundle.systemSettings.gradeLevel) : 
       bundle.systemSettings.gradeLevel;
     
     // Use service-aware token limits based on difficulty and service type
-    const generated = await generateWithOpenAI(aiPrompt, effectiveGradeLevel, userInfo, undefined, effectiveDifficulty, config, bundle.sessionId, bundle);
+    const generated = await generateStoryText(aiPrompt, effectiveGradeLevel, userInfo, undefined, effectiveDifficulty, config, bundle.sessionId, bundle);
 
     let storyText = generated.text;
     const choices = config.sessionType === 'premium' && !config.isEndingPage ? generated.choices : undefined;
@@ -590,7 +590,7 @@ Generate a corrected version that addresses these issues while keeping the story
       };
       
       console.log(`🔄 Retrying generation with hints (attempt ${retryConfig.repairAttempt})`);
-      const retryGenerated = await generateWithOpenAI(retryPrompt, effectiveGradeLevel, userInfo, undefined, effectiveDifficulty, retryConfig, bundle.sessionId, bundle);
+      const retryGenerated = await generateStoryText(retryPrompt, effectiveGradeLevel, userInfo, undefined, effectiveDifficulty, retryConfig, bundle.sessionId, bundle);
       
       const retryStoryText = retryGenerated.text;
 
@@ -848,7 +848,7 @@ function getServiceAwareTokenLimit(difficulty: DifficultyLevel | ExpertGradeLeve
   }
 }
 
-async function generateWithOpenAI(prompt: { systemPrompt: string; userPrompt: string }, gradeLevel: number, userInfo?: any, customTokenLimit?: number, difficulty?: DifficultyLevel | ExpertGradeLevel, config?: StreamlinedConfig, sessionId?: string, bundleForDebug?: any): Promise<{ text: string; choices?: StoryChoices }> {
+async function generateStoryText(prompt: { systemPrompt: string; userPrompt: string }, gradeLevel: number, userInfo?: any, customTokenLimit?: number, difficulty?: DifficultyLevel | ExpertGradeLevel, config?: StreamlinedConfig, sessionId?: string, bundleForDebug?: any): Promise<{ text: string; choices?: StoryChoices }> {
   // Protected token limit calculation with service-specific fallbacks
   let maxTokens: number;
   try {
@@ -1031,7 +1031,7 @@ async function generateWithOpenAI(prompt: { systemPrompt: string; userPrompt: st
         note: 'Service-aware token limits applied - Netflix (full story) vs Live (per page)'
       });
       
-      // PHASE 1B: Wrap OpenAI call with request deduplication
+      // PHASE 1B: Wrap the text call with request deduplication
       const dedupKey = RequestDeduplicator.createKey({
         functionName: 'generate-adaptive-story',
         sessionId: sessionId || 'unknown',
@@ -1042,12 +1042,10 @@ async function generateWithOpenAI(prompt: { systemPrompt: string; userPrompt: st
       const response = await RequestDeduplicator.deduplicate(
         dedupKey,
         async () => {
-          // Free first, paid last (../_shared/storyTextProvider.ts); the child's name is
-          // masked on every free/third-party route and put back in the returned text.
+          // Workers AI, then the paid OpenAI API (../_shared/storyTextProvider.ts); the child's name is
+          // masked before it leaves and put back in the returned text.
           const sent = await chatCompletionWithFallback(apiBody, {
             privateNames: [userInfo?.name, userInfo?.displayName],
-            // The reader's name is masked above, so the free tier stays (../_shared/storyTextProvider.ts).
-            freeTier: true,
             // Only real story text reaches a page: no planning text, nothing cut off (../_shared/storyOutputCheck.ts).
             // A whole story cut by the budget keeps its complete pages.
             // Live: long enough for the grade, no repeated sentence, not a copy of the
@@ -1118,10 +1116,12 @@ async function generateWithOpenAI(prompt: { systemPrompt: string; userPrompt: st
       if (data.usage && sessionId) {
         const inputTokens = data.usage.prompt_tokens || 0;
         const outputTokens = data.usage.completion_tokens || 0;
-        const modelName = currentModel.name || 'gpt-4o-mini';
+        // The route that wrote this page (Workers AI, or OpenAI when Workers AI failed).
+        const servedProvider: Provider = response.headers.get(PROVIDER_HEADER) === 'openai' ? 'openai' : 'workers-ai';
+        const modelName = modelOf(servedProvider);
         
         try {
-          const costResult = trackOpenAICost(inputTokens, outputTokens, modelName, sessionId);
+          const costResult = trackTextCost(inputTokens, outputTokens, modelName, sessionId);
           console.log(`💰 Cost tracked for session ${sessionId}:`, {
             model: modelName,
             cost: costResult.cost.toFixed(6),
@@ -1146,7 +1146,7 @@ async function generateWithOpenAI(prompt: { systemPrompt: string; userPrompt: st
               cost: costResult.cost,
               model_used: modelName,
               operation_type: 'story_generation',
-              provider: 'openai',
+              provider: servedProvider,
               api_endpoint: 'chat/completions',
               pricing_model: 'tokens',
               quantity_used: inputTokens + outputTokens,
@@ -1595,7 +1595,7 @@ Please generate the final story version with natural narrative flow.`;
       apiBody.temperature = 0.7;
     }
     
-    const { response } = await chatCompletionWithFallback(apiBody, { privateNames: privateNames.filter((n): n is string => !!n), freeTier: true, accept: (text, finishReason) => storyTextProblem(text, finishReason) });
+    const { response } = await chatCompletionWithFallback(apiBody, { privateNames: privateNames.filter((n): n is string => !!n), accept: (text, finishReason) => storyTextProblem(text, finishReason) });
     
     if (!response.ok) {
       console.warn('⚠️ Re-injection API call failed, using executed content as-is');
@@ -1713,7 +1713,7 @@ function preprocessVocabularyFromCache(userPrompt: string, readsAt: Grade | null
     return { prompt: userPrompt, performance };
   }
 }
-/** The tier/model that answered last, e.g. "openrouter-free nvidia/nemotron-3-ultra-550b-a55b:free". */
+/** The route/model that answered last, e.g. "workers-ai @cf/google/gemma-4-26b-a4b-it". */
 function servedBy(): string | null {
   const ok = lastProviderAttempts().filter((a) => !a.error).pop();
   return ok ? `${ok.provider} ${ok.model ?? ''}`.trim() : null;
@@ -1736,7 +1736,6 @@ function rewritePageWithProvider(userInfo: any, deadline?: number, minWords = 0)
       max_completion_tokens: Math.max(200, Math.ceil(page.split(/\s+/).length * 3)),
     }, {
       privateNames: [userInfo?.name, userInfo?.displayName].filter((n): n is string => typeof n === 'string' && !!n),
-      freeTier: true,
       // A rewrite may not drop the page below its grade's floor (../_shared/livePage.ts).
       accept: (text, finishReason) => storyTextProblem(text, finishReason, Math.min(80, Math.floor(page.length / 2)))
         ?? (wordCount(text) < Math.min(minWords, wordCount(page)) ? `too short (${wordCount(text)} words)` : null),

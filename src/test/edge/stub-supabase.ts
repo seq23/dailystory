@@ -1,5 +1,5 @@
 // Stands in for https://esm.sh/@supabase/supabase-js in edge-function tests: auth, RPCs and
-// table reads answer from edgeState(), and writes succeed without storing anything.
+// table reads answer from edgeState(), and writes succeed; inserted rows are recorded in edgeState().inserts.
 import { edgeState } from "./state";
 
 type Result = { data: unknown; error: { message: string } | null };
@@ -16,6 +16,7 @@ function query(table: string) {
         if (prop === "then") return (ok: (r: Result) => unknown, bad?: (e: unknown) => unknown) => Promise.resolve(result()).then(ok, bad);
         if (prop === "single") return () => { single = "one"; return builder; };
         if (prop === "maybeSingle") return () => { single = "maybe"; return builder; };
+        if (prop === "insert") return (row: unknown) => { (edgeState().inserts ??= []).push({ table, row }); return builder; };
         return () => builder;
       },
     },

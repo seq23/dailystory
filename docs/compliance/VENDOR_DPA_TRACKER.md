@@ -1,7 +1,7 @@
 # Vendor Data Processing Agreement (DPA) Tracker
 
 **Document Version:** 2.0  
-**Last Updated:** 2026-11-22  
+**Last Updated:** 2026-12-05  
 **Owner:** Spry VSL LLC — Legal/Compliance  
 **Contact:** privacy@time-2-read.com  
 **Review Cycle:** Annual or upon vendor changes
@@ -20,7 +20,7 @@ This document tracks the status of Data Processing Agreements (DPAs) with all th
 |--------|---------|----------------|------------|---------|
 | **Supabase** | Database, Auth, Edge Functions | User accounts, profiles, reading data, child profiles | ✅ Signed | [Supabase DPA](https://supabase.com/legal/dpa) |
 | **Stripe** | Payment Processing | Email, payment info, subscription data | ✅ Signed | [Stripe DPA](https://stripe.com/dpa) |
-| **OpenAI** | AI Story Generation (last resort), speech-to-text | Story prompts (age, grade, favorites, hobbies, typed request), including the child’s first name (replaced for a school account), and text a reader asks to spell, translate or define; kept up to 30 days for abuse monitoring; short voice clips after a tap on the microphone | ✅ Signed | [OpenAI DPA](https://openai.com/policies/data-processing-agreement) |
+| **OpenAI** | Story text only when Workers AI fails or gives an unusable answer; speech-to-text | Story prompts and quizzes with the reader’s name replaced, and text to spell, translate or define, only when Workers AI fails or gives an unusable answer, through OpenAI’s paid API with storage off; OpenAI does not train on API data and keeps it up to 30 days for abuse monitoring (no zero data retention); short voice clips after a tap on the microphone | ✅ Signed | [OpenAI DPA](https://openai.com/policies/data-processing-agreement) |
 | **Resend** | Email Delivery | Email addresses, transactional email content | ✅ Signed | [Resend DPA](https://resend.com/legal/dpa) |
 | **Cloudflare** | Hosting, CDN, DDoS Protection | IP addresses, request metadata | ✅ Signed | [Cloudflare DPA](https://www.cloudflare.com/cloudflare-customer-dpa/) |
 | **GitHub** | Source Code, CI/CD | Source code only (no user data) | ✅ Signed | [GitHub DPA](https://github.com/customer-terms/github-data-protection-agreement) |
@@ -36,12 +36,11 @@ The public list, with exactly what each vendor receives, is [/subprocessors](htt
 
 ## Other vendors on /subprocessors
 
-Vendors outside the nine above, each checked against the vendor's live legal page on 22 Nov 2026. A "DPA signed" status here links the page that makes it so. These are not counted in the 9 above.
+Vendors outside the nine above, each checked against the vendor's live legal page on 22 Nov 2026. OpenRouter was removed on 5 Dec 2026: no code calls it; children’s text goes to Cloudflare Workers AI, and, only when it fails or gives an unusable answer, to OpenAI’s paid API. A "DPA signed" status here links the page that makes it so. These are not counted in the 9 above.
 
 | Vendor | What we send | Status | Source |
 |--------|--------------|--------|--------|
-| **Cloudflare Workers AI** | Story prompts and quizzes with the reader’s name replaced; text a reader asks to spell, translate or define, as written | DPA signed (Cloudflare) | [Cloudflare Customer DPA](https://www.cloudflare.com/cloudflare-customer-dpa/) (v6.4, April 2026): covers all Cloudflare cloud services under the same account and Self-Serve Subscription Agreement as the hosting row above |
-| **OpenRouter** | Story prompts and quizzes with the reader’s name replaced (free models may train on these); text a reader asks to spell, translate or define, as written, to the paid zero-retention model only | DPA signed (part of terms) | [OpenRouter Terms s.10.2](https://openrouter.ai/terms) (updated 31 Aug 2026): "The DPA is incorporated by reference into, and made a part of, these Terms"; [OpenRouter DPA](https://openrouter.ai/data-processing-agreement) |
+| **Cloudflare Workers AI** | Story prompts and quizzes with the reader’s name replaced; text a reader asks to spell, translate or define, as written (first route; OpenAI only when it fails or gives an unusable answer, 5 Dec 2026) | DPA signed (Cloudflare) | [Cloudflare Customer DPA](https://www.cloudflare.com/cloudflare-customer-dpa/) (v6.4, April 2026): covers all Cloudflare cloud services under the same account and Self-Serve Subscription Agreement as the hosting row above |
 | **Lovable AI Gateway (Google Gemini)** | A story page’s text, with the reader’s name replaced | DPA in progress | [Lovable DPA](https://lovable.dev/data-processing-agreement) (updated 6 Nov 2025) covers Business and Enterprise plans only; our plan is not confirmed as one of them |
 | **ClassLink** | Nothing: we read a school’s rosters from ClassLink (GET requests only) | School’s provider (district DPA) | [ClassLink privacy](https://www.classlink.com/company/privacy); the district contracts with ClassLink, and our only call is `supabase/functions/_shared/institutionRoster.ts` |
 | **Free Dictionary API** | One word, with no account details; a reader’s or account’s name is never sent | No personal data sent | [`supabase/functions/_shared/wordFallback.ts`](../../supabase/functions/_shared/wordFallback.ts) and `word-dictionary/index.ts` (names answered without any outside call) |
@@ -64,7 +63,7 @@ Vendors outside the nine above, each checked against the vendor's live legal pag
 | Tier | Vendors | Criteria |
 |------|---------|----------|
 | **High Risk** (stores personal data) | Supabase, Stripe, Resend | Direct access to PII |
-| **Medium Risk** (processes content we send) | OpenAI, Anthropic, ElevenLabs, Runware | Receives prompts, text or picture scenes. ElevenLabs gets story text with the child’s name, to read it aloud; OpenAI keeps chat prompts up to 30 days and Runware keeps images up to 7 days |
+| **Medium Risk** (processes content we send) | OpenAI, Anthropic, ElevenLabs, Runware | Receives prompts, text or picture scenes. ElevenLabs gets story text with the child’s name, to read it aloud; Runware keeps images up to 7 days |
 | **Low Risk** (infrastructure only) | Cloudflare, GitHub | No direct user data processing |
 
 ---

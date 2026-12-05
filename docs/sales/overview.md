@@ -35,7 +35,7 @@ and quiz checks, and see student and class growth reports. School administrators
 see every class in their school and assign teachers. A classroom profile can be
 linked to a roster child so its in-app reading shows in the class view, kept
 apart from teacher records. School accounts use a stricter AI privacy lane with
-names masked and pictures off. We set up each school and its first administrator.
+pictures off; the reader's first name is masked in story and quiz requests. We set up each school and its first administrator.
 
 Still planned, not built: student sign-in or SSO, live roster connections, copying
 home family accounts into school reports, institutional billing, and a district-wide

@@ -39,7 +39,7 @@ dictionary lookups and illustration.
 
 | Where | Endpoints | What it is |
 |---|---|---|
-| `supabase/functions/*` | `api.openai.com`, `api.runware.ai` | Story generation, TTS, Whisper, image generation |
+| `supabase/functions/*` | `api.cloudflare.com/client/v4/accounts/*/ai` (Workers AI), `api.openai.com`, `api.runware.ai` | Story text, quizzes and word help on Workers AI, then OpenAI's paid API (GPT-6 Luna) only when Workers AI fails (5 Dec 2026); Whisper speech-to-text and admin-only fallback images on OpenAI; TTS; image generation |
 
 This is cost of goods, not an unattended probe: it runs when a paying reader
 opens a story, never on a schedule. It is recorded in `config/product_inference.json`

@@ -4,6 +4,7 @@
 // real bullets, nothing may run off the screen, and the capture is kept for review. The site has one
 // light theme (no dark class is ever set), so the captures are light only.
 import { expect, test } from '@playwright/test';
+import { subprocessors } from '../src/data/subprocessors';
 
 const PAGES = ['/privacy', '/terms', '/ccpa', '/accessibility', '/data-transfers'] as const;
 
@@ -64,7 +65,9 @@ for (const width of [320, 390] as const) {
       if (path === '/data-transfers') {
         // Every processor's purpose and DPA status sits on screen, not behind a sideways scroll.
         const rows = page.getByTestId('transfer-row');
-        await expect(rows).toHaveCount(13);
+        // One row per vendor on the one list (12 since OpenRouter left it, 5 Dec 2026); never an empty list.
+        expect(subprocessors.length).toBeGreaterThanOrEqual(11);
+        await expect(rows).toHaveCount(subprocessors.length);
         for (const row of await rows.all()) {
           const box = await row.boundingBox();
           expect(box!.x + box!.width, `${await row.locator('p').first().innerText()} fits ${width} px`).toBeLessThanOrEqual(width);

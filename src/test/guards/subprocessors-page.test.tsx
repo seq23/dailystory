@@ -19,6 +19,7 @@ import Subprocessors, { tierAnswer } from "@/pages/Subprocessors";
 import Privacy from "@/pages/Privacy";
 import DataTransfers from "@/pages/DataTransfers";
 import { DPA_LABEL, subprocessors, type DpaStatus, type Subprocessor } from "@/data/subprocessors";
+import { TEXT_CHAIN } from "../../../supabase/functions/_shared/storyTextProvider";
 
 const root = join(__dirname, "../../..");
 afterEach(cleanup);
@@ -87,7 +88,7 @@ const trackerRows = (md: string): DpaRow[] => [
   ...tableRows(section(md, "Other vendors on /subprocessors")).map(({ name, cells }) =>
     ({ name, dpa: BY_LABEL[cells[1]] ?? ("other" as const), source: httpsLink(cells[2]), matrix: false })),
 ];
-const SIGNED = (d: DpaRow["dpa"]) => d === "signed" || d === "signed-cloudflare" || d === "signed-terms";
+const SIGNED = (d: DpaRow["dpa"]) => d === "signed" || d === "signed-cloudflare";
 /** Problems by name; empty = every badge on the page is what exactly one tracker row records. */
 function dpaProblems(vendors: Pick<Subprocessor, "name" | "dpa">[], rows: DpaRow[]): string[] {
   if (rows.length === 0) return ["the tracker's status tables parsed to zero rows (a table moved)"];
@@ -169,7 +170,6 @@ describe("/subprocessors", () => {
     // Checked against each vendor's live legal page, 22 Nov 2026 (links in the tracker rows).
     expect(Object.fromEntries(rows.filter((r) => !r.matrix).map((r) => [r.name, r.dpa]))).toEqual({
       "Cloudflare Workers AI": "signed-cloudflare",
-      OpenRouter: "signed-terms",
       "Lovable AI Gateway (Google Gemini)": "in-progress",
       ClassLink: "school-provider",
       "Free Dictionary API": "no-personal-data",
@@ -180,7 +180,6 @@ describe("/subprocessors", () => {
     expect(shown("dpa-signed")).toEqual(["Cloudflare", "GitHub", "OpenAI", "Resend", "Stripe", "Supabase"]);
     expect(shown("dpa-in-progress")).toEqual(["ElevenLabs", "Lovable AI Gateway (Google Gemini)", "Runware"]);
     expect(shown("dpa-signed-cloudflare")).toEqual(["Cloudflare Workers AI"]);
-    expect(shown("dpa-signed-terms")).toEqual(["OpenRouter"]);
     expect(shown("dpa-school-provider")).toEqual(["ClassLink"]);
     expect(shown("dpa-no-personal-data")).toEqual(["Free Dictionary API"]);
     // Every card carries exactly one badge, with the label its status names.
@@ -195,12 +194,12 @@ describe("/subprocessors", () => {
     const rows = trackerRows(md);
     const flip = (name: string, dpa: DpaStatus) => subprocessors.map((v) => (v.name === name ? { ...v, dpa } : v));
     expect(dpaProblems(flip("ElevenLabs", "signed"), rows)).toEqual(['ElevenLabs: page "signed", tracker "in-progress"']);
-    expect(dpaProblems(flip("Lovable AI Gateway (Google Gemini)", "signed-terms"), rows)).toEqual(['Lovable AI Gateway (Google Gemini): page "signed-terms", tracker "in-progress"']);
+    expect(dpaProblems(flip("Lovable AI Gateway (Google Gemini)", "signed-cloudflare"), rows)).toEqual(['Lovable AI Gateway (Google Gemini): page "signed-cloudflare", tracker "in-progress"']);
     // A badge with no tracker row: a vendor added to the page but not to the tracker.
     expect(dpaProblems([...subprocessors, { name: "NewVendor", dpa: "no-personal-data" }], rows)).toEqual(['NewVendor: shows "no-personal-data" but the tracker has no row']);
     // A "signed" row whose source link is gone.
-    const unlinked = md.replace("[OpenRouter Terms s.10.2](https://openrouter.ai/terms)", "OpenRouter Terms s.10.2").replace("[OpenRouter DPA](https://openrouter.ai/data-processing-agreement)", "OpenRouter DPA");
-    expect(dpaProblems(subprocessors, trackerRows(unlinked))).toEqual(['OpenRouter: "signed-terms" with no https source link in the tracker']);
+    const unlinked = md.replace("[Cloudflare Customer DPA](https://www.cloudflare.com/cloudflare-customer-dpa/) (v6.4", "Cloudflare Customer DPA (v6.4");
+    expect(dpaProblems(subprocessors, trackerRows(unlinked))).toEqual(['Cloudflare Workers AI: "signed-cloudflare" with no https source link in the tracker']);
     const matrixUnlinked = md.replace("[Stripe DPA](https://stripe.com/dpa)", "Stripe DPA");
     expect(dpaProblems(subprocessors, trackerRows(matrixUnlinked))).toEqual(['Stripe: "signed" with no https source link in the tracker']);
     // The same vendor in both tables.
@@ -246,7 +245,7 @@ describe("/subprocessors", () => {
     for (const [name, el] of [["/privacy", <Privacy />], ["/data-transfers", <DataTransfers />]] as const) {
       const { container, unmount } = render(<MemoryRouter>{el}</MemoryRouter>);
       for (const v of subprocessors) expect(container.textContent, `${name} names ${v.name}`).toContain(v.name);
-      expect(container.textContent, `${name} names no vendor we do not use`).not.toMatch(/Anthropic/);
+      expect(container.textContent, `${name} names no vendor we do not use`).not.toMatch(/Anthropic|OpenRouter/);
       const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       for (const v of subprocessors) {
         // The vendor's own status, before the next vendor's name.
@@ -272,11 +271,40 @@ describe("/subprocessors", () => {
     page();
     const links = screen.getAllByRole("link", { name: /Privacy Policy →/ }).map((a) => new URL(a.getAttribute("href")!));
     expect(links.length).toBe(subprocessors.filter((s) => s.privacyUrl).length);
-    expect(links.length).toBeGreaterThanOrEqual(12);
+    expect(links.length).toBeGreaterThanOrEqual(11); // 12 until OpenRouter left the list (5 Dec 2026)
     for (const u of links) expect(u.pathname, u.href).not.toMatch(/^\/?$/);
     expect(links.map((u) => u.href)).toContain("https://runware.ai/privacy");
     expect(screen.getAllByText("Publishes no privacy policy")).toHaveLength(subprocessors.filter((s) => !s.privacyUrl).length);
     // The OpenAI retention claim links its source rather than printing a bare URL that breaks the phone layout.
     expect(screen.getByRole("link", { name: "OpenAI API data controls →" }).getAttribute("href")).toBe("https://developers.openai.com/api/docs/guides/your-data");
+    // Workers AI's "does not train on or keep the text" links Cloudflare's own statement.
+    expect(screen.getByRole("link", { name: "Cloudflare Workers AI data usage →" }).getAttribute("href")).toBe("https://developers.cloudflare.com/workers-ai/platform/data-usage/");
+  });
+
+  // Her ruling 5 Dec 2026: Workers AI, then OpenAI's paid API only when Workers AI fails, then
+  // Backup Mode (supabase/functions/_shared/storyTextProvider.ts TEXT_CHAIN). The page and every
+  // compliance doc say exactly that, and no one says OpenAI gets only voice clips.
+  it("the page and the docs state the text order the code enforces, and OpenAI's real retention", () => {
+    expect(TEXT_CHAIN).toEqual(["workers-ai", "openai"]);
+    const wai = subprocessors.find((v) => v.name === "Cloudflare Workers AI")!;
+    const oa = subprocessors.find((v) => v.name === "OpenAI")!;
+    expect(wai.dataProcessed).toMatch(/When Workers AI fails or gives an unusable answer, the same request goes to OpenAI/);
+    expect(oa.role).toMatch(/only when Cloudflare Workers AI fails or gives an unusable answer/);
+    expect(oa.dataProcessed).toMatch(/does not use API data to train/);
+    expect(oa.dataProcessed).toMatch(/up to 30 days/);
+    expect(oa.dataProcessed).toMatch(/Admin pictures: a fixed picture description, with no reader’s data/);
+    // One line per use, voice last (a parent reads it at 320 px).
+    expect(oa.dataProcessed.split("\n").map((l) => l.split(":")[0].trim())).toEqual(["Backup text, only when Workers AI fails or gives an unusable answer", "Admin pictures", "Voice clips"]);
+    const STALE = /OpenAI (now )?receives only voice clips|written only by\s+Cloudflare Workers AI|no other AI model is tried|Workers AI only|only Workers AI|goes only to (Cloudflare )?Workers AI|Workers AI is unavailable|providers that do not (keep|retain)|no-retention routes only|names are masked before any AI request/i;
+    for (const { path, text } of complianceDocs()) expect(text.match(STALE)?.[0], path).toBeUndefined();
+    // docs/sales too: what we tell a school must match (review of #198, 5 Dec 2026).
+    const sales = readdirSync(join(root, "docs/sales")).filter((f) => f.endsWith(".md")).map((f) => `docs/sales/${f}`);
+    expect(sales.length).toBeGreaterThanOrEqual(10);
+    for (const f of ["README.md", "docs/privacy/data-inventory.md", "docs/privacy/coppa-ferpa-readiness.md", ...sales]) {
+      expect(readFileSync(join(root, f), "utf8").match(STALE)?.[0], f).toBeUndefined();
+    }
+    const { container } = page();
+    expect(container.textContent!.match(STALE)?.[0]).toBeUndefined();
+    expect(screen.getByTestId("latest-change").textContent).toMatch(/only when Workers AI fails or gives an unusable answer does OpenAI’s paid API write them/);
   });
 });
