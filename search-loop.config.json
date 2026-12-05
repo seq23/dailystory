@@ -111,7 +111,7 @@
     "https://guides.time-2-read.com",
     "https://time-2-read.com"
   ],
-  "mode": "normal",
+  "mode": "off",
   "pace": {
     "start_per_day": 10,
     "step_per_week": 5,
