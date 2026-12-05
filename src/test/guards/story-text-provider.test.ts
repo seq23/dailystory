@@ -4,7 +4,7 @@
 // host, on any lane. A child's name is masked before it leaves and put back in the answer.
 // 26 Oct 2026 history: every live story fell into Backup Mode on an OpenAI 429
 // "credit_balance_exhausted"; the refusal shapes it taught are kept in isDeadKeyRefusal.
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import {
@@ -24,7 +24,9 @@ import {
   textChainConfigured,
 } from "../../../supabase/functions/_shared/storyTextProvider";
 import { deidentify, namesFromCharacterInfo, genderOf } from "../../../supabase/functions/_shared/deidentify";
-import { storyTextProblem, stripReasoning, jsonAnswerProblem } from "../../../supabase/functions/_shared/storyOutputCheck";
+import { storyTextProblem, stripReasoning, jsonAnswerProblem, plainAnswerProblem, midSentenceStart, wholeStoryTextProblem } from "../../../supabase/functions/_shared/storyOutputCheck";
+import { livePageProblem } from "../../../supabase/functions/_shared/livePage";
+import { quizAnswerProblem } from "../../../supabase/functions/_shared/quiz";
 import { MIN_THIRD_PARTY_TOKENS } from "../../../supabase/functions/_shared/storyTextProvider";
 import { parseModelJson, builtInWordEntry, freeDictionaryLookup } from "../../../supabase/functions/_shared/wordFallback";
 import { estimateTextCost } from "../../../supabase/functions/_shared/costLogger";
@@ -398,5 +400,48 @@ describe("upper-grade words are not mistaken for planning text", () => {
       "The waves crashed. Constraints: no violence, ages 5 and up.",
       "Kiki smiled. Word count: 312.",
     ]) expect(storyTextProblem(bad, "stop"), bad).toMatch(/planning text/);
+  });
+});
+
+// Review of #198 (5 Dec 2026): a rejected answer is logged by its reason only. Reasons go to the
+// console and, through the attempts, to story_generation_failures (streamlined-handler.ts builds
+// the row's message and provider_attempts from them), so the model's text never does.
+describe("a rejected answer is logged by its reason, never the model's text", () => {
+  beforeEach(() => resetProviderCircuit());
+  const M = "Zorbletta";
+  const BAD = [
+    `Let me analyze the plan: ${M} the lantern fox finds an egg`,
+    `${M} walked home. As an AI, I hope you liked it.`,
+    `and ${M} waited by the old lighthouse while the storm rolled in from the bay all night long.`,
+    `…and ${M} waited by the old lighthouse while the storm rolled in from the bay all night long.`,
+    `And waited, ${M} did, by the old lighthouse while the storm rolled in from the bay all night.`,
+    `${M} saw a fox. ${M} saw a fox. The fox ran up the hill. The fox ran down the hill to its den.`,
+    `Here is the story: ${M} the fox found an egg.`,
+    `# ${M}\n${GOOD_PAGE}`,
+  ];
+  it("no check's reason carries the answer's text", () => {
+    const reasons = BAD.flatMap((b) => [
+      storyTextProblem(b, "stop"), plainAnswerProblem(b, "stop"), jsonAnswerProblem("definition")(b, "stop"),
+      wholeStoryTextProblem(b, "stop"), midSentenceStart(b), quizAnswerProblem(b, "stop"),
+      livePageProblem(b, "stop", { minWords: 5 }),
+    ]).filter((r): r is string => !!r);
+    expect(reasons.length).toBeGreaterThanOrEqual(BAD.length * 4);
+    expect(reasons.filter((r) => r.toLowerCase().includes(M.toLowerCase()))).toEqual([]);
+  });
+  it("chain: Workers AI and OpenAI both write planning text; the console and the attempts keep only the reason", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    try {
+      const r = scripted(() => new Response(answer(BAD[0]), { status: 200 }));
+      const out = await chatCompletionWithFallback(BODY, { fetchImpl: r.fetchImpl, env: envOf(ALL_KEYS), accept: (t, f) => storyTextProblem(t, f) });
+      expect(out.response.ok).toBe(false);
+      expect(out.attempts.map((a) => a.error)).toEqual([...Array(WORKERS_AI_TRIES + 1).fill("rejected: planning text")]);
+      const printed = JSON.stringify([...warn.mock.calls, ...log.mock.calls]);
+      expect(printed).toMatch(/Model answer rejected/);
+      expect(printed.toLowerCase()).not.toContain(M.toLowerCase());
+    } finally {
+      warn.mockRestore();
+      log.mockRestore();
+    }
   });
 });

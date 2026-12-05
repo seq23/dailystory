@@ -4,7 +4,10 @@
 //   "Let me analyze the requirements carefully: Continuous narrative with"
 // (thinking, not story, and cut off). storyTextProvider.ts now asks Workers AI for
 // no thinking, strips <think> blocks, and runs one of these checks on every
-// answer; a rejected answer gets one more try, then the caller serves its backup.
+// answer; a rejected Workers AI answer gets one more try, then OpenAI is asked, and
+// only when both fail does the caller serve its backup.
+// A reason names the problem only, never the model's text: reasons are logged to the
+// console and to story_generation_failures (review of #198, 5 Dec 2026).
 // Guard: src/test/guards/story-text-provider.test.ts (that exact text is a fixture).
 
 /** Remove reasoning a model put in its answer: <think>…</think>, or an unclosed <think> to the end. */
@@ -70,9 +73,9 @@ export function midSentenceStart(text: string): string | null {
   const t = (text ?? "").replace(/^[\s*_#>]+/, "");
   if (!t) return null;
   if (OPENS_WITH_QUOTE.test(t)) return null;
-  if (CONTINUATION_PUNCTUATION.test(t)) return `starts mid-sentence: "${t.slice(0, 30)}"`;
-  if (/^[a-z]/.test(t)) return `starts mid-sentence (lowercase): "${t.slice(0, 30)}"`;
-  if (SUBJECTLESS_CONNECTOR.test(t)) return `starts mid-sentence (connector fragment): "${t.slice(0, 30)}"`;
+  if (CONTINUATION_PUNCTUATION.test(t)) return "starts mid-sentence";
+  if (/^[a-z]/.test(t)) return "starts mid-sentence (lowercase)";
+  if (SUBJECTLESS_CONNECTOR.test(t)) return "starts mid-sentence (connector fragment)";
   return null;
 }
 
@@ -87,9 +90,9 @@ export function storyTextProblem(text: string, finishReason?: string | null, min
   const t = stripPageMarkers(stripReasoning(text ?? ""));
   if (!t) return "empty";
   if (finishReason === "length") return "truncated (finish_reason length)";
-  if (META_START.test(t)) return `planning text: "${t.slice(0, 60)}"`;
+  if (META_START.test(t)) return "planning text";
   const meta = t.match(META_ANYWHERE);
-  if (meta) return `planning text ("${meta[0]}")`;
+  if (meta) return "planning text";
   if (MARKDOWN_HEADER.test(t)) return "markdown header";
   if (JSON_START.test(t)) return "JSON, not story text";
   if (!ENDS_LIKE_PROSE.test(t)) return "cut off (no ending punctuation)";
@@ -122,7 +125,7 @@ export function plainAnswerProblem(text: string, finishReason?: string | null): 
   const t = stripReasoning(text ?? "");
   if (!t) return "empty";
   if (finishReason === "length") return "truncated (finish_reason length)";
-  if (META_START.test(t) && /\b(let me|i need|i will|the user|analy)/i.test(t)) return `planning text: "${t.slice(0, 60)}"`;
+  if (META_START.test(t) && /\b(let me|i need|i will|the user|analy)/i.test(t)) return "planning text";
   if (/\b(as an ai|language model|the user (wants|asked))\b/i.test(t)) return "planning text";
   return null;
 }
