@@ -1,8 +1,7 @@
-// Children's text has one route (4 Dec 2026, the model plan): Cloudflare Workers AI,
-// called directly, Gemma 4 26B with thinking off. No OpenRouter, no OpenAI, no Gemini,
-// on any lane. Workers AI down, rate-limited, refusing the token, missing its secrets or
-// answering with nothing usable → a refusal, and the caller serves its own backup
-// content. A child's name is masked before it leaves and put back in the answer.
+// Children's text (her ruling 5 Dec 2026): Cloudflare Workers AI direct (Gemma 4 26B,
+// thinking off), then only when it fails the paid OpenAI API direct (GPT-6 Luna, store:false),
+// then the caller's own backup content (Backup Mode). No OpenRouter, no Gemini, no other
+// host, on any lane. A child's name is masked before it leaves and put back in the answer.
 // 26 Oct 2026 history: every live story fell into Backup Mode on an OpenAI 429
 // "credit_balance_exhausted"; the refusal shapes it taught are kept in isDeadKeyRefusal.
 import { describe, it, expect, beforeEach } from "vitest";
@@ -15,12 +14,20 @@ import {
   STORY_TEXT_MODEL,
   WORKERS_AI_TRIES,
   cloudflareChatUrl,
+  OPENAI_CHAT_URL,
+  OPENAI_TEXT_MODEL,
+  OPENAI_RESERVE_MS,
+  PROVIDER_HEADER,
+  SCHOOL_SAFE_PROVIDERS,
+  TEXT_CHAIN,
+  modelOf,
+  textChainConfigured,
 } from "../../../supabase/functions/_shared/storyTextProvider";
 import { deidentify, namesFromCharacterInfo, genderOf } from "../../../supabase/functions/_shared/deidentify";
 import { storyTextProblem, stripReasoning, jsonAnswerProblem } from "../../../supabase/functions/_shared/storyOutputCheck";
 import { MIN_THIRD_PARTY_TOKENS } from "../../../supabase/functions/_shared/storyTextProvider";
 import { parseModelJson, builtInWordEntry, freeDictionaryLookup } from "../../../supabase/functions/_shared/wordFallback";
-import { estimateWorkersAiCost } from "../../../supabase/functions/_shared/costLogger";
+import { estimateTextCost } from "../../../supabase/functions/_shared/costLogger";
 
 const ROOT = join(__dirname, "../../..");
 const read = (p: string) => readFileSync(join(ROOT, p), "utf8");
@@ -46,57 +53,117 @@ function scripted(answers: (url: string, body: any, n: number) => Response) {
   return { calls, fetchImpl };
 }
 
-describe("one route: Workers AI direct, Gemma 4 26B, nothing else", () => {
+const OA = OPENAI_CHAT_URL;
+const hosts = (calls: Call[]) => calls.map((c) => (c.url === CF_URL ? "workers-ai" : c.url === OA ? "openai" : c.url));
+const FAILURES = [
+  ["down (503)", () => new Response("upstream error", { status: 503 })],
+  ["rate-limited (429)", () => new Response('{"errors":[{"message":"Capacity temporarily exceeded"}]}', { status: 429 })],
+  ["bad token (401)", () => new Response('{"errors":[{"code":10000,"message":"Authentication error"}]}', { status: 401 })],
+  ["no credit (429 quota)", () => new Response(NO_CREDIT, { status: 429 })],
+  ["a 200 with no text", () => new Response(answer(""), { status: 200 })],
+  ["network failure", () => { throw new TypeError("fetch failed"); }],
+] as const;
+
+describe("two routes, in this order: Workers AI direct, then the paid OpenAI API direct, then Backup Mode", () => {
   beforeEach(() => resetProviderCircuit());
 
-  it("an answer comes from Workers AI direct, with the measured model and thinking off", async () => {
+  it("the chain is exactly Workers AI, then OpenAI", () => {
+    expect(TEXT_CHAIN).toEqual(["workers-ai", "openai"]);
+    expect(SCHOOL_SAFE_PROVIDERS).toEqual(["workers-ai", "openai"]);
+  });
+
+  it("an answer comes from Workers AI direct, with the measured model and thinking off; OpenAI is not called", async () => {
     const r = scripted(() => new Response(OK, { status: 200 }));
     const out = await chatCompletionWithFallback(BODY, { fetchImpl: r.fetchImpl, env: envOf(ALL_KEYS) });
     expect(out.response.ok).toBe(true);
     expect(out.provider).toBe("workers-ai");
-    expect(r.calls.map((c) => c.url)).toEqual([CF_URL]);
+    expect(out.response.headers.get(PROVIDER_HEADER)).toBe("workers-ai");
+    expect(hosts(r.calls)).toEqual(["workers-ai"]);
     expect(r.calls[0].body.model).toBe(STORY_TEXT_MODEL);
     expect(STORY_TEXT_MODEL).toBe("@cf/google/gemma-4-26b-a4b-it");
     expect(r.calls[0].body.chat_template_kwargs).toEqual({ enable_thinking: false });
   });
 
-  it.each([
-    ["down (503)", () => new Response("upstream error", { status: 503 })],
-    ["rate-limited (429)", () => new Response('{"errors":[{"message":"Capacity temporarily exceeded"}]}', { status: 429 })],
-    ["bad token (401)", () => new Response('{"errors":[{"code":10000,"message":"Authentication error"}]}', { status: 401 })],
-    ["no credit (429 quota)", () => new Response(NO_CREDIT, { status: 429 })],
-    ["a 200 with no text", () => new Response(answer(""), { status: 200 })],
-    ["network failure", () => { throw new TypeError("fetch failed"); }],
-  ] as const)("Workers AI %s: a refusal, and no other host is ever called", async (_l, reply) => {
-    const r = scripted(reply as () => Response);
+  it.each(FAILURES)("Workers AI %s: OpenAI answers next, direct, store:false, the measured model", async (_l, fail) => {
+    const r = scripted((url) => (url === CF_URL ? (fail as () => Response)() : new Response(OK, { status: 200 })));
+    const out = await chatCompletionWithFallback(BODY, { fetchImpl: r.fetchImpl, env: envOf(ALL_KEYS) });
+    expect(out.response.ok).toBe(true);
+    expect(out.provider).toBe("openai");
+    expect(out.response.headers.get(PROVIDER_HEADER)).toBe("openai");
+    const h = hosts(r.calls);
+    expect(h[h.length - 1]).toBe("openai");
+    expect(h.slice(0, -1).every((x) => x === "workers-ai")).toBe(true);
+    expect(h.slice(0, -1).length).toBeGreaterThan(0);
+    const oa = r.calls[r.calls.length - 1].body;
+    expect(oa.model).toBe(OPENAI_TEXT_MODEL);
+    expect(OPENAI_TEXT_MODEL).toBe("gpt-6-luna");
+    expect(oa.store).toBe(false);
+    expect(oa.reasoning_effort).toBe("low");
+    expect(oa.max_completion_tokens).toBeGreaterThanOrEqual(MIN_THIRD_PARTY_TOKENS);
+    expect(oa.max_tokens).toBeUndefined();
+    expect(oa.chat_template_kwargs).toBeUndefined();
+  });
+
+  it.each(FAILURES)("both fail (OpenAI %s too): a refusal, Backup Mode, and no third host", async (_l, fail) => {
+    const r = scripted(fail as () => Response);
     const out = await chatCompletionWithFallback(BODY, { fetchImpl: r.fetchImpl, env: envOf(ALL_KEYS) });
     expect(out.response.ok).toBe(false);
-    expect(out.provider).toBe("workers-ai");
-    expect(r.calls.length).toBeGreaterThan(0);
-    expect(r.calls.every((c) => c.url === CF_URL)).toBe(true);
+    const h = hosts(r.calls);
+    expect(h).toContain("workers-ai");
+    expect(h.filter((x) => x === "openai")).toEqual(["openai"]);
+    expect(h.every((x) => x === "workers-ai" || x === "openai")).toBe(true);
+    expect(h.indexOf("openai")).toBe(h.length - 1);
   });
 
   it("a passing outage gets one more try of the same model; a refused token is not retried and is skipped for 10 minutes", async () => {
+    const env = envOf({ CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_WORKERS_AI_TOKEN: "cf-test" });
     const r = scripted((_u, _b, n) => (n === 1 ? new Response("busy", { status: 503 }) : new Response(OK, { status: 200 })));
-    expect((await chatCompletionWithFallback(BODY, { fetchImpl: r.fetchImpl, env: envOf(ALL_KEYS) })).response.ok).toBe(true);
+    expect((await chatCompletionWithFallback(BODY, { fetchImpl: r.fetchImpl, env })).response.ok).toBe(true);
     expect(r.calls.length).toBe(WORKERS_AI_TRIES);
     const bad = scripted(() => new Response("Authentication error", { status: 401 }));
-    await chatCompletionWithFallback(BODY, { fetchImpl: bad.fetchImpl, env: envOf(ALL_KEYS), now: () => 1000 });
+    await chatCompletionWithFallback(BODY, { fetchImpl: bad.fetchImpl, env, now: () => 1000 });
     expect(bad.calls.length).toBe(1);
     const later = scripted(() => new Response(OK, { status: 200 }));
-    const skipped = await chatCompletionWithFallback(BODY, { fetchImpl: later.fetchImpl, env: envOf(ALL_KEYS), now: () => 2000 });
+    const skipped = await chatCompletionWithFallback(BODY, { fetchImpl: later.fetchImpl, env, now: () => 2000 });
     expect(later.calls.length).toBe(0);
     expect(skipped.response.ok).toBe(false);
     expect(skipped.attempts[0].error).toMatch(/refused in the last 10 minutes/);
   });
 
-  it("missing Workers AI secrets: refused without a single request, even with the OpenAI and OpenRouter keys set", async () => {
+  it("a refused OpenAI key is skipped for 10 minutes; Workers AI is still tried first", async () => {
+    const r = scripted(() => new Response("Incorrect API key", { status: 401 }));
+    await chatCompletionWithFallback(BODY, { fetchImpl: r.fetchImpl, env: envOf({ OPENAI_API_KEY: "sk-test" }), now: () => 1000 });
+    expect(hosts(r.calls)).toEqual(["openai"]);
+    const later = scripted((url) => (url === CF_URL ? new Response("busy", { status: 503 }) : new Response(OK, { status: 200 })));
+    const out = await chatCompletionWithFallback(BODY, { fetchImpl: later.fetchImpl, env: envOf(ALL_KEYS), now: () => 2000 });
+    expect(hosts(later.calls)).toEqual(["workers-ai", "workers-ai"]);
+    expect(out.response.ok).toBe(false);
+    expect(out.attempts.map((a) => a.error).join(" ")).toMatch(/key was refused in the last 10 minutes/);
+  });
+
+  it("missing Workers AI secrets: straight to OpenAI; missing both: refused without a single request", async () => {
     const r = scripted(() => new Response(OK, { status: 200 }));
     const out = await chatCompletionWithFallback(BODY, { fetchImpl: r.fetchImpl, env: envOf({ OPENROUTER_API_KEY: "or-test", OPENAI_API_KEY: "sk-test", CLOUDFLARE_ACCOUNT_ID: "acc" }) });
-    expect(out.response.ok).toBe(false);
-    expect(out.response.status).toBe(503);
-    expect(r.calls).toEqual([]);
-    expect(out.attempts[0].error).toMatch(/not set/);
+    expect(out.response.ok).toBe(true);
+    expect(hosts(r.calls)).toEqual(["openai"]);
+    const none = scripted(() => new Response(OK, { status: 200 }));
+    const refused = await chatCompletionWithFallback(BODY, { fetchImpl: none.fetchImpl, env: envOf({ OPENROUTER_API_KEY: "or-test", CLOUDFLARE_ACCOUNT_ID: "acc" }) });
+    expect(refused.response.ok).toBe(false);
+    expect(refused.response.status).toBe(503);
+    expect(none.calls).toEqual([]);
+    expect(refused.attempts.map((a) => a.error).join(" ")).toMatch(/OPENAI_API_KEY is not set/);
+  });
+
+  it("a Workers AI that hangs leaves OpenAI time inside the story deadline", async () => {
+    let clock = 0;
+    const r = scripted((url) => {
+      if (url === CF_URL) { clock += 25_000; throw new DOMException("The operation timed out.", "TimeoutError"); }
+      return new Response(OK, { status: 200 });
+    });
+    const out = await chatCompletionWithFallback(BODY, { fetchImpl: r.fetchImpl, env: envOf(ALL_KEYS), now: () => clock, deadline: 40_000 });
+    expect(hosts(r.calls)).toEqual(["workers-ai", "openai"]);
+    expect(out.response.ok).toBe(true);
+    expect(OPENAI_RESERVE_MS).toBeGreaterThanOrEqual(10_000);
   });
 
   it("the 26 Oct refusal (429 credit_balance_exhausted) is a dead key; a plain 429 is not", () => {
@@ -105,9 +172,10 @@ describe("one route: Workers AI direct, Gemma 4 26B, nothing else", () => {
     expect(isDeadKeyRefusal(429, '{"error":{"type":"requests"}}')).toBe(false);
   });
 
-  it("the provider source names no other model host: no OpenAI, OpenRouter, Gemini or Lovable gateway", () => {
+  it("the provider source names no other model host: one OpenAI URL, no OpenRouter, Gemini or Lovable gateway", () => {
     const src = read("supabase/functions/_shared/storyTextProvider.ts").split("\n").filter((l) => !/^\s*(\/\/|\*)/.test(l)).join("\n");
-    expect(src).not.toMatch(/api\.openai\.com|openrouter\.ai|generativelanguage\.googleapis|ai\.gateway\.lovable|"google\/gemini/);
+    expect(src).not.toMatch(/openrouter\.ai|generativelanguage\.googleapis|ai\.gateway\.lovable|"google\/gemini/);
+    expect(src.match(/https:\/\/api\.openai\.com[^"]*/g)).toEqual(["https://api.openai.com/v1/chat/completions"]);
   });
 });
 
@@ -151,7 +219,7 @@ describe("only real story text reaches a page", () => {
     const r = scripted(() => new Response(answer(LIVE_BAD_PAGE), { status: 200 }));
     const out = await chatCompletionWithFallback(BODY, { fetchImpl: r.fetchImpl, env: envOf(ALL_KEYS), accept: (t, f) => storyTextProblem(t, f) });
     expect(out.response.ok).toBe(false);
-    expect(r.calls.length).toBe(WORKERS_AI_TRIES);
+    expect(hosts(r.calls)).toEqual([...Array(WORKERS_AI_TRIES).fill("workers-ai"), "openai"]);
     expect(out.attempts.every((a) => /rejected/.test(a.error ?? ""))).toBe(true);
   });
 
@@ -187,7 +255,7 @@ describe("a child's name never leaves, even on the no-training route", () => {
   it("every outgoing body contains no real name; the returned text has it back", async () => {
     const r = scripted(() => new Response("busy", { status: 503 }));
     await chatCompletionWithFallback(BODY, { fetchImpl: r.fetchImpl, env: envOf(ALL_KEYS), privateNames: ["Aiden"] });
-    expect(r.calls.length).toBe(WORKERS_AI_TRIES);
+    expect(hosts(r.calls)).toEqual([...Array(WORKERS_AI_TRIES).fill("workers-ai"), "openai"]);
     for (const c of r.calls) {
       expect(JSON.stringify(c.body)).not.toMatch(/aiden/i);
       expect(JSON.stringify(c.body)).toContain("Kiki");
@@ -233,31 +301,38 @@ describe("a child's name never leaves, even on the no-training route", () => {
 });
 
 describe("the route is recorded in config", () => {
-  it("config/product_inference.json names the same single route and model, with its measurement and terms check, and excludes the old routes", () => {
+  it("config/product_inference.json names the same two routes in the same order, their models, measurements and terms checks, and excludes the old routes", () => {
     const cfg = JSON.parse(read("config/product_inference.json"));
     const lane = cfg.paid_lanes.find((l: { id: string }) => l.id === "product-inference");
     const chain = lane.text_chain;
-    expect(chain.order.map((t: { tier: string }) => t.tier)).toEqual(["workers-ai", "backup-content"]);
+    expect(chain.order.map((t: { tier: string }) => t.tier)).toEqual([...TEXT_CHAIN, "backup-content"]);
     expect(chain.order[0].models).toEqual([STORY_TEXT_MODEL]);
+    expect(chain.order[1].models).toEqual([OPENAI_TEXT_MODEL]);
+    expect(chain.order[1].endpoint).toContain(OPENAI_CHAT_URL);
+    expect(chain.order[1].request).toMatch(/store: false/);
+    expect(chain.order[1].terms_check).toMatch(/not used to train/);
+    expect(chain.order[1].terms_check).toMatch(/up to 30 days/);
     expect(String(chain.order[0].terms_check).length).toBeGreaterThan(60);
     expect(String(chain.order[0].measured_2026_12_04).length).toBeGreaterThan(60);
-    expect(chain.excluded.map((e: { provider: string }) => e.provider)).toEqual(expect.arrayContaining(["OpenRouter :free models", "OpenAI API", "Google Gemini API", "Lovable AI gateway"]));
+    expect(String(chain.order[1].measured_2026_12_05).length).toBeGreaterThan(60);
+    expect(chain.excluded.map((e: { provider: string }) => e.provider)).toEqual(expect.arrayContaining(["OpenRouter :free models", "Google Gemini API", "Lovable AI gateway"]));
+    expect(chain.excluded.map((e: { provider: string }) => e.provider)).not.toContain("OpenAI API");
     expect(lane.provider_endpoints).not.toContain("openrouter.ai/api");
   });
 });
 
 
 describe("costs are logged as what really ran", () => {
-  it("spelling, translation, definitions and story pages log Workers AI and its price, never OpenAI", () => {
-    expect(estimateWorkersAiCost(1_000_000, 1_000_000)).toBeCloseTo(0.4, 10);
-    for (const fn of ["correct-spelling", "translate-universal", "word-dictionary"]) {
-      const src = read(`supabase/functions/${fn}/index.ts`);
-      expect(src, fn).toMatch(/modelUsed: STORY_TEXT_MODEL,\s*cost: estimateWorkersAiCost\(/);
-      expect(src, fn).not.toMatch(/estimateOpenAIChatCost|provider: 'openai'/);
-    }
+  it("each route is priced at its own rate, and the story page logs the route that wrote it", () => {
+    expect(estimateTextCost("workers-ai", 1_000_000, 1_000_000)).toBeCloseTo(0.4, 10);
+    expect(estimateTextCost("openai", 1_000_000, 1_000_000)).toBeCloseTo(0.6, 10);
+    expect(modelOf("workers-ai")).toBe(STORY_TEXT_MODEL);
+    expect(modelOf("openai")).toBe(OPENAI_TEXT_MODEL);
     const handler = read("supabase/functions/generate-adaptive-story/streamlined-handler.ts");
-    expect(handler).toMatch(/const modelName = STORY_TEXT_MODEL;/);
-    expect(handler).toMatch(/operation_type: 'story_generation',\s*provider: 'workers-ai',/);
+    expect(handler).toMatch(/const servedProvider: Provider = response\.headers\.get\(PROVIDER_HEADER\) === 'openai' \? 'openai' : 'workers-ai';/);
+    expect(handler).toMatch(/const modelName = modelOf\(servedProvider\);/);
+    expect(handler).toMatch(/operation_type: 'story_generation',\s*provider: servedProvider,/);
+    expect(read("supabase/functions/generate-adaptive-story/CostTracker.ts")).toMatch(new RegExp(`'${OPENAI_TEXT_MODEL}': \\{ input: 0\\.0001, output: 0\\.0005 \\}`));
   });
 });
 
@@ -269,8 +344,12 @@ describe("generate-adaptive-story wiring", () => {
     expect((handler.match(/chatCompletionWithFallback\(/g) || []).length).toBeGreaterThanOrEqual(2);
   });
 
-  it("starts only when both Workers AI secrets are set, and passes the child's name for masking", () => {
-    expect(handler).toMatch(/\['CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_WORKERS_AI_TOKEN'\]\.every/);
+  it("starts when either route has its secrets, and passes the child's name for masking", () => {
+    expect(handler).toMatch(/const hasTextProvider = textChainConfigured\(\(k\) => Deno\.env\.get\(k\)\);/);
+    const env = (keys: Record<string, string>) => (n: string) => keys[n];
+    expect(textChainConfigured(env({ CLOUDFLARE_ACCOUNT_ID: "a", CLOUDFLARE_WORKERS_AI_TOKEN: "t" }))).toBe(true);
+    expect(textChainConfigured(env({ OPENAI_API_KEY: "k" }))).toBe(true);
+    expect(textChainConfigured(env({ CLOUDFLARE_ACCOUNT_ID: "a", OPENROUTER_API_KEY: "o" }))).toBe(false);
     expect(handler).toMatch(/chatCompletionWithFallback\(apiBody, \{\s*privateNames: \[userInfo\?\.name/);
   });
 

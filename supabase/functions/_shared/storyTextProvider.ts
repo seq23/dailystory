@@ -2,22 +2,22 @@
 // translation and spelling — every request that carries a child's writing, a story
 // or a child's name.
 //
-// One route (4 Dec 2026, the model plan): Cloudflare Workers AI, called directly on
-// api.cloudflare.com (never through AI Gateway logging or caching). Cloudflare does not
-// train on Workers AI customer content and keeps no inputs or outputs after the request;
-// its DPA is signed. Model: Gemma 4 26B (STORY_TEXT_MODEL), picked by measured quality
-// on TEST child stories against the chain it replaced (PR notes; config/product_inference.json
-// paid_lanes[product-inference].text_chain).
-//
-// No other route, on any lane. OpenRouter (its :free models may log or train on prompts)
-// and the OpenAI API are gone from this chain. When Workers AI is down, rate-limited,
-// refuses the token, times out, answers with nothing usable, or its secrets are missing,
-// the chain answers with a refusal and the caller serves its own child-safe backup
-// (Backup Mode stories, the built-in quiz, the free dictionary or built-in definition,
-// the text unchanged at low confidence). It never reaches for another provider.
-// assertSchoolSafeRequest() is the door: it refuses any request that is not Workers AI
-// direct, before the request exists. Names are still masked before they leave
+// Two routes, in this order, on every lane (her ruling 5 Dec 2026; TEXT_CHAIN):
+//  1. Cloudflare Workers AI, called directly on api.cloudflare.com (never through AI Gateway
+//     logging or caching). Cloudflare does not train on Workers AI customer content and keeps
+//     no inputs or outputs after the request; its DPA is signed. Model: Gemma 4 26B
+//     (STORY_TEXT_MODEL), picked by measured quality on TEST child stories.
+//  2. Only when Workers AI fails: the paid OpenAI API, called directly on api.openai.com
+//     (OPENAI_TEXT_MODEL), with store:false. OpenAI does not train on API data; it keeps API
+//     inputs and outputs up to 30 days for abuse monitoring.
+// When both fail (down, rate-limited, refused key, timed out, nothing usable, secrets missing),
+// the chain answers with a refusal and the caller serves its own child-safe backup (Backup
+// Mode stories, the built-in quiz, the free dictionary or built-in definition, the text
+// unchanged at low confidence). OpenRouter and every other host are refused.
+// assertSchoolSafeRequest() is the door: it refuses any request that is not one of these two
+// routes called directly, before the request exists. Names are masked before they leave
 // (./deidentify.ts) and put back in the answer.
+// Policy: config/product_inference.json paid_lanes[product-inference].text_chain.
 // Guards: src/test/guards/story-text-provider.test.ts, school-privacy-lane.test.ts,
 // src/test/edge/child-names-never-leave.test.ts.
 import { deidentify, namesFromCharacterInfo } from "./deidentify.ts";
@@ -38,31 +38,59 @@ export const STORY_TEXT_MODEL = "@cf/google/gemma-4-26b-a4b-it";
 /** Gemma 4 thinks first by default and spends the whole budget on it; this turns that off. */
 export const WORKERS_AI_NO_THINKING = { enable_thinking: false } as const;
 
-/** The only route a child's text may take, on every lane (config/product_inference.json text_chain). */
-export const SCHOOL_SAFE_PROVIDERS: readonly Provider[] = ["workers-ai"];
+/** The paid OpenAI API, called directly. The only OpenAI URL a child's text may reach. */
+export const OPENAI_CHAT_URL = "https://api.openai.com/v1/chat/completions";
+/**
+ * OpenAI's model when Workers AI fails: GPT-6 Luna, reasoning low (5 Dec 2026). Measured on
+ * the same 4 TEST story pages, quiz, spelling, translation and definition through
+ * src/test/edge/text-model-measure.test.ts: 8 of 8 accepted by the app's own checks, quiz all
+ * correct, in 1-5 s. GPT-4.1 read as well but shuts down 14 Jan 2027; reasoning "none" missed
+ * the spelling and a quiz answer; GPT-6.1 Terra took 6-9 s a page.
+ */
+export const OPENAI_TEXT_MODEL = "gpt-6-luna";
+/** GPT-6 Luna reasons at "medium" by default and runs out of budget; "low" fits the floor. */
+export const OPENAI_EXTRA = { reasoning_effort: "low" } as const;
 
 /**
- * The door, checked before any request exists, on every lane: only Workers AI, only
- * called directly. Throws otherwise.
+ * The routes a child's text may take, in the order they are tried, on every lane
+ * (her ruling 5 Dec 2026; config/product_inference.json text_chain).
+ */
+export const TEXT_CHAIN: readonly Provider[] = ["workers-ai", "openai"];
+/** The same list: no lane has a wider or a different route. */
+export const SCHOOL_SAFE_PROVIDERS: readonly Provider[] = TEXT_CHAIN;
+
+const DIRECT_URL: Record<Provider, (url: string) => boolean> = {
+  "workers-ai": (url) => WORKERS_AI_DIRECT.test(url),
+  openai: (url) => url === OPENAI_CHAT_URL,
+};
+
+/**
+ * The door, checked before any request exists, on every lane: only Workers AI or the paid
+ * OpenAI API, each called directly; OpenAI only with store:false. Throws otherwise.
  */
 export function assertSchoolSafeRequest(provider: Provider, url: string, body: Record<string, unknown>): void {
   if (!SCHOOL_SAFE_PROVIDERS.includes(provider)) throw new Error(`child text: ${provider} is not a no-training route`);
   if (/:free$/.test(String(body.model ?? ""))) throw new Error(`child text: ${body.model} is a free route that may log prompts`);
-  if (!WORKERS_AI_DIRECT.test(url)) throw new Error("child text: Workers AI must be called directly, not through a gateway that may log");
+  if (!DIRECT_URL[provider](url)) throw new Error(`child text: ${provider} must be called directly, not through a gateway or another host`);
+  if (provider === "openai" && body.store !== false) throw new Error("child text: OpenAI is called only with store:false");
 }
 
-/** How long a refused token (401/403) keeps Workers AI skipped. */
+/** How long a refused key (401/402/403, no quota) keeps that provider skipped. */
 export const DEAD_KEY_SKIP_MS = 10 * 60 * 1000;
 /** Each try's own limit; a quiz takes up to ~13 s on Gemma 4 26B (measured 4 Dec 2026). */
 const WORKERS_AI_TIMEOUT_MS = 25_000;
 /** One more try of the same model after a 5xx, a plain 429, a timeout or an unusable answer. */
 export const WORKERS_AI_TRIES = 2;
+/** OpenAI gets one try: it is the second route already. */
+const OPENAI_TIMEOUT_MS = 25_000;
+/** With a deadline, Workers AI leaves OpenAI at least this much, so a hung Workers AI does not use it all. */
+export const OPENAI_RESERVE_MS = 12_000;
 /** The model gets at least this budget, so an answer is never cut off mid-sentence. */
 export const MIN_THIRD_PARTY_TOKENS = 800;
 /** With a deadline, no try is started with less time than this left. */
 export const MIN_TRY_MS = 4_000;
 
-export type Provider = "workers-ai";
+export type Provider = "workers-ai" | "openai";
 
 export interface ProviderAttempt {
   provider: Provider;
@@ -137,8 +165,11 @@ function answerOf(text: string): { content: string; finishReason: string | null 
   }
 }
 
+/** Header naming the route that wrote the answer, for the caller's cost log. */
+export const PROVIDER_HEADER = "X-Text-Provider";
+
 /** The answer the caller sees: reasoning stripped, names put back, reasoning fields dropped. */
-function cleaned(text: string, restore: (s: string) => string): Response {
+function cleaned(text: string, restore: (s: string) => string, provider: Provider): Response {
   let body = text;
   try {
     const data = JSON.parse(text);
@@ -152,7 +183,7 @@ function cleaned(text: string, restore: (s: string) => string): Response {
     }
     body = JSON.stringify(data);
   } catch { /* leave as is */ }
-  return new Response(body, { status: 200, headers: { "Content-Type": "application/json" } });
+  return new Response(body, { status: 200, headers: { "Content-Type": "application/json", [PROVIDER_HEADER]: provider } });
 }
 
 /** At least MIN_THIRD_PARTY_TOKENS, so an answer never stops mid-sentence. */
@@ -162,9 +193,10 @@ function withFloor(body: Record<string, unknown>): Record<string, unknown> {
 }
 
 /**
- * Send one chat-completions request to Workers AI. Returns the first answer with real
- * text, or a refusal (the provider's own status and body, else 503), so the caller's
- * error handling serves its backup content. Never another provider.
+ * Send one chat-completions request down TEXT_CHAIN: Workers AI, then the paid OpenAI API.
+ * Returns the first answer with real text, or a refusal (the last provider's own status and
+ * body, else 503), so the caller's error handling serves its backup content (Backup Mode).
+ * Never any other provider.
  */
 export async function chatCompletionWithFallback(
   apiBody: Record<string, unknown>,
@@ -199,14 +231,15 @@ export async function chatCompletionWithFallback(
   const done = (provider: Provider, model: string | undefined, res: Response, text: string): ProviderResult => {
     attempts.push({ provider, model, status: res.status });
     lastAttempts = attempts;
-    return { response: cleaned(text, restore), provider, attempts: attempts.slice(), lane };
+    return { response: cleaned(text, restore, provider), provider, attempts: attempts.slice(), lane };
   };
 
   const tryOnce = async (
     provider: Provider, model: string | undefined, url: string, headers: Record<string, string>, body: unknown, timeoutMs: number,
+    until: number | undefined,
   ): Promise<{ ok: boolean; res?: Response; status: number | null; text: string }> => {
-    if (opts.deadline !== undefined) {
-      const left = opts.deadline - now();
+    if (until !== undefined) {
+      const left = until - now();
       if (left < MIN_TRY_MS) {
         attempts.push({ provider, model, status: null, error: "skipped: request deadline reached" });
         return { ok: false, status: null, text: "deadline" };
@@ -245,17 +278,24 @@ export async function chatCompletionWithFallback(
     }
   };
 
-  // ── Workers AI, called directly. Names masked. Nothing else, on any lane.
-  const cfAccount = env("CLOUDFLARE_ACCOUNT_ID");
-  const cfToken = env("CLOUDFLARE_WORKERS_AI_TOKEN");
-  if (!cfAccount || !cfToken) {
-    attempts.push({ provider: "workers-ai", status: null, error: "skipped: CLOUDFLARE_ACCOUNT_ID or CLOUDFLARE_WORKERS_AI_TOKEN is not set" });
-  } else if (now() < (skippedUntil["workers-ai"] ?? 0)) {
-    attempts.push({ provider: "workers-ai", status: null, error: "skipped: the token was refused in the last 10 minutes" });
-  } else {
+  /** Workers AI, called directly, up to WORKERS_AI_TRIES; its answer, or null. */
+  const tryWorkersAi = async (): Promise<ProviderResult | null> => {
+    const cfAccount = env("CLOUDFLARE_ACCOUNT_ID");
+    const cfToken = env("CLOUDFLARE_WORKERS_AI_TOKEN");
+    if (!cfAccount || !cfToken) {
+      attempts.push({ provider: "workers-ai", status: null, error: "skipped: CLOUDFLARE_ACCOUNT_ID or CLOUDFLARE_WORKERS_AI_TOKEN is not set" });
+      return null;
+    }
+    if (now() < (skippedUntil["workers-ai"] ?? 0)) {
+      attempts.push({ provider: "workers-ai", status: null, error: "skipped: the token was refused in the last 10 minutes" });
+      return null;
+    }
+    // With a deadline, leave OpenAI its reserve when there is room for both.
+    const until = opts.deadline === undefined ? undefined
+      : opts.deadline - now() >= OPENAI_RESERVE_MS + MIN_TRY_MS ? opts.deadline - OPENAI_RESERVE_MS : opts.deadline;
     const body = { ...withFloor(toCompatibleBody(masked, STORY_TEXT_MODEL)), chat_template_kwargs: WORKERS_AI_NO_THINKING };
     for (let i = 0; i < WORKERS_AI_TRIES; i++) {
-      const r = await tryOnce("workers-ai", STORY_TEXT_MODEL, cloudflareChatUrl(cfAccount), { Authorization: `Bearer ${cfToken}` }, body, WORKERS_AI_TIMEOUT_MS);
+      const r = await tryOnce("workers-ai", STORY_TEXT_MODEL, cloudflareChatUrl(cfAccount), { Authorization: `Bearer ${cfToken}` }, body, WORKERS_AI_TIMEOUT_MS, until);
       if (r.ok && r.res) return done("workers-ai", STORY_TEXT_MODEL, r.res, r.text);
       if (r.status !== null && isDeadKeyRefusal(r.status, r.text)) {
         skippedUntil["workers-ai"] = now() + DEAD_KEY_SKIP_MS;
@@ -263,14 +303,55 @@ export async function chatCompletionWithFallback(
       }
       if (r.text === "deadline") break;
     }
+    return null;
+  };
+
+  /** The paid OpenAI API, called directly, one try, store:false. */
+  const tryOpenAi = async (): Promise<ProviderResult | null> => {
+    const key = env("OPENAI_API_KEY");
+    if (!key) {
+      attempts.push({ provider: "openai", status: null, error: "skipped: OPENAI_API_KEY is not set" });
+      return null;
+    }
+    if (now() < (skippedUntil.openai ?? 0)) {
+      attempts.push({ provider: "openai", status: null, error: "skipped: the key was refused in the last 10 minutes" });
+      return null;
+    }
+    const body = openAiBody(masked);
+    const r = await tryOnce("openai", OPENAI_TEXT_MODEL, OPENAI_CHAT_URL, { Authorization: `Bearer ${key}` }, body, OPENAI_TIMEOUT_MS, opts.deadline);
+    if (r.ok && r.res) return done("openai", OPENAI_TEXT_MODEL, r.res, r.text);
+    if (r.status !== null && isDeadKeyRefusal(r.status, r.text)) skippedUntil.openai = now() + DEAD_KEY_SKIP_MS;
+    return null;
+  };
+
+  const route: Record<Provider, () => Promise<ProviderResult | null>> = { "workers-ai": tryWorkersAi, openai: tryOpenAi };
+  for (const provider of TEXT_CHAIN) {
+    const answered = await route[provider]();
+    if (answered) return answered;
   }
 
   lastAttempts = attempts;
   const summary = attempts.map((a) => `${a.provider}${a.model ? " " + a.model : ""} ${a.status ?? "-"}: ${a.error ?? "ok"}`).join(" | ");
   return {
     response: lastRefusal ?? new Response(summary || "No text provider is configured", { status: 503, statusText: "No text provider answered" }),
-    provider: "workers-ai",
+    provider: TEXT_CHAIN[TEXT_CHAIN.length - 1],
     attempts,
     lane,
   };
+}
+
+/** True when at least one route in TEXT_CHAIN has its secrets (names only). */
+export function textChainConfigured(env: EnvLike): boolean {
+  return (!!env("CLOUDFLARE_ACCOUNT_ID") && !!env("CLOUDFLARE_WORKERS_AI_TOKEN")) || !!env("OPENAI_API_KEY");
+}
+
+/** The model that wrote an answer, for cost logs. */
+export function modelOf(provider: Provider): string {
+  return provider === "openai" ? OPENAI_TEXT_MODEL : STORY_TEXT_MODEL;
+}
+
+/** The OpenAI request: its model, store:false, max_completion_tokens with the floor. */
+export function openAiBody(masked: Record<string, unknown>): Record<string, unknown> {
+  const { max_tokens, ...rest } = withFloor(toCompatibleBody(masked, OPENAI_TEXT_MODEL));
+  return { ...rest, ...OPENAI_EXTRA, max_completion_tokens: max_tokens, store: false };
 }

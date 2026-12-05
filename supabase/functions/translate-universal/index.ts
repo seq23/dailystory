@@ -1,12 +1,12 @@
 // DIAGNOSTIC REDEPLOY: 2025-01-23T03:00:00Z - Force packaging inclusion
 console.log("[translate-universal] DIAGNOSTIC LOADED: 2025-01-23T03:00:00Z");
-import { chatCompletionWithFallback, STORY_TEXT_MODEL } from "../_shared/storyTextProvider.ts";
+import { chatCompletionWithFallback, modelOf } from "../_shared/storyTextProvider.ts";
 import { privacyLaneForRequest, withPrivacyLane } from "../_shared/privacyLane.ts";
 import { plainAnswerProblem } from "../_shared/storyOutputCheck.ts";
 import { serve } from "../_shared/serve.ts";
 import { handleHealthAndCors } from "../_shared/healthCors.ts";
 import { paidCallRefusal, adminUserIds, readJsonBeforeGuard } from "../_shared/paidCallGuardDeno.ts";
-import { logCost, estimateWorkersAiCost } from "../_shared/costLogger.ts";
+import { logCost, estimateTextCost } from "../_shared/costLogger.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -195,7 +195,7 @@ CRITICAL: For these specific common words that users have reported issues with:
 Always use these exact translations for these words.`
     : 'You are a helpful translation assistant for children learning English. Provide only the translated text, nothing else.';
 
-  const response = (await chatCompletionWithFallback({
+  const { response, provider } = await chatCompletionWithFallback({
       model: 'gpt-4o-mini',
       messages: [
         {
@@ -209,10 +209,10 @@ Always use these exact translations for these words.`
       ],
       max_tokens: isToEnglish ? 100 : 200,
       temperature: isToEnglish ? 0.1 : 0.2,
-    }, { accept: plainAnswerProblem })).response;
+    }, { accept: plainAnswerProblem });
 
   if (!response.ok) {
-    throw new Error(`Workers AI error: ${response.status}`);
+    throw new Error(`Text chain error: ${response.status}`);
   }
 
   const data = await response.json();
@@ -223,10 +223,10 @@ Always use these exact translations for these words.`
   const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   logCost(sb, {
     sessionId: 'translate-universal',
-    provider: 'workers-ai',
+    provider,
     operationType: isToEnglish ? 'translation_to_english' : 'translation_from_english',
-    modelUsed: STORY_TEXT_MODEL,
-    cost: estimateWorkersAiCost(usage?.prompt_tokens || 30, usage?.completion_tokens || 30),
+    modelUsed: modelOf(provider),
+      cost: estimateTextCost(provider, usage?.prompt_tokens || 30, usage?.completion_tokens || 30),
     inputTokens: usage?.prompt_tokens || 0,
     outputTokens: usage?.completion_tokens || 0,
     apiEndpoint: '/v1/chat/completions',

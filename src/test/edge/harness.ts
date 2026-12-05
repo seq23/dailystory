@@ -5,7 +5,14 @@ import { vi } from "vitest";
 import { edgeState } from "./state";
 
 export interface Outbound { url: string; body: string }
-export type AiMode = "fail" | "echo";
+/**
+ * fail: every model is down; echo: every model echoes; workers-ai-down: Workers AI is down and
+ * every other model echoes; live: model calls go out for real (measurement only, by hand).
+ */
+export type AiMode = "fail" | "echo" | "workers-ai-down" | "live";
+/** In live mode, a change to each real model request before it leaves (e.g. the candidate model). */
+export type LiveRewrite = (url: string, body: string) => string;
+const realFetch = globalThis.fetch;
 
 const AI_HOSTS = /openrouter\.ai|api\.cloudflare\.com|api\.openai\.com|ai\.gateway\.lovable\.dev/;
 export const isAiUrl = (url: string) => AI_HOSTS.test(url);
@@ -49,8 +56,9 @@ export const ENV: Record<string, string> = {
 export type Route = (url: string, init?: RequestInit) => Response | Promise<Response> | undefined;
 
 /** Load the function fresh and call it once with this request. */
-export async function runFunction(name: string, req: Request, mode: AiMode, route?: Route): Promise<Run> {
+export async function runFunction(name: string, req: Request, mode: AiMode, route?: Route, rewrite?: LiveRewrite): Promise<Run> {
   const state = edgeState();
+  state.inserts = [];
   const outbound: Outbound[] = [];
   const logs: string[] = [];
 
@@ -68,7 +76,12 @@ export async function runFunction(name: string, req: Request, mode: AiMode, rout
     const body = typeof init?.body === "string" ? init.body : init?.body ? "[non-string body]" : "";
     outbound.push({ url, body });
     if (isAiUrl(url)) {
-      if (mode === "fail") return new Response("upstream down", { status: 503 });
+      if (mode === "fail" || (mode === "workers-ai-down" && url.includes("api.cloudflare.com"))) return new Response("upstream down", { status: 503 });
+      if (mode === "live") {
+        const sent = rewrite ? rewrite(url, body) : body;
+        outbound[outbound.length - 1] = { url, body: sent };
+        return realFetch(url, { ...init, body: sent });
+      }
       const content = lastUserText(body) || "ok";
       return new Response(JSON.stringify({ choices: [{ message: { role: "assistant", content }, finish_reason: "stop" }], usage: { prompt_tokens: 1, completion_tokens: 1 } }), { status: 200, headers: { "Content-Type": "application/json" } });
     }

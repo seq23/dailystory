@@ -5,7 +5,7 @@ import { parseStoryChoices, storyChoiceInstruction, type StoryChoices } from "..
 
 import { getStoryPrompt, getExpertStoryPrompt, formatUserPrompt, resolvePromptPlaceholders, getExpectedPages, getPerPageTokenLimit, mapGradeToExpertLevel, normalizeGradeFormat, type DifficultyLevel, type ExpertGradeLevel } from "../_shared/storyPrompts.ts";
 import { expertGradeForGrade, audienceThemesForSystemPrompt, type Grade } from "../_shared/grades.ts";
-import { chatCompletionWithFallback, lastProviderAttempts, STORY_TEXT_MODEL } from "../_shared/storyTextProvider.ts";
+import { chatCompletionWithFallback, lastProviderAttempts, modelOf, PROVIDER_HEADER, textChainConfigured, type Provider } from "../_shared/storyTextProvider.ts";
 import { logStoryFailure } from "../_shared/storyFailureLog.ts";
 import { practiceWordsFromPrompt, missingPracticeWords, practiceWordsRequired, weaveMissingWords } from "../_shared/practiceWords.ts";
 import { storyTextProblem, wholeStoryTextProblem, completePagesOf } from "../_shared/storyOutputCheck.ts";
@@ -139,13 +139,13 @@ export async function handleStreamlinedGeneration(requestBody: any) {
   
   console.log(`💰 Daily cost check: $${currentCost.toFixed(4)} / $5.00 (Remaining: $${remaining.toFixed(4)})`);
   
-  // PHASE 2: Provider key check. Story text has one route, Workers AI
-  // (../_shared/storyTextProvider.ts): it needs both of its secrets.
-  const hasTextProvider = ['CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_WORKERS_AI_TOKEN'].every((k) => !!Deno.env.get(k));
+  // PHASE 2: Provider key check. Story text goes to Workers AI, then the paid OpenAI API
+  // (../_shared/storyTextProvider.ts): at least one of them must have its secrets.
+  const hasTextProvider = textChainConfigured((k) => Deno.env.get(k));
 
   if (!hasTextProvider) {
     console.error('❌ CRITICAL: no text provider key is set');
-    await logStoryFailure({ stage: 'edge', errorType: 'api_key_missing', message: 'Workers AI secrets are not set (CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_WORKERS_AI_TOKEN)', providerAttempts: [], sessionId: bundle?.sessionId ?? null, pageNumber: config?.pageNumber ?? null });
+    await logStoryFailure({ stage: 'edge', errorType: 'api_key_missing', message: 'No text provider secrets are set (CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_WORKERS_AI_TOKEN, or OPENAI_API_KEY)', providerAttempts: [], sessionId: bundle?.sessionId ?? null, pageNumber: config?.pageNumber ?? null });
     return new Response(JSON.stringify({
       success: false,
       error: 'No story text provider key is configured. Please check Supabase secrets.',
@@ -467,7 +467,7 @@ Generate a corrected version that addresses these issues while keeping the story
       userPrompt: finalUserPrompt // Already resolved by 4-tier system or enhanced for repair
     };
     
-    // Generate story text (Workers AI) - pass the effective grade level for token calculation
+    // Generate story text (Workers AI, then OpenAI) - pass the effective grade level for token calculation
     const effectiveGradeLevel = expertGrade ? 
       (parseInt(expertGrade.replace('grade', '')) || bundle.systemSettings.gradeLevel) : 
       bundle.systemSettings.gradeLevel;
@@ -1042,7 +1042,7 @@ async function generateStoryText(prompt: { systemPrompt: string; userPrompt: str
       const response = await RequestDeduplicator.deduplicate(
         dedupKey,
         async () => {
-          // Workers AI only (../_shared/storyTextProvider.ts); the child's name is
+          // Workers AI, then the paid OpenAI API (../_shared/storyTextProvider.ts); the child's name is
           // masked before it leaves and put back in the returned text.
           const sent = await chatCompletionWithFallback(apiBody, {
             privateNames: [userInfo?.name, userInfo?.displayName],
@@ -1116,7 +1116,9 @@ async function generateStoryText(prompt: { systemPrompt: string; userPrompt: str
       if (data.usage && sessionId) {
         const inputTokens = data.usage.prompt_tokens || 0;
         const outputTokens = data.usage.completion_tokens || 0;
-        const modelName = STORY_TEXT_MODEL;
+        // The route that wrote this page (Workers AI, or OpenAI when Workers AI failed).
+        const servedProvider: Provider = response.headers.get(PROVIDER_HEADER) === 'openai' ? 'openai' : 'workers-ai';
+        const modelName = modelOf(servedProvider);
         
         try {
           const costResult = trackTextCost(inputTokens, outputTokens, modelName, sessionId);
@@ -1144,7 +1146,7 @@ async function generateStoryText(prompt: { systemPrompt: string; userPrompt: str
               cost: costResult.cost,
               model_used: modelName,
               operation_type: 'story_generation',
-              provider: 'workers-ai',
+              provider: servedProvider,
               api_endpoint: 'chat/completions',
               pricing_model: 'tokens',
               quantity_used: inputTokens + outputTokens,

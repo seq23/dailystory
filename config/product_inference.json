@@ -18,6 +18,7 @@
       ],
       "provider_model_ids": [
         "@cf/google/gemma-4-26b-a4b-it",
+        "gpt-6-luna",
         "gpt-image-1",
         "whisper-1",
         "tts-1-hd",
@@ -28,11 +29,11 @@
       "guard": "src/test/guards/zero-paid-llm.test.ts keeps this lane listed here, so a new paid call site cannot appear unrecorded.",
       "free_dictionary": "api.dictionaryapi.dev, no key, $0: word-dictionary's last tier before a built-in entry (supabase/functions/_shared/wordFallback.ts)",
       "text_chain": {
-        "decided": "2026-12-04",
-        "quote": "we spent all that time making that fucking model plan for everything it should be used everywhere",
+        "decided": "2026-12-05",
+        "quote": "the backup if cloudflare is down needs to be a paid api key for open ai (NOT fucking back up mode --ai should still work) ---if open ai is down then back up mode",
         "applies_to": "story pages (generate-adaptive-story), end-of-story quizzes (generate-quiz), word-dictionary, translate-universal, correct-spelling: every request that carries a child's writing, a story or a child's name",
         "read_by": "supabase/functions/_shared/storyTextProvider.ts (kept equal to this block by src/test/guards/story-text-provider.test.ts)",
-        "privacy_rule": "One route on every lane: Workers AI called directly. Before a request leaves, every child's name (and names found in the prompt's Character Info) is replaced with a placeholder and put back in the returned text: supabase/functions/_shared/deidentify.ts. No email or ids are ever in a prompt. assertSchoolSafeRequest() refuses any other route before the request exists.",
+        "privacy_rule": "Two routes on every lane, in this order: Workers AI called directly, then (only when Workers AI fails) the paid OpenAI API called directly with store:false. Before a request leaves, every child's name (and names found in the prompt's Character Info) is replaced with a placeholder and put back in the returned text: supabase/functions/_shared/deidentify.ts. No email or ids are ever in a prompt. assertSchoolSafeRequest() refuses any other route before the request exists.",
         "order": [
           {
             "tier": "workers-ai",
@@ -50,8 +51,26 @@
             "terms_check": "Workers AI data usage (developers.cloudflare.com/workers-ai/platform/data-usage, read 31 Oct 2026): 'Cloudflare does not use Customer Content processed by Workers AI to train AI models' and does not retain inputs or outputs after the request; Cloudflare Customer DPA signed. Called directly on api.cloudflare.com, never through AI Gateway logging or caching. Gemma 4 licence: Apache 2.0 (ai.google.dev/gemma/docs/gemma_4_license redirects to gemma.ai/resources/apache-2, read 4 Dec 2026), no age or use restriction on the downstream service; the Gemini API terms do not apply to Gemma weights run by Cloudflare."
           },
           {
+            "tier": "openai",
+            "when": "only when Workers AI fails: down, rate-limited, refused token, timed out, an unusable answer, or its secrets missing",
+            "secret": "OPENAI_API_KEY (absent = skipped; Backup Mode answers)",
+            "endpoint": "https://api.openai.com/v1/chat/completions (direct; no other OpenAI URL)",
+            "models": [
+              "gpt-6-luna"
+            ],
+            "request": "store: false; reasoning_effort: low (at the default medium, story pages were cut off: thinking ate the budget); max_completion_tokens with the same 800 floor",
+            "price_usd_per_million_tokens": {
+              "prompt": 0.1,
+              "completion": 0.5
+            },
+            "retry": "one try; a 401/402/403 or a quota refusal skips OpenAI for 10 minutes. With a request deadline, Workers AI leaves OpenAI 12 s.",
+            "measured_2026_12_05": "The same 8 TEST cases run through the real functions (src/test/edge/text-model-measure.test.ts, harness live mode), judged by each function's own checks. GPT-6 Luna (reasoning low): 8 of 8 accepted, quiz answers all correct, spelling and translation right, pages 2-4 s. GPT-4.1: 8 of 8 and read well, but OpenAI shuts it down 14 Jan 2027. GPT-6 Luna reasoning none: left the spelling uncorrected and gave a wrong quiz answer. GPT-6.1 Terra: 8 of 8, 6-9 s a page. GPT-5.4 and GPT-5.4 mini: a nonsense quiz question each. GPT-4.1 mini: a quiz with two right answers. GPT-5 mini: shuts down 11 Dec 2026.",
+            "terms_check": "OpenAI API data controls (developers.openai.com/api/docs/guides/your-data, read 5 Dec 2026): data sent to the API is not used to train OpenAI models; abuse monitoring logs are kept up to 30 days by default; Chat Completions keeps no application state with store:false (prompt caching may persist up to 24 hours). Zero Data Retention needs OpenAI's prior approval and is not enabled on this account."
+          },
+          {
             "tier": "backup-content",
-            "what": "Each caller's own child-safe answer: Backup Mode pre-written stories (with their notice), a quiz written from the story text, the free dictionary (api.dictionaryapi.dev) then a kind built-in definition, the child's text unchanged at low confidence for spelling. Never another model."
+            "what": "Each caller's own child-safe answer: Backup Mode pre-written stories (with their notice), a quiz written from the story text, the free dictionary (api.dictionaryapi.dev) then a kind built-in definition, the child's text unchanged at low confidence for spelling. Never another model.",
+            "when": "only when Workers AI and OpenAI both fail"
           }
         ],
         "excluded": [
@@ -62,10 +81,6 @@
           {
             "provider": "OpenRouter paid (meta-llama/llama-3.3-70b-instruct)",
             "why": "Removed 4 Dec 2026 with the move to one route under the model plan; Workers AI is the no-training route for children's text."
-          },
-          {
-            "provider": "OpenAI API",
-            "why": "Removed from children's text 4 Dec 2026 (the model plan: no paid OpenAI for this). OpenAI still turns voice clips into text (voice-to-text) and draws fallback pictures (generate-fallback-images); those are media, outside this chain."
           },
           {
             "provider": "Google Gemini API",
@@ -84,12 +99,16 @@
           "decided": "2026-10-26 (Phase 8 approval); built 2026-10-31",
           "applies_to": "story pages, end-of-story quizzes, word definitions, translation and spelling, for any request from an account that is an institution member or owns an app profile linked to a roster child, or that names a linked child profile",
           "decided_by": "public.institution_ai_lane (supabase/migrations/20261031210000_institution_app_reading.sql), service role only; supabase/functions/_shared/privacyLane.ts reads it and fails closed to the school lane when the account cannot be confirmed",
-          "enforced_in": "supabase/functions/_shared/storyTextProvider.ts assertSchoolSafeRequest(), checked before every request on every lane (4 Dec 2026: the family lane takes the same single route)",
-          "fail_closed": "no school-safe route answering means the caller's backup content (Backup Mode stories, the story-text quiz, the built-in definition); never a free or training route",
+          "enforced_in": "supabase/functions/_shared/storyTextProvider.ts assertSchoolSafeRequest(), checked before every request on every lane (5 Dec 2026: every lane takes the same two routes, Workers AI then OpenAI)",
+          "fail_closed": "neither route answering means the caller's backup content (Backup Mode stories, the story-text quiz, the built-in definition); never a free or training route",
           "allowed": [
             {
               "tier": "workers-ai",
               "why": "Workers AI data usage (developers.cloudflare.com/workers-ai/platform/data-usage, read 31 Oct 2026): 'Cloudflare does not use Customer Content processed by Workers AI to train AI models' and does not retain inputs or outputs after the request. Called directly on api.cloudflare.com, never through AI Gateway logging or caching. Names masked."
+            },
+            {
+              "tier": "openai",
+              "why": "Only when Workers AI fails (her ruling 5 Dec 2026). The paid OpenAI API called directly with store:false: API data is not used for training; OpenAI keeps it up to 30 days for abuse monitoring (developers.openai.com/api/docs/guides/your-data, read 5 Dec 2026). Names masked."
             }
           ],
           "excluded": [
@@ -99,10 +118,6 @@
             },
             {
               "tier": "openrouter-paid",
-              "why": "No longer in the chain on any lane (4 Dec 2026)."
-            },
-            {
-              "tier": "openai",
               "why": "No longer in the chain on any lane (4 Dec 2026)."
             },
             {

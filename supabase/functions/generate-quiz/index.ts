@@ -2,8 +2,8 @@
 //
 // Before: one call to a gateway model banned for children's services, the child's
 // name sent as is, no check of what came back, and a 500 when the gateway was down.
-// Now: the same route as the story pages (../_shared/storyTextProvider.ts: Workers AI
-// only, called directly), names masked before they leave, every question checked against the story
+// Now: the same route as the story pages (../_shared/storyTextProvider.ts: Workers AI,
+// then the paid OpenAI API, each called directly), names masked before they leave, every question checked against the story
 // (../_shared/quiz.ts), and a quiz written from the story text itself when no model
 // gives a usable one. A child always gets a quiz; the answer says where it came from.
 // Guard: src/test/guards/story-quiz.test.ts.

@@ -27,6 +27,8 @@ class EdgeCostTracker {
   private readonly PRICING = {
     // Story text (4 Dec 2026): Workers AI Gemma 4 26B, $0.10 / $0.30 per million tokens.
     '@cf/google/gemma-4-26b-a4b-it': { input: 0.0001, output: 0.0003 },
+    // When Workers AI fails (5 Dec 2026): OpenAI GPT-6 Luna, $0.10 / $0.50 per million tokens.
+    'gpt-6-luna': { input: 0.0001, output: 0.0005 },
     'gpt-4o-mini': { input: 0.00015, output: 0.0006 },
     'gpt-4o': { input: 0.003, output: 0.006 },
     'gpt-4': { input: 0.03, output: 0.06 }

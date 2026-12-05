@@ -1,11 +1,11 @@
 // Clean Deploy: 2025-01-30T12:00:00Z - Force GitHub refresh
 
-import { chatCompletionWithFallback, STORY_TEXT_MODEL } from "../_shared/storyTextProvider.ts";
+import { chatCompletionWithFallback, modelOf } from "../_shared/storyTextProvider.ts";
 import { privacyLaneForRequest, withPrivacyLane } from "../_shared/privacyLane.ts";
 import { plainAnswerProblem } from "../_shared/storyOutputCheck.ts";
 import { handleHealthAndCors } from "../_shared/healthCors.ts";
 import { paidCallRefusal, adminUserIds, readJsonBeforeGuard } from "../_shared/paidCallGuardDeno.ts";
-import { logCost, estimateWorkersAiCost } from "../_shared/costLogger.ts";
+import { logCost, estimateTextCost } from "../_shared/costLogger.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { serve } from "../_shared/serve.ts";
 
@@ -58,7 +58,7 @@ const handleRequest = async (req: Request): Promise<Response> => {
     prompt += `If the text is already correctly spelled, return it unchanged.`;
     prompt += `\n\nText to correct: "${text}"\n\nCorrected text:`;
 
-    const openAiResponse = (await chatCompletionWithFallback({
+    const { response: openAiResponse, provider } = await chatCompletionWithFallback({
         model: 'gpt-4o-mini',
         messages: [
           {
@@ -72,10 +72,10 @@ const handleRequest = async (req: Request): Promise<Response> => {
         ],
         max_tokens: 200,
         temperature: 0.1, // Low temperature for consistent corrections
-      }, { accept: plainAnswerProblem })).response;
+      }, { accept: plainAnswerProblem });
 
     if (!openAiResponse.ok) {
-      console.error('Workers AI refused spelling:', openAiResponse.status);
+      console.error('Text chain refused spelling:', openAiResponse.status);
       // Fallback to original text
       return new Response(
         JSON.stringify({ 
@@ -100,10 +100,10 @@ const handleRequest = async (req: Request): Promise<Response> => {
     const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
     logCost(sb, {
       sessionId: 'correct-spelling',
-      provider: 'workers-ai',
+      provider,
       operationType: 'spelling_correction',
-      modelUsed: STORY_TEXT_MODEL,
-      cost: estimateWorkersAiCost(usage?.prompt_tokens || 50, usage?.completion_tokens || 50),
+      modelUsed: modelOf(provider),
+      cost: estimateTextCost(provider, usage?.prompt_tokens || 50, usage?.completion_tokens || 50),
       inputTokens: usage?.prompt_tokens || 0,
       outputTokens: usage?.completion_tokens || 0,
       apiEndpoint: '/v1/chat/completions',
