@@ -905,7 +905,7 @@ export default function Institutions() {
                     Nothing read before the link is copied. Household profiles
                     on other accounts cannot be linked.
                   </p>
-                  {/* Where a linked or school reader's text goes (her yes pending, wording from the
+                  {/* Where a linked or school reader's text goes (her yes 5 Dec 2026, wording from the
                       review of #198, account settings checked 5 Dec 2026). Matches TEXT_CHAIN in
                       supabase/functions/_shared/storyTextProvider.ts and /subprocessors. */}
                   <ul className="list-disc pl-5 space-y-1" data-testid="school-ai-text">
