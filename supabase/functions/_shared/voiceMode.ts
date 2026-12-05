@@ -161,8 +161,8 @@ export function readHelperReply(content: string): HelperReply | null {
 }
 
 export interface VoiceModeDeps {
+  /** Who is calling, and the call counted against their limits (guardCallWithCors): one count a turn. */
   guard: (req: Request) => Promise<{ caller: PaidCaller; refused: null } | { caller: null; refused: Response }>;
-  charge: (caller: PaidCaller) => Promise<Response | null>;
   readBody: (req: Request) => Promise<unknown>;
   env: Env;
   logCost: (entry: CostEntry) => void;
@@ -210,8 +210,6 @@ export async function handleVoiceModeTurn(req: Request, deps: VoiceModeDeps): Pr
 
   // deno-lint-ignore no-explicit-any
   if ((raw as any)?.greet === true) {
-    const limitedGreet = await deps.charge(caller);
-    if (limitedGreet) return limitedGreet;
     const meta = { ok: true, greeting: true, say: HELPER_FIRST_MESSAGE };
     return (await speak(HELPER_FIRST_MESSAGE, () => meta)) ?? json(200, { ...meta, voice: "device" });
   }
@@ -221,10 +219,7 @@ export async function handleVoiceModeTurn(req: Request, deps: VoiceModeDeps): Pr
 
   const seconds = wavSeconds(base64Bytes(read.audio));
 
-  // The call limit is checked while Whisper listens (it saves the child ~0.1 s); a refusal still
-  // stops the turn before any answer is written or spoken.
-  const [limited, heard] = await Promise.all([deps.charge(caller), hearForSchool(read.audio, { env: deps.env, ...net })]);
-  if (limited) return limited;
+  const heard = await hearForSchool(read.audio, { env: deps.env, ...net });
   const tHeard = now();
   if (heard.ok) {
     deps.logCost({

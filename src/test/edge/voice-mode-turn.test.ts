@@ -185,6 +185,11 @@ describe("voice-mode-turn: one turn on Cloudflare", () => {
     expect(rows.every((r) => r.user_id === "user-1")).toBe(true);
   });
 
+  it("a turn counts once against the reader's call limits", async () => {
+    await turn();
+    expect((edgeState().rpcCalls ?? []).filter((n) => n === "paid_call_hit")).toHaveLength(1);
+  });
+
   it("Whisper down: 'Let's try that again.' in the device's voice; no reply asked, never ElevenLabs", async () => {
     const r = await turn(TURN, { whisper: "down" });
     expect(JSON.parse(r.text)).toEqual({ ok: false, stage: "hearing", say: "Let's try that again.", voice: "device" });

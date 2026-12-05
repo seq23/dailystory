@@ -141,7 +141,7 @@ export const MobileActionDock: React.FC<MobileActionDockProps> = ({
                 mobileSize="default"
               >
                 <Mic className={cn("w-5 h-5 transition-transform", isSpeaking && "animate-pulse")} style={{ transform: isConnected ? `scale(${1 + vcLevel * 0.05})` : undefined }} />
-                <span className="text-[11px] leading-none">
+                <span className="text-[11px] leading-none max-w-[4.5rem] truncate" aria-live="polite">
                   {voicePhaseLabel ?? (isConnecting ? "Connecting..." : "Buddy")}
                 </span>
               </MobileOptimizedButton>
@@ -163,7 +163,7 @@ export const MobileActionDock: React.FC<MobileActionDockProps> = ({
                         aria-label={isConnected ? "Stop talking to Buddy" : "Talk to Buddy"}
                       >
                         <Mic className={cn("w-5 h-5 transition-transform", isSpeaking && "animate-pulse")} style={{ transform: isConnected ? `scale(${1 + vcLevel * 0.05})` : undefined }} />
-                        <span className="text-[11px] leading-none">
+                        <span className="text-[11px] leading-none max-w-[4.5rem] truncate" aria-live="polite">
                           {voicePhaseLabel ?? (isConnecting ? "Connecting..." : "Buddy")}
                         </span>
                       </Button>

@@ -34,7 +34,7 @@ export function createClient() {
       },
       admin: { updateUserById: async () => ({ data: {}, error: null }) },
     },
-    rpc: async (name: string) => ({ data: state.rpc[name] ?? null, error: null }),
+    rpc: async (name: string) => { (state.rpcCalls ??= []).push(name); return { data: state.rpc[name] ?? null, error: null }; },
     from: (table: string) => query(table),
     functions: { invoke: async () => ({ data: null, error: null }) },
   };

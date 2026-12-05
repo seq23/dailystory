@@ -8,6 +8,8 @@ export interface EdgeState {
   inserts?: Array<{ table: string; row: unknown }>;
   /** What each RPC answers. */
   rpc: Record<string, unknown>;
+  /** Every RPC a function called, by name, in order (reset by runFunction). */
+  rpcCalls?: string[];
   /** The user id a token belongs to (null = not a user). */
   userIdFor: (token: string) => string | null;
   /** The email on the account a token belongs to (supabase-js stub auth.getUser). */

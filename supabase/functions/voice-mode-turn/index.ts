@@ -5,7 +5,7 @@
 import { serve } from "../_shared/serve.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { logCost } from "../_shared/costLogger.ts";
-import { guardCallWithCors, chargeCall } from "../_shared/paidCallGuardDeno.ts";
+import { guardCallWithCors } from "../_shared/paidCallGuardDeno.ts";
 import { handleVoiceModeTurn, VOICE_MODE_MAX_BODY_BYTES } from "../_shared/voiceMode.ts";
 
 const corsHeaders = {
@@ -23,7 +23,6 @@ serve(async (req) => {
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   return handleVoiceModeTurn(req, {
     guard: (r) => guardCallWithCors(r, "voice-mode-turn", corsHeaders, { allowGuests: false, maxBodyBytes: VOICE_MODE_MAX_BODY_BYTES, signInFor: "to talk with your reading helper" }),
-    charge: (caller) => chargeCall(caller, "voice-mode-turn"),
     readBody: (r) => r.json(),
     env: (n) => Deno.env.get(n),
     logCost: (entry) => logCost(sb, entry),
