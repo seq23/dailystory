@@ -353,7 +353,7 @@ A: No. Each vendor and its location is on [/subprocessors](/subprocessors): US c
 A: Yes. The frontend uses open-source libraries (React, Tailwind CSS, etc.) which are regularly updated for security patches.
 
 **Q107: How do you handle vendor end-of-life?**  
-A: We maintain fallback systems (4-tier story generation) to ensure service continuity if any vendor becomes unavailable.
+A: Story text has a fallback: Cloudflare Workers AI first, OpenAI's paid API when Workers AI fails or gives an unusable answer, then the app's own Backup Mode stories, so stories continue if a vendor becomes unavailable.
 
 ---
 
