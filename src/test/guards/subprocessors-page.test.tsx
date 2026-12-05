@@ -20,6 +20,7 @@ import Privacy from "@/pages/Privacy";
 import DataTransfers from "@/pages/DataTransfers";
 import { DPA_LABEL, subprocessors, type DpaStatus, type Subprocessor } from "@/data/subprocessors";
 import { TEXT_CHAIN } from "../../../supabase/functions/_shared/storyTextProvider";
+import { VOICE_ROUTE } from "../../../supabase/functions/_shared/readAloudVoice";
 
 const root = join(__dirname, "../../..");
 afterEach(cleanup);
@@ -306,5 +307,39 @@ describe("/subprocessors", () => {
     const { container } = page();
     expect(container.textContent!.match(STALE)?.[0]).toBeUndefined();
     expect(screen.getByTestId("latest-change").textContent).toMatch(/only when Workers AI fails or gives an unusable answer does OpenAI’s paid API write them/);
+  });
+
+  // Her pick, 5 Dec 2026 ("Cora works"): linked and school accounts are read aloud by Cloudflare
+  // Workers AI, never ElevenLabs (supabase/functions/_shared/readAloudVoice.ts VOICE_ROUTE). Any
+  // line in the page data, the compliance, sales or privacy docs or the README that has ElevenLabs
+  // reading aloud must say it is home accounts only; Workers AI must say it reads to schools.
+  it("the page and the docs say who reads aloud on each kind of account, as the code routes it", () => {
+    expect(VOICE_ROUTE).toEqual({ school: "workers-ai", family: "elevenlabs" });
+    const wai = subprocessors.find((v) => v.name === "Cloudflare Workers AI")!;
+    const el = subprocessors.find((v) => v.name === "ElevenLabs")!;
+    expect(wai.role).toMatch(/reads stories aloud for linked and school accounts/);
+    expect(wai.dataProcessed).toMatch(/For linked and school accounts it also reads aloud: the finished story, including the reader’s first name when the story uses it/);
+    expect(wai.dataProcessed).toMatch(/if it fails, the device’s own voice reads instead, never ElevenLabs/);
+    expect(el.role).toMatch(/reads stories aloud on home accounts/);
+    expect(el.dataProcessed).toMatch(/^Home accounts: story text/);
+    expect(el.dataProcessed).toMatch(/Linked and school accounts: nothing for reading aloud/);
+    const READS_ALOUD = /aloud|text-to-speech|\bTTS\b|narrat|story text|tapped words|words a reader taps/i;
+    // Qualified: it says home accounts, or it says ElevenLabs is not used to read to schools.
+    const QUALIFIED = /home accounts?|never called to read aloud|instead of ElevenLabs|from ElevenLabs to/i;
+    const sales = readdirSync(join(root, "docs/sales")).filter((f) => f.endsWith(".md")).map((f) => `docs/sales/${f}`);
+    const files = [...complianceDocs().map((d) => d.path), ...sales, "README.md", "docs/privacy/data-inventory.md", "docs/privacy/coppa-ferpa-readiness.md", "src/data/subprocessors.ts"];
+    const stale: string[] = [];
+    for (const f of files) {
+      for (const [i, line] of readFileSync(join(root, f), "utf8").split("\n").entries()) {
+        // Sentence by sentence (a table row's cells stay together), so one paragraph's other
+        // sentences neither hide nor raise a stale one.
+        for (const part of line.split(/(?<=[.;])\s+/)) {
+          if (/ElevenLabs/.test(part) && READS_ALOUD.test(part) && !QUALIFIED.test(part)) stale.push(`${f}:${i + 1} ${part.slice(0, 80)}`);
+        }
+      }
+    }
+    expect(stale).toEqual([]);
+    page();
+    expect(screen.getByTestId("latest-change").textContent).toMatch(/Reading aloud for linked and school accounts moved from ElevenLabs to Cloudflare Workers AI/);
   });
 });

@@ -369,11 +369,16 @@ describe("every paid function is wired to the guard", () => {
       const identify = src.indexOf("identifyCaller(req");
       const cache = src.indexOf("await getCachedAudio(");
       const charge = src.indexOf("chargeCall(caller");
-      const paid = src.search(/fetch\(\s*(apiUrl|`https:\/\/api\.elevenlabs\.io\/v1\/text-to-speech)/);
+      // Two paid calls since 5 Dec 2026: ElevenLabs (home accounts) and Workers AI (linked and
+      // school accounts, supabase/functions/_shared/readAloudVoice.ts). Both come after the charge.
+      const elevenLabs = src.search(/voiceFetch\(lane,\s*(apiUrl|`https:\/\/api\.elevenlabs\.io\/v1\/text-to-speech)/);
+      const workersAi = src.search(/speakForSchool\(/);
       expect(identify).toBeGreaterThan(0);
       expect(identify).toBeLessThan(cache);
       expect(cache).toBeLessThan(charge);
-      expect(charge).toBeLessThan(paid);
+      expect(elevenLabs).toBeGreaterThan(0);
+      expect(workersAi).toBeGreaterThan(0);
+      expect(charge).toBeLessThan(Math.min(elevenLabs, workersAi));
     }
   });
 

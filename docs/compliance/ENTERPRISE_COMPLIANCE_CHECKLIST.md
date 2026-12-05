@@ -155,14 +155,14 @@
 | Vendor | Category | Data Processed | DPA Status |
 |---|---|---|---|
 | Supabase | Database & Auth | All user data | ✅ DPA accepted |
-| Cloudflare Workers AI | AI story text, quizzes and word help (first route) | Story prompts and quizzes with the reader’s name replaced; text to spell, translate or define, as written; not kept after the request | ✅ DPA signed (Cloudflare) |
+| Cloudflare Workers AI | AI story text, quizzes and word help (first route); reading aloud for linked and school accounts | Story prompts and quizzes with the reader’s name replaced; text to spell, translate or define, as written; for linked and school accounts, the finished story read aloud, including the reader’s first name when the story uses it, and words a reader taps to hear; not kept after the request | ✅ DPA signed (Cloudflare) |
 | OpenAI | Story text, quizzes and word help only when Workers AI fails or gives an unusable answer; speech-to-text | The same story prompts and quizzes with the reader’s name replaced, and text to spell, translate or define, only when Workers AI fails or gives an unusable answer, through OpenAI’s paid API with storage off; OpenAI does not train on API data and keeps it up to 30 days for abuse monitoring (no zero data retention); voice clips after a tap on the microphone | ✅ DPA signed |
 | Stripe | Payments | Email, payment tokens | ✅ DPA (PCI DSS) |
 | Resend | Email | Email addresses | ✅ DPA accepted |
 | Cloudflare | Hosting & CDN | IP addresses, traffic | ✅ DPA (standard) |
 | GitHub | Source Code & CI/CD | No user data | ✅ DPA signed |
 | Runware | AI Image Generation | Picture scene and the reader’s avatar look, age and favorite color; never a name | ⏳ In progress |
-| ElevenLabs | Text-to-Speech | Story text, including the child’s first name when the story uses it; words a reader taps; what the reader says in voice mode | ⏳ In progress |
+| ElevenLabs | Text-to-Speech (home accounts); voice mode | Home accounts: story text, including the child’s first name when the story uses it, and words a reader taps; linked and school accounts: nothing for reading aloud; every signed-in account: what the reader says in voice mode | ⏳ In progress |
 | Anthropic | AI fallback, no longer called | Nothing since 22 Nov 2026 | ⏳ In progress |
 
 ### Vendor Risk Tiering 🟡
@@ -170,7 +170,7 @@
 | Tier | Vendors | Rationale |
 |---|---|---|
 | **High-risk** (stores personal data) | Supabase, Stripe | Direct PII/payment storage |
-| **Medium-risk** (processes data) | OpenAI, Resend, ElevenLabs, Runware | Processes what we send; ElevenLabs receives the child’s first name in story text to read it aloud; Runware keeps images up to 7 days |
+| **Medium-risk** (processes data) | OpenAI, Resend, ElevenLabs, Runware | Processes what we send; ElevenLabs receives the child’s first name in story text to read it aloud on home accounts (Cloudflare Workers AI reads to linked and school accounts); Runware keeps images up to 7 days |
 | **Low-risk** (infra only) | Cloudflare, GitHub | Traffic metadata (Cloudflare) and source code (GitHub) only |
 
 ### Subprocessor Transparency 🟢
