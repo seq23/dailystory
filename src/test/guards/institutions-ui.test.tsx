@@ -11,6 +11,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Institutions from "@/pages/Institutions";
 import { EMPTY_WORKSPACE } from "@/lib/institutions/report";
+import { TEXT_CHAIN } from "../../../supabase/functions/_shared/storyTextProvider";
 const mocks = vi.hoisted(() => ({
   load: vi.fn(),
   profiles: vi.fn(async () => [] as Array<{ id: string; display_name: string }>),
@@ -93,6 +94,8 @@ const show = () =>
       <Institutions />
     </MemoryRouter>,
   );
+// The wording agreed for the school page (reviewer's sentence with the 5 Dec 2026 account checks).
+const SCHOOL_AI_TEXT = "For linked and school accounts, story pages and quizzes are written by Cloudflare Workers AI. Cloudflare's published terms say it does not train on this text or keep it after answering. If Workers AI fails or gives an unusable answer, the same request goes to OpenAI's paid API; our account does not share data with OpenAI for training, and OpenAI keeps it for up to 30 days to check for abuse. Before either service sees a story or quiz request, the reader's own first name is swapped for a stand-in. Nothing else is removed: other names, places or details a child types, and any text sent for spelling, translation or word meanings, are sent as written. To read a story aloud, ElevenLabs receives the finished story, including the reader's first name; our ElevenLabs account is set so it is not used to train their models, and ElevenLabs does not say how long it keeps it. Pictures are turned off. Every service we use is listed on our Subprocessors page.";
 describe("school workspace user journeys", () => {
   it("offers sign-in without loading student data for a signed-out visitor", async () => {
     mocks.user = "";
@@ -273,5 +276,18 @@ describe("school workspace user journeys", () => {
     expect(totals().getByText("10", { selector: "strong" })).toBeInTheDocument();
     expect(totals().getByRole("row", { name: "context 0 / 9 0%" })).toBeInTheDocument();
     expect(screen.getByText("Assign an existing teacher account")).toBeInTheDocument();
+  });
+  // Review of #198 (5 Dec 2026): the panel says, word for word, the agreed account of where a linked
+  // or school reader's text goes, as bullets for 320 px. Nothing may say "only to AI services that
+  // do not train on or keep it" (OpenAI keeps API data 30 days; ElevenLabs gets the story).
+  it("says where linked and school story text goes, word for word, and links the full list", async () => {
+    show();
+    await screen.findByRole("button", { name: "Reader A" });
+    const list = screen.getByTestId("school-ai-text");
+    const said = [...list.querySelectorAll("li")].map((li) => li.textContent!.replace(/\s+/g, " ").trim()).join(" ");
+    expect(said).toBe(SCHOOL_AI_TEXT);
+    expect(within(list).getByRole("link", { name: "Subprocessors page" }).getAttribute("href")).toBe("/subprocessors");
+    expect(document.body.textContent).not.toMatch(/do not\s+train on or keep it/);
+    expect(TEXT_CHAIN).toEqual(["workers-ai", "openai"]);
   });
 });
