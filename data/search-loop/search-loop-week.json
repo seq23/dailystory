@@ -2,7 +2,7 @@
   "schema": "search-loop-week-v1",
   "week": "2026-W49",
   "site": "time-2-read.com",
-  "generated_at": "2026-12-05T19:29:38.900Z",
+  "generated_at": "2026-12-06T19:29:26.060Z",
   "state": "off",
   "published": 3,
   "indexed": "not read: URL Inspection: HTTP 403 You do not own this site, or the inspected URL is not part of this property.",
@@ -51,7 +51,8 @@
     "site config lowers the mode to off",
     "not read: AI answer misses (Boss OS does not know guides.time-2-read.com (HTTP 404)); could not tell this run",
     "BUILD skipped: mode=off",
-    "not read: index status for the pages 14-42 days old (URL Inspection: HTTP 403 You do not own this site, or the inspected URL is not part of this property.)"
+    "not read: index status for the pages 14-42 days old (URL Inspection: HTTP 403 You do not own this site, or the inspected URL is not part of this property.)",
+    "REFRESH: /questions/time-2-read-g01-workbook-set-of-3/ — gone source removed: https://ies.ed.gov/ncee/wwc/Docs/PracticeGuide/wwc_found_reading_040717.pdf"
   ],
   "lanes": {
     "ratio": {
@@ -60,13 +61,13 @@
     },
     "can_be_one": {
       "pages": 18,
-      "measured": 12,
+      "measured": 14,
       "top3": 0,
       "hit_rate": 0
     },
     "striking": {
       "pages": 14,
-      "measured": 3,
+      "measured": 4,
       "top3": 0,
       "hit_rate": 0
     },
@@ -96,5 +97,5 @@
     "queued": []
   },
   "seeds": "not read: this site has no seeds in its config",
-  "run_url": "https://github.com/seq23/dailystory/actions/runs/47559811965"
+  "run_url": "https://github.com/seq23/dailystory/actions/runs/47691732204"
 }
