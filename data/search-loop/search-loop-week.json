@@ -2,7 +2,7 @@
   "schema": "search-loop-week-v1",
   "week": "2026-W50",
   "site": "time-2-read.com",
-  "generated_at": "2026-12-08T00:46:01.442Z",
+  "generated_at": "2026-12-08T22:37:08.429Z",
   "state": "off",
   "published": 2,
   "indexed": "not read: URL Inspection: HTTP 403 You do not own this site, or the inspected URL is not part of this property.",
@@ -40,8 +40,7 @@
     "not read: AI answer misses (Boss OS does not know guides.time-2-read.com (HTTP 404)); could not tell this run",
     "BUILD skipped: mode=off",
     "not read: index status for the pages 14-42 days old (URL Inspection: HTTP 403 You do not own this site, or the inspected URL is not part of this property.)",
-    "REFRESH: /questions/time-read/ — gone source removed: https://www.nationsreportcard.gov/reading/national/achievement/",
-    "CHECK learning: can-be-#1 weight \"unanswered\" 30 -> 27 (0% of 15 can-be-#1 pages picked on it reached the top 3)"
+    "REFRESH: /questions/time2read-grade-3/ — gone source removed: https://www.corestandards.org/ELA-Literacy/RF/3/"
   ],
   "lanes": {
     "ratio": {
@@ -85,7 +84,7 @@
     "new_candidates": [],
     "skipped": [],
     "rejected": [],
-    "could_not_tell": 6
+    "could_not_tell": 7
   },
   "comparison": {
     "pulled": "ok: 0 row(s)",
@@ -94,5 +93,5 @@
     "queued": []
   },
   "seeds": "not read: this site has no seeds in its config",
-  "run_url": "https://github.com/seq23/dailystory/actions/runs/47956662523"
+  "run_url": "https://github.com/seq23/dailystory/actions/runs/48178264111"
 }

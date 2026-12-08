@@ -85,13 +85,6 @@
   ],
   "facts": [
     {
-      "claim": "By the end of third grade, students are expected to read grade-level text with accuracy, appropriate rate, and expression.",
-      "source_url": "https://www.corestandards.org/ELA-Literacy/RF/3/",
-      "source_name": "Common Core State Standards Initiative",
-      "verified": false,
-      "checked_status": 404
-    },
-    {
       "claim": "The National Assessment of Educational Progress measures reading proficiency at grade 4 as a key indicator of later academic success.",
       "source_url": "https://www.nationsreportcard.gov/reading/",
       "source_name": "National Center for Education Statistics",

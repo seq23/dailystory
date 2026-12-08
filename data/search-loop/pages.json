@@ -181,7 +181,7 @@
       "url": "https://guides.time-2-read.com/questions/time2read-grade-3/",
       "published_at": "2026-11-06",
       "status": "live",
-      "hash": "c3ec0ccc74cc041134e5e7b7089baab6e302cf973ec98b613182facad26a5aa8",
+      "hash": "be00f566399cfde3dd50a1950b61bad492089bf3f88efc50a1ea1d3dbed25d9a",
       "model": "free-route",
       "facts": [
         "https://www.nationsreportcard.gov/reading/",
@@ -224,7 +224,16 @@
       "extra_queries": [
         "reading time grade 2"
       ],
-      "indexnow_at": "2026-11-07"
+      "indexnow_at": "2026-11-07",
+      "modified_at": "2026-12-08",
+      "refreshed": {
+        "at": "2026-12-08",
+        "changes": [
+          "gone source removed: https://www.corestandards.org/ELA-Literacy/RF/3/"
+        ],
+        "before_hash": "c3ec0ccc74cc041134e5e7b7089baab6e302cf973ec98b613182facad26a5aa8",
+        "after_hash": "be00f566399cfde3dd50a1950b61bad492089bf3f88efc50a1ea1d3dbed25d9a"
+      }
     },
     {
       "slug": "how-many-minutes-should-a-4th-grader-read-per-day",
