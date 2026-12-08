@@ -107,7 +107,7 @@
       "url": "https://guides.time-2-read.com/questions/time-read/",
       "published_at": "2026-11-06",
       "status": "live",
-      "hash": "aa75153cbb06ebbed0c16d37f18375ca3d6e854bad3b4027fce6415a5b47e86c",
+      "hash": "40525c19eb1e6f1ad9b3886b6113e78020573e8f4e8682f73ffa2fb4a6ba036d",
       "model": "free-route",
       "facts": [
         "https://www.aap.org/en/patient-care/early-literacy/",
@@ -147,7 +147,16 @@
         "b5 FAQ answer is 35 words (aim 40-60): \"What if we miss a day?\"",
         "b5 FAQ answer is 35 words (aim 40-60): \"Should I correct mistakes during time read?\""
       ],
-      "indexnow_at": "2026-11-07"
+      "indexnow_at": "2026-11-07",
+      "modified_at": "2026-12-07",
+      "refreshed": {
+        "at": "2026-12-07",
+        "changes": [
+          "gone source removed: https://www.nationsreportcard.gov/reading/national/achievement/"
+        ],
+        "before_hash": "5cac94cdeaec32bad79ca8f3176ef8b497b73b1272329561fa18ecec9c310be2",
+        "after_hash": "40525c19eb1e6f1ad9b3886b6113e78020573e8f4e8682f73ffa2fb4a6ba036d"
+      }
     },
     {
       "slug": "time2read-grade-3",
@@ -1503,7 +1512,20 @@
         "https://hub.lexile.com/find-a-book/search"
       ],
       "linked_from": [],
-      "checks": {},
+      "checks": {
+        "w2": {
+          "at": "2026-12-07",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": null,
+          "checkpoint": "w2",
+          "lane": "can_be_one",
+          "top3": false
+        }
+      },
       "gate_notes": [
         "b4 direct answer under the H1 is 38 words (aim 40-60)",
         "b5 FAQ answer is 39 words (aim 40-60): \"Do graphic novels count as real reading?\""

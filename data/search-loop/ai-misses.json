@@ -66,6 +66,11 @@
       "at": "2026-12-06T19:29:26.060Z",
       "status": "could_not_tell",
       "reason": "Boss OS does not know guides.time-2-read.com (HTTP 404)"
+    },
+    {
+      "at": "2026-12-08T00:46:01.442Z",
+      "status": "could_not_tell",
+      "reason": "Boss OS does not know guides.time-2-read.com (HTTP 404)"
     }
   ]
 }
