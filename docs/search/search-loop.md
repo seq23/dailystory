@@ -23,7 +23,6 @@ New pages publish straight away once they pass the gates.
 |---|---|
 | `search-loop.config.json` | audience, voice, topics, the one action ("Start a free week" → /pricing), pace 10/day (+5/week, cap 30), `banned_claims`, IndexNow key, sibling `heygetonmylevel.com` |
 | `.github/workflows/search-loop.yml` | daily 11:41 UTC caller of the engine |
-| `scripts/search-loop/engine-routing.mjs` | gives the engine this repo's $0 model list (from `config/llm_routing.json`, never a second list) |
 | `scripts/search-loop/claims-gate.mjs` | removes any page making a banned claim (no screens / anti-AI, medical, dyslexia, grade jumps, non-English stories, wrong brand spelling, ages outside 3–15); `--self-test` |
 | `scripts/search-loop/build-guides-site.mjs` | assembles `dist-guides/`: pages, listing, sitemap.xml, robots.txt, IndexNow key, `_redirects` |
 | `.github/scripts/search_loop_commit.sh` | LIVE vs PROOF (below) |

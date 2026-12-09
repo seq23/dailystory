@@ -1,0 +1,26 @@
+{
+  "allow": [
+    { "glob": "scripts/llm/free_router.mjs", "group": "R", "reason": "thin reader over search-loop/free-reader: kind 4 $0 lanes from chains.json; its only endpoint is OpenRouter's key-label lookup" },
+
+    { "glob": "supabase/functions/_shared/storyTextProvider.ts", "group": "B", "reason": "the product's one child-text chain (her ruling 5 Dec 2026): Workers AI direct, then the paid OpenAI API with store:false; the plan has no no-training lane a Supabase function can call, and its free lanes may train on a child's text" },
+    { "glob": "supabase/functions/generate-adaptive-story/streamlined-handler.ts", "group": "B", "reason": "story generation core: its model names are labels storyTextProvider drops before any request; the attempt loop is built on them, so removing them is a story-path rewrite" },
+    { "glob": "supabase/functions/generate-adaptive-story/StaticDataCache.ts", "group": "B", "reason": "the attempt list streamlined-handler loops over; names only, the request model comes from storyTextProvider's chain" },
+    { "glob": "supabase/functions/_shared/imagePrompt.ts", "group": "B", "reason": "story-page scene line for illustrations via the Lovable AI gateway (names masked, her 8 and 22 Nov 2026 rulings); no plan lane serves the product" },
+    { "glob": "supabase/functions/_shared/readAloudVoice.ts", "group": "B", "reason": "school-lane read-aloud voice on Workers AI (no-training); a speech model, which the plan has no lane for" },
+    { "glob": "supabase/functions/voice-to-text/index.ts", "group": "B", "reason": "a child's spoken answer transcribed by the paid OpenAI API; speech-to-text, which the plan has no lane for" },
+    { "glob": "supabase/functions/generate-fallback-images/index.ts", "group": "B", "reason": "admin-only backup illustrations from the paid OpenAI image API; images, which the plan has no lane for" },
+
+    { "glob": "config/product_inference.json", "group": "D", "reason": "the product's recorded inference policy, pinned to the code's routes by guard tests; not a caller" },
+    { "glob": "supabase/functions/generate-adaptive-story/CostTracker.ts", "group": "D", "reason": "price table keyed by model name for cost logs; makes no model call" },
+    { "glob": "supabase/functions/model-performance-monitor/index.ts", "group": "D", "reason": "reads stored performance stats keyed by model name; makes no model call" },
+    { "glob": "src/test/guards/school-privacy-lane.test.ts", "group": "D", "reason": "guard test: fakes and refused-route fixtures name models" },
+    { "glob": "src/test/guards/school-read-aloud.test.ts", "group": "D", "reason": "guard test: pins the school read-aloud voice model" },
+    { "glob": "src/test/guards/zero-paid-llm.test.ts", "group": "D", "reason": "guard test: its fixtures name a paid model to prove refusal" },
+    { "glob": "src/test/guards/story-text-provider.test.ts", "group": "D", "reason": "guard test: pins the product chain's two models and URLs" },
+    { "glob": "src/test/guards/subprocessors-page.test.tsx", "group": "D", "reason": "guard test: checks the subprocessors page names the real model" },
+    { "glob": "src/test/guards/no-gemini.test.ts", "group": "D", "reason": "guard test: its pattern names the refused Gemini models" },
+    { "glob": "src/test/edge/child-names-never-leave.test.ts", "group": "D", "reason": "edge test with a fake fetch: proves masked names never leave" },
+    { "glob": "src/test/edge/school-read-aloud.test.ts", "group": "D", "reason": "edge test with a fake fetch: school voice request shape" },
+    { "glob": "src/test/edge/text-model-measure.test.ts", "group": "C", "reason": "measures candidate story models on TEST pages; the model id is what is measured" }
+  ]
+}

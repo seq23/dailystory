@@ -59,7 +59,6 @@ const handleRequest = async (req: Request): Promise<Response> => {
     prompt += `\n\nText to correct: "${text}"\n\nCorrected text:`;
 
     const { response: openAiResponse, provider } = await chatCompletionWithFallback({
-        model: 'gpt-4o-mini',
         messages: [
           {
             role: 'system',

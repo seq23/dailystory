@@ -18,6 +18,10 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Typecheck application and build configuration
         run: npx tsc --noEmit -p tsconfig.app.json && npx tsc --noEmit -p tsconfig.node.json
+      # One model plan (boss-os chains.json): every model id or provider call is on it or in
+      # model-plan.allow.json with its group and reason (search-loop model-call-check).
+      - name: Model plan check
+        run: npm run -s model-plan:check
       # Run every unit test, including guards; Playwright has its own runner.
       - run: npm run test:unit
       - name: Institutional RLS and transaction checks (disposable local PostgreSQL)

@@ -103,7 +103,6 @@ function detectLanguage(text: string): { language: string, confidence: number } 
 async function detectIfEnglish(text: string): Promise<boolean> {
   try {
     const response = (await chatCompletionWithFallback({
-        model: 'gpt-4o-mini',
         messages: [
           {
             role: 'system',
@@ -196,7 +195,6 @@ Always use these exact translations for these words.`
     : 'You are a helpful translation assistant for children learning English. Provide only the translated text, nothing else.';
 
   const { response, provider } = await chatCompletionWithFallback({
-      model: 'gpt-4o-mini',
       messages: [
         {
           role: 'system',
