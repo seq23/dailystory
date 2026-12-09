@@ -12,7 +12,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { loadRules, violations, gateSite, selfTest } from "../../../scripts/search-loop/claims-gate.mjs";
-import { engineRouting } from "../../../scripts/search-loop/engine-routing.mjs";
 import { assemble } from "../../../scripts/search-loop/build-guides-site.mjs";
 import { dayFrom, measure, DATASET as READ_DATASET } from "../../../scripts/search-loop/ai-measure.mjs";
 import { rowFor, DATASET as WRITE_DATASET } from "../../../guides-site/functions/_middleware.js";
@@ -80,17 +79,14 @@ describe("search-loop.config.json follows the brain and the rollout ruling", () 
   });
 });
 
-describe("the engine's model list is this repo's $0 list, never a second one", () => {
-  it("derives from config/llm_routing.json and is $0-only", () => {
+describe("the engine's models come from the one model plan, never a list here", () => {
+  it("keeps no model list or routing file in this repo", () => {
     const routing = JSON.parse(read("config/llm_routing.json"));
-    const out = engineRouting();
-    expect(out.policy).toEqual({ max_cost_usd: 0, fallback_to_paid: false });
-    expect(out.free_models.map((m: { id: string }) => m.id)).toEqual(routing.models.map((m: { id: string }) => m.id));
-    expect(cfg.llm.routing_file).toBe(".search-loop-routing.json");
-    expect(routing.automation_lane.engine_adapter).toBe("scripts/search-loop/engine-routing.mjs");
-    const paid = structuredClone(routing);
-    paid.policy.max_cost_usd = 5;
-    expect(() => engineRouting(paid)).toThrow(/ROUTING_POLICY/);
+    expect(routing).not.toHaveProperty("models");
+    expect(routing.policy).toMatchObject({ max_cost_usd: 0, paid_fallback: false });
+    expect(routing.policy.models_from).toMatch(/chains\.json kind 4/);
+    expect(cfg).not.toHaveProperty("llm");
+    expect(existsSync(join(ROOT, "scripts/search-loop/engine-routing.mjs"))).toBe(false);
   });
 });
 
@@ -102,7 +98,8 @@ describe("the caller workflow, commit step and guides deploy", () => {
   it("pins the engine at v1 and wires the repo's own steps", () => {
     expect(caller).toContain("uses: seq23/search-loop/.github/workflows/search-loop.yml@v1");
     expect(caller).toMatch(/engine_ref: v1/);
-    expect(caller).toContain("setup_command: node scripts/search-loop/engine-routing.mjs");
+    expect(caller).toContain("setup_command: node scripts/search-loop/ai-measure.mjs");
+    expect(caller).not.toContain("engine-routing");
     expect(caller).toContain("node scripts/search-loop/claims-gate.mjs");
     expect(caller).toContain("commit_command: bash .github/scripts/search_loop_commit.sh");
     expect(caller).toContain("OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}");
@@ -147,7 +144,7 @@ describe("the caller workflow, commit step and guides deploy", () => {
 
   it("ignores the engine's scratch files", () => {
     const gi = read(".gitignore");
-    for (const l of [".search-loop-engine/", ".search-loop-run.log", ".search-loop-routing.json", "dist-guides/"]) expect(gi).toContain(l);
+    for (const l of [".search-loop-engine/", ".search-loop-run.log", "dist-guides/"]) expect(gi).toContain(l);
   });
 
   it("the commit script is valid bash", () => {

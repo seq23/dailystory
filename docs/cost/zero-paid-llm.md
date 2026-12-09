@@ -16,19 +16,23 @@ The router exists anyway, so that the first job here that *does* need a model ha
 a $0 door to go through instead of naming its own:
 
 - **Every model call in this repo's automation goes through
-  `scripts/llm/free_router.mjs`.** It reads `config/llm_routing.json`, where
-  `policy.max_cost_usd: 0` is a hard policy. It refuses to load at all unless
-  every listed model id ends in `:free` and is priced `"0"` for both prompt and
-  completion. It tries the listed models in order, adds OpenRouter
-  `provider.max_price` 0 so the provider itself refuses to route a call that
-  would charge, and **never falls back to a paid model**.
+  `scripts/llm/free_router.mjs`.** Its models come from the one model plan
+  (boss-os `src/shared/models/chains.json`, her yes 4 Dec 2026), read at run time
+  by the shared free reader (`search-loop/free-reader`): kind 4, its $0 lanes only
+  (Gemini free tier, then OpenRouter `:free` at `max_price` 0), first to last.
+  `config/llm_routing.json` holds the policy only: `max_cost_usd: 0`, no paid
+  fallback, and no model list (a `models` key is refused). A plan that cannot be
+  read is the named stop `MODEL_PLAN_UNREADABLE`.
+- **No free lane ever sees a child's text.** Free lanes may train on what they
+  are sent; nothing in `supabase/functions` may import the router or the free
+  reader (`src/test/guards/model-plan-child-lane.test.ts`).
 - **If no free model answers, nothing is generated.** The router returns the
-  named stop `NO_FREE_MODEL_ANSWERED`. A missing key is `CREDENTIAL_REFUSED`.
+  named stop `NO_FREE_MODEL`. A missing key is `FREE_MODEL_KEY_MISSING`.
   Neither reaches for a model that costs money.
 - **A reported cost fails the run.** A non-zero `usage.cost`, or an answer served
   by a model that is not on the free list, throws `PaidCostError`.
-- **`npm run llm:check`** confirms live OpenRouter pricing is still $0 for every
-  configured model; `npm run llm:check -- --ping` also sends one free call. Each
+- **`npm run llm:check`** confirms the plan reads and kind 4's OpenRouter models
+  are still $0; `npm run llm:check -- --ping` also sends one free call. Each
   run prints one `LLM_ROUTER_RECEIPT` line.
 
 ## The product lane — paid, funded by subscriptions
@@ -56,7 +60,7 @@ this document and the routing config and fails when:
 - `config/llm_routing.json` is missing, unparseable, or not a $0-only policy
   (it calls the router's own `policyErrors`, so the test and the router cannot
   disagree);
-- any model id in `models` does not end in `:free`;
+- the routing config lists models of its own (the plan is the only list);
 - `CLAUDE.md` does not carry the "nothing paid" line;
 - this document is missing, or stops naming both lanes;
 - a provider endpoint appears in `scripts/` or `.github/workflows/` — the
@@ -64,9 +68,10 @@ this document and the routing config and fails when:
 - a provider endpoint appears in `supabase/functions/` that the
   `product-inference` paid lane does not list.
 
-## Refreshing the free list
+## The model plan check
 
-Fetch `https://openrouter.ai/api/v1/models` (no key). Keep models where
-`pricing.prompt == "0" && pricing.completion == "0"` and the context is at least
-32k. Update `models` and `pricing_snapshot` in `config/llm_routing.json`. If a
-configured model turns paid, `npm run llm:check` fails loudly.
+`npm run model-plan:check` runs search-loop's `bin/model-call-check.mjs` in
+`.github/workflows/checks.yml`. It fails on any hard-coded model id or direct
+provider call that `model-plan.allow.json` does not list with its group
+(C probe target, D not a caller, R plan reader, B product runtime pending her
+ruling) and a reason. The model list itself changes only in the plan.

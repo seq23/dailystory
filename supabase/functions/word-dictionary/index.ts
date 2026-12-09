@@ -348,7 +348,6 @@ IMPORTANT: The definition and sampleSentence must be in ${targetLanguage}, but t
     if (await chargeCall(caller, 'word-dictionary')) throw new Error('paid call limit reached');
 
     const { response, provider } = await chatCompletionWithFallback({
-        model: 'gpt-4o-mini',
         messages: [
           {
             role: 'system',

@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 // The router's own policy check, so the guard and the router cannot disagree.
-import { policyErrors, readConfig } from "../../../scripts/llm/free_router.mjs";
+import { PLAN_KIND, policyErrors, readConfig } from "../../../scripts/llm/free_router.mjs";
 
 const ROOT = join(__dirname, "../../..");
 const read = (rel: string) => readFileSync(join(ROOT, rel), "utf8");
@@ -41,19 +41,14 @@ describe("the routing config is a $0-only policy", () => {
     expect(policyErrors(readConfig())).toEqual([]);
   });
 
-  it("is max_cost_usd 0, no paid fallback, and every model id ends in :free", () => {
+  it("is max_cost_usd 0, no paid fallback, and lists no models (the model plan is the only list)", () => {
     const cfg = readConfig();
     expect(cfg.policy.max_cost_usd).toBe(0);
     expect(cfg.policy.paid_fallback).toBe(false);
     expect(cfg.policy.read_by).toBe(ROUTER);
-    expect(cfg.models.length).toBeGreaterThanOrEqual(3);
-    for (const m of cfg.models) {
-      expect(m.id, `${m.id} must end in :free`).toMatch(/:free$/);
-      expect(String(m.pricing.prompt), `${m.id} prompt price`).toBe("0");
-      expect(String(m.pricing.completion), `${m.id} completion price`).toBe("0");
-    }
-    // The snapshot must be a real date, so a stale free list is visible.
-    expect(cfg.pricing_snapshot.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(cfg).not.toHaveProperty("models");
+    expect(cfg.policy.models_from).toMatch(/chains\.json kind 4/);
+    expect(PLAN_KIND).toBe(4);
   });
 
   it("keeps the subscriber-funded product manifest outside the automation routing config", () => {
@@ -62,31 +57,16 @@ describe("the routing config is a $0-only policy", () => {
     expect(cfg.product_inference_manifest).toBe("config/product_inference.json");
     const product = JSON.parse(read(cfg.product_inference_manifest));
     expect(product.paid_lanes.find((l: { id: string }) => l.id === "product-inference")).toBeTruthy();
-    const ids: string[] = [];
-    const visit = (value: unknown, key = "") => {
-      if (Array.isArray(value)) value.forEach((v) => visit(v, key));
-      else if (value && typeof value === "object") Object.entries(value).forEach(([k, v]) => visit(v, k));
-      else if (typeof value === "string" && /^(model|models|id|primary|fallback|fallbacks|order)$/i.test(key) && value.includes("/")) ids.push(value);
-    };
-    visit(cfg);
-    expect(ids.length).toBeGreaterThanOrEqual(3);
-    expect(ids.filter((id) => !id.endsWith(":free"))).toEqual([]);
   });
 
-  it("refuses a config that names a paid model, a non-zero cap or a priced model", () => {
+  it("refuses a config that lists models, a non-zero cap or a paid fallback", () => {
     const base = readConfig();
-    const withPaidModel = structuredClone(base);
-    withPaidModel.models[1].id = "openai/gpt-4o";
-    expect(policyErrors(withPaidModel).join("; ")).toMatch(/must end in :free/);
-
+    const withModels = structuredClone(base);
+    withModels.models = [{ id: "openai/gpt-4o" }];
+    expect(policyErrors(withModels).join("; ")).toMatch(/models/);
     const withCap = structuredClone(base);
     withCap.policy.max_cost_usd = 5;
     expect(policyErrors(withCap).join("; ")).toMatch(/max_cost_usd must be exactly 0/);
-
-    const withPrice = structuredClone(base);
-    withPrice.models[0].pricing.prompt = "0.5";
-    expect(policyErrors(withPrice).join("; ")).toMatch(/pricing\.prompt is/);
-
     const withFallback = structuredClone(base);
     withFallback.policy.paid_fallback = true;
     expect(policyErrors(withFallback).join("; ")).toMatch(/paid_fallback must be false/);
