@@ -2,6 +2,7 @@ import { serve } from "../_shared/serve.ts";
 import { createDynamicCorsResponse, createDynamicCorsErrorResponse, createDynamicCorsOptionsResponse } from "../_shared/corsAdvanced.js";
 import { EdgeErrorHandler } from "../_shared/errorHandling.ts";
 import { handleHealthAndCors } from "../_shared/healthCors.ts";
+import { PublicError } from "../_shared/sanitizeError.ts";
 
 interface ModelPerformanceData {
   model: string;
@@ -51,7 +52,7 @@ serve(async (req) => {
         return await getSystemHealthStatus();
       
       default:
-        return createDynamicCorsErrorResponse('Invalid action parameter', undefined, 400);
+        return createDynamicCorsErrorResponse(new PublicError('Invalid action parameter'), undefined, 400);
     }
 
   } catch (error) {
