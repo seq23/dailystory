@@ -10,6 +10,7 @@ import { handleHealthAndCors } from "../_shared/healthCors.ts";
 import { paidCallRefusal, adminUserIds } from "../_shared/paidCallGuardDeno.ts";
 import { logCost } from "../_shared/costLogger.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { errorResponse } from "../_shared/sanitizeError.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -98,13 +99,6 @@ serve(async (req) => {
     });
 
   } catch (error) {
-    console.error('Error generating fallback images:', error);
-    return new Response(JSON.stringify({ 
-      error: 'Failed to generate images', 
-      details: error instanceof Error ? error.message : String(error) 
-    }), {
-      status: 500,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+    return errorResponse('generate-fallback-images', error, { headers: corsHeaders, fallback: 'Failed to generate images' });
   }
 });

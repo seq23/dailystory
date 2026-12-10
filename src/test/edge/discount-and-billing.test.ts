@@ -11,6 +11,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { edgeState } from "./state";
 import { ENV, runFunction, tokenFor, type Route, type Run } from "./harness";
 import { CODE_GUESS_LIMITS } from "../../../supabase/functions/_shared/discountRedeem";
+import { GENERIC_ERROR } from "../../../supabase/functions/_shared/sanitizeError";
+import { parentSafeMessage } from "@/lib/accessCode";
 
 const HER = "11111111-1111-4111-8111-111111111111";
 const FAKE = "22222222-2222-4222-8222-222222222222";
@@ -279,6 +281,29 @@ describe("billing: a sign-up with a paying parent's email gets neither her Premi
     const r = await run("customer-portal", post("customer-portal", HER, {}));
     expect(r.response.status).toBeGreaterThanOrEqual(500);
     expect(body(r).url).toBeUndefined();
+  });
+
+  // CodeQL js/stack-trace-exposure (10 Dec 2026): a failure answers a fixed message; the detail
+  // ("Stripe is unreachable", the stub's thrown error) is in the function log only.
+  it.each(["customer-portal", "create-checkout"])("%s: Stripe down answers a fixed message, never the error's detail", async (fn) => {
+    edgeState().tables = { subscribers: [{ subscribed: false, stripe_customer_id: "cus_HER" }], access_code_redemptions: [] };
+    edgeState().stripe!.down = true;
+    const r = await run(fn, post(fn, HER, { plan: "monthly" }));
+    expect(r.response.status).toBe(500);
+    expect(body(r).error).toBe(GENERIC_ERROR);
+    expect(r.text).not.toMatch(/unreachable|Stripe|at /);
+    const errorLines = r.logs.filter((l) => l.includes(`[${fn}] error`));
+    expect(errorLines).toHaveLength(1);
+    expect(errorLines[0]).toContain("Stripe is unreachable");
+    expect(errorLines[0]).not.toContain(HER_EMAIL);
+  });
+
+  it("create-checkout: a parent who already has Premium is still told so in plain words", async () => {
+    edgeState().tables = { subscribers: [{ subscribed: true, subscription_end: "2999-01-01T00:00:00Z", stripe_customer_id: "cus_HER" }], access_code_redemptions: [] };
+    const r = await run("create-checkout", post("create-checkout", HER, { plan: "monthly" }));
+    expect(r.response.status).toBe(500);
+    expect(parentSafeMessage(body(r).error as string)).toBe("You already have an active premium subscription. No payment needed!");
+    expect(stripeCalls("checkout.sessions.create")).toEqual([]);
   });
 
   it("check-subscription: the look-alike account is not Premium; the paying parent is", async () => {

@@ -1,3 +1,4 @@
+import { publicErrorMessage } from './sanitizeError.ts';
 // Clean Deploy: 2025-01-30T12:00:00Z - Force GitHub refresh
 // ============================================================================
 // BULLETPROOF DYNAMIC CORS SYSTEM - JavaScript Version for Edge Functions
@@ -155,8 +156,8 @@ export function createDynamicCorsResponse(data, request, status = 200, config) {
  * ENHANCED ERROR RESPONSE WITH DYNAMIC CORS
  */
 export function createDynamicCorsErrorResponse(error, request = null, status = 500, config) {
-  const errorMessage = error instanceof Error ? error.message : error;
-  console.error('Edge function error with dynamic CORS:', errorMessage);
+  // A string is a message the caller wrote; anything else is logged and answered generically.
+  const errorMessage = typeof error === 'string' ? error : publicErrorMessage('cors', error);
   
   // Inline fallback CORS for emergency cases
   if (!request) {

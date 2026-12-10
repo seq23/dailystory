@@ -4,6 +4,7 @@ import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "../_shared/serve.ts";
 import Stripe from "../_shared/stripe.ts";
 import { linkedStripeCustomer } from "../_shared/stripeCustomer.ts";
+import { errorResponse } from "../_shared/sanitizeError.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -298,16 +299,9 @@ serve(async (req) => {
     });
 
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    logStep("ERROR during sync", { message: errorMessage });
-    
-    return new Response(JSON.stringify({
-      success: false,
-      message: "Sync failed",
-      error: errorMessage
-    }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-      status: 500,
+    return errorResponse("sync-subscription-status", error, {
+      headers: corsHeaders,
+      body: { success: false, message: "Sync failed" },
     });
   }
 });

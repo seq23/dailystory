@@ -7,6 +7,7 @@ import { createImportFailureResponse } from "../_shared/resilientLoader.ts";
 import { createPaymentServiceClient } from "../_shared/paymentSupabase.ts";
 import Stripe from "../_shared/stripe.ts";
 import { linkedStripeCustomer } from "../_shared/stripeCustomer.ts";
+import { errorResponse, PublicError } from "../_shared/sanitizeError.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -79,7 +80,7 @@ serve(async (req) => {
     const live = flow ? (await stripe.subscriptions.list({ customer: customerId, status: "all", limit: 10 })).data
       .find((s: any) => ["trialing", "active", "past_due"].includes(s.status)) : null;
     if (flow === "yearly") {
-      if (!live) throw new Error("No active subscription to switch.");
+      if (!live) throw new PublicError("No active subscription to switch.");
       const item = live.items.data[0];
       if (item?.price?.recurring?.interval === "year") {
         return new Response(JSON.stringify({ switched: false, already: "annual" }), { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 });
@@ -112,16 +113,12 @@ serve(async (req) => {
     });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    logStep("ERROR in customer-portal", { message: errorMessage });
     
     // Check for import failure and return 503 with structured response
     if (errorMessage.includes('Import') || errorMessage.includes('CDN') || errorMessage.includes('load')) {
       return createImportFailureResponse(error, 'customer-portal');
     }
     
-    return new Response(JSON.stringify({ error: errorMessage }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-      status: 500,
-    });
+    return errorResponse("customer-portal", error, { headers: corsHeaders });
   }
 });
