@@ -37,7 +37,7 @@
     "@fontsource/noto-sans-sc": "5.3.1",
     "@fontsource/tajawal": "5.3.0",
     "@hookform/resolvers": "^3.9.0",
-    "@playwright/test": "^1.55.1",
+    "@playwright/test": "~1.55.1",
     "@radix-ui/react-accordion": "^1.2.0",
     "@radix-ui/react-alert-dialog": "^1.1.1",
     "@radix-ui/react-aspect-ratio": "^1.1.0",
