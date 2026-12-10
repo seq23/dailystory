@@ -5,10 +5,10 @@
 // scripts and styles they load) so the two never drift. Unit test: src/test/guards/banned-hosts.test.ts.
 export const BANNED_HOSTS = ["clarity.ms", "fonts.googleapis.com", "fonts.gstatic.com"];
 
-const esc = (h) => h.replace(/\./g, "\\.");
 // The host itself or any subdomain of it (www.clarity.ms: the dot before it is not a host letter),
-// never a longer host that ends or starts the same way (myclarity.ms, clarity.msn.com).
-const BANNED = new RegExp(`(?<![a-z0-9-])(${BANNED_HOSTS.map(esc).join("|")})(?![a-z0-9-]|\\.[a-z])`, "gi");
+// never a longer host that ends or starts the same way (myclarity.ms, clarity.msn.com). Written as
+// a literal (no RegExp built from strings); bannedRuleBroken() proves it names exactly BANNED_HOSTS.
+const BANNED = /(?<![a-z0-9-])(clarity\.ms|fonts\.googleapis\.com|fonts\.gstatic\.com)(?![a-z0-9-]|\.[a-z])/gi;
 
 /** Every banned host the text names, once each, lower-case. */
 export function bannedHostsIn(text) {

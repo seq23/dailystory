@@ -6,7 +6,7 @@ This guide documents the current functioning state of the story generation syste
 ## Recent Critical Fixes & Enhancements
 
 ### ⭐ LATEST: Voice Catalog Testing Infrastructure Enhancement (2025-01-06)
-**Files**: `src/components/VoiceCatalogTester.tsx`, `src/pages/PromptTesting.tsx`, `src/components/ErrorBoundary.tsx`, `src/utils/errorSuppression.ts`
+**Files**: `src/components/VoiceCatalogTester.tsx`, `src/pages/PromptTesting.tsx`, `src/components/ErrorBoundary.tsx`, `src/utils/errorSuppression.ts` (removed 10 Dec 2026: nothing ran it; CodeQL root 4)
 
 #### Comprehensive Voice Catalog Testing UI
 - **New Component**: `VoiceCatalogTester` - Complete testing interface for voice catalog system

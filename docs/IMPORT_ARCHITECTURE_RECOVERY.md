@@ -69,7 +69,7 @@ supabase/functions/_shared/
 ├── MetricsCollector.js            ✅
 ├── MultiStageEnhancementPipeline.js ✅
 ├── RealContextCollector.js        ✅
-├── SecurityValidator.js           ✅
+├── SecurityValidator.js           ✅ (removed 10 Dec 2026: nothing ran it; CodeQL root 4)
 ├── tier25Vocabulary.js            ✅  
 ├── SYSTEM_ARCHITECTURE.md         ✅
 ├── VisualDetailTracker.js         ✅

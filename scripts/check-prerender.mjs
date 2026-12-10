@@ -17,6 +17,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { BANNED_HOSTS, bannedHostsIn, bannedRuleBroken } from "./banned-hosts.mjs";
 import { MOVED, movedPageProblems } from "./moved-pages.mjs";
+import { pageHead } from "./lib/html.mjs";
 
 const SITE = "https://time-2-read.com";
 /** k4: the Spry Labs entity home every side business names as its parent (src/seo/entity.json). */
@@ -46,7 +47,6 @@ for (const f of shipped) {
 if (failsFloor(500, TITLE[0]) || failsFloor(Math.ceil(TITLE[0] * 0.75), TITLE[0]) || !failsFloor(Math.ceil(DESC[0] * 0.75) - 1, DESC[0])) {
   fails.push("LENGTH RULE: failsFloor must pass anything over its ceiling and fail only below 75% of the floor");
 }
-const decode = (s) => s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 const titles = new Map();
 const linksOf = new Map();
 for (const f of ["apple-touch-icon.png", "site.webmanifest", "favicon.ico", "og-image.png", "logo-512.png"]) {
@@ -72,13 +72,14 @@ for (const loc of locs) {
   const isLanding = /^\/(?!about$|pricing$|privacy$|terms$|ccpa$|accessibility$|gdpr$|ferpa$|data-transfers$|subprocessors$)[a-z0-9-]+$/.test(path);
   if (isLanding && !types.includes("FAQPage")) fails.push(`${path}: no FAQPage JSON-LD`);
   if (types.includes("Article") && /<(form|input|textarea)\b/i.test(root?.[2] ?? "")) fails.push(`${path}: guide page collects data`);
-  const title = decode(html.match(/<title>([^<]*)<\/title>/)?.[1] ?? "");
+  const head = pageHead(html);
+  const title = head.title;
   if (!title.includes("Time-2-Read")) fails.push(`${path}: title does not name Time-2-Read`);
   if (failsFloor(title.length, TITLE[0])) fails.push(`${path}: title is ${title.length} chars, under 75% of the ${TITLE[0]} floor: "${title}"`);
   else if (title.length < TITLE[0] || title.length > TITLE[1]) notes.push(`${path}: title is ${title.length} chars (aimed for ${TITLE[0]}-${TITLE[1]})`);
   if (titles.has(title)) fails.push(`${path}: title "${title}" is also on ${titles.get(title)}`);
   titles.set(title, path);
-  const descs = [...html.matchAll(/<meta name="description" content="([^"]*)"/g)].map((m) => decode(m[1]));
+  const descs = head.descriptions;
   if (descs.length !== 1) fails.push(`${path}: ${descs.length} meta descriptions (want exactly 1)`);
   else if (failsFloor(descs[0].length, DESC[0])) fails.push(`${path}: description is ${descs[0].length} chars, under 75% of the ${DESC[0]} floor`);
   else if (descs[0].length < DESC[0] || descs[0].length > DESC[1]) notes.push(`${path}: description is ${descs[0].length} chars (aimed for ${DESC[0]}-${DESC[1]})`);

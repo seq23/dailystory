@@ -79,7 +79,7 @@ Multiple forced reflow violations occurring during DOM measurements.
    - `DOMCache` - Caches DOM measurements with TTL
    - `OptimizedResizeObserver` - Debounced ResizeObserver wrapper
 
-2. **`src/utils/errorSuppression.ts`** (new)
+2. **`src/utils/errorSuppression.ts`** (new) (removed 10 Dec 2026: nothing ran it; CodeQL root 4)
    - `ErrorSuppressionManager` - Intelligent console error filtering
    - Suppresses Chrome extension, network, and development noise
    - Environment-aware suppression controls

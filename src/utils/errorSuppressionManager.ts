@@ -1,4 +1,5 @@
 // Comprehensive error suppression with grouping and batching
+import { textNamesHost } from '@/utils/hostMatch';
 class ErrorSuppressionManager {
   private originalConsoleError: typeof console.error;
   private originalConsoleWarn: typeof console.warn;
@@ -86,11 +87,10 @@ class ErrorSuppressionManager {
     }
 
     // Sentry rate limiting and monitoring errors (CRITICAL ADDITION)
-    if (fullMessage.includes('sentry.io/api/') ||
+    if (textNamesHost(fullMessage, 'sentry.io') ||
         fullMessage.includes('429 ()') ||
         fullMessage.includes('429 (too many requests)') ||
         fullMessage.includes('sentry.javascript') ||
-        fullMessage.includes('ingest.sentry.io') ||
         fullMessage.includes('envelope') && fullMessage.includes('sentry')) {
       this.incrementErrorCount('Sentry Rate Limiting');
       return true;

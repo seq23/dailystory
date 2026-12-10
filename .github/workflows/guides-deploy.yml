@@ -12,6 +12,7 @@ on:
       - "questions/**"
       - "guides-site/**"
       - "scripts/search-loop/build-guides-site.mjs"
+      - "scripts/lib/html.mjs"
       - "search-loop.config.json"
   schedule:
     - cron: "17 13 * * *"
@@ -36,6 +37,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
+      # build-guides-site.mjs reads each page's <h1> with jsdom (scripts/lib/html.mjs).
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Assemble the guides site
         run: node scripts/search-loop/build-guides-site.mjs
       - name: Deploy to Cloudflare Pages

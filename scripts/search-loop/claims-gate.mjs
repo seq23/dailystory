@@ -12,6 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { editHtml, pageHead, visibleText } from '../lib/html.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -21,21 +22,13 @@ export function loadRules(cfg) {
   return rules;
 }
 
-export function pageText(html) {
-  return html
-    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<(header|footer)[\s\S]*?<\/\1>/gi, ' ')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&[a-z#0-9]+;/gi, ' ')
-    .replace(/\s+/g, ' ');
-}
+/** The page's own words: scripts, styles and the shared header and footer are not read. */
+export const pageText = (html) => visibleText(html, ['header', 'footer']);
 
 /** Every banned claim a page makes: [{ id, match }]. Reads title, meta and body text. */
 export function violations(html, rules) {
-  const meta = [...html.matchAll(/<meta[^>]+content=["']([^"']*)["']/gi)].map((m) => m[1]).join(' ');
-  const title = (html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '';
-  const text = `${title} ${meta} ${pageText(html)}`;
+  const head = pageHead(html);
+  const text = `${head.title} ${head.metaContent.join(' ')} ${pageText(html)}`;
   const out = [];
   for (const r of rules) { const m = text.match(r.re); if (m) out.push({ id: r.id, match: m[0] }); }
   return out;
@@ -66,11 +59,15 @@ export function gateSite(root = ROOT, configFile = 'search-loop.config.json') {
       const file = path.join(dir, slug, 'index.html');
       if (!fs.existsSync(file)) continue;
       const before = fs.readFileSync(file, 'utf8');
-      let after = before;
-      for (const x of result.removed) {
+      const gone = new Set(result.removed.flatMap((x) => {
         const href = `${cfg.output.url_prefix}${x.slug}/`;
-        after = after.replace(new RegExp(`<li[^>]*>\\s*<a[^>]+href=["'](?:${cfg.base_url.replace(/[.]/g, '\\.')})?${href.replace(/[.]/g, '\\.')}["'][\\s\\S]*?<\\/li>`, 'g'), '');
-      }
+        return [href, `${cfg.base_url}${href}`];
+      }));
+      const after = editHtml(before, (doc) => {
+        const dead = [...doc.querySelectorAll('li')].filter((li) => [...li.querySelectorAll('a[href]')].some((a) => gone.has(a.getAttribute('href'))));
+        for (const li of dead) li.remove();
+        return dead.length > 0;
+      });
       if (after !== before) fs.writeFileSync(file, after);
     }
   }

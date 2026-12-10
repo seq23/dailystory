@@ -42,7 +42,8 @@ jobs:
       open_loops_business: time-2-read
       engine_ref: v1
       stage: ${{ inputs.stage || 'auto' }}
-      setup_command: node scripts/search-loop/ai-measure.mjs
+      # npm ci: claims-gate.mjs and build-guides-site.mjs (post_build_command) read pages with jsdom.
+      setup_command: npm ci --ignore-scripts --no-audit --no-fund && node scripts/search-loop/ai-measure.mjs
       post_build_command: node scripts/search-loop/claims-gate.mjs && node scripts/search-loop/build-guides-site.mjs
       commit_command: bash .github/scripts/search_loop_commit.sh
     secrets:
