@@ -2,6 +2,9 @@
   "allow": [
     { "glob": "scripts/llm/free_router.mjs", "group": "R", "reason": "thin reader over search-loop/free-reader: kind 4 $0 lanes from chains.json; its only endpoint is OpenRouter's key-label lookup" },
 
+    { "glob": "supabase/functions/_shared/resilientLoader.js", "group": "B", "reason": "the story runtime's module loader: CDN and deno.land fallback URLs for the openai SDK (no caller loads that entry today); product runtimes keep their own routes (her ruling 9 Dec 2026)" },
+    { "glob": "supabase/functions/_shared/resilientLoader.ts", "group": "B", "reason": "the story runtime's module loader: CDN and deno.land fallback URLs for the openai SDK (no caller loads that entry today); product runtimes keep their own routes (her ruling 9 Dec 2026)" },
+    { "glob": "supabase/functions/_vendor/openai@4.28.0.bundle.mjs", "group": "D", "reason": "vendored SDK placeholder: re-exports the openai SDK from deno.land and makes no model call itself" },
     { "glob": "supabase/functions/_shared/storyTextProvider.ts", "group": "B", "reason": "the product's one child-text chain (her ruling 5 Dec 2026): Workers AI direct, then the paid OpenAI API with store:false; the plan has no no-training lane a Supabase function can call, and its free lanes may train on a child's text" },
     { "glob": "supabase/functions/generate-adaptive-story/streamlined-handler.ts", "group": "B", "reason": "story generation core: its model names are labels storyTextProvider drops before any request; the attempt loop is built on them, so removing them is a story-path rewrite" },
     { "glob": "supabase/functions/generate-adaptive-story/StaticDataCache.ts", "group": "B", "reason": "the attempt list streamlined-handler loops over; names only, the request model comes from storyTextProvider's chain" },
