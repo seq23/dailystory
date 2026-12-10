@@ -267,7 +267,7 @@
       "url": "https://guides.time-2-read.com/questions/how-many-minutes-should-a-4th-grader-read-per-day/",
       "published_at": "2026-11-07",
       "status": "live",
-      "hash": "5af9b1055fa954d216aa62804b9eca2980e46a9eab7fec090b5a3b782a7885dd",
+      "hash": "c488765a90d32fb0145224a00a491c35917db2b972aaa676dcc59e67986d11d8",
       "model": "free-route",
       "facts": [
         "https://www.aap.org/en/patient-care/literacy-promotion/",
@@ -310,7 +310,16 @@
       "indexnow_at": "2026-11-08",
       "extra_queries": [
         "how many minutes should you read a day"
-      ]
+      ],
+      "modified_at": "2026-12-09",
+      "refreshed": {
+        "at": "2026-12-09",
+        "changes": [
+          "gone source removed: https://www.nationsreportcard.gov/reading/national/achievement/"
+        ],
+        "before_hash": "66b09941b8ba9855f649fd0c88d0c715b5be7730449b78a45eabf3b498ccf008",
+        "after_hash": "c488765a90d32fb0145224a00a491c35917db2b972aaa676dcc59e67986d11d8"
+      }
     },
     {
       "slug": "time-2-read-books",

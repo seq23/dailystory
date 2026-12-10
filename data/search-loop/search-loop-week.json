@@ -2,9 +2,9 @@
   "schema": "search-loop-week-v1",
   "week": "2026-W50",
   "site": "time-2-read.com",
-  "generated_at": "2026-12-08T22:37:08.429Z",
+  "generated_at": "2026-12-10T01:43:32.634Z",
   "state": "off",
-  "published": 2,
+  "published": 0,
   "indexed": "not read: URL Inspection: HTTP 403 You do not own this site, or the inspected URL is not part of this property.",
   "pace": 0,
   "ai_visitors": 0,
@@ -15,12 +15,6 @@
   "merged": 0,
   "held_by_cap": 0,
   "redirected": [
-    {
-      "query": "20 min reading timer",
-      "strengthen": "https://guides.time-2-read.com/questions/set-a-20-min-timer-for-reading/",
-      "matched_by": "high token overlap (0.80 >= 0.6)",
-      "at": "2026-12-02"
-    },
     {
       "query": "how to read 2 3",
       "strengthen": "https://guides.time-2-read.com/questions/time-2-read-books/",
@@ -40,7 +34,7 @@
     "not read: AI answer misses (Boss OS does not know guides.time-2-read.com (HTTP 404)); could not tell this run",
     "BUILD skipped: mode=off",
     "not read: index status for the pages 14-42 days old (URL Inspection: HTTP 403 You do not own this site, or the inspected URL is not part of this property.)",
-    "REFRESH: /questions/time2read-grade-3/ — gone source removed: https://www.corestandards.org/ELA-Literacy/RF/3/"
+    "REFRESH: /questions/how-many-minutes-should-a-4th-grader-read-per-day/ — gone source removed: https://www.nationsreportcard.gov/reading/national/achievement/"
   ],
   "lanes": {
     "ratio": {
@@ -93,5 +87,5 @@
     "queued": []
   },
   "seeds": "not read: this site has no seeds in its config",
-  "run_url": "https://github.com/seq23/dailystory/actions/runs/48178264111"
+  "run_url": "https://github.com/seq23/dailystory/actions/runs/48450708824"
 }
