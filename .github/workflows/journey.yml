@@ -12,6 +12,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: read  # checkout and the Playwright report artifact only
+
 jobs:
   journey:
     # Pinned: ubuntu-latest moved to 26.04, where Playwright cannot install chromium (6 Nov 2026).

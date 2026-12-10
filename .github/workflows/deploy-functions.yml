@@ -18,6 +18,10 @@ concurrency:
   group: supabase-edge-functions-${{ github.run_id }}-${{ github.run_attempt }}
   cancel-in-progress: false
 
+permissions:
+  contents: read  # checkout and the compare API (which functions this push changed)
+  actions: write  # lists in-progress deploy runs and re-dispatches a function whose warm-up failed
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
