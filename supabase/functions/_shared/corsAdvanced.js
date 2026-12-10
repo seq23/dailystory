@@ -156,8 +156,9 @@ export function createDynamicCorsResponse(data, request, status = 200, config) {
  * ENHANCED ERROR RESPONSE WITH DYNAMIC CORS
  */
 export function createDynamicCorsErrorResponse(error, request = null, status = 500, config) {
-  // A string is a message the caller wrote; anything else is logged and answered generically.
-  const errorMessage = typeof error === 'string' ? error : publicErrorMessage('cors', error);
+  // Only a PublicError's own text reaches the caller; anything else (a caught value, even a string) is logged and
+  // answered with the fixed message (CodeQL js/stack-trace-exposure, alerts 71 and 72, 10 Dec 2026).
+  const errorMessage = publicErrorMessage('cors', error);
   
   // Inline fallback CORS for emergency cases
   if (!request) {

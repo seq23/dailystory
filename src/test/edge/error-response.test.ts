@@ -72,3 +72,17 @@ describe("logError: the detail is logged without user data", () => {
     expect(logged.message.length).toBe(300);
   });
 });
+
+// CodeQL alerts 71/72 (10 Dec 2026): the CORS error reply echoed any string it was handed, so a thrown
+// string (a caught value) reached the caller. Only a PublicError's own text may pass.
+describe("createDynamicCorsErrorResponse: never echoes a caught value", () => {
+  it("a thrown string answers the fixed message; a PublicError passes on", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { createDynamicCorsErrorResponse } = await import("../../../supabase/functions/_shared/corsAdvanced.js");
+    const leaked = await createDynamicCorsErrorResponse("db.internal:5432 at handler (index.ts:12)", null, 500).text();
+    expect(JSON.parse(leaked).error).toBe(GENERIC_ERROR);
+    expect(leaked).not.toMatch(/db\.internal|index\.ts/);
+    const ours = await createDynamicCorsErrorResponse(new PublicError("Invalid action parameter"), null, 400).json();
+    expect(ours.error).toBe("Invalid action parameter");
+  });
+});
