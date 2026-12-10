@@ -297,8 +297,6 @@ serve(async (req) => {
     }
 
   } catch (error) {
-    console.error('Dictionary manager error:', error);
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    return createDynamicCorsErrorResponse(errorMessage, undefined, 500);
+    return createDynamicCorsErrorResponse(error, undefined, 500);
   }
 });

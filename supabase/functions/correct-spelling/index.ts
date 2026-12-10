@@ -8,6 +8,7 @@ import { paidCallRefusal, adminUserIds, readJsonBeforeGuard } from "../_shared/p
 import { logCost, estimateTextCost } from "../_shared/costLogger.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { serve } from "../_shared/serve.ts";
+import { publicErrorMessage } from "../_shared/sanitizeError.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-t2r-guest',
@@ -130,12 +131,9 @@ const handleRequest = async (req: Request): Promise<Response> => {
     );
 
   } catch (error) {
-    console.error('Spelling correction error:', error);
-    const errorMessage = error instanceof Error ? error.message : String(error);
     return new Response(
       JSON.stringify({ 
-        error: 'Spelling correction failed',
-        details: errorMessage
+        error: publicErrorMessage('correct-spelling', error, 'Spelling correction failed'),
       }),
       { 
         status: 500,

@@ -8,6 +8,7 @@ import { handleHealthAndCors } from "../_shared/healthCors.ts";
 import { paidCallRefusal, adminUserIds, readJsonBeforeGuard } from "../_shared/paidCallGuardDeno.ts";
 import { logCost, estimateTextCost } from "../_shared/costLogger.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { errorResponse } from "../_shared/sanitizeError.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-t2r-guest',
@@ -436,13 +437,7 @@ const handleRequest = async (req: Request): Promise<Response> => {
     }
 
   } catch (error) {
-    console.error('Translation error:', error)
-    return new Response(
-      JSON.stringify({ error: 'Translation failed', details: error instanceof Error ? error.message : String(error) }),
-      { 
-        status: 500, 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
-      }
+    return errorResponse('translate-universal', error, { headers: corsHeaders, fallback: 'Translation failed' }
     )
   }
 };

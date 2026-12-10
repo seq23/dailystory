@@ -717,7 +717,6 @@ Generate a corrected version that addresses these issues while keeping the story
       success: false,
       error: userMessage,
       errorType,
-      technicalError: safeErrorMessage(error),
       providerAttempts: providerAttempts.map((a) => ({ provider: a.provider, status: a.status }))
     }), {
       status: 500,

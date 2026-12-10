@@ -8,6 +8,7 @@ import { createPaymentServiceClient } from "../_shared/paymentSupabase.ts";
 import Stripe from "../_shared/stripe.ts";
 import { emailHadSubscription, linkedStripeCustomer } from "../_shared/stripeCustomer.ts";
 import { ACCESS_CODE_UNAVAILABLE, ACCESS_CODE_MESSAGES, decideTrial, normalizeAccessCode } from "../_shared/accessCodeRules.ts";
+import { errorResponse, PublicError } from "../_shared/sanitizeError.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -79,7 +80,7 @@ serve(async (req) => {
           overridePremium: existingSubscriber.override_premium,
           tier: existingSubscriber.subscription_tier
         });
-        throw new Error("You already have an active premium subscription. No payment needed!");
+        throw new PublicError("You already have an active premium subscription. No payment needed!");
       }
     }
 
@@ -106,7 +107,7 @@ serve(async (req) => {
     // a price change here. Existing subscriptions keep the Price they were created on.
     // Pinned by src/test/guards/pricing-doc.test.ts and free-story-paywall.test.ts.
     if (plan !== "monthly" && plan !== "annual") {
-      throw new Error("Invalid plan selected. Choose 'monthly' or 'annual'.");
+      throw new PublicError("Invalid plan selected. Choose 'monthly' or 'annual'.");
     }
     const productId = Deno.env.get("STRIPE_PRODUCT_ID");
     const inlinePrice = {
@@ -202,16 +203,12 @@ serve(async (req) => {
     });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    logStep("ERROR in create-checkout", { message: errorMessage });
     
     // Check for import failure and return 503 with structured response
     if (errorMessage.includes('Import') || errorMessage.includes('CDN') || errorMessage.includes('load')) {
       return createImportFailureResponse(error, 'create-checkout');
     }
     
-    return new Response(JSON.stringify({ error: errorMessage }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-      status: 500,
-    });
+    return errorResponse("create-checkout", error, { headers: corsHeaders });
   }
 });

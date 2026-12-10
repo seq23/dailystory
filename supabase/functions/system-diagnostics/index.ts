@@ -2,6 +2,7 @@ import { serve } from "../_shared/serve.ts";
 
 import { handleHealthAndCors } from "../_shared/healthCors.ts";
 import { paidCallRefusal, adminUserIds, identifyCaller, chargeCall } from "../_shared/paidCallGuardDeno.ts";
+import { errorResponse } from "../_shared/sanitizeError.ts";
 
 // Queue test verification - 2025-01-30
 
@@ -201,14 +202,10 @@ const supabase = createClient(supabaseUrl, supabaseServiceKey);
       }
     }
   } catch (error) {
-    console.error('System Diagnostics error:', error);
-    return new Response(
-      JSON.stringify({ 
-        error: 'Internal server error',
-        details: error instanceof Error ? error.message : String(error),
-        timestamp: new Date().toISOString()
-      }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
+    return errorResponse('system-diagnostics', error, {
+      headers: corsHeaders,
+      fallback: 'Internal server error',
+      body: { timestamp: new Date().toISOString() },
+    });
   }
 });
