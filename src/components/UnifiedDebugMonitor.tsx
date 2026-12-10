@@ -10,6 +10,7 @@ import phonicsMiniDict from '@/data/phonicsMiniDict';
 import { charlotteVoiceService } from '@/services/CharlotteVoiceService';
 import { unifiedSystemValidator } from '@/services/UnifiedSystemValidator';
 import type { ValidationResult } from '@/services/UnifiedSystemValidator';
+import { textNamesHost } from '@/utils/hostMatch';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -129,8 +130,8 @@ export const UnifiedDebugMonitor: React.FC = () => {
           ).join(' ');
           
           // Filter non-core errors (third-party services that don't impact UX)
-          const isNonCore = message.includes('firestore.googleapis.com') || 
-                           message.includes('api.zilliqa.com') ||
+          const isNonCore = textNamesHost(message, 'firestore.googleapis.com') ||
+                           textNamesHost(message, 'api.zilliqa.com') ||
                            message.includes('QUIC_PROTOCOL_ERROR') ||
                            message.includes('ERR_NETWORK_IO_SUSPENDED');
           

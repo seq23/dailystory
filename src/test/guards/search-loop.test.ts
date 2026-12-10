@@ -98,7 +98,7 @@ describe("the caller workflow, commit step and guides deploy", () => {
   it("pins the engine at v1 and wires the repo's own steps", () => {
     expect(caller).toContain("uses: seq23/search-loop/.github/workflows/search-loop.yml@v1");
     expect(caller).toMatch(/engine_ref: v1/);
-    expect(caller).toContain("setup_command: node scripts/search-loop/ai-measure.mjs");
+    expect(caller).toMatch(/setup_command: npm ci --ignore-scripts --no-audit --no-fund && node scripts\/search-loop\/ai-measure\.mjs/);
     expect(caller).not.toContain("engine-routing");
     expect(caller).toContain("node scripts/search-loop/claims-gate.mjs");
     expect(caller).toContain("commit_command: bash .github/scripts/search_loop_commit.sh");

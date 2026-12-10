@@ -237,3 +237,14 @@ export class InputSanitizer {
     return { sanitized, validation };
   }
 }
+
+/**
+ * The script-capable elements (script, iframe, object, embed) that `input` would create if it were
+ * rendered as HTML, read by the browser's own HTML parser. A regex such as /<script.*?<\/script>/
+ * misses `</script >`, upper case, line breaks and unclosed tags (CodeQL js/bad-tag-filter).
+ */
+export function activeMarkupIn(input: string): string[] {
+  if (!/[<]/.test(input)) return [];
+  const doc = new DOMParser().parseFromString(input, 'text/html');
+  return [...new Set([...doc.querySelectorAll('script, iframe, object, embed')].map((el) => el.localName))];
+}

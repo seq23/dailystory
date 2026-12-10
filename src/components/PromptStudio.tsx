@@ -15,6 +15,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
 import { Play, Download, Palette, Settings, Zap, Image as ImageIcon } from 'lucide-react';
 import { extractImageUrl } from '@/utils/typeGuards';
+import { allowedHttpsUrl } from '@/utils/hostMatch';
+
+// Images only ever come from Runware's image host (the same list as supabase/functions/image-proxy).
+// A URL from the socket that is not https on that host is never shown or offered for download.
+const IMAGE_HOSTS = ['im.runware.ai'] as const;
+const imageUrlOf = (result: unknown) => allowedHttpsUrl(extractImageUrl(result), IMAGE_HOSTS);
 import { RunwareQualityControls } from './RunwareQualityControls';
 import { DifficultyLevelMapper } from '@/services/DifficultyLevelMapper';
 
@@ -562,17 +568,17 @@ export function PromptStudio() {
                     {results.map((result, index) => (
                       <div key={index} className="border rounded-lg p-4">
                         <div className="flex flex-col lg:flex-row gap-4">
-                          {extractImageUrl(result) && (
+                          {imageUrlOf(result) && (
                             <div className="lg:w-1/3">
                               <img
-                                src={extractImageUrl(result)!}
+                                src={imageUrlOf(result)!}
                                 alt="Generated"
                                 className="w-full rounded-lg"
                               />
                               <Button
                                 onClick={() => {
                                   const link = document.createElement('a');
-                                  link.href = extractImageUrl(result)!;
+                                  link.href = imageUrlOf(result)!;
                                   link.download = `generated-${Date.now()}.webp`;
                                   link.click();
                                 }}

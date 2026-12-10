@@ -2,6 +2,7 @@
 // functions are answered from fixtures, so signed-in screens can be tested over
 // the local build without touching production. Nothing here reaches the network.
 import type { Page, Route } from "@playwright/test";
+import { isOnHost } from "../../src/utils/hostMatch";
 
 export const SUPABASE_HOST = "https://cpzeuogomaixamrtnnmj.supabase.co";
 export const STORAGE_KEY = "sb-cpzeuogomaixamrtnnmj-auth-token";
@@ -248,7 +249,7 @@ export async function mockSupabase(page: Page, init: Partial<MockState> = {}): P
 
   // Third-party calls (analytics, fonts, images) never leave the machine either.
   await page.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, (route) => {
-    if (route.request().url().startsWith(SUPABASE_HOST)) return route.fallback();
+    if (isOnHost(route.request().url(), new URL(SUPABASE_HOST).hostname)) return route.fallback();
     return route.fulfill({ status: 204, body: "" });
   });
 

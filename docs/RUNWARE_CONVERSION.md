@@ -44,7 +44,7 @@ Successfully eliminated the receptionist pattern from both core image generation
 
 **Both Functions:**
 1. **Backup Creation**: Used `scripts/copy-backup.js` to create temporary copies
-2. **TypeScript Conversion**: Used `scripts/js-to-ts-converter.js` to add TypeScript typing  
+2. **TypeScript Conversion**: Used `scripts/js-to-ts-converter.js` to add TypeScript typing (removed 10 Dec 2026: nothing ran it; CodeQL root 4)
 3. **Receptionist Removal**: Replaced complex receptionist patterns with direct `serve` calls
 4. **Type Enhancement**: Added comprehensive TypeScript interfaces and type annotations
 5. **Error Handling**: Enhanced error handling with proper TypeScript types
@@ -277,7 +277,7 @@ Both original files remain available with deprecation headers:
 - `supabase/functions/ai-visual-scene-creator/index.js` - Added deprecation header
 
 ### Added
-- `scripts/js-to-ts-converter.js` - New conversion utility
+- `scripts/js-to-ts-converter.js` - New conversion utility (removed 10 Dec 2026: nothing ran it; CodeQL root 4)
 - `docs/RUNWARE_CONVERSION.md` - This comprehensive documentation
 
 ## Conclusion

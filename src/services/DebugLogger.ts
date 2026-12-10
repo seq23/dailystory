@@ -95,6 +95,8 @@ class DebugLoggerService {
     }
   }
 
+  // The message is never the console's format string (its first argument): a message holding
+  // `%s` or `%o` would eat the next argument or print the wrong value. Callers log it after '%s'.
   private formatMessage(entry: DebugLogEntry): string {
     const categoryEmoji = {
       auth: '🔐',
@@ -123,7 +125,7 @@ class DebugLoggerService {
     if (this.isDebugMode || process.env.NODE_ENV === 'development') {
       // Use lazy formatting to avoid string construction in production
       const formattedMessage = this.formatMessage(entry);
-      console.log(formattedMessage, data || '');
+      console.log('%s', formattedMessage, data || '');
     }
   }
   
@@ -156,7 +158,7 @@ class DebugLoggerService {
     
     // PRODUCTION HARDENING: Only output warnings in debug mode or development
     if (this.isDebugMode || process.env.NODE_ENV === 'development') {
-      console.warn(this.formatMessage(entry), data || '');
+      console.warn('%s', this.formatMessage(entry), data || '');
     }
   }
 
@@ -166,10 +168,10 @@ class DebugLoggerService {
     
     // PRODUCTION HARDENING: Always log errors, but with environment awareness
     if (this.isDebugMode || process.env.NODE_ENV === 'development') {
-      console.error(this.formatMessage(entry), data || '');
+      console.error('%s', this.formatMessage(entry), data || '');
     } else {
       // Production: Log minimal error info without exposing sensitive data
-      console.error(`[${entry.category.toUpperCase()}] ${entry.message}`);
+      console.error('[%s] %s', entry.category.toUpperCase(), entry.message);
     }
   }
 

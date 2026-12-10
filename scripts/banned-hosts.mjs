@@ -3,12 +3,13 @@
 // screen must not hand the child's IP address to Microsoft or Google. Shared by
 // check-prerender.mjs (every file in dist) and check-live-readiness.mjs (the live pages and the
 // scripts and styles they load) so the two never drift. Unit test: src/test/guards/banned-hosts.test.ts.
+import { escapeRegExp } from "./lib/escape-regexp.mjs";
+
 export const BANNED_HOSTS = ["clarity.ms", "fonts.googleapis.com", "fonts.gstatic.com"];
 
-const esc = (h) => h.replace(/\./g, "\\.");
 // The host itself or any subdomain of it (www.clarity.ms: the dot before it is not a host letter),
 // never a longer host that ends or starts the same way (myclarity.ms, clarity.msn.com).
-const BANNED = new RegExp(`(?<![a-z0-9-])(${BANNED_HOSTS.map(esc).join("|")})(?![a-z0-9-]|\\.[a-z])`, "gi");
+const BANNED = new RegExp(`(?<![a-z0-9-])(${BANNED_HOSTS.map(escapeRegExp).join("|")})(?![a-z0-9-]|\\.[a-z])`, "gi");
 
 /** Every banned host the text names, once each, lower-case. */
 export function bannedHostsIn(text) {

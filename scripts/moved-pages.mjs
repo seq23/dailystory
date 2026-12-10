@@ -4,6 +4,8 @@
 // address ships a page that sends the browser on at once (a 0-second meta refresh, which search
 // engines treat as a permanent move, plus location.replace) and names the new address as canonical.
 // prerender-run.mjs writes these pages; check-prerender.mjs checks them in dist.
+import { escapeRegExp } from "./lib/escape-regexp.mjs";
+
 export const SITE = "https://time-2-read.com";
 export const MOVED = { "/vendors": "/subprocessors" };
 
@@ -29,7 +31,7 @@ export const movedPage = (to) => `<!doctype html>
 export function movedPageProblems(from, to, html, sitemapPaths) {
   const problems = [];
   if (!html) return [`${from}: no page ships at the old address, so it answers with the homepage`];
-  if (!new RegExp(`<meta http-equiv="refresh" content="0; url=${to.replace(/[/]/g, "\\/")}"`).test(html)) problems.push(`${from}: does not refresh to ${to} at once`);
+  if (!new RegExp(`<meta http-equiv="refresh" content="0; url=${escapeRegExp(to)}"`).test(html)) problems.push(`${from}: does not refresh to ${to} at once`);
   if (!html.includes(`<link rel="canonical" href="${SITE}${to}"`)) problems.push(`${from}: canonical is not ${SITE}${to}`);
   if (sitemapPaths.includes(from)) problems.push(`${from}: a moved address is still in the sitemap`);
   if (!sitemapPaths.includes(to)) problems.push(`${from}: moves to ${to}, which is not in the sitemap`);
