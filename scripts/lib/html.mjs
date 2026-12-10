@@ -9,6 +9,15 @@ import { JSDOM } from "jsdom";
 export const parseHtml = (html) => new JSDOM(String(html)).window.document;
 
 /**
+ * Change a page through its DOM: `edit(document)` returns true when it changed something, and only
+ * then is the page serialized again; otherwise the original text comes back byte for byte.
+ */
+export function editHtml(html, edit) {
+  const dom = new JSDOM(String(html));
+  return edit(dom.window.document) ? dom.serialize() : String(html);
+}
+
+/**
  * The words a reader sees on a page, whitespace collapsed. `drop` lists the elements whose text is
  * not read (scripts and styles always; the claims gate also drops the shared header and footer).
  */

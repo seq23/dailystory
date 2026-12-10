@@ -351,9 +351,9 @@ const seededIndex = (sessionId: string, arrayLength: number): number => {
   return seed % arrayLength;
 };
 
-// No session to seed from: a pick from the platform's crypto source, never Math.random (CodeQL
+// No session to seed from: seed the same pick from a fresh crypto UUID, never Math.random (CodeQL
 // js/insecure-randomness #36: the pick flows into RequestDeduplicator's key).
-const randomIndex = (arrayLength: number): number => crypto.getRandomValues(new Uint32Array(1))[0] % arrayLength;
+const randomIndex = (arrayLength: number): number => seededIndex(crypto.randomUUID(), arrayLength);
 
 // Cultural profile detection for enhanced representation
 export const detectCulturalProfile = (userInfo: any): string => {

@@ -5,10 +5,9 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { escapeRegExp } from "../../../scripts/lib/escape-regexp.mjs";
 import { pageHead } from "../../../scripts/lib/html.mjs";
 import { movedPageProblems } from "../../../scripts/moved-pages.mjs";
-import { loadRules, violations } from "../../../scripts/search-loop/claims-gate.mjs";
+import { gateSite, loadRules, violations } from "../../../scripts/search-loop/claims-gate.mjs";
 import { collectPages, listingHtml } from "../../../scripts/search-loop/build-guides-site.mjs";
 import { ownerStep } from "../../../scripts/search_intelligence/lib/gsc_client.mjs";
 import { allowedHttpsUrl, isOnHost, textNamesHost } from "@/utils/hostMatch";
@@ -54,11 +53,25 @@ describe("guides listing reads each page's <h1> as text", () => {
   });
 });
 
-describe("literal text inside a RegExp is fully escaped", () => {
-  it("matches a URL with ? and + exactly, and nothing else", () => {
-    const url = "https://time-2-read.com/q?a=1+2";
-    expect(new RegExp(`^${escapeRegExp(url)}$`).test(url)).toBe(true);
-    expect(new RegExp(escapeRegExp("a.b")).test("aXb")).toBe(false);
+describe("links and paths are matched exactly, never through a RegExp built from text", () => {
+  let dir = "";
+  afterEach(() => dir && rmSync(dir, { recursive: true, force: true }));
+
+  it("a removed page's links go from its siblings, whatever the link looks like; other links stay", () => {
+    dir = mkdtempSync(join(tmpdir(), "gate-links-"));
+    const cfg = JSON.parse(readFileSync(join(root, "search-loop.config.json"), "utf8"));
+    writeFileSync(join(dir, "search-loop.config.json"), JSON.stringify(cfg));
+    const page = (slug: string, body: string) => {
+      mkdirSync(join(dir, cfg.output.dir, slug), { recursive: true });
+      writeFileSync(join(dir, cfg.output.dir, slug, "index.html"), `<html><head><title>${slug} | Time-2-Read</title></head><body><main>${body}</main></body></html>`);
+    };
+    const bad = `${cfg.output.url_prefix}bad-one/`;
+    page("good", `<ul><li class="x">\n <span>see</span> <a class="r" href='${cfg.base_url}${bad}'>Bad</a></li><li><a href="${cfg.output.url_prefix}bad-onex/">Keep</a></li></ul>`);
+    page("bad-one", "<p>Reading with no screens at all.</p>");
+    expect(gateSite(dir).removed.map((x: { slug: string }) => x.slug)).toEqual(["bad-one"]);
+    const good = readFileSync(join(dir, cfg.output.dir, "good/index.html"), "utf8");
+    expect(good).not.toContain(bad);
+    expect(good).toContain(`${cfg.output.url_prefix}bad-onex/`);
   });
 
   it("a moved page must refresh to exactly its new path", () => {

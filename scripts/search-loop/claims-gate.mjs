@@ -12,8 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { escapeRegExp } from '../lib/escape-regexp.mjs';
-import { pageHead, visibleText } from '../lib/html.mjs';
+import { editHtml, pageHead, visibleText } from '../lib/html.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -60,11 +59,15 @@ export function gateSite(root = ROOT, configFile = 'search-loop.config.json') {
       const file = path.join(dir, slug, 'index.html');
       if (!fs.existsSync(file)) continue;
       const before = fs.readFileSync(file, 'utf8');
-      let after = before;
-      for (const x of result.removed) {
+      const gone = new Set(result.removed.flatMap((x) => {
         const href = `${cfg.output.url_prefix}${x.slug}/`;
-        after = after.replace(new RegExp(`<li[^>]*>\\s*<a[^>]+href=["'](?:${escapeRegExp(cfg.base_url)})?${escapeRegExp(href)}["'][\\s\\S]*?<\\/li>`, 'g'), '');
-      }
+        return [href, `${cfg.base_url}${href}`];
+      }));
+      const after = editHtml(before, (doc) => {
+        const dead = [...doc.querySelectorAll('li')].filter((li) => [...li.querySelectorAll('a[href]')].some((a) => gone.has(a.getAttribute('href'))));
+        for (const li of dead) li.remove();
+        return dead.length > 0;
+      });
       if (after !== before) fs.writeFileSync(file, after);
     }
   }
