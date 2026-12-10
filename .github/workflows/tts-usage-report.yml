@@ -27,6 +27,9 @@ on:
     types: [completed]
   workflow_dispatch:
 
+permissions:
+  contents: read  # checkout only; usage is read from Supabase with its own token
+
 jobs:
   report:
     runs-on: ubuntu-latest
