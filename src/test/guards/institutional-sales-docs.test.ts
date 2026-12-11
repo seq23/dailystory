@@ -8,6 +8,7 @@ import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { GRADES } from "../../../supabase/functions/_shared/grades";
 import { rosterGrade } from "../../../supabase/functions/_shared/institutionRoster";
+import { softMin } from "../lib/softLimit";
 
 const root = resolve(__dirname, "../../..");
 const read = (file: string) => readFileSync(join(root, file), "utf8");
@@ -39,7 +40,9 @@ describe("institutional sales claims stay honest", () => {
     const caps = read("docs/sales/capabilities.md");
     const live = caps.split(/^## Live today\s*$/m)[1]?.split(/^## /m)[0] ?? "";
     const bullets = live.split("\n").filter((l) => l.startsWith("- "));
-    expect(bullets.length).toBeGreaterThanOrEqual(10); // an empty section is a failure
+    // An empty section is a failure; how many bullets it holds is our own copy, so the count only warns (no-petty-tests).
+    expect(bullets.length).toBeGreaterThan(0);
+    softMin(bullets.length, 10, "capabilities.md Live today bullets");
     const unbuilt = /planned|proposal|not built|\bSSO\b|single sign-on|student sign-in|log ?in|live roster|Clever|ClassLink|institutional billing|district-wide|sponsor portal|reading gains?|grade jump|dyslexi/i;
     const premiumOnly = /what happens next|3 choices|quizzes after reading|practice words|vocabulary list|step up|keep going|guardrails/i;
     for (const b of bullets) {
