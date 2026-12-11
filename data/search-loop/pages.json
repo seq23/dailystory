@@ -351,7 +351,7 @@
       "url": "https://guides.time-2-read.com/questions/time-2-read-books/",
       "published_at": "2026-11-07",
       "status": "live",
-      "hash": "9ddaa6667adc4daac989ec02743310581f07629d430ae7550c14e9bc73e2a307",
+      "hash": "669c2ae1042b12bb0a220495024b744b99ca5884c5869be422f4c49252ce4b78",
       "model": "free-route",
       "facts": [
         "https://en.wikipedia.org/wiki/Decodable_text",
@@ -410,7 +410,16 @@
         "how to read 2 books",
         "how to read 2 3"
       ],
-      "indexnow_at": "2026-11-08"
+      "indexnow_at": "2026-11-08",
+      "modified_at": "2026-12-10",
+      "refreshed": {
+        "at": "2026-12-10",
+        "changes": [
+          "gone source removed: https://www.readingrockets.org/topics/phonics/articles/phonics-instruction"
+        ],
+        "before_hash": "9ddaa6667adc4daac989ec02743310581f07629d430ae7550c14e9bc73e2a307",
+        "after_hash": "669c2ae1042b12bb0a220495024b744b99ca5884c5869be422f4c49252ce4b78"
+      }
     },
     {
       "slug": "kids-reading-timer",
@@ -1689,7 +1698,20 @@
           "after_hash": "d139f3a798a6370e7c132e51deaa86e1a1052c7ed789e232c1ec0e9d89905b55"
         }
       ],
-      "checks": {},
+      "checks": {
+        "w2": {
+          "at": "2026-12-10",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": null,
+          "checkpoint": "w2",
+          "lane": "striking",
+          "top3": false
+        }
+      },
       "gate_notes": [
         "b4 direct answer under the H1 is 39 words (aim 40-60)",
         "b5 FAQ answer is 34 words (aim 40-60): \"Can I use AI stories for school reading logs?\"",

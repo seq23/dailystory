@@ -2,7 +2,7 @@
   "schema": "search-loop-week-v1",
   "week": "2026-W50",
   "site": "time-2-read.com",
-  "generated_at": "2026-12-10T01:43:32.634Z",
+  "generated_at": "2026-12-11T04:43:51.865Z",
   "state": "off",
   "published": 0,
   "indexed": "not read: URL Inspection: HTTP 403 You do not own this site, or the inspected URL is not part of this property.",
@@ -14,14 +14,7 @@
   "undone": 0,
   "merged": 0,
   "held_by_cap": 0,
-  "redirected": [
-    {
-      "query": "how to read 2 3",
-      "strengthen": "https://guides.time-2-read.com/questions/time-2-read-books/",
-      "matched_by": "same wording",
-      "at": "2026-12-03"
-    }
-  ],
+  "redirected": [],
   "cap": {
     "max_live_pages": 28,
     "live": 23,
@@ -34,7 +27,7 @@
     "not read: AI answer misses (Boss OS does not know guides.time-2-read.com (HTTP 404)); could not tell this run",
     "BUILD skipped: mode=off",
     "not read: index status for the pages 14-42 days old (URL Inspection: HTTP 403 You do not own this site, or the inspected URL is not part of this property.)",
-    "REFRESH: /questions/how-many-minutes-should-a-4th-grader-read-per-day/ — gone source removed: https://www.nationsreportcard.gov/reading/national/achievement/"
+    "REFRESH: /questions/time-2-read-books/ — gone source removed: https://www.readingrockets.org/topics/phonics/articles/phonics-instruction"
   ],
   "lanes": {
     "ratio": {
@@ -49,7 +42,7 @@
     },
     "striking": {
       "pages": 14,
-      "measured": 4,
+      "measured": 5,
       "top3": 0,
       "hit_rate": 0
     },
@@ -87,5 +80,5 @@
     "queued": []
   },
   "seeds": "not read: this site has no seeds in its config",
-  "run_url": "https://github.com/seq23/dailystory/actions/runs/48450708824"
+  "run_url": "https://github.com/seq23/dailystory/actions/runs/48715360030"
 }
