@@ -540,8 +540,6 @@ jobs:
 
       - name: Post-Deploy Function Warm-Up
         if: success()
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo "🔥 Starting post-deploy warm-up sequence..."
           
@@ -552,11 +550,8 @@ jobs:
           # Critical functions and their required secrets
           declare -A FUNCTIONS_SECRETS
           FUNCTIONS_SECRETS["runware-generate-image"]="RUNWARE_API_KEY,OPENAI_API_KEY,SUPABASE_SERVICE_ROLE_KEY"
-          FUNCTIONS_SECRETS["ai-visual-scene-creator"]="OPENAI_API_KEY"
-          FUNCTIONS_SECRETS["runware-template-ab"]="RUNWARE_API_KEY"
-          FUNCTIONS_SECRETS["runware-template-cd"]="RUNWARE_API_KEY"
           
-          CRITICAL_FUNCTIONS=("runware-generate-image" "ai-visual-scene-creator" "runware-template-ab" "runware-template-cd")
+          CRITICAL_FUNCTIONS=("${!FUNCTIONS_SECRETS[@]}")
           FAILED_WARMUPS=()
           
           # Wait 2 minutes after deployment for functions to stabilize
@@ -646,20 +641,6 @@ jobs:
           if [ ${#FAILED_WARMUPS[@]} -eq 0 ]; then
             echo "  ✅ All functions warmed up successfully"
           else
-            echo "  ❌ Failed warm-ups: ${FAILED_WARMUPS[*]}"
-            echo ""
-            echo "🚨 Re-queueing targeted redeployments for failed functions..."
-            
-            # Trigger targeted redeployments for failed functions
-            for failed_func in "${FAILED_WARMUPS[@]}"; do
-              echo "  ⚡ Triggering redeploy for $failed_func..."
-              
-              curl -X POST \
-                -H "Accept: application/vnd.github.v3+json" \
-                -H "Authorization: token $GITHUB_TOKEN" \
-                https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/deploy-functions.yml/dispatches \
-                -d '{"ref":"main","inputs":{"target_function":"'$failed_func'"}}'
-            done
-            
-            echo "  ✅ Targeted redeployments queued for ${#FAILED_WARMUPS[@]} functions"
+            echo "::error::Warm-up failed after bounded retries: ${FAILED_WARMUPS[*]}"
+            exit 1
           fi

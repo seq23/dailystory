@@ -36,3 +36,19 @@ describe("post-deploy payment smoke", () => {
     expect(step).toMatch(/did not reach its auth check/);
   });
 });
+
+describe("post-deploy warm-up", () => {
+  const step = WORKFLOW.slice(WORKFLOW.indexOf("- name: Post-Deploy Function Warm-Up"));
+  it("only probes functions with deployable entry points", () => {
+    const targets = Array.from(step.matchAll(/FUNCTIONS_SECRETS\["([\w-]+)"\]/g), match => match[1]);
+    expect(targets.length).toBeGreaterThan(0);
+    for (const target of targets) {
+      expect(readFileSync(join(ROOT, "supabase/functions", target, "index.ts"), "utf8").trim()).toBeTruthy();
+    }
+  });
+
+  it("reports an exhausted warm-up without dispatching another copy of itself", () => {
+    expect(step).not.toContain("/dispatches");
+    expect(step).toMatch(/exit 1/);
+  });
+});
