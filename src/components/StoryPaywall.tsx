@@ -4,6 +4,7 @@ import { Check, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { RedeemCodeCard } from "@/components/RedeemCodeCard";
+import { TrialTerms } from "@/components/TrialTerms";
 import { startTrialCheckout, type TrialPlan } from "@/lib/trialCheckout";
 import { FREE_STORY_LIMIT, HEYGETONMYLEVEL_URL, PLAN_PRICES, TRIAL_DAYS } from "@/lib/freeStoryAllowance";
 
@@ -33,7 +34,7 @@ export function StoryPaywall() {
           {uiText("You've read your")} {FREE_STORY_LIMIT} {uiText("free stories")}
         </h2>
         <p className="text-muted-foreground mt-2 max-w-xl mx-auto">
-          {uiText("Keep your child (ages 3 to 15) reading every day with new stories made for their level. Try it free for")} {TRIAL_DAYS} {uiText("days, then pick monthly or yearly. Cancel anytime before the trial ends and you won't be charged.")}
+          {uiText("Keep your child (ages 3 to 15) reading every day with new stories made for their level. Try it free for {{days}} days.", { days: TRIAL_DAYS })}
         </p>
       </div>
 
@@ -43,7 +44,7 @@ export function StoryPaywall() {
         {(["monthly", "annual"] as Plan[]).map((plan) => {
           const price = PLAN_PRICES[plan];
           return (
-            <Card key={plan} className={plan === "annual" ? "border-primary/40 shadow-lg" : undefined}>
+            <Card key={plan} data-testid={`paywall-plan-${plan}`} className={plan === "annual" ? "border-primary/40 shadow-lg" : undefined}>
               <CardContent className="p-6 flex flex-col h-full">
                 <div className="text-sm font-medium text-muted-foreground">
                   {plan === "monthly" ? uiText("Monthly") : uiText("Yearly · best value")}
@@ -64,8 +65,9 @@ export function StoryPaywall() {
                   onClick={() => startTrial(plan)}
                 >
                   <Sparkles className="w-4 h-4 mr-2" />
-                  {pending === plan ? uiText("Opening checkout…") : `Start ${TRIAL_DAYS}-day free trial`}
+                  {pending === plan ? uiText("Opening checkout…") : uiText("Start {{days}}-day free trial", { days: TRIAL_DAYS })}
                 </Button>
+                <TrialTerms plans={[plan]} className="mt-3" />
               </CardContent>
             </Card>
           );

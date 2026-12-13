@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { startTrialCheckout, type TrialPlan } from "@/lib/trialCheckout";
+import { TrialTerms } from "@/components/TrialTerms";
 import { RedeemCodeCard } from "@/components/RedeemCodeCard";
 import { FREE_STORY_LIMIT, HEYGETONMYLEVEL_URL, PLAN_PRICES, READ_ALOUD_FREE_SENTENCES_PER_DAY, TRIAL_DAYS } from "@/lib/freeStoryAllowance";
 import { useTranslation } from "react-i18next";
@@ -142,9 +143,10 @@ export function PricingSection({ compact }: PricingSectionProps) {
                     >
                       {pending === plan
                         ? uiText("Opening checkout…")
-                        : `Start ${TRIAL_DAYS}-day free trial · ${PLAN_PRICES[plan].label}${PLAN_PRICES[plan].period}`}
+                        : `${uiText("Start {{days}}-day free trial", { days: TRIAL_DAYS })} · ${PLAN_PRICES[plan].label}${PLAN_PRICES[plan].period}`}
                     </Button>
                   ))}
+                  <TrialTerms plans={["monthly", "annual"]} />
                   {error && <p role="alert" className="text-sm text-destructive">{error} {uiText("Tap a plan to try again.")}</p>}
                 </div>
               ) : (
