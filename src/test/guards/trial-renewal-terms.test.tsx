@@ -69,14 +69,16 @@ describe("trial renewal terms (R-SUB-01)", () => {
     }
   });
 
-  it("the signed-in Pricing page shows the full terms right under its two trial buttons", async () => {
+  it("the Pricing page shows the full terms right under its trial buttons (signed in: they open checkout)", async () => {
     const { default: PricingSection } = await import("@/components/PricingSection");
     render(<MemoryRouter><PricingSection /></MemoryRouter>);
     const block = await screen.findByTestId("pricing-trial-signed-in");
     await waitFor(() => expect(within(block).getAllByRole("button", { name: new RegExp(`${TRIAL_DAYS}-day free trial`) })).toHaveLength(2));
-    const terms = within(block).getByTestId("trial-terms").textContent ?? "";
-    expectFullTerms(terms, "monthly");
-    expectFullTerms(terms, "annual");
+    // Directly after the trial buttons, inside the same Premium card.
+    const terms = block.nextElementSibling as HTMLElement;
+    expect(terms.dataset.testid).toBe("trial-terms");
+    expectFullTerms(terms.textContent ?? "", "monthly");
+    expectFullTerms(terms.textContent ?? "", "annual");
   });
 
   it("every language says the plan renews, with the price and trial length filled in", () => {

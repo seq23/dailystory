@@ -146,7 +146,6 @@ export function PricingSection({ compact }: PricingSectionProps) {
                         : `${uiText("Start {{days}}-day free trial", { days: TRIAL_DAYS })} · ${PLAN_PRICES[plan].label}${PLAN_PRICES[plan].period}`}
                     </Button>
                   ))}
-                  <TrialTerms plans={["monthly", "annual"]} />
                   {error && <p role="alert" className="text-sm text-destructive">{error} {uiText("Tap a plan to try again.")}</p>}
                 </div>
               ) : (
@@ -154,6 +153,7 @@ export function PricingSection({ compact }: PricingSectionProps) {
                   <Button className="w-full">{uiText("Start")} {TRIAL_DAYS}{uiText("-day free trial")}</Button>
                 </Link>
               )}
+              <TrialTerms plans={["monthly", "annual"]} className="mt-3" />
             </CardContent>
           </Card>
 
