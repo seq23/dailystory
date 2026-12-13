@@ -105,6 +105,12 @@ export interface SubscriberRow {
 
 const t = (s: string | null | undefined) => (s ? Date.parse(s) : NaN);
 
+/** The webhook stores "annual"; sign-in sync stores the display label "Annual Premium". */
+export function isAnnualSubscriptionTier(tier: string | null | undefined): boolean {
+  const normalized = tier?.trim().toLowerCase().replace(/\s+/g, " ");
+  return normalized === "annual" || normalized === "annual premium";
+}
+
 /** Welcome: a trial that started recently and has not ended. */
 export function dueWelcome(s: SubscriberRow, now: Date): boolean {
   const start = t(s.trial_start), end = t(s.trial_end);
@@ -124,7 +130,7 @@ export function dueTrialEnding(s: SubscriberRow, now: Date): boolean {
  *  whose period ends 15–45 days from now. Once per renewal (renewalPeriod is the log key). */
 export function dueAnnualRenewal(s: SubscriberRow, now: Date): boolean {
   const end = t(s.subscription_end), trialEnd = t(s.trial_end);
-  if (!s.user_id || !s.subscribed || s.subscription_tier !== "annual" || s.cancel_at_period_end || s.cancelled_at || s.override_premium) return false;
+  if (!s.user_id || !s.subscribed || !isAnnualSubscriptionTier(s.subscription_tier) || s.cancel_at_period_end || s.cancelled_at || s.override_premium) return false;
   if (isNaN(end) || (!isNaN(trialEnd) && trialEnd > now.getTime())) return false;
   const left = end - now.getTime();
   return left >= WINDOWS.renewalEarliestMs && left <= WINDOWS.renewalLatestMs;

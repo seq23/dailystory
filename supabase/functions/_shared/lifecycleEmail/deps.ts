@@ -96,7 +96,8 @@ export function lifecycleDeps(db: Client, env: { get(name: string): string | und
       const renewTo = new Date(now.getTime() + 46 * 86_400_000).toISOString();
       return must(await db.from("subscribers")
         .select("user_id, subscribed, subscription_tier, subscription_end, trial_start, trial_end, cancel_at_period_end, cancelled_at, override_premium")
-        .or(`trial_end.gte.${trialFrom},cancelled_at.gte.${cancelFrom},and(subscription_tier.eq.annual,subscription_end.gte.${renewFrom},subscription_end.lte.${renewTo})`).limit(1000), "sweep subscribers") ?? [];
+        // The webhook writes "annual"; sign-in sync writes the display label "Annual Premium".
+        .or(`trial_end.gte.${trialFrom},cancelled_at.gte.${cancelFrom},and(subscription_tier.in.(annual,"Annual Premium"),subscription_end.gte.${renewFrom},subscription_end.lte.${renewTo})`).limit(1000), "sweep subscribers") ?? [];
     },
     async recentFreeCompleters(since) {
       const rows = must(await db.from("reading_sessions").select("user_id").gte("completed_at", since.toISOString()).limit(5000), "recent completions") ?? [];

@@ -3,7 +3,7 @@
 // function wires the real database and Resend. Guard: src/test/guards/lifecycle-emails.test.ts.
 import {
   type EmailKind, type SkipReason, type SubscriberRow, LIFECYCLE_FROM, LIFECYCLE_REPLY_TO, SITE_URL,
-  REQUIRED_KINDS, dueAnnualRenewal, dueComeBack, dueFreeStoriesUsed, dueTrialEnding, dueWelcome, gate, parentFirstName,
+  REQUIRED_KINDS, dueAnnualRenewal, dueComeBack, dueFreeStoriesUsed, dueTrialEnding, dueWelcome, gate, isAnnualSubscriptionTier, parentFirstName,
   renewalPeriod,
 } from "./rules.ts";
 import { type ChildStats, type RenderInput, renderLifecycleEmail } from "./templates.ts";
@@ -120,7 +120,7 @@ export async function sendLifecycleEmail(kind: EmailKind, userId: string, deps: 
   if (kind === "welcome" || kind === "trial_ending") {
     if (!sub) return skip("not_due");
     if (kind === "welcome" ? !dueWelcome(sub, now) : !dueTrialEnding(sub, now)) return skip("not_due");
-    input = { ...base, kind, trialEnd: new Date(sub.trial_end!), plan: sub.subscription_tier === "annual" ? "annual" : "monthly" };
+    input = { ...base, kind, trialEnd: new Date(sub.trial_end!), plan: isAnnualSubscriptionTier(sub.subscription_tier) ? "annual" : "monthly" };
     if (kind === "trial_ending") {
       const since = sub.trial_start ? new Date(sub.trial_start) : null;
       const [kids, reads, quizzes] = await Promise.all([deps.children(userId), deps.readings(userId, since), deps.quizzes(userId, since)]);

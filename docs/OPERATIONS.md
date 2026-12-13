@@ -15,7 +15,7 @@ guide is [`OPERATIONS_GUIDE.md`](OPERATIONS_GUIDE.md).
   measurement (see CLAUDE.md "Search Console is the truth"); do not add or propose another tracker.
 
 ## Parent lifecycle emails
-Four emails to the account holder, approved by Sequoia on 1 Nov 2026 (copy word for word in
+Five emails to the account holder, approved by Sequoia on 1 Nov 2026 (copy word for word in
 `supabase/functions/_shared/lifecycleEmail/templates.ts`):
 
 | Email | When | Sent by |
@@ -24,10 +24,15 @@ Four emails to the account holder, approved by Sequoia on 1 Nov 2026 (copy word 
 | Trial ending | 12–48 h before the trial ends, unless a cancel is scheduled | hourly sweep |
 | 3 free stories used | A free account's 3rd finished story (within 3 days) | hourly sweep |
 | Come back | 14–21 days after a subscription ends | hourly sweep |
+| Annual renewal | 15–45 days before a yearly plan renews, unless a cancel is scheduled | hourly sweep |
 
 - **Never sent to** a school account or anyone linked to a school child (`institution_ai_lane`,
-  fail closed), a test account (flag, reserved domain, `+test`, Stripe test mode), an account that
-  unsubscribed, or twice to one account (`lifecycle_email_log`, key `(user_id, email_kind)`).
+  fail closed), a test account (flag, reserved domain, `+test`, Stripe test mode), or twice for the
+  same event (`lifecycle_email_log`; annual renewals are keyed by renewal date). Unsubscribing stops
+  the other four emails; the annual-renewal notice is required and still goes out.
+- **Yearly plan labels:** the Stripe webhook stores `annual`, while sign-in sync stores
+  `Annual Premium`. Lifecycle selection, renewal eligibility, and trial-ending plan copy accept both;
+  do not narrow these checks back to one spelling.
 - **Sweep:** `.github/workflows/lifecycle-emails.yml`, hourly at :23, calls the `lifecycle-emails`
   function with the `LIFECYCLE_CRON_SECRET` header.
 - **Kill switch:** `gh workflow run lifecycle-emails.yml -R seq23/dailystory -f action=pause`

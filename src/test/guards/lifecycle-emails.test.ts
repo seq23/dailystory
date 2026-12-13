@@ -9,6 +9,7 @@ import {
 } from '../../../supabase/functions/_shared/lifecycleEmail/rules';
 import { renderLifecycleEmail } from '../../../supabase/functions/_shared/lifecycleEmail/templates';
 import { childStats, renewalOutputLine, runLifecycleSweep, sendLifecycleEmail, type LifecycleDeps, type OutgoingEmail } from '../../../supabase/functions/_shared/lifecycleEmail/core';
+import { lifecycleDeps } from '../../../supabase/functions/_shared/lifecycleEmail/deps';
 import { lifecycleColumns } from '../../../supabase/functions/_shared/lifecycleEmail/stripeState';
 import { captureBillingIntent, peekBillingIntent, clearBillingIntent } from '@/lib/billingIntent';
 
@@ -203,10 +204,11 @@ describe('the approved copy', () => {
     expect(r.html).toContain('Try one story tonight. It takes 10 minutes.');
     expect(r.html).not.toContain('Aiden:');
   });
-  it('trial ending on the yearly plan does not offer the yearly switch', () => {
-    const r = renderLifecycleEmail({ ...base, kind: 'trial_ending', trialEnd, plan: 'annual', children: [] });
-    expect(r.html).not.toContain('Switch to yearly');
-    expect(r.html).toContain('<b>$99 a year</b>');
+  it.each(['annual', 'Annual Premium'])('trial ending on the yearly plan (%s) does not offer the yearly switch', async (tier) => {
+    const { deps, sent } = fakeDeps({ lanes: { u: 'family' }, subs: { u: sub({ subscription_tier: tier }) } });
+    expect((await sendLifecycleEmail('trial_ending', 'u', deps)).status).toBe('sent');
+    expect(sent[0].html).not.toContain('Switch to yearly');
+    expect(sent[0].html).toContain('<b>$99 a year</b>');
   });
   it('3 free stories used', () => {
     const r = renderLifecycleEmail({ ...base, kind: 'free_stories_used', childName: 'Aiden' });
@@ -323,6 +325,7 @@ describe('annual renewal notice', () => {
 
   it('is due 15-45 days before a yearly renewal, never for monthly, cancelling, trialing or comped plans', () => {
     expect(dueAnnualRenewal(yearly(), NOW)).toBe(true);
+    expect(dueAnnualRenewal(yearly({ subscription_tier: 'Annual Premium' }), NOW)).toBe(true);
     expect(dueAnnualRenewal(yearly({ subscription_end: iso(15 * D + H) }), NOW)).toBe(true);
     expect(dueAnnualRenewal(yearly({ subscription_end: iso(10 * D) }), NOW)).toBe(false);
     expect(dueAnnualRenewal(yearly({ subscription_end: iso(60 * D) }), NOW)).toBe(false);
@@ -365,8 +368,16 @@ describe('annual renewal notice', () => {
     expect(gate({ ...okGate, optedOut: true })).toEqual({ send: false, reason: 'opted_out' });
   });
 
+  it('the database sweep includes both yearly labels written by the webhook and sign-in sync', async () => {
+    const or = vi.fn().mockReturnValue({ limit: vi.fn().mockResolvedValue({ data: [], error: null }) });
+    const select = vi.fn().mockReturnValue({ or });
+    const db = { from: vi.fn().mockReturnValue({ select }) };
+    await lifecycleDeps(db, { get: () => undefined }, NOW).subscribersForSweep();
+    expect(or).toHaveBeenCalledWith(expect.stringContaining('subscription_tier.in.(annual,"Annual Premium")'));
+  });
+
   it('the sweep finds it and its output line never reports a silent zero', async () => {
-    const { deps } = fakeDeps({ lanes: { u: 'family' }, subs: { u: yearly() } });
+    const { deps } = fakeDeps({ lanes: { u: 'family' }, subs: { u: yearly({ subscription_tier: 'Annual Premium' }) } });
     const r = await runLifecycleSweep(deps);
     expect(r.outcomes.some((o) => o.kind === 'annual_renewal' && o.status === 'sent')).toBe(true);
     expect(renewalOutputLine(r.outcomes)).toBe('OUTPUT 1 annual_renewal_sent');

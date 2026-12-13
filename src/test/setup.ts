@@ -60,6 +60,7 @@ if (typeof globalThis.IntersectionObserver === 'undefined') {
   globalThis.IntersectionObserver = class {
     root = null;
     rootMargin = '0px';
+    scrollMargin = '0px';
     thresholds = [0];
     observe() {}
     unobserve() {}
