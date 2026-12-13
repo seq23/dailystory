@@ -4,11 +4,11 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import {
-  gate, isTestAccount, dueWelcome, dueTrialEnding, dueComeBack, dueFreeStoriesUsed, LIFECYCLE_FROM, LIFECYCLE_REPLY_TO,
+  gate, isTestAccount, dueWelcome, dueTrialEnding, dueComeBack, dueFreeStoriesUsed, dueAnnualRenewal, LIFECYCLE_FROM, LIFECYCLE_REPLY_TO,
   type Gate, type SubscriberRow, type EmailKind,
 } from '../../../supabase/functions/_shared/lifecycleEmail/rules';
 import { renderLifecycleEmail } from '../../../supabase/functions/_shared/lifecycleEmail/templates';
-import { childStats, runLifecycleSweep, sendLifecycleEmail, type LifecycleDeps, type OutgoingEmail } from '../../../supabase/functions/_shared/lifecycleEmail/core';
+import { childStats, renewalOutputLine, runLifecycleSweep, sendLifecycleEmail, type LifecycleDeps, type OutgoingEmail } from '../../../supabase/functions/_shared/lifecycleEmail/core';
 import { lifecycleColumns } from '../../../supabase/functions/_shared/lifecycleEmail/stripeState';
 import { captureBillingIntent, peekBillingIntent, clearBillingIntent } from '@/lib/billingIntent';
 
@@ -94,9 +94,9 @@ function fakeDeps(opts: { lanes?: Record<string, string>; subs?: Record<string, 
     lane: async (u) => { const l = (opts.lanes ?? {})[u]; if (!l) throw new Error('unreadable'); return l; },
     prefs: async (u) => ({ token: '00000000-0000-4000-8000-000000000001', optedOut: (opts.optedOut ?? []).includes(u), isTest: false }),
     subscriber: async (u) => ({ ...(opts.subs ?? {})[u], stripe_livemode: true } as SubscriberRow),
-    alreadySent: async (u, k) => log.has(`${u}:${k}`),
-    claim: async (u, k) => { if (log.has(`${u}:${k}`)) return false; log.add(`${u}:${k}`); return true; },
-    release: async (u, k) => { log.delete(`${u}:${k}`); },
+    alreadySent: async (u, k, p = '') => log.has(`${u}:${k}:${p}`),
+    claim: async (u, k, p = '') => { if (log.has(`${u}:${k}:${p}`)) return false; log.add(`${u}:${k}:${p}`); return true; },
+    release: async (u, k, p = '') => { log.delete(`${u}:${k}:${p}`); },
     recordProviderId: async () => {},
     children: async () => [{ id: 'c1', name: 'Aiden' }, { id: 'c2', name: 'Aeric' }],
     readings: async (u) => (opts.reads ?? {})[u] ?? [],
@@ -310,5 +310,67 @@ describe('wiring, senders and the database', () => {
     expect(toml).toMatch(/\[functions\.lifecycle-emails\]\nverify_jwt = false/);
     expect(toml).toMatch(/\[functions\.lifecycle-unsubscribe\]\nverify_jwt = false/);
     expect(read('src/App.tsx')).toContain('<Route path="/unsubscribe" element={<Unsubscribe />} />');
+  });
+});
+
+/*
+ * The yearly renewal notice (risk R-SUB-03, California B&P 17602(b)): 15-45 days before a yearly
+ * plan renews, once per renewal, with the price, the date and how to cancel. A required notice, so
+ * the lifecycle opt-out does not stop it; school and test accounts still get nothing.
+ */
+describe('annual renewal notice', () => {
+  const yearly = (over: Partial<SubscriberRow> = {}) => sub({ user_id: 'u', subscription_tier: 'annual', trial_start: iso(-340 * D), trial_end: iso(-333 * D), subscription_end: iso(30 * D), ...over });
+
+  it('is due 15-45 days before a yearly renewal, never for monthly, cancelling, trialing or comped plans', () => {
+    expect(dueAnnualRenewal(yearly(), NOW)).toBe(true);
+    expect(dueAnnualRenewal(yearly({ subscription_end: iso(15 * D + H) }), NOW)).toBe(true);
+    expect(dueAnnualRenewal(yearly({ subscription_end: iso(10 * D) }), NOW)).toBe(false);
+    expect(dueAnnualRenewal(yearly({ subscription_end: iso(60 * D) }), NOW)).toBe(false);
+    expect(dueAnnualRenewal(yearly({ subscription_tier: 'monthly' }), NOW)).toBe(false);
+    expect(dueAnnualRenewal(yearly({ cancel_at_period_end: true }), NOW)).toBe(false);
+    expect(dueAnnualRenewal(yearly({ trial_end: iso(2 * D) }), NOW)).toBe(false);
+    expect(dueAnnualRenewal(yearly({ override_premium: true }), NOW)).toBe(false);
+  });
+
+  it('sends once per renewal: the same renewal never twice, next year again', async () => {
+    const subs: Record<string, SubscriberRow> = { u: yearly() };
+    const { deps, sent } = fakeDeps({ lanes: { u: 'family' }, subs });
+    expect((await sendLifecycleEmail('annual_renewal', 'u', deps)).status).toBe('sent');
+    expect(await sendLifecycleEmail('annual_renewal', 'u', deps)).toMatchObject({ status: 'skipped', reason: 'already_sent' });
+    subs.u = yearly({ subscription_end: iso(30 * D + 365 * D) });
+    const nextYear = { ...deps, now: new Date(NOW.getTime() + 365 * D) };
+    expect((await sendLifecycleEmail('annual_renewal', 'u', nextYear)).status).toBe('sent');
+    expect(sent).toHaveLength(2);
+  });
+
+  it('says it renews, when, for how much, and how to cancel without a call', async () => {
+    const { deps, sent } = fakeDeps({ lanes: { u: 'family' }, subs: { u: yearly() } });
+    await sendLifecycleEmail('annual_renewal', 'u', deps);
+    const text = sent[0].text;
+    expect(sent[0].subject).toMatch(/renews on/i);
+    expect(text).toMatch(/renews automatically on/i);
+    expect(text).toContain('$99');
+    expect(text).toMatch(/cancel/i);
+    expect(text).toContain('?billing=cancel');
+    expect(text).toMatch(/no call/i);
+    expect(sent[0].html).toContain(ADDRESS);
+  });
+
+  it('reaches a parent who opted out of lifecycle emails; NEGATIVE PROOF never a school or test account', async () => {
+    const opted = fakeDeps({ lanes: { u: 'family' }, subs: { u: yearly() }, optedOut: ['u'] });
+    expect((await sendLifecycleEmail('annual_renewal', 'u', opted.deps)).status).toBe('sent');
+    const school = fakeDeps({ lanes: { u: 'school' }, subs: { u: yearly() } });
+    expect(await sendLifecycleEmail('annual_renewal', 'u', school.deps)).toMatchObject({ status: 'skipped', reason: 'school_account' });
+    expect(school.sent).toHaveLength(0);
+    expect(gate({ ...okGate, optedOut: true })).toEqual({ send: false, reason: 'opted_out' });
+  });
+
+  it('the sweep finds it and its output line never reports a silent zero', async () => {
+    const { deps } = fakeDeps({ lanes: { u: 'family' }, subs: { u: yearly() } });
+    const r = await runLifecycleSweep(deps);
+    expect(r.outcomes.some((o) => o.kind === 'annual_renewal' && o.status === 'sent')).toBe(true);
+    expect(renewalOutputLine(r.outcomes)).toBe('OUTPUT 1 annual_renewal_sent');
+    expect(renewalOutputLine([])).toMatch(/^OUTPUT 0 annual_renewal_sent NAMED STOP RENEWAL_NONE_DUE/);
+    expect(renewalOutputLine([{ status: 'skipped', kind: 'annual_renewal', userId: 'u', reason: 'school_account' }])).toMatch(/RENEWAL_NOT_SENT: 1 due, none sent \(school_account 1\)/);
   });
 });

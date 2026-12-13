@@ -8,7 +8,7 @@
 // POST {"action":"status"}  paused?, mailing address present?, sent counts
 import { serve } from "../_shared/serve.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4?target=deno";
-import { runLifecycleSweep } from "../_shared/lifecycleEmail/core.ts";
+import { renewalOutputLine, runLifecycleSweep } from "../_shared/lifecycleEmail/core.ts";
 import { lifecycleDeps } from "../_shared/lifecycleEmail/deps.ts";
 import { cronSecretRefusal } from "../_shared/callerCheck.ts";
 import { errorResponse } from "../_shared/sanitizeError.ts";
@@ -51,6 +51,7 @@ serve(async (req) => {
       summary[k] = (summary[k] ?? 0) + 1;
     }
     console.log(`[LIFECYCLE] sweep ${JSON.stringify(summary)}${stop ? ` ${stop}` : ""}`);
+    if (!stop) console.log(`[LIFECYCLE] ${renewalOutputLine(outcomes)}`);
     return json({ paused: await deps.paused(), summary, stop, considered: outcomes.length });
   } catch (e) {
     return errorResponse("lifecycle-emails", e);

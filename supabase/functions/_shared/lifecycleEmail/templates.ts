@@ -22,6 +22,8 @@ export interface RenderInput {
   childName?: string | null;
   /** come_back */
   storyCount?: number;
+  /** annual_renewal: when the yearly plan renews */
+  renewsOn?: Date;
 }
 
 export interface RenderedEmail { subject: string; preview: string; html: string; text: string }
@@ -144,6 +146,27 @@ export function renderLifecycleEmail(i: RenderInput): RenderedEmail {
       list(items.map(esc)) + btn(`${site}/pricing`, "Start a free week") + small(esc(terms)),
       foot, i.unsubscribeUrl, i.mailingAddress);
     const text = textOf([hi, p1, "With Premium, the reading keeps going:", items.map((x) => `- ${x}`).join("\n"), `Start a free week: ${site}/pricing`, terms], foot, i.unsubscribeUrl, i.mailingAddress);
+    return { subject, preview, html, text };
+  }
+
+  // annual_renewal: the required notice 15-45 days before a yearly renewal (risk R-SUB-03,
+  // California B&P 17602(b)): that it renews, when, for how much, and how to cancel. Wording by the
+  // counsel panel (12 Dec 2026); the four emails above are hers, word for word.
+  if (i.kind === "annual_renewal") {
+    if (!i.renewsOn) throw new Error("annual_renewal needs renewsOn");
+    const when = longDate(i.renewsOn);
+    const subject = `Your yearly Time-2-Read plan renews on ${dayMonth(i.renewsOn)}`;
+    const preview = "Nothing to do if you'd like to keep reading.";
+    const p1 = `Your yearly Premium plan renews automatically on ${when}.`;
+    const p2 = "The renewal is $99 for the year (less any discount on your account), charged to the card you pay with. If you'd like to keep reading, you don't need to do anything, and every story, level and quiz stays saved.";
+    const p3 = `To cancel before it renews, use the link below or open My Account at time-2-read.com, and cancel there. You'll keep Premium until ${dayMonth(i.renewsOn)} and won't be charged again. No call needed.`;
+    const foot = "A required notice about your yearly Time-2-Read plan.";
+    const html = shell(preview,
+      `<p style="${P}">${esc(hi)}</p>` + box(`<b>${esc(p1)}</b>`) + `<p style="${P}">${esc(p2)}</p>` +
+      btn(`${site}/?billing=keep`, "Keep Premium") +
+      small(`${esc(p3)} <a href="${esc(`${site}/?billing=cancel`)}" style="color:${C.brand}">Cancel my plan</a>`),
+      foot, i.unsubscribeUrl, i.mailingAddress);
+    const text = textOf([hi, p1, p2, `Keep Premium: ${site}/?billing=keep`, `${p3} Cancel my plan: ${site}/?billing=cancel`], foot, i.unsubscribeUrl, i.mailingAddress);
     return { subject, preview, html, text };
   }
 

@@ -1,8 +1,11 @@
 // Who may get a parent lifecycle email, and when. Pure (no imports), so vitest loads it.
 // Approved by Sequoia 1 Nov 2026. Guard: src/test/guards/lifecycle-emails.test.ts.
 
-export type EmailKind = "welcome" | "trial_ending" | "free_stories_used" | "come_back";
-export const EMAIL_KINDS: readonly EmailKind[] = ["welcome", "trial_ending", "free_stories_used", "come_back"];
+export type EmailKind = "welcome" | "trial_ending" | "free_stories_used" | "come_back" | "annual_renewal";
+export const EMAIL_KINDS: readonly EmailKind[] = ["welcome", "trial_ending", "free_stories_used", "come_back", "annual_renewal"];
+/** Required notices: sent even to a parent who opted out of the lifecycle emails (CAN-SPAM
+ *  transactional; risk R-SUB-03, California B&P 17602(b)). */
+export const REQUIRED_KINDS: readonly EmailKind[] = ["annual_renewal"];
 
 /** The sender. Approved From and Reply-To; the From domain must be time-2-read.com (guarded). */
 export const LIFECYCLE_FROM = "Time-2-Read <hello@time-2-read.com>";
@@ -25,6 +28,9 @@ export const WINDOWS = {
   /** Come back: cancelled 14 to 21 days ago. */
   comeBackMinMs: 14 * DAY,
   comeBackMaxMs: 21 * DAY,
+  /** Annual renewal: the yearly plan renews 15 to 45 days from now (California B&P 17602(b)). */
+  renewalEarliestMs: 15 * DAY,
+  renewalLatestMs: 45 * DAY,
 } as const;
 
 // Reserved and throwaway domains (RFC 2606/6761 and common test inboxes).
@@ -61,6 +67,8 @@ export interface Gate {
   alreadySent: boolean;
   /** Local private copy only: the one address test sends may go to. */
   localRecipientOnly?: string | null;
+  /** A required notice (REQUIRED_KINDS): the lifecycle opt-out does not stop it. */
+  required?: boolean;
 }
 
 /** Every rule checked before every send. The first failing rule is the reason. */
@@ -77,7 +85,7 @@ export function gate(g: Gate): { send: true } | { send: false; reason: SkipReaso
     return { send: false, reason: "test_account" };
   }
   if (g.isTestFlag) return { send: false, reason: "test_account" };
-  if (g.optedOut) return { send: false, reason: "opted_out" };
+  if (g.optedOut && !g.required) return { send: false, reason: "opted_out" };
   if (g.alreadySent) return { send: false, reason: "already_sent" };
   return { send: true };
 }
@@ -110,6 +118,21 @@ export function dueTrialEnding(s: SubscriberRow, now: Date): boolean {
   if (!s.user_id || !s.subscribed || s.cancel_at_period_end || s.cancelled_at || isNaN(end)) return false;
   const left = end - now.getTime();
   return left <= WINDOWS.trialEndingLatestMs && left >= WINDOWS.trialEndingEarliestMs;
+}
+
+/** Annual renewal: a paying yearly plan, not set to cancel, past its trial, not a comped account,
+ *  whose period ends 15–45 days from now. Once per renewal (renewalPeriod is the log key). */
+export function dueAnnualRenewal(s: SubscriberRow, now: Date): boolean {
+  const end = t(s.subscription_end), trialEnd = t(s.trial_end);
+  if (!s.user_id || !s.subscribed || s.subscription_tier !== "annual" || s.cancel_at_period_end || s.cancelled_at || s.override_premium) return false;
+  if (isNaN(end) || (!isNaN(trialEnd) && trialEnd > now.getTime())) return false;
+  const left = end - now.getTime();
+  return left >= WINDOWS.renewalEarliestMs && left <= WINDOWS.renewalLatestMs;
+}
+
+/** The renewal a reminder belongs to: the period's end date, so next year's renewal gets its own. */
+export function renewalPeriod(s: Pick<SubscriberRow, "subscription_end"> | null | undefined): string {
+  return s?.subscription_end ? s.subscription_end.slice(0, 10) : "";
 }
 
 /** Come back: cancelled 14–21 days ago and not subscribed again. */
