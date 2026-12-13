@@ -4,6 +4,7 @@ The subscription reading product at **https://time-2-read.com/**. Identity, host
 limits and the Search Console property are in `REPO_IDENTITY.md`; the agent
 bootstrap and the Repo Operator laws are in `AGENTS.md`, which this file does not
 repeat. Email and analytics settlements are in [`docs/OPERATIONS.md`](docs/OPERATIONS.md).
+Read [DESIGN.md](DESIGN.md) before changing the app or site UI for Time2Read’s tokens, components, and voice.
 
 ## Company brain
 
