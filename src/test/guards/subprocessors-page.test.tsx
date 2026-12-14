@@ -41,6 +41,7 @@ const NO_USER_DATA: Record<string, string> = {
   "schema.org": "structured-data vocabulary name, never fetched",
   "time-2-read.com": "our own site",
   "time2read.lovable.app": "our own preview site",
+  "lovable.dev": "the editor's own preview window: previewAuthStorage.ts talks to it only when framed on a Lovable preview host, never on time-2-read.com (preview-auth-storage.test.ts)",
   "www.ftc.gov": "a link a parent can click in an email",
   "heygetonmylevel.com": "a link a person can click",
   "github.com": "a link in the page head",
