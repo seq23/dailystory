@@ -66,7 +66,7 @@ describe("search-loop.config.json follows the brain and the rollout ruling", () 
 
   it("never targets the same search as heygetonmylevel", () => {
     expect(cfg.shares_audience_with).toEqual([
-      { site: "heygetonmylevel.com", ledger_url: "https://raw.githubusercontent.com/seq23/heygetonmylevel/main/data/search-loop" },
+      { site: "levels.time-2-read.com", ledger_url: "https://raw.githubusercontent.com/seq23/heygetonmylevel/main/data/search-loop" },
     ]);
   });
 

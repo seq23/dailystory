@@ -27,7 +27,7 @@ export const PLAN_PRICES = {
   annual: { label: "$99", period: "/year", amountCents: 9900 },
 } as const;
 
-export const HEYGETONMYLEVEL_URL = "https://heygetonmylevel.com";
+export const HEYGETONMYLEVEL_URL = "https://levels.time-2-read.com";
 
 export function freeStoriesUsed(user: Pick<User, "app_metadata"> | null | undefined): number {
   const keys = (user?.app_metadata as Record<string, unknown> | undefined)?.free_story_keys;
