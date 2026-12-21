@@ -154,6 +154,6 @@ describe("marketing copy", () => {
     const src = read("src/components/PricingSection.tsx");
     expect(src).toMatch(/HEYGETONMYLEVEL_URL/);
     expect(src).toMatch(/reading practice free/);
-    expect(read("src/lib/freeStoryAllowance.ts")).toMatch(/"https:\/\/heygetonmylevel\.com"/);
+    expect(read("src/lib/freeStoryAllowance.ts")).toMatch(/"https:\/\/levels\.time-2-read\.com"/);
   });
 });

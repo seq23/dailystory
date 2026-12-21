@@ -171,7 +171,7 @@
   },
   "shares_audience_with": [
     {
-      "site": "heygetonmylevel.com",
+      "site": "levels.time-2-read.com",
       "ledger_url": "https://raw.githubusercontent.com/seq23/heygetonmylevel/main/data/search-loop"
     }
   ],

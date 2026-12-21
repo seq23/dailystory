@@ -388,7 +388,7 @@ export const WelcomeHero = ({ onGetStarted, onSignIn }: WelcomeHeroProps) => {
               <span className="text-white/40">{t("welcomeHero.footer.familyOfTools", "Our Family of Tools")}:</span>
               <a href="/" className="hover:text-white/90 transition-colors font-medium text-white/70">Time-2-Read</a>
               <span className="text-white/30">·</span>
-              <a href="https://heygetonmylevel.com" target="_blank" rel="noopener noreferrer" className="hover:text-white/90 transition-colors font-medium text-white/70">HeyGetOnMyLevel</a>
+              <a href="https://levels.time-2-read.com" target="_blank" rel="noopener noreferrer" className="hover:text-white/90 transition-colors font-medium text-white/70">HeyGetOnMyLevel</a>
             </div>
           </div>
 

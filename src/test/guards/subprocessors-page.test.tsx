@@ -43,7 +43,7 @@ const NO_USER_DATA: Record<string, string> = {
   "time2read.lovable.app": "our own preview site",
   "lovable.dev": "the editor's own preview window: previewAuthStorage.ts talks to it only when framed on a Lovable preview host, never on time-2-read.com (preview-auth-storage.test.ts)",
   "www.ftc.gov": "a link a parent can click in an email",
-  "heygetonmylevel.com": "a link a person can click",
+  "levels.time-2-read.com": "our own reading-practice app, a link a person can click",
   "github.com": "a link in the page head",
   "billionairehighperformancecoach.com": "a link in the page head",
   "your-domain.com": "placeholder product image URL, never fetched by a reader",
