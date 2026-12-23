@@ -57,6 +57,28 @@ async function look(page: Page, info: TestInfo, lang: string, screen: string, pr
     return false;
   }).map((button) => button.innerText.trim()));
   for (const text of spilled) problems.push(`${screen}: words spill out of the button "${text}"`);
+  // inside Arabic or Urdu "$99" is drawn "99$" unless the price is held left to right
+  const prices = await page.evaluate(() => {
+    const backwards: string[] = [];
+    let seen = 0;
+    const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node = texts.nextNode(); node; node = texts.nextNode()) {
+      for (const price of (node.textContent ?? '').matchAll(/\$\d/g)) {
+        const [sign, digit] = [price.index, price.index + 1].map((at) => {
+          const range = document.createRange();
+          range.setStart(node, at);
+          range.setEnd(node, at + 1);
+          return range.getClientRects()[0];
+        });
+        if (!sign?.width || !digit) continue;
+        seen += 1;
+        if (Math.abs(sign.top - digit.top) < 2 && sign.left > digit.left) backwards.push((node.textContent ?? '').trim());
+      }
+    }
+    return { backwards, seen };
+  });
+  if (screen.includes('pricing') && !prices.seen) problems.push(`${screen}: no price seen`);
+  for (const text of prices.backwards) problems.push(`${screen}: price drawn backwards "${text}"`);
   const { scroll, width } = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, width: window.innerWidth }));
   if (scroll > width + 1) problems.push(`${screen}: scrolls sideways (${scroll} of ${width})`);
 }
