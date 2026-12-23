@@ -33,3 +33,9 @@ dist-guides/
 # Supabase CLI local state (holds local secrets)
 supabase/.temp/
 supabase/.branches/
+
+# local key files (never commit; the example stays)
+.env
+.env.*
+!.env.example
+*.local.env
