@@ -33,10 +33,17 @@ export const ENDING_CLOSING_LINES: Readonly<Record<EndingKind, string>> = Object
   find: "",
 });
 
+/**
+ * A sign-off the model wrote itself: "The end." as a sentence of its own at the very end.
+ * "...the path to the end." is part of a sentence and stays.
+ */
+const OWN_SIGN_OFF = /(^|[.!?…]["'”’»]?\s+|\n\s*)(?:the end\s*[.!]+\s*)+$/i;
+
 /** The written ending with the picked sort's last words; unchanged without a pick. */
 export function withClosingLine(story: string, kind: unknown): string {
   const line = isEndingKind(kind) ? ENDING_CLOSING_LINES[kind] : "";
-  return line && story.trim() ? `${story.trim()} ${line}` : story;
+  if (!line || !story.trim()) return story;
+  return [story.trim().replace(OWN_SIGN_OFF, "$1").trim(), line].filter(Boolean).join(" ");
 }
 
 /** The lines added to the ending instruction; nothing for an unknown kind. */

@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ENV, isAiUrl, runFunction, tokenFor, type Run } from '../edge/harness';
 import { edgeState } from '../edge/state';
-import { ENDING_KINDS, ENDING_KIND_RULES, EVERY_ENDING_RULE } from '../../../supabase/functions/_shared/storyEndings';
+import { ENDING_KINDS, ENDING_KIND_RULES, EVERY_ENDING_RULE, withClosingLine } from '../../../supabase/functions/_shared/storyEndings';
 
 const PAGE = 'The little fox walks to a big tree. A bird sits on a low branch. The fox sees a blue door and a small red key.';
 const ANSWER = 'The fox and Quillon the bird walk home. The sun is low and warm. They sit by the door and rest. The bird sings a soft song. The fox is safe and calm. It was a good day for them all. The end.';
@@ -64,6 +64,19 @@ describe('the ending pick reaches the model as fixed words', () => {
     expect(story.startsWith('The fox and Quillon')).toBe(true);
     expect(story.endsWith(` ${line}`)).toBe(true);
   }, 30_000);
+
+  it.each([
+    ['home', 'Home to rest. The end.'],
+    ['cheer', 'Hooray for everyone! The end.'],
+  ])('%s: a story that already finished with "The end" says it once', (kind, line) => {
+    for (const own of ['The end.', 'The end!', 'THE END.', 'the end .', 'The end. The end!', '\n\nThe End!']) {
+      expect(withClosingLine(`The fox is safe. ${own}`, kind)).toBe(`The fox is safe. ${line}`);
+    }
+    expect(withClosingLine('"Goodnight!" The end.', kind)).toBe(`"Goodnight!" ${line}`);
+    expect(withClosingLine('The end.', kind)).toBe(line);
+    // Part of a sentence, not a sign-off: it stays.
+    expect(withClosingLine('They walk to the end.', kind)).toBe(`They walk to the end. ${line}`);
+  });
 
   it.each([
     ['a finding ending', { endingKind: 'find' }],
