@@ -48,9 +48,11 @@ describe("the one-app-for-schools switch", () => {
     const shown = await picture({ success: false, skipped: "school-privacy" });
     expect(shown).toMatchObject({ url: OFF_FOR_SCHOOLS, isFallback: true });
     expect(ImageFallbackService.isFallbackImage(shown.url)).toBe(true);
-    const words = readFileSync(`public${OFF_FOR_SCHOOLS}`, "utf8");
-    expect(words).toContain("Pictures are off for school accounts");
-    expect(words).toContain("accounts linked to a class");
+    // The words a person sees (the <text> lines), not the aria-label that repeats them.
+    const svg = new DOMParser().parseFromString(readFileSync(`public${OFF_FOR_SCHOOLS}`, "utf8"), "image/svg+xml");
+    const words = [...svg.getElementsByTagName("text")].map((line) => line.textContent).join(" ");
+    expect(words).toBe("Pictures are off for school accounts and accounts linked to a class");
+    expect(svg.documentElement.getAttribute("aria-label")).toBe(words);
   });
 
   it("an account the server could not check keeps the usual picture, never school wording", async () => {

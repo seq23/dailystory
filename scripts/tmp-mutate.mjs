@@ -14,8 +14,9 @@ const walk = () => {
   const built = run("npm run build");
   if (built.status !== 0) throw new Error("build failed: " + built.stderr.slice(-2000));
   return run(
-    "npx vite preview --port 4173 --strictPort >/tmp/preview.log 2>&1 & npx --yes wait-on@8.0.1 http://localhost:4173 --timeout 60000; " +
-      "PLAYWRIGHT_BASE_URL=http://localhost:4173 npx playwright test e2e/school-account.spec.ts --project=chromium; S=$?; pkill -f 'vite previe[w]'; sleep 2; exit $S",
+    // Its own process group, so only the preview is stopped (pkill -f also matched this shell).
+    "setsid npx vite preview --port 4173 --strictPort >/tmp/preview.log 2>&1 & P=$!; npx --yes wait-on@8.0.1 http://localhost:4173 --timeout 60000; " +
+      "PLAYWRIGHT_BASE_URL=http://localhost:4173 npx playwright test e2e/school-account.spec.ts --project=chromium; S=$?; kill -- -$P; sleep 2; exit $S",
   );
 };
 const tally = (r) => ((r.stdout + r.stderr).replace(/\u001b\[[0-9;]*m/g, "").match(/(Tests\s+.*|\d+ failed|\d+ passed)/g) ?? []).join("; ");
