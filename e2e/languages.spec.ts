@@ -3,9 +3,10 @@ import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { makeUser, mockSupabase, signInAs } from './support/mockSupabase';
 
 // A family using Time-2-Read in any of its languages never meets an English phrase. Each
-// language is walked on a 390 px phone (Arabic and Urdu also on a desktop), every screen is
-// photographed whole, and every word drawn (and every label a screen reader says) is read.
-const LANGUAGES = ['ar', 'ur', 'hi', 'zh', 'es', 'fr', 'pt'] as const;
+// language is walked on a 390 px and a 320 px phone (Arabic and Urdu also on a desktop), every
+// screen is photographed whole, and every word drawn (and every label a screen reader says) is
+// read. English is walked too, for the layout.
+const LANGUAGES = ['en', 'ar', 'ur', 'hi', 'zh', 'es', 'fr', 'pt'] as const;
 const flat = (value: object): string[] => Object.values(value).flatMap((v) => (typeof v === 'string' ? [v] : flat(v)));
 const catalog = (lang: string) => JSON.parse(readFileSync(`src/i18n/locales/${lang}.json`, 'utf8'));
 const english = flat(catalog('en'));
@@ -18,7 +19,8 @@ const NAMES = /Time-2-Read|Time2Read|HeyGetOnMyLevel|Cookie|alt\+T|Spry Labs|Spr
 async function words(page: Page): Promise<string[]> {
   return page.evaluate(() => {
     const found: string[] = [];
-    const shown = (el: Element) => el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) && !el.closest('[lang="en"]');
+    // (inside the body: on the English walk the whole page says lang="en")
+    const shown = (el: Element) => el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) && !el.closest('body [lang="en"]');
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const el = node.parentElement;
@@ -58,7 +60,8 @@ async function look(page: Page, info: TestInfo, lang: string, screen: string, pr
   // a translation longer than the English can spill out of its button, where it is cut off
   const spilled = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('button')].filter((button) => {
     const box = button.getBoundingClientRect();
-    if (box.width <= 1) return false;
+    // a button inside a screen-reader-only block is not drawn at all
+    if (box.width <= 1 || button.closest('.sr-only')) return false;
     const texts = document.createTreeWalker(button, NodeFilter.SHOW_TEXT);
     for (let node = texts.nextNode(); node; node = texts.nextNode()) {
       // screen-reader-only words sit in a 1px box on purpose
@@ -81,6 +84,22 @@ async function look(page: Page, info: TestInfo, lang: string, screen: string, pr
     return box.left < -1 || box.right > window.innerWidth + 1;
   }).map((control) => (control.getAttribute('aria-label') || control.innerText || control.tagName).trim()));
   for (const text of outside) problems.push(`${screen}: control off the screen "${text}"`);
+  // under a story, Back and Next stay inside their card and never cover the page number (23 Dec 2026: at 320 px they did)
+  const nav = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.story-navigation-controls')]
+    .filter((row) => row.checkVisibility()).map((row) => {
+      const card = row.parentElement!.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(row.querySelector(':scope > div > span')!);
+      const counter = range.getBoundingClientRect();
+      const buttons = [...row.querySelectorAll('.navigation-button')].map((button) => button.getBoundingClientRect());
+      return {
+        covered: buttons.some((b) => counter.left < b.right - 1 && counter.right > b.left + 1 && counter.top < b.bottom - 1 && counter.bottom > b.top + 1),
+        outside: buttons.some((b) => b.left < card.left - 1 || b.right > card.right + 1),
+      };
+    }));
+  if (screen === 'story' && !nav.length) problems.push(`${screen}: no page number seen`);
+  if (nav.some((row) => row.covered)) problems.push(`${screen}: the page number is covered at ${page.viewportSize()!.width}`);
+  if (nav.some((row) => row.outside)) problems.push(`${screen}: Back or Next is cut by its card at ${page.viewportSize()!.width}`);
   // the brand name is shown whole or not at all, never "Tim"
   const cut = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-testid="brand-name"]')].some((name) => {
     const box = name.getBoundingClientRect();
@@ -137,7 +156,7 @@ async function look(page: Page, info: TestInfo, lang: string, screen: string, pr
 
 for (const lang of LANGUAGES) {
   test(`${lang}: every family screen is in ${lang}`, async ({ page }, info) => {
-    test.setTimeout(150_000);
+    test.setTimeout(180_000);
     const rtl = lang === 'ar' || lang === 'ur';
     const problems: string[] = [];
     page.on('pageerror', (error) => problems.push(`page error: ${error.message}`));
@@ -190,7 +209,11 @@ for (const lang of LANGUAGES) {
     await dialog.getByRole('button', { name: /^\+ / }).first().click();
     await dialog.getByTestId('write-story').click();
     await expect(page.getByTestId('story-text-scroll-mobile')).toContainText('The little fox walks', { timeout: 20_000 });
-    await look(page, info, lang, 'story', problems);
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      await look(page, info, lang, 'story', problems);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.getByRole('button', { name: catalog(lang).nav.endStory }).first().click();
     await expect(page.getByTestId('ending-choice')).toBeVisible();
     for (const width of [390, 320]) {
