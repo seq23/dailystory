@@ -44,7 +44,7 @@ const Terms = () => {
     <main>
       <header className="container mx-auto px-4 py-10">
         <h1 className="text-3xl md:text-4xl font-bold">{uiText("Terms of Service")}</h1>
-        <p className="text-muted-foreground mt-2">Effective date: {new Date().getFullYear()}-01-01</p>
+        <p className="text-muted-foreground mt-2">Effective date: December 23, 2026</p>
       </header>
       <section className="container mx-auto px-4 pb-12 space-y-6">
         <article className="prose max-w-none">
@@ -57,6 +57,10 @@ const Terms = () => {
           <p>
             The Services are provided free of charge for <strong>individual, personal, and educational use</strong>. You may use the platform
             for your own learning, teaching, or non-commercial purposes without a license agreement.
+          </p>
+          <p>
+            Teachers, librarians, and group leaders may also read our stories aloud to a group in person, including at a school or library,
+            free of charge and without a license agreement, as long as the reading is not recorded and the stories are not resold.
           </p>
 
           <h2>Commercial Use Requires a License</h2>

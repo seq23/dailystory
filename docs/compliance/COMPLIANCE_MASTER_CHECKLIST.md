@@ -70,7 +70,7 @@
   - [x] Limitation of liability
   - [x] Disclaimer of warranties
 - [x] **Permitted Use**: Free for individual, personal, and educational use
-- [x] **Commercial License Requirement**: Commercial use, institutional deployment, third-party integration requires written license from Spry Labs
+- [x] **Commercial License Requirement**: Commercial use, institutional deployment, third-party integration requires written license from Spry Labs; reading stories aloud to a group in person is free and needs none (added 23 Dec 2026)
 - [x] **Unauthorized Deployment Clause**: Unauthorized commercial deployment = breach of ToS + copyright violation
 - [x] **Intellectual Property**: All IP owned by Spry VSL LLC
 - [x] Governing law: United States (Delaware)
