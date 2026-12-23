@@ -19,6 +19,7 @@
 #  - HTTP 200 and "healthy" is not enough (22 Dec 2026): story pictures were refused by
 #    Runware while this stayed green. The function now asks Runware and names what is
 #    wrong in `provider`; a body with success:false is red whatever else it says.
+#    `provider: "off"` is not a failure: the key is out on purpose, and the run says so.
 #
 # REQUIRE_PROVIDER=1: a healthy answer must also carry `provider`, so a deployed copy
 # that never asks its provider cannot pass.
@@ -65,7 +66,7 @@ diagnose() {
   [ -s "$body" ] || { echo function-empty-body; return; }
   jq -e 'type == "object"' "$body" >/dev/null 2>&1 || { echo function-bad-body; return; }
   provider=$(jq -r '.provider // empty' "$body" | tr -cd 'a-z-')
-  if [ -n "$provider" ] && [ "$provider" != "ok" ]; then echo "$provider"; return; fi
+  if [ -n "$provider" ] && [ "$provider" != "ok" ] && [ "$provider" != "off" ]; then echo "$provider"; return; fi
   jq -e '.success != false and .status == "healthy"' "$body" >/dev/null || { echo function-unhealthy; return; }
   if [ -n "${REQUIRE_PROVIDER:-}" ] && [ -z "$provider" ]; then echo provider-unchecked; fi
 }
@@ -82,9 +83,11 @@ for fn in "$@"; do
     code=$(curl -s -o "$body_file" -w '%{http_code}' --max-time "${CURL_MAX_TIME:-15}" "$BASE_URL/$fn/health")
     rc=$?
     why=$(diagnose "$rc" "${code:-000}" "$body_file")
+    off=$(jq -r 'select(.provider == "off") | "yes"' "$body_file" 2>/dev/null)
     rm -f "$body_file"
     if [ -z "$why" ]; then
-      echo "  ✅ $fn healthy (GET /health 200)"
+      if [ -n "$off" ]; then echo "  ⏸ $fn is off on purpose: no provider key, and nothing was made in the last day"
+      else echo "  ✅ $fn healthy (GET /health 200)"; fi
       break
     fi
     echo "  ⚠️  $fn attempt $attempt/$MAX_ATTEMPTS: $why"

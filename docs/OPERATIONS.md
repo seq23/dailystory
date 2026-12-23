@@ -110,3 +110,21 @@ curl -sS -X POST "https://<project>.supabase.co/functions/v1/notify-data-breach"
 
 ## Schedule
 - Every scheduled job, in Central time, is listed in `docs/SCHEDULE.md` (rebalanced 1 Nov 2026).
+
+## Story pictures
+
+Her words, 22 Dec 2026, kept true by every change here, a safety fix included:
+
+> "the whole point of t2r is the child sees themselves in thep ic and their first name is in the story!!!"
+
+- The story page the child reads keeps their first name.
+- The picture's main character is the child. The character sheet, the seed and the family's
+  background details come from our own settings and are never filtered.
+- Every page gets a picture. The one-sentence scene is checked against the word list in
+  `supabase/functions/_shared/sceneWords.ts`; the writer is asked twice, then the scene is built
+  from our own fixed words and a setting the page mentions. A listed word that is also
+  somebody's name (for example "an" or "star") can only leave in lower case, as the word.
+- The scene writer runs on the Lovable gateway (her ruling, 8 Nov 2026). No new name
+  stand-ins (her ruling, 22 Nov 2026): only the reader's own name is swapped, as before.
+- No picture key = pictures are off on purpose: nothing is sent to any model, and the daily
+  check reports `off` without an alarm unless a picture was made in the last 24 hours.

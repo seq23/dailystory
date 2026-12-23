@@ -31,7 +31,7 @@ interface World {
   distiller?: string | null | string[];
   runware?: () => Response;
   /** Rows the recent-picture read answers with; an Error = the read fails. */
-  recent?: Array<{ status: string; failure_reason?: string; created_at?: string }> | Error;
+  recent?: Array<{ status: string; failure_reason?: string; created_at?: string; context?: { sceneSource?: string } }> | Error;
   /** Story cost rows the "were stories made?" read answers with; an Error = the read fails. */
   stories?: Array<{ id: string }> | Error;
   insert?: () => Response;
@@ -98,85 +98,135 @@ const rows = (r: Run, table: string) =>
     .flat() as Array<Record<string, unknown>>;
 const ANY_NAME = /Zephyrine|Quillon|Ottoline|Vasquine/i;
 
-describe("R-KID-01: no name reaches Runware", () => {
+describe("R-KID-01: no name reaches Runware, and every page still gets a picture of the child", () => {
   const draw = async (distiller: World["distiller"], over: Record<string, unknown> = {}) => {
     const r = await run(await post(over), { distiller });
     return { r, body: JSON.parse(r.text) as { success: boolean; error?: string; scene?: string } };
   };
   const reader = (name: string, pageText: string) => ({ pageText, userInfo: { name, age: 7 } });
+  /** Our own scene for the default page: fixed words and a setting from the list. */
+  const FIXED = "the child playing happily, setting: tree";
+  const asked = (r: Run, ask = 0) => JSON.parse(writerCalls(r)[ask].body).messages as Array<{ content: string }>;
 
-  it("scene writer down: the raw page is never sent to the picture maker, so no picture", async () => {
-    const { r, body } = await draw(null);
-    expect(runwareCalls(r)).toEqual([]);
-    expect(body).toEqual({ success: false, error: "scene-writer-down" });
-  });
-
-  it("the writer is told to show people by role and look, never by name", async () => {
-    const { r } = await draw("A child hugs a friend beside a glowing egg");
-    expect(writerCalls(r)[0].body).toMatch(/role and look/);
+  it("the writer is told to put the child first and to show others by role and look", async () => {
+    const { r } = await draw("The child hugs a friend beside a glowing egg");
+    expect(asked(r)[0].content).toMatch(/call them "the child", put them first/);
+    expect(asked(r)[0].content).toMatch(/role and look/);
     expect(writerCalls(r)[0].body).not.toMatch(/Zephyrine/);
   });
 
   it.each([
-    ["a name from the page opens the sentence", `${SIBLING} hugs a friend beside a glowing egg`, {}],
-    ["a name from the page sits inside it", "A child waves at Vasquine under an oak tree", {}],
-    ["the name is possessive", `A child holds ${SIBLING}’s glowing egg`, {}],
-    ["the child's own name", `${CHILD} builds a tall tower of blocks`, {}],
-    ["the child's own name in lower case", "A child called zephyrine builds a tower", {}],
-    ["the stand-in the writer was given", "Kiki builds a tall tower of blocks", {}],
-    ["a nickname only the page knows", "A child called Zeph runs up the hill", reader(CHILD, `${CHILD} ran up the hill. Everyone calls ${CHILD} by the name Zeph.`)],
-    ["an accent dropped", "A child hides from Zoe behind a tree", reader(CHILD, `${CHILD} counted to ten while Zo\u00eb hid. Then Zo\u00eb giggled.`)],
-    ["an accent written as two characters", "A child hides from Zoe\u0308 behind a tree", reader(CHILD, `${CHILD} counted to ten while Zoe hid. Then Zoe giggled.`)],
-    ["a child who typed the name in lower case", "A child called maisie runs up a hill", reader("maisie", "maisie ran up the green hill and then maisie rolled down.")],
-  ] as Array<[string, string, Record<string, unknown>]>)("%s: asked once more, then no picture", async (_l, scene, over) => {
-    const { r, body } = await draw(scene, over);
+    ["a sibling's name from the page", `The child hugs ${SIBLING} beside a glowing egg`, SIBLING],
+    ["a surname from the page", "The child waves at Vasquine under an oak tree", "Vasquine"],
+    ["a possessive name", `The child holds ${SIBLING}’s glowing egg`, SIBLING],
+    ["a name in lower case", "The child hugs quillon beside a glowing egg", "quillon"],
+    ["a short name in lower case", "The child runs up a hill with bo", "bo"],
+    ["the child's own name", `The child ${CHILD} builds a tall tower of blocks`, CHILD],
+    ["a name the writer made up", "The child waves to Tom under an oak tree", "Tom"],
+    ["a nickname", "The child called Zephy runs up the hill", "Zephy"],
+    ["a friend called Lizzie", "The child runs up a hill with Lizzie", "Lizzie"],
+    ["a brother called T.J.", "The child and T.J. run up a hill", "T\\.J"],
+    ["Will, beside the word will", "The child and Will watch as they build", "Will"],
+    ["Rose", "The child hands Rose a red flower", "Rose"],
+    ["Mark", "The child and Mark draw a red kite", "Mark"],
+    ["Hope", "The child and Hope sit under a tree", "Hope"],
+    ["Rosa", "The child hugs Rosa by the door", "Rosa"],
+    ["a name with its accent", "The child hides from Zoë behind a tree", "Zoë"],
+  ])("%s: asked once more, then our own scene is drawn", async (_l, scene, name) => {
+    const { r, body } = await draw(scene);
     expect(writerCalls(r)).toHaveLength(2);
-    expect(runwareCalls(r)).toEqual([]);
-    expect(body).toEqual({ success: false, error: "names-in-scene" });
+    expect(body).toMatchObject({ success: true, scene: FIXED });
+    expect(runwareCalls(r)).toHaveLength(1);
+    expect(runwareCalls(r)[0].body).toContain(`Scene: ${FIXED}`);
+    expect(runwareCalls(r)[0].body).not.toMatch(new RegExp(`(?<![\\p{L}])${name}(?![\\p{L}])`, "iu"));
+    // The second ask points at the words by position and repeats none of them.
+    expect(asked(r, 1)[0].content).toMatch(/words number \d/);
+    expect(asked(r, 1)[0].content).not.toMatch(new RegExp(`(?<![\\p{L}])${name}(?![\\p{L}])`, "u"));
+    expect(rows(r, "image_generation_debug")[0].context).toMatchObject({ sceneSource: "code", sceneFault: "scene-words-refused" });
   });
 
-  it("a second answer with no name is used, word for word", async () => {
-    const clean = "A child and an older brother hug beside a glowing egg";
-    const { r, body } = await draw([`${SIBLING} hugs a child beside a glowing egg`, clean]);
+  it("a name that is also a listed word leaves only as that word, in lower case", async () => {
+    const { r, body } = await draw("The child holds An apple under a tree");
+    expect(body.scene).toBe("the child holds an apple under a tree");
+    expect(runwareCalls(r)[0].body).not.toContain("An apple");
+  });
+
+  it("a sentence that leaves the child out is not used", async () => {
+    const { r, body } = await draw("A small brown bear holds a red kite");
     expect(writerCalls(r)).toHaveLength(2);
-    expect(body).toMatchObject({ success: true, scene: clean });
-    expect(runwareCalls(r)[0].body).toContain(clean);
+    expect(asked(r, 1)[0].content).toContain('did not say what "the child" is doing');
+    expect(body).toMatchObject({ success: true, scene: FIXED });
+  });
+
+  it("a second answer that passes is the scene, in lower case", async () => {
+    const { r, body } = await draw([`The child hugs ${SIBLING}`, "The child and an older brother hug beside a glowing egg"]);
+    expect(writerCalls(r)).toHaveLength(2);
+    expect(body.scene).toBe("the child and an older brother hug beside a glowing egg");
+    expect(runwareCalls(r)[0].body).toContain(body.scene);
     expect(runwareCalls(r)[0].body).not.toMatch(ANY_NAME);
+    expect(rows(r, "image_generation_debug")[0].context).toMatchObject({ sceneSource: "ai" });
   });
 
-  it("an accented name is kept from the writer however the page spells it", async () => {
-    const { r } = await draw("A child runs up a hill", reader("Jos\u00e9", "Jose ran to the big hill. Jose laughed all the way up."));
-    expect(writerCalls(r)[0].body).not.toMatch(/Jos[e\u00e9]/);
-    expect(runwareCalls(r)[0].body).not.toMatch(/Jos[e\u00e9]/);
+  it("the stand-in the writer was given is the child", async () => {
+    const { r, body } = await draw("Kiki builds a tall tower of blocks");
+    expect(writerCalls(r)).toHaveLength(1);
+    expect(body.scene).toBe("the child builds a tall tower of blocks");
   });
 
   it.each([
-    ["a character called Benny Bear", CHILD, "Benny Bear woke up early. Then Benny Bear found a red kite.", "A small brown bear holds a red kite"],
-    ["a character called Max the Dog", CHILD, "Max the Dog dug in the garden. Soon Max the Dog found the old key.", "A shaggy dog digs in the garden near the old key"],
-    ["a child called Rose and a red rose", "Rose", "Rose picked a red rose. The rose smelled sweet, so Rose smiled.", "A child holds a red rose in the garden"],
-    ["a child called Will and the word will", "Will", "Will said he will build a raft. Then Will began to tie the logs.", "A child who will soon float ties logs on a raft"],
-  ])("%s keeps the ordinary words", async (_l, name, pageText, scene) => {
-    const { r, body } = await draw(scene, reader(name, pageText));
-    expect(body).toMatchObject({ success: true, scene });
-    expect(runwareCalls(r)[0].body).toContain(scene);
-    const asked = JSON.parse(writerCalls(r)[0].body).messages[1].content as string;
-    expect(asked).not.toMatch(new RegExp(`\\b${name}\\b`));
-    for (const word of ["red rose", "he will build"]) if (pageText.includes(word)) expect(asked).toContain(word);
+    ["J.J.", "J.J. ran to the big hill and J.J. laughed."],
+    ["Bo Li", "Bo Li ran to the big hill and Bo Li laughed."],
+    ["Li-Na", "Li-Na ran to the big hill and Li-Na laughed."],
+  ])("the reader's own name %s is kept from the scene writer, as before", async (name, pageText) => {
+    const { r, body } = await draw("The child runs up a big hill", reader(name, pageText));
+    const sent = asked(r)[1].content;
+    expect(sent).toContain("ran to the big hill");
+    expect(sent).not.toMatch(/J\.J\.|\bBo\b|\bLi\b|Li-Na/);
+    expect(body).toMatchObject({ success: true, scene: "the child runs up a big hill" });
   });
 
-  it("a scene that opens like the one before it is not read as naming somebody", async () => {
-    const scene = "Beside the same fire a fox curls up asleep";
-    const { body } = await draw(scene, {
-      ...reader(CHILD, "The fox sat by the warm fire. He was very sleepy that night."),
-      previousScene: "Beside a crackling fire a fox sits on a rug",
-    });
-    expect(body).toMatchObject({ success: true, scene });
+  it("a page in another language still gets the child's picture", async () => {
+    const pageText = `${CHILD} y ${SIBLING} corren por la colina verde.`;
+    const { r, body } = await draw(`The child y ${SIBLING} corren por la colina`, reader(CHILD, pageText));
+    expect(body).toMatchObject({ success: true, scene: "the child playing happily" });
+    expect(runwareCalls(r)[0].body).not.toMatch(ANY_NAME);
   });
 
-  it("a page too short to draw is its own reason", async () => {
-    const { r, body } = await draw("A child waves", { pageText: "Go now." });
-    expect(body).toEqual({ success: false, error: "page-too-short" });
+  it("scene writer down: the raw page is never sent to the picture maker; our own scene is", async () => {
+    const { r, body } = await draw(null);
+    expect(writerCalls(r)).toHaveLength(1);
+    expect(body).toMatchObject({ success: true, scene: FIXED });
+    expect(runwareCalls(r)[0].body).not.toMatch(/hugged|dragon|Zephyrine|Quillon|Ottoline/i);
+    expect(rows(r, "image_generation_debug")[0].context).toMatchObject({ sceneSource: "code", sceneFault: "scene-writer-down" });
+  });
+
+  it("with no scene writer key nothing is asked, and the child still gets a picture", async () => {
+    edgeState().env.LOVABLE_API_KEY = "";
+    const { r, body } = await draw("The child waves");
     expect(writerCalls(r)).toEqual([]);
+    expect(body).toMatchObject({ success: true, scene: FIXED });
+  });
+
+  it("a page too short to describe gets our own scene", async () => {
+    const { r, body } = await draw("The child waves", { pageText: "Go now." });
+    expect(writerCalls(r)).toEqual([]);
+    expect(body).toMatchObject({ success: true, scene: "the child playing happily" });
+  });
+
+  it("a favourite colour that is not one of ours is left out of the picture request", async () => {
+    const { r } = await draw("The child waves", { userInfo: { name: CHILD, age: 7, favoriteColor: SIBLING } });
+    expect(runwareCalls(r)[0].body).not.toMatch(ANY_NAME);
+    const blue = await draw("The child waves", { userInfo: { name: CHILD, age: 7, favoriteColor: "Blue" } });
+    expect(runwareCalls(blue.r)[0].body).toContain("wearing a blue shirt");
+  });
+
+  it("with no picture key, no text is sent anywhere", async () => {
+    edgeState().env.RUNWARE_API_KEY = "";
+    const { r, body } = await draw("The child waves");
+    expect(body).toEqual({ success: false, error: "pictures-off" });
+    expect(writerCalls(r)).toEqual([]);
+    expect(runwareCalls(r)).toEqual([]);
+    expect(rows(r, "image_generation_debug")[0]).toMatchObject({ status: "failure", failure_reason: "pictures-off" });
   });
 });
 
@@ -216,7 +266,7 @@ describe("the daily check's answer", () => {
 
   it.each([
     ["nothing was tried and no story was made", { recent: [] }],
-    ["pages only fell back for a name or a short page", { recent: [...failed("names-in-scene", 3), ...failed("page-too-short", 3)] }],
+    ["the only tries were turned away while pictures were off", { recent: failed("pictures-off", 6) }],
     ["one failure sits among today's successes", { recent: [...failed("provider-slow"), ...rowsOf("success")] }],
     ["stories were made and pictures were tried", { recent: rowsOf("success"), stories: [{ id: "s1" }] }],
   ] as Array<[string, World]>)("stays healthy when %s", async (_l, world) => {
@@ -227,8 +277,41 @@ describe("the daily check's answer", () => {
     ["the only picture today failed at the scene writer", failed("scene-writer-down", 1)],
     ["both pictures today failed", failed("scene-writer-bad-reply", 2)],
     ["the last five over a fortnight all failed", failed("scene-writer-down", 5, 3)],
+    ["the newest ten hold no success, whatever the reasons", [...failed("provider-slow", 5, 3), ...failed("page-too-short", 5, 3)]],
   ])("goes red when %s", async (_l, recent) => {
     expect((await health({ runware: good, recent })).body).toMatchObject({ success: false, provider: "recent-pictures-failed" });
+  });
+
+  const drawn = (...sources: string[]) => sources.map((sceneSource) => ({ status: "success", context: { sceneSource } }));
+
+  it("goes red when the newest pictures all used our own scene", async () => {
+    expect((await health({ runware: good, recent: drawn("code", "code", "code") })).body).toMatchObject({ success: false, provider: "scene-writer-failing" });
+  });
+
+  it.each([
+    ["one of them used the writer's scene", drawn("code", "ai", "code")],
+    ["there are only two", drawn("code", "code")],
+  ])("stays healthy when our own scene was used but %s", async (_l, recent) => {
+    expect((await health({ runware: good, recent })).body).toMatchObject({ success: true, provider: "ok" });
+  });
+
+  it("with no key and nothing made in the last day, pictures are off on purpose", async () => {
+    const { r, body } = await health({ recent: [] }, { RUNWARE_API_KEY: "" });
+    expect(body).toMatchObject({ success: true, status: "healthy", provider: "off" });
+    expect(runwareCalls(r)).toEqual([]);
+    const read = decodeURIComponent(r.outbound.find((o) => o.url.includes("image_generation_debug"))!.url);
+    expect(read).toContain("status=eq.success");
+    expect(read).toContain("created_at=gte.");
+  });
+
+  it("with no key but a picture made in the last day, the key is missing", async () => {
+    const { body } = await health({ recent: rowsOf("success") }, { RUNWARE_API_KEY: "" });
+    expect(body).toMatchObject({ success: false, provider: "no-key" });
+  });
+
+  it("with no key and unreadable records it is never called off", async () => {
+    const { body } = await health({ recent: new Error("statement timeout") }, { RUNWARE_API_KEY: "" });
+    expect(body).toMatchObject({ success: false, provider: "records-unreadable" });
   });
 
   it("goes red when the counter that limits pictures is down", async () => {
@@ -302,7 +385,7 @@ describe("Runware's failures are named apart", () => {
 
 describe("a picture that fails leaves a reason behind, and no child's data", () => {
   const refusedKey = () => json({ errors: [{ code: "invalidApiKey", message: `bad key for ${CHILD}` }] }, 401);
-  const scene = "A tower of blocks stands in a bright room";
+  const scene = "The child builds a tower of blocks in a bright room";
 
   it("a guest's failed picture is recorded: reason, hashed session, no user, prompt or name", async () => {
     const r = await run(await post(), { distiller: scene, runware: refusedKey });
@@ -316,11 +399,6 @@ describe("a picture that fails leaves a reason behind, and no child's data", () 
     expect(r.text).not.toMatch(ANY_NAME);
     expect(r.logs.join("\n")).not.toMatch(ANY_NAME);
     expect(rows(r, "cost_tracking")).toEqual([]);
-  });
-
-  it("a picture stopped at the scene writer is recorded as that", async () => {
-    const r = await run(await post(), { distiller: null });
-    expect(rows(r, "image_generation_debug")[0]).toMatchObject({ status: "failure", failure_reason: "scene-writer-down" });
   });
 
   it("a refused write is said out loud, not swallowed", async () => {

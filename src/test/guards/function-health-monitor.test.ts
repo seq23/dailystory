@@ -22,6 +22,7 @@ const healthHits: string[] = [];
 const REPLIES: Record<string, string> = {
   "fn-ok": JSON.stringify({ status: "healthy" }),
   "fn-asked": JSON.stringify({ success: true, status: "healthy", provider: "ok" }),
+  "fn-off": JSON.stringify({ success: true, status: "healthy", provider: "off" }),
   "fn-degraded": JSON.stringify({ status: "degraded" }),
   "fn-refused": JSON.stringify({ success: false, status: "healthy" }),
   "fn-bad-key": JSON.stringify({ success: false, status: "degraded", provider: "bad-key" }),
@@ -72,6 +73,13 @@ describe("function-health.sh", () => {
     const r = await run(["fn-ok"]);
     expect(r.code).toBe(0);
     expect(r.stdout).toContain("checked 1, healthy 1");
+  });
+
+  it("passes pictures that are off on purpose and says so in words", async () => {
+    deploying = 0;
+    const r = await run(["fn-off"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout).toContain("off on purpose");
   });
 
   it("fails and names the functions that are down or not healthy", async () => {
