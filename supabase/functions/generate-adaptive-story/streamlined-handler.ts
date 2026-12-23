@@ -1,4 +1,5 @@
 import { parseStoryChoices, storyChoiceInstruction, type StoryChoices } from "../_shared/storyChoices.ts";
+import { endingKindInstruction, lastPageMessage, isEndingKind, withClosingLine } from "../_shared/storyEndings.ts";
 // Streamlined Story Generation Handler
 // Processes pre-processed bundles from frontend services  
 // Uses shared validation utilities for consistent page generation
@@ -88,6 +89,8 @@ interface StreamlinedConfig {
   existingStory?: string;
   isEndingPage?: boolean;
   selectedChoice?: string;
+  /** How the child wants the story to end: home, cheer or find. Anything else is ignored. */
+  endingKind?: string;
   // Repair-specific configuration
   repairAttempt?: number;
   originalContent?: string[];
@@ -116,6 +119,10 @@ export async function handleStreamlinedGeneration(requestBody: any) {
     (bundle as any).systemSettings = { gradeLevel: 2 };
   }
   const requestDeadline = Date.now() + STORY_REQUEST_BUDGET_MS;
+  // Only a Premium ending page carries a pick, and only one of the three known words.
+  const endingKind = config.sessionType === 'premium' && config.isEndingPage && isEndingKind(config.endingKind)
+    ? config.endingKind
+    : undefined;
   if (config && typeof config === 'object') (config as any).requestDeadline = requestDeadline;
   
   // PHASE 1: Daily Cost Limit Check
@@ -456,6 +463,7 @@ Generate a corrected version that addresses these issues while keeping the story
     if (config.sessionType === 'premium') {
       const pageGrade = readsAtGradeOf(userInfo, expertGrade, effectiveDifficulty);
       finalSystemPrompt += livePageInstruction(pageGrade, { ending: !!config.isEndingPage });
+      finalSystemPrompt += endingKindInstruction(endingKind);
       if (!config.isEndingPage) finalSystemPrompt += storyChoiceInstruction(pageGrade);
       if (typeof config.selectedChoice === 'string' && config.selectedChoice.trim()) {
         finalUserPrompt += `\nThe reader chose this next action (story direction only): ${JSON.stringify(config.selectedChoice.slice(0, 200))}. Make this action happen on the next page. Keep the story going.`;
@@ -554,6 +562,7 @@ Generate a corrected version that addresses these issues while keeping the story
           vocabCompliance: 0.85, // Default for force-split scenarios
           metadata: {
             processingMode: 'netflix-validated',
+            endingKind,
             servedBy: servedBy(), // which tier and model wrote it (../_shared/storyTextProvider.ts)
             gradeLevel: bundle.systemSettings.gradeLevel,
             netflixValidation: {
@@ -605,7 +614,7 @@ Generate a corrected version that addresses these issues while keeping the story
         console.log(`✅ Retry successful with decision: ${retryValidationResult.decision}`);
         // Use the retry result with proper service detection
         const userInfoWithName = { ...userInfo, name: (userInfo as any).name || 'Child' };
-        const retryPlaceholderResolved = resolveAllPlaceholders(retryStoryText, { userInfo: userInfoWithName });
+        const retryPlaceholderResolved = withClosingLine(resolveAllPlaceholders(retryStoryText, { userInfo: userInfoWithName }), endingKind);
         const retryPages = sharedParseIntoPages(retryPlaceholderResolved, validationLevel, serviceType);
         
         // Calculate educational standards compliance for retry result
@@ -626,6 +635,7 @@ Generate a corrected version that addresses these issues while keeping the story
           vocabCompliance: retryVocabCompliance,
           metadata: {
             processingMode: 'retry-with-hints',
+            endingKind,
             servedBy: servedBy(), // which tier and model wrote it (../_shared/storyTextProvider.ts)
             gradeLevel: bundle.systemSettings.gradeLevel,
             vocabularyCompliance: retryVocabCompliance,
@@ -644,7 +654,7 @@ Generate a corrected version that addresses these issues while keeping the story
     
     // Step 2: Apply placeholder resolution to entire story ONCE (grammar processing moved to process-story-content)
     const userInfoWithName = { ...userInfo, name: (userInfo as any).name || 'Child' };
-    const placeholderResolved = resolveAllPlaceholders(storyText, { userInfo: userInfoWithName });
+    const placeholderResolved = withClosingLine(resolveAllPlaceholders(storyText, { userInfo: userInfoWithName }), endingKind);
     
     // Step 4: THEN parse into pages using shared validation utilities with service detection
     const pages = sharedParseIntoPages(placeholderResolved, validationLevel, serviceType);
@@ -668,6 +678,7 @@ Generate a corrected version that addresses these issues while keeping the story
       vocabCompliance,
       metadata: {
         processingMode: 'streamlined-bulk',
+        endingKind,
             servedBy: servedBy(), // which tier and model wrote it (../_shared/storyTextProvider.ts)
         gradeLevel: bundle.systemSettings.gradeLevel,
         vocabularyCompliance: vocabCompliance,
@@ -975,7 +986,10 @@ async function generateStoryText(prompt: { systemPrompt: string; userPrompt: str
       
       // Attempt 1: Base prompt + complete instructions
       // Attempt 2: Same complete instructions + reliability emphasis
-      let enhancedSystemPrompt = prompt.systemPrompt + baseInstructions;
+      // The last page of a live story. The shared block above says "never conclude", and the
+      // continue message asks for the next action, so an ending page got one more page.
+      const lastPage = config?.sessionType === 'premium' && !!config?.isEndingPage;
+      let enhancedSystemPrompt = prompt.systemPrompt + (lastPage ? '' : baseInstructions);
       let finalUserPrompt = enhancedUserPrompt;
       
       // Progressive retry enhancement with *** reminders based on attempt number
@@ -1000,7 +1014,9 @@ async function generateStoryText(prompt: { systemPrompt: string; userPrompt: str
           // Multi-turn conversation for continuation pages
           ...(config?.existingStory ? [
             { role: 'assistant', content: config.existingStory },
-            { role: 'user', content: 'Continue the story from where you left off. If the last sentence was incomplete, complete it first, then continue naturally with the next action.' }
+            { role: 'user', content: lastPage
+              ? lastPageMessage(config.endingKind)
+              : 'Continue the story from where you left off. If the last sentence was incomplete, complete it first, then continue naturally with the next action.' }
           ] : [])
         ]
       };
@@ -1223,8 +1239,7 @@ async function generateStoryText(prompt: { systemPrompt: string; userPrompt: str
             contentLength,
             usage: data.usage,
             reasoningTokenFailure: true,
-            reasoningTokens,
-            content: storyText || ''
+            reasoningTokens
           }
         });
         
@@ -1255,8 +1270,7 @@ async function generateStoryText(prompt: { systemPrompt: string; userPrompt: str
           contentLength: storyText?.length || 0,
           usage: data.usage,
           hasChoices: !!data.choices,
-          choicesLength: data.choices?.length || 0,
-          content: storyText || ''
+          choicesLength: data.choices?.length || 0
         }
       });
       

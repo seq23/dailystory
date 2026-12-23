@@ -25,6 +25,7 @@
     { "glob": "src/test/edge/child-names-never-leave.test.ts", "group": "D", "reason": "edge test with a fake fetch: proves masked names never leave" },
     { "glob": "src/test/edge/school-account-walk.test.ts", "group": "D", "reason": "edge test with a fake fetch: names the only hosts a school account's text may reach; makes no model call" },
     { "glob": "src/test/edge/school-read-aloud.test.ts", "group": "D", "reason": "edge test with a fake fetch: school voice request shape" },
+    { "glob": "src/test/guards/story-endings-server.test.ts", "group": "D", "reason": "guard test with a fake fetch: pins the two no-training hosts a school ending may reach" },
     { "glob": "src/test/edge/text-model-measure.test.ts", "group": "C", "reason": "measures candidate story models on TEST pages; the model id is what is measured" }
   ]
 }
