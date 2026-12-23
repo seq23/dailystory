@@ -10,7 +10,7 @@ export const ReadingCollectionsLinks = () => (
   <footer className="border-t border-border bg-background/80 py-8">
     <nav className="mx-auto max-w-6xl px-4" aria-label={uiText("Reading collections")}>
       <h2 className="font-fun text-base text-foreground mb-3"> {uiText("Reading collections")} </h2>
-      <ul className="grid grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-2">
+      <ul className="grid grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-2" lang="en" dir="ltr">
         {landingPages.map((p) => (
           <li key={p.slug}>
             <Link

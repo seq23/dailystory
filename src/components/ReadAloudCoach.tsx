@@ -724,7 +724,7 @@ export const ReadAloudCoach: React.FC<ReadAloudCoachProps> = ({
           {/* Target sentence display */}
           <div className="text-center px-4 py-6 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg border border-blue-200">
             <div className="font-bold leading-relaxed text-xl sm:text-2xl md:text-3xl text-gray-800 break-words mb-2">
-              {currentSentence}
+              <span {...(targetText ? { dir: 'auto' as const } : { lang: 'en', dir: 'ltr' as const })}>{currentSentence}</span>
             </div>
             <div className="text-sm text-blue-700"> {uiText("Read this sentence out loud")} </div>
           </div>

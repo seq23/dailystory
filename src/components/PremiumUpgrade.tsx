@@ -179,11 +179,11 @@ export const PremiumUpgrade: React.FC<PremiumUpgradeProps> = ({
                 <CardTitle className="text-2xl">{uiText(plan.name)}</CardTitle>
                 <div className="flex items-baseline justify-center gap-2">
                   <span className="text-4xl font-bold text-primary">{plan.price}</span>
-                  <span className="text-gray-600">{plan.period}</span>
+                  <span className="text-gray-600">{uiText(plan.period)}</span>
                 </div>
                 {plan.savings && (
                   <Badge variant="secondary" className="bg-green-100 text-green-700">
-                    {plan.savings}
+                    {uiText(plan.savings)}
                   </Badge>
                 )}
                 <CardDescription className="mt-2">

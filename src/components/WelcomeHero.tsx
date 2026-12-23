@@ -94,10 +94,10 @@ export const WelcomeHero = ({ onGetStarted, onSignIn }: WelcomeHeroProps) => {
                 alt={uiText("Time-2-Read - Interactive reading platform for children with personalized stories")}
                 className="w-7 h-7 flex-shrink-0 drop-shadow-lg"
               />
-              <div className="flex items-center font-comic mobile-text-fixed truncate">
+              <div className="flex items-center font-comic mobile-text-fixed truncate" lang="en" dir="ltr">
                 <span className="text-sm font-bold text-white drop-shadow-lg">Time</span>
                 <span className="text-sm font-schoolbell text-yellow-300 drop-shadow-lg">-2-</span>
-                <span className="text-sm font-bold text-white drop-shadow-lg">{uiText('Read')}</span>
+                <span className="text-sm font-bold text-white drop-shadow-lg">Read</span>
               </div>
             </div>
 
@@ -397,7 +397,7 @@ export const WelcomeHero = ({ onGetStarted, onSignIn }: WelcomeHeroProps) => {
             <div className="flex items-center gap-2">
               <span>© {new Date().getFullYear()} {t("welcomeHero.footer.companyName")}. {t("welcomeHero.footer.copyright")}</span>
               <span className="text-white/30">·</span>
-              <span data-testid="landing-made-by">{MADE_BY_LINE}</span>
+              <span data-testid="landing-made-by">{uiText(MADE_BY_LINE)}</span>
               <span className="text-white/30">·</span>
               <span data-testid="footer-pitch"> {uiText("Helping children ages 3 to 15 love reading.")} <a href="/pricing" className="underline hover:text-white/80 transition-colors"> {uiText("Try 3 stories free, then 7 days of Premium free")} </a> {uiText(". Schools:")} <a href="mailto:hello@time-2-read.com?subject=School%20pricing" className="underline hover:text-white/80 transition-colors"> {uiText("contact us")} </a>.</span>
             </div>

@@ -2651,6 +2651,12 @@
     "girl": "Girl",
     "typePicture": "{{type}} picture",
     "toneSkin": "{{tone}} skin tone",
-    "chosenPicture": "Chosen picture: {{type}}, {{tone}} skin tone"
+    "chosenPicture": "Chosen picture: {{type}}, {{tone}} skin tone",
+    "guidesInEnglish": "These guides are in English.",
+    "addChildAndStart": "Add child and start reading",
+    "notificationsHotkey": "Notifications ({hotkey})",
+    "notification": "Notification",
+    "notifications": "Notifications",
+    "daysFreeTrial": "{{days}}-day free trial"
   }
 }

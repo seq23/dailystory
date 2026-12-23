@@ -11,7 +11,7 @@ const catalog = (lang: string) => JSON.parse(readFileSync(`src/i18n/locales/${la
 const english = flat(catalog('en'));
 
 // Names, and the stories themselves, which are English.
-const NAMES = /Time-2-Read|Time2Read|Spry Labs|Spry|Premium|Stripe|Buddy|Sami|parent@example\.test|privacy@time-2-read\.com|PDF|CCPA|GDPR|FERPA|DPO|OK|AI|URL|EN|ES|FR|PT|Español|Português|Français|English|Google|Apple/g;
+const NAMES = /Time-2-Read|Time2Read|HeyGetOnMyLevel|Cookie|alt\+T|Spry Labs|Spry|Premium|Stripe|Buddy|Sami|Sam|parent@example\.test|privacy@time-2-read\.com|PDF|CCPA|GDPR|FERPA|DPO|OK|AI|URL|EN|ES|FR|PT|Español|Português|Français|English|Google|Apple/g;
 
 async function words(page: Page): Promise<string[]> {
   return page.evaluate(() => {
@@ -51,6 +51,7 @@ for (const lang of LANGUAGES) {
     test.setTimeout(120_000);
     const rtl = lang === 'ar' || lang === 'ur';
     const problems: string[] = [];
+    page.on('pageerror', (error) => problems.push(`page error: ${error.message}`));
     await page.route('**/*', (route) => (/^https?:\/\/(localhost|127\.0\.0\.1)(:|\/)/.test(route.request().url())
       ? route.continue() : route.abort()));
     await page.addInitScript((l) => window.localStorage.setItem('i18nextLng', l), lang);

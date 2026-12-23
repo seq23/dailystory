@@ -3,7 +3,6 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { GRADE_PROFILES } from '@/lib/grades';
 import { readingStep } from '@/lib/readingLadder';
-// @ts-expect-error plain ESM script without types
 import { scanScreenPhrases } from '../../../scripts/i18n/scan-screen-phrases.mjs';
 
 /**

@@ -2754,6 +2754,12 @@
     "girl": "女孩",
     "typePicture": "图片：{{type}}",
     "toneSkin": "肤色：{{tone}}",
-    "chosenPicture": "已选图片：{{type}}，肤色：{{tone}}"
+    "chosenPicture": "已选图片：{{type}}，肤色：{{tone}}",
+    "guidesInEnglish": "这些指南为英文版。",
+    "addChildAndStart": "添加孩子并开始阅读",
+    "notificationsHotkey": "通知 ({hotkey})",
+    "notification": "通知",
+    "notifications": "通知",
+    "daysFreeTrial": "{{days}} 天免费试用"
   }
 }

@@ -98,7 +98,7 @@ export function PricingSection({ compact }: PricingSectionProps) {
               <div className="mb-4">
                 <div className="text-3xl font-bold">{PLAN_PRICES.monthly.label}</div>
                 <div className="text-muted-foreground">{uiText("per month, or")} {PLAN_PRICES.annual.label} {uiText("per year")}</div>
-                <div className="text-sm font-medium text-primary mt-1">{TRIAL_DAYS}{uiText("-day free trial")}</div>
+                <div className="text-sm font-medium text-primary mt-1">{uiText("{{days}}-day free trial", { days: TRIAL_DAYS })}</div>
                 <div className="text-xs text-muted-foreground mt-1" data-testid="secure-checkout">{uiText("Secure checkout in US dollars, by Stripe. Have a code? Use it when you sign up.")}</div>
               </div>
               <p className="mb-4 rounded-md bg-primary/5 border border-primary/20 px-3 py-2 text-sm" data-testid="heygetonmylevel-bonus">
@@ -143,14 +143,14 @@ export function PricingSection({ compact }: PricingSectionProps) {
                     >
                       {pending === plan
                         ? uiText("Opening checkout…")
-                        : `${uiText("Start {{days}}-day free trial", { days: TRIAL_DAYS })} · ${PLAN_PRICES[plan].label}${PLAN_PRICES[plan].period}`}
+                        : `${uiText("Start {{days}}-day free trial", { days: TRIAL_DAYS })} · ${PLAN_PRICES[plan].label}${uiText(PLAN_PRICES[plan].period)}`}
                     </Button>
                   ))}
                   {error && <p role="alert" className="text-sm text-destructive">{error} {uiText("Tap a plan to try again.")}</p>}
                 </div>
               ) : (
                 <Link to="/auth">
-                  <Button className="w-full">{uiText("Start")} {TRIAL_DAYS}{uiText("-day free trial")}</Button>
+                  <Button className="w-full">{uiText("Start {{days}}-day free trial", { days: TRIAL_DAYS })}</Button>
                 </Link>
               )}
               <TrialTerms plans={["monthly", "annual"]} className="mt-3" />

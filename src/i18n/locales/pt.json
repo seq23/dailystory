@@ -2870,6 +2870,12 @@
     "girl": "Menina",
     "typePicture": "Imagem: {{type}}",
     "toneSkin": "Tom de pele: {{tone}}",
-    "chosenPicture": "Imagem escolhida: {{type}}, tom de pele {{tone}}"
+    "chosenPicture": "Imagem escolhida: {{type}}, tom de pele {{tone}}",
+    "guidesInEnglish": "Estes guias estão em inglês.",
+    "addChildAndStart": "Adicionar criança e começar a ler",
+    "notificationsHotkey": "Notificações ({hotkey})",
+    "notification": "Notificação",
+    "notifications": "Notificações",
+    "daysFreeTrial": "Teste grátis de {{days}} dias"
   }
 }

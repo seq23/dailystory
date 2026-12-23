@@ -2753,6 +2753,12 @@
     "girl": "لڑکی",
     "typePicture": "تصویر: {{type}}",
     "toneSkin": "جلد کا رنگ: {{tone}}",
-    "chosenPicture": "منتخب تصویر: {{type}}، جلد کا رنگ {{tone}}"
+    "chosenPicture": "منتخب تصویر: {{type}}، جلد کا رنگ {{tone}}",
+    "guidesInEnglish": "یہ رہنما انگریزی میں ہیں۔",
+    "addChildAndStart": "بچہ شامل کریں اور پڑھنا شروع کریں",
+    "notificationsHotkey": "اطلاعات ({hotkey})",
+    "notification": "اطلاع",
+    "notifications": "اطلاعات",
+    "daysFreeTrial": "{{days}} دن کی مفت آزمائش"
   }
 }
