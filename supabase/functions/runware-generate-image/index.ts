@@ -17,11 +17,19 @@
 
 import {
   buildImagePrompt,
+  PictureNamesUnchecked,
   type ImageUserInfo,
 } from '../_shared/imagePrompt.ts';
 import { privacyLaneForRequest } from '../_shared/privacyLane.ts';
-import { paidCallRefusal, adminUserIds, identifyCaller, chargeCall } from "../_shared/paidCallGuardDeno.ts";
+import { guardCallWithCors, adminUserIds, identifyCaller, chargeCall } from "../_shared/paidCallGuardDeno.ts";
 import { serve } from "../_shared/serve.ts";
+import {
+  RUNWARE_ENDPOINT,
+  RunwareFailure,
+  asRunwareFailure,
+  checkRunware,
+  readRunware,
+} from '../_shared/runwareHealth.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Headers':
@@ -30,10 +38,52 @@ const corsHeaders = {
 };
 
 const PROMPT_BUILD = 'ancestry-locks-v3-ur';
-const RUNWARE_ENDPOINT = 'https://api.runware.ai/v1';
 const RUNWARE_MODEL = 'runware:100@1';
 const RUNWARE_TIMEOUT_MS = 25000;
 const COST_PER_IMAGE_USD = 0.0013;
+
+/**
+ * The health URL is public, so one answer is reused for a short while. A failure is kept
+ * for less than the monitor's 20s retry, so its next try asks Runware again.
+ */
+type PictureHealth = { ok: true } | { ok: false; reason: string };
+let lastCheck: { at: number; health: PictureHealth } | null = null;
+
+/**
+ * A good key is not enough: pictures also need the scene writer, and the last ones tried must
+ * not all have failed. Reading our own records costs nothing; unreadable is not healthy.
+ */
+async function pictureFault(): Promise<string | null> {
+  if (!Deno.env.get('LOVABLE_API_KEY')) return 'no-scene-writer-key';
+  try {
+    const client = await getServiceClient();
+    if (!client) return 'records-unreadable';
+    const { data, error } = await client
+      .from('image_generation_debug')
+      .select('status')
+      .gte('created_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
+      .order('created_at', { ascending: false })
+      .limit(5);
+    if (error || !Array.isArray(data)) return 'records-unreadable';
+    const allFailed = data.length >= 3 && data.every((row: { status?: string }) => row.status === 'failure');
+    return allFailed ? 'recent-pictures-failed' : null;
+  } catch {
+    return 'records-unreadable';
+  }
+}
+
+async function providerHealth(): Promise<PictureHealth> {
+  if (lastCheck && Date.now() - lastCheck.at < (lastCheck.health.ok ? 60_000 : 15_000)) {
+    return lastCheck.health;
+  }
+  let health: PictureHealth = await checkRunware(Deno.env.get('RUNWARE_API_KEY'), { minBalanceUsd: COST_PER_IMAGE_USD });
+  if (health.ok) {
+    const fault = await pictureFault();
+    if (fault) health = { ok: false, reason: fault };
+  }
+  lastCheck = { at: Date.now(), health };
+  return health;
+}
 
 interface RequestPayload {
   pageText?: string;
@@ -53,10 +103,10 @@ async function callRunware(
   seed: number,
 ): Promise<string> {
   const apiKey = Deno.env.get('RUNWARE_API_KEY');
-  if (!apiKey) throw new Error('RUNWARE_API_KEY not configured');
+  if (!apiKey) throw new RunwareFailure('no-key');
 
   // One retry. Anything beyond that is worse for the reader than a placeholder.
-  let lastError: unknown;
+  let lastError = new RunwareFailure('provider-error');
 
   for (let attempt = 1; attempt <= 2; attempt++) {
     const controller = new AbortController();
@@ -86,30 +136,23 @@ async function callRunware(
         ]),
       });
 
-      if (!response.ok) {
-        throw new Error(`Runware HTTP ${response.status}`);
-      }
-
-      const result = await response.json();
+      const result = await readRunware(response);
       const image = result?.data?.find(
         (item: { taskType?: string }) => item.taskType === 'imageInference',
       );
 
-      if (!image?.imageURL) {
-        const apiError = result?.errors?.[0]?.message ?? 'no imageURL in response';
-        throw new Error(`Runware: ${apiError}`);
-      }
+      if (!image?.imageURL) throw new RunwareFailure('provider-empty');
 
       return image.imageURL as string;
     } catch (error) {
-      lastError = error;
-      console.warn(`Runware attempt ${attempt} failed:`, (error as Error).message);
+      lastError = asRunwareFailure(error);
+      console.warn(`Runware attempt ${attempt} failed: ${lastError.message}`);
     } finally {
       clearTimeout(timer);
     }
   }
 
-  throw lastError instanceof Error ? lastError : new Error('Runware failed');
+  throw lastError;
 }
 
 // ---------------------------------------------------------------------------
@@ -131,14 +174,22 @@ async function getServiceClient(): Promise<any | null> {
   }
 }
 
+/** Finds the same session again without keeping the ID: old IDs were built from the child's name. */
+async function anonymousSessionId(sessionId: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(sessionId));
+  return `h-${[...new Uint8Array(digest)].slice(0, 8).map((b) => b.toString(16).padStart(2, '0')).join('')}`;
+}
+
+/** A refused write comes back as `error`, not a throw, so it has to be read. */
+function reportLost(table: string, error: { code?: string; message?: string } | null | undefined): void {
+  if (error) console.error(`[image] ${table} row not written: ${error.code ?? 'no code'} ${error.message ?? ''}`);
+}
+
 async function logAttempt(entry: {
   sessionId: string;
   userId: string | null;
   pageNumber: number;
   success: boolean;
-  imageUrl?: string;
-  positivePrompt?: string;
-  negativePrompt?: string;
   failureReason?: string;
   processingTimeMs: number;
   sceneSource?: string;
@@ -147,24 +198,25 @@ async function logAttempt(entry: {
     const client = await getServiceClient();
     if (!client) return;
 
-    await client.from('image_generation_debug').insert({
-      session_id: entry.sessionId,
-      user_id: entry.userId,
+    // The picture record holds no child data for anyone: no raw session ID, prompt or picture.
+    const debug = await client.from('image_generation_debug').insert({
+      session_id: await anonymousSessionId(entry.sessionId),
+      // Left out for a guest: the column is NOT NULL with a default, and an explicit null
+      // was refused on every guest picture.
+      ...(entry.userId ? { user_id: entry.userId } : {}),
       page_number: entry.pageNumber,
       tier: 'single',
-      status: entry.success ? 'success' : 'failed',
+      status: entry.success ? 'success' : 'failure',
       edge_function: 'runware-generate-image',
-      positive_prompt: entry.positivePrompt?.slice(0, 2000) ?? null,
-      negative_prompt: entry.negativePrompt?.slice(0, 2000) ?? null,
-      image_url: entry.imageUrl ?? null,
       success: entry.success,
       failure_reason: entry.failureReason ?? null,
       processing_time_ms: entry.processingTimeMs,
       context: { sceneSource: entry.sceneSource ?? null },
     });
+    reportLost('image_generation_debug', debug?.error);
 
     if (entry.success) {
-      await client.from('cost_tracking').insert({
+      const cost = await client.from('cost_tracking').insert({
         session_id: entry.sessionId,
         user_id: entry.userId,
         input_tokens: 0,
@@ -178,23 +230,10 @@ async function logAttempt(entry: {
         quantity_used: 1,
         unit_cost: COST_PER_IMAGE_USD,
       });
+      reportLost('cost_tracking', cost?.error);
     }
   } catch (error) {
-    console.warn('Telemetry write failed (non-fatal):', error);
-  }
-}
-
-async function resolveUserId(req: Request): Promise<string | null> {
-  try {
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader) return null;
-    const client = await getServiceClient();
-    if (!client) return null;
-    const token = authHeader.replace('Bearer ', '');
-    const { data } = await client.auth.getUser(token);
-    return data?.user?.id ?? null;
-  } catch {
-    return null;
+    console.warn('Telemetry write failed (non-fatal):', (error as Error)?.name);
   }
 }
 
@@ -214,11 +253,15 @@ serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
 
-  // Health check: reports the real contract of this function. No generation,
-  // no cost. Used by the /prompt-testing console.
+  // Health check: asks Runware whether the key works and there is credit. No generation,
+  // no cost. Read by the daily monitor and the /prompt-testing console. Always HTTP 200;
+  // `status`, `success` and `provider` carry the answer.
   if (req.method === 'GET') {
+    const health = await providerHealth();
     return json({
-      status: 'healthy',
+      status: health.ok ? 'healthy' : 'unhealthy',
+      success: health.ok,
+      provider: health.ok ? 'ok' : health.reason,
       contract: 'POST { pageText, sessionId, pageNumber, userInfo, previousScene? }',
       model: RUNWARE_MODEL,
       costPerImageUsd: COST_PER_IMAGE_USD,
@@ -231,8 +274,10 @@ serve(async (req) => {
   }
 
   // Paid call: a signed-in user or a guest pass, never the anon key alone (../_shared/paidCallGuard.ts).
-  const refused = await paidCallRefusal(req, 'runware-generate-image', corsHeaders, { signInFor: 'to make pictures' });
+  const { caller, refused } = await guardCallWithCors(req, 'runware-generate-image', corsHeaders, { signInFor: 'to make pictures', failClosed: true });
   if (refused) return refused;
+  // The verified account, for attribution. Guests and service calls have none.
+  const userId = caller.kind === 'user' ? caller.id : null;
 
   let payload: RequestPayload;
   try {
@@ -259,8 +304,6 @@ serve(async (req) => {
     return json({ success: false, skipped: 'school-privacy', error: 'Pictures are off for school accounts' });
   }
 
-  const userId = await resolveUserId(req);
-
   try {
     const built = await buildImagePrompt({
       pageText,
@@ -284,9 +327,6 @@ serve(async (req) => {
       userId,
       pageNumber,
       success: true,
-      imageUrl: imageURL,
-      positivePrompt: built.positivePrompt,
-      negativePrompt: built.negativePrompt,
       processingTimeMs: Date.now() - startedAt,
       sceneSource: built.sceneSource,
     });
@@ -303,20 +343,23 @@ serve(async (req) => {
       promptBuild: PROMPT_BUILD,
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Image generation failed';
-    console.error('[image] generation failed:', message);
+    // Fixed reason codes only: a raw message can quote the page text.
+    const reason = error instanceof RunwareFailure || error instanceof PictureNamesUnchecked
+      ? error.message
+      : 'prompt-build-failed';
+    console.error(`[image] generation failed: ${reason}`);
 
     await logAttempt({
       sessionId,
       userId,
       pageNumber,
       success: false,
-      failureReason: message,
+      failureReason: reason,
       processingTimeMs: Date.now() - startedAt,
     });
 
     // 200 with success:false — the client always has the static fallback and
     // must never surface an error page to a child mid-story.
-    return json({ success: false, error: message });
+    return json({ success: false, error: reason });
   }
 });

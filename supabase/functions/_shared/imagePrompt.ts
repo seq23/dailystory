@@ -1,5 +1,5 @@
 import { clampAge } from "./grades.ts";
-import { deidentify, genderOf } from "./deidentify.ts";
+import { deidentify, expandNames, genderOf, wordRe } from "./deidentify.ts";
 /**
  * imagePrompt.ts — THE single source of truth for story-image prompts.
  *
@@ -34,7 +34,7 @@ export interface BuiltPrompt {
   negativePrompt: string;
   seed: number;
   scene: string;
-  sceneSource: 'ai' | 'extracted';
+  sceneSource: 'ai';
 }
 
 // ---------------------------------------------------------------------------
@@ -357,38 +357,24 @@ export function buildCharacterSheet(user: ImageUserInfo, sessionId = ''): string
 }
 
 // ---------------------------------------------------------------------------
-// 3. SCENE — AI distiller with a deterministic fallback.
+// 3. SCENE — AI distiller. No scene from it means no picture.
 // ---------------------------------------------------------------------------
 
-/** Deterministic fallback: the first couple of sentences, stripped of dialogue. */
-export function extractScene(pageText: string): string {
-  const cleaned = (pageText ?? '')
-    .replace(/[""«»„"]/g, '"')
-    .replace(/"[^"]*"/g, ' ')            // drop spoken lines
-    .replace(/\b(said|asked|whispered|shouted|replied|thought|wondered|felt)\b/gi, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-
-  const sentences = cleaned.split(/(?<=[.!?])\s+/).filter((s) => s.trim().length > 8);
-  const scene = sentences.slice(0, 2).join(' ').trim() || cleaned;
-  return scene.slice(0, 300);
-}
-
 // Reasoning models spend ~2-4s before emitting the sentence; 3s aborted most
-// calls and silently degraded every scene to the crude extracted fallback.
+// calls.
 const DISTILL_TIMEOUT_MS = 7000;
 
 /**
- * Turn a story page into ONE concrete visual sentence.
- * Never throws — falls back to `extractScene` on any failure or timeout.
+ * Turn a story page into ONE concrete visual sentence, plus every person or pet the page
+ * names (a sibling, a friend) so they can be masked. Returns null on any failure, timeout
+ * or missing name list: unchecked page text never reaches the picture maker.
  */
 export async function distillScene(
   pageText: string,
   previousScene: string | undefined,
   apiKey: string | undefined,
-): Promise<{ scene: string; source: 'ai' | 'extracted' }> {
-  const fallback = { scene: extractScene(pageText), source: 'extracted' as const };
-  if (!apiKey || !pageText || pageText.trim().length < 12) return fallback;
+): Promise<{ scene: string; names: string[] } | null> {
+  if (!apiKey || !pageText || pageText.trim().length < 12) return null;
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), DISTILL_TIMEOUT_MS);
@@ -411,7 +397,9 @@ export async function distillScene(
               'Rules: concrete nouns, actions, objects, place and time of day only. ' +
               'Never mention character names. Never describe the main character\'s face, age, skin, hair or clothing. ' +
               'No dialogue, no thoughts, no emotions, no adjectives about feelings. ' +
-              'Under 30 words. Reply with the sentence only.',
+              'Under 30 words. Reply with the sentence, then on a new line write "NAMES:" followed by every ' +
+              'name of a person or pet found in the page text or the previous illustration, separated ' +
+              'by commas, or "NAMES: none". Reply with nothing else.',
           },
           {
             role: 'user',
@@ -431,7 +419,7 @@ export async function distillScene(
 
     if (!response.ok) {
       console.warn('[distiller] gateway HTTP', response.status);
-      return fallback;
+      return null;
     }
 
     const data = await response.json();
@@ -440,28 +428,40 @@ export async function distillScene(
     // A completion cut off by the token budget is reasoning debris, not a
     // scene ("ually happening for an"). Never let it reach the illustrator.
     if (choice?.finish_reason === 'length') {
-      console.warn('[distiller] truncated completion, using extracted scene');
-      return fallback;
+      console.warn('[distiller] truncated completion');
+      return null;
     }
 
-    const scene = (choice?.message?.content ?? '')
-      .replace(/^["'\s]+|["'\s.]+$/g, '')
-      .trim();
-
-    if (!isUsableScene(scene)) {
-      console.warn('[distiller] unusable scene, using extracted:', { chars: scene.length });
-      return fallback;
+    const reply = parseSceneReply(choice?.message?.content ?? '');
+    if (!reply) {
+      console.warn('[distiller] no name list in the reply');
+      return null;
     }
-    return { scene: scene.slice(0, 300), source: 'ai' };
+    if (!isUsableScene(reply.scene)) {
+      console.warn('[distiller] unusable scene:', { chars: reply.scene.length });
+      return null;
+    }
+    return { scene: reply.scene.slice(0, 300), names: reply.names };
   } catch (error) {
     console.warn(
-      '[distiller] failed, using extracted scene:',
-      (error as Error)?.name === 'AbortError' ? 'timeout' : (error as Error)?.message,
+      '[distiller] failed:',
+      (error as Error)?.name === 'AbortError' ? 'timeout' : (error as Error)?.name,
     );
-    return fallback;
+    return null;
   } finally {
     clearTimeout(timer);
   }
+}
+
+/** Splits "sentence\nNAMES: a, b". The NAMES line must be there, filled in and last. */
+export function parseSceneReply(content: string): { scene: string; names: string[] } | null {
+  const line = content.match(/^[ \t*]*NAMES\s*:[ \t*]*(.*)$/im);
+  if (!line || !line[1].trim() || content.slice(line.index! + line[0].length).trim()) return null;
+  const trim = (t: string) => t.replace(/^["'*\s]+|["'*\s.]+$/g, '');
+  return {
+    scene: trim(content.slice(0, line.index)),
+    names: line[1].split(',').map(trim).filter((n) => n && n.toLowerCase() !== 'none'),
+  };
 }
 
 /** Guards against truncated / meta / non-descriptive distiller output. */
@@ -574,6 +574,13 @@ export function sceneHasSetting(scene: string): boolean {
   return SETTING_WORDS.some((w) => new RegExp(`\\b${w}s?\\b`).test(lower));
 }
 
+/** The page could not be checked for names, so nothing may be sent to the picture maker. */
+export class PictureNamesUnchecked extends Error {
+  constructor() {
+    super('names-unchecked');
+  }
+}
+
 /** One-call convenience wrapper used by the edge function. */
 export async function buildImagePrompt(opts: {
   pageText: string;
@@ -583,17 +590,28 @@ export async function buildImagePrompt(opts: {
   lovableApiKey?: string;
 }): Promise<BuiltPrompt> {
   // R-KID-01: the page text goes to the Lovable gateway (Gemini), whose terms we have not
-  // proven to exclude training, so the child's name is swapped for a stand-in first. The
-  // scene never needs the name (the model is told to leave names out), so it is not put back.
-  const [pageText, previousScene] = deidentify(
+  // proven to exclude training, so the child's name is swapped for a stand-in first.
+  const reader = opts.user.name ?? "";
+  const { texts: [pageText, previousScene], pairs } = deidentify(
     [opts.pageText, opts.previousScene ?? ""],
-    [{ name: opts.user.name ?? "", gender: genderOf(opts.user.avatar?.type) }],
-  ).texts;
-  const { scene, source } = await distillScene(
+    [{ name: reader, gender: genderOf(opts.user.avatar?.type) }],
+  );
+  const distilled = await distillScene(
     pageText,
     opts.previousScene === undefined ? undefined : previousScene,
     opts.lovableApiKey,
   );
+  if (!distilled) throw new PictureNamesUnchecked();
+
+  // No name reaches Runware: the reader (or their stand-in) becomes "the child", everyone
+  // else the page names becomes "a friend". Never put back.
+  const mine = [reader, ...pairs.map(([standIn]) => standIn)];
+  const isReader = new Set(expandNames(mine).map((n) => n.toLowerCase()));
+  const hidden = deidentify([distilled.scene], [...mine, ...distilled.names]);
+  const scene = hidden.pairs.reduce(
+    (text, [placeholder, name]) => text.replace(wordRe(placeholder), isReader.has(name.toLowerCase()) ? "the child" : "a friend"),
+    hidden.texts[0],
+  );
   const assembled = assemblePrompt({ scene, user: opts.user, sessionId: opts.sessionId });
-  return { ...assembled, scene, sceneSource: source };
+  return { ...assembled, scene, sceneSource: 'ai' };
 }

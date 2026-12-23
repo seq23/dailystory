@@ -11,7 +11,7 @@ describe("image prompt: the child's name never leaves for the Lovable gateway", 
     const bodies: string[] = [];
     vi.stubGlobal("fetch", vi.fn(async (_url: string, init: RequestInit) => {
       bodies.push(String(init.body));
-      return new Response(JSON.stringify({ choices: [{ message: { content: "A small dog runs across a sunny park." } }] }), { status: 200 });
+      return new Response(JSON.stringify({ choices: [{ message: { content: "A small dog runs across a sunny park.\nNAMES: none" } }] }), { status: 200 });
     }));
     const built = await buildImagePrompt({
       pageText: "Aiden Brooks ran to the park, and Aiden laughed as the dog chased the ball.",
@@ -23,18 +23,17 @@ describe("image prompt: the child's name never leaves for the Lovable gateway", 
     expect(bodies).toHaveLength(1);
     expect(bodies[0]).toContain("ran to the park");
     expect(bodies[0]).not.toMatch(/Aiden|Brooks/);
-    expect(built.scene).not.toMatch(/Aiden/);
+    expect(built.scene).toBe("A small dog runs across a sunny park");
   });
 
-  it("with no gateway key, the fallback scene that goes to the image model has no name either", async () => {
+  it("with no gateway key the page cannot be checked for names, so nothing is built for the image model", async () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal("fetch", fetchSpy);
-    const built = await buildImagePrompt({
+    await expect(buildImagePrompt({
       pageText: "Mia climbed the tall hill and Mia waved at the red kite in the sky.",
       user: { name: "Mia", age: 6, avatar: { type: "girl" } },
       sessionId: "s2",
-    });
+    })).rejects.toThrow("names-unchecked");
     expect(fetchSpy).not.toHaveBeenCalled();
-    expect(built.positivePrompt).not.toMatch(/\bMia\b/);
   });
 });

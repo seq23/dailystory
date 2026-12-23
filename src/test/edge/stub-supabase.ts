@@ -34,7 +34,11 @@ export function createClient() {
       },
       admin: { updateUserById: async () => ({ data: {}, error: null }) },
     },
-    rpc: async (name: string) => ({ data: state.rpc[name] ?? null, error: null }),
+    rpc: async (name: string) => {
+      const answer = state.rpc[name];
+      // An Error in edgeState().rpc is that RPC failing.
+      return answer instanceof Error ? { data: null, error: { message: answer.message } } : { data: answer ?? null, error: null };
+    },
     from: (table: string) => query(table),
     functions: { invoke: async () => ({ data: null, error: null }) },
   };

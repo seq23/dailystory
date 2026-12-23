@@ -7,9 +7,10 @@ import { edgeState } from "./state";
 export interface Outbound { url: string; body: string }
 /**
  * fail: every model is down; echo: every model echoes; workers-ai-down: Workers AI is down and
- * every other model echoes; live: model calls go out for real (measurement only, by hand).
+ * every other model echoes; live: model calls go out for real (measurement only, by hand);
+ * routed: the test's own route answers the model hosts too.
  */
-export type AiMode = "fail" | "echo" | "workers-ai-down" | "live" | "audio";
+export type AiMode = "fail" | "echo" | "workers-ai-down" | "live" | "audio" | "routed";
 /** What a model host answers in "audio" mode: four bytes standing in for an MP3. */
 export const FAKE_MP3 = new Uint8Array([0x49, 0x44, 0x33, 0x04]);
 /** In live mode, a change to each real model request before it leaves (e.g. the candidate model). */
@@ -77,7 +78,7 @@ export async function runFunction(name: string, req: Request, mode: AiMode, rout
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
     const body = typeof init?.body === "string" ? init.body : init?.body ? "[non-string body]" : "";
     outbound.push({ url, body });
-    if (isAiUrl(url)) {
+    if (isAiUrl(url) && mode !== "routed") {
       if (mode === "fail" || (mode === "workers-ai-down" && new URL(url).host === "api.cloudflare.com")) return new Response("upstream down", { status: 503 });
       if (mode === "audio") return new Response(FAKE_MP3.slice(), { status: 200, headers: { "Content-Type": "audio/mpeg" } });
       if (mode === "live") {
