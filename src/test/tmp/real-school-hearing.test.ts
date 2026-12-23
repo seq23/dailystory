@@ -17,11 +17,15 @@ const deps: VoiceToTextDeps = {
   guard: async () => ({ caller: { kind: 'user', id: 'test-runner' }, refused: null }),
   readAloud: () => ({
     subscriberRow: async () => null,
-    practiceHit: async () => ({ allowed: true, used: 1, clips: 1 }),
+    practiceHit: async () => ({ allowed: true, used: 1, limit: 5 }),
     report: () => {},
   }) as never,
   lane: async () => 'school',
-  schoolTranscribe: (clip) => workersAiTranscribe(clip, (name) => process.env[name]),
+  schoolTranscribe: async (clip) => {
+    const r = await workersAiTranscribe(clip, (name) => process.env[name]);
+    console.log(`REAL | raw | ${clip.language ?? 'auto'} | ${JSON.stringify(r.text)}`);
+    return r;
+  },
   transcribe: async () => { throw new Error('OpenAI must not be called for a school account'); },
   logCost: cost,
 };
