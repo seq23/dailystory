@@ -20,34 +20,22 @@ const list = (text) => text.trim().split(/\s+/);
 
 /** Everyday words that are first names too. A picture needs them; in lower case they are just words. */
 const ADD_BACK = list(`
-abbey ace add admiral ah aide ally almond alpha alto amber an angel angelic angle arch archer art aspen atlas
-august aura author autumn babe baby baker banks barb barge basil beau bee bell belle berry bill billy bird
-birdie bishop blaze bliss blossom bob boss bowman brad brain branch brook brooks brown buck bud buddy bunk
-bunny burns burr bush butler cadence camellia candy cannon canyon cap caprice captain carol carry case cash
-champ chance chandler charity chase cherish cherry chin china chip chuck cinnamon clay cliff collie colon
-colonel commodore cooper coral council creed crystal curt daisy dale dawn deacon dean dell delta desire destiny
-diamond dimple dock doctor doll dolly don dot dove drake drew duff duke dusty earl early earnest ebb ebony
-echo elder ell else emerald emery essence ether eve ever fairy faith fate fawn fed felicity fern fielding
-fisher fleet flint flora ford forest foster fount frank freeman friend fuller gala gale garland garner garnet
-garrison gauge gene general genesis genie ginger glen glory golden gorge governor grace grant graves gray
-green griffin grove gunner gurney gust guy ha hale hall ham handy hang hank harden hardy harm harmony hart
-haven hazel heath heather heaven hence herb hill holly homer honey hope hue hung hunt hunter in infant iris
-ivory ivy jack jarred jasmine jay jewel job journey joy judge julienne junior justice kale ken king kit kitty
-lacy lady lance lane lark laurel lawyer leafy lean leaner lee lemon less levy liberty lien lily linden link
-little loan lone long lore love loyal lucky luster lute lyric ma mace madden magnolia major male man manly
-manning manual many maple margarine marina marine mark marlin marry marsh marshal mart martin marvel mason mat
-math maxim may mayo meadow media melody mercy merrily merry metro mi mica miles miller mills miner minor
-miracle miss misty moody moon my newt noble north nova novella nu numbers octave olive omega opal oral
-orange ova pa page pansy park parley pasty pat patience patty pearl pearly peg penny pepper phoenix pierce
-ping pink pinkie piper pleas pleasant porter precious press price prince princess prosper prudence purl queen
-ransom raven ray reason red redden reed rice rich ridge river rob robin rock rocky rod roll romaine roman rose
-rosemary rosette rosy royal ruby rush rusty sable sage saint sanders sandy sang sari savanna sawyer scarlet
-season see serenity shad shade shepherd shin sierra silver sim sincere sing sister skip sky smith so son song
-soon sparkle spring squire star starling sterling steward stone storm stormy summer sun sung sunny sunshine
-tab tad talon tanner tawny tea temple terry theta tiara tiny toy trace treasure trinity true tucker turner
-unique unknown unnamed urban valentine van velvet victor victory villa viola violet viva wade walker wan ward
-warren wash watt weaver wellington wells wen west wheeler whit will willow windy wing winter wood woody worth
-wright yen yon young yuk zed
+add admiral almond an angelic angle arch archer atlas author autumn baby baker banks barge bee bell berry bird
+birdie blaze blossom brad brain branch brook brooks brown buck bud buddy bunk bunny burns bush camellia candy
+cannon canyon cap captain carry case chase cherry chin cinnamon clay cliff collie colonel coral crystal daisy
+diamond dimple dock doctor doll dot dove drew dusty early elder else emerald ever fairy fawn fed fern fleet flint
+forest friend gala garland gauge general genie golden gorge governor graves gray green griffin grove gurney gust
+ha hall ham handy hang harden harm heaven hence herb hill honey hue hung hunt in infant iris ivory jarred jewel
+job journey judge junior kale king kit kitty lacy lady lane lark lawyer leafy lean leaner lemon less lily link
+little lone long love loyal lucky lute ma magnolia major male man manly manual many maple margarine marina marine
+marlin marry marsh marshal marvel mat math mayo meadow media merrily merry metro miner minor miss misty moody
+moon my newt noble north numbers octave orange pa page pansy park pasty pat pearly peg pepper phoenix ping pink
+pinkie pleas pleasant precious press price prince princess queen raven ray reason red redden rice rich ridge
+river robin rock rocky rod roll romaine rose rosemary rosette rosy royal rush rusty sandy sang sari savanna
+scarlet season see shade shepherd shin silver sing sister skip sky so son song soon sparkle spring squire star
+starling stone storm stormy summer sun sung sunny sunshine tab talon tawny tea temple tiara tiny toy trace
+treasure true unique unknown unnamed urban valentine van velvet victory villa ward wash wellington wells west
+willow windy wing winter wood woody worth young yuk zed
 `);
 
 /** Story and playground words SCOWL puts only in its larger sizes. */
@@ -60,6 +48,7 @@ drugs drunk drunken gin liquor margarita rum sherry tequila tobacco vodka whiske
 bloody bomb bombs bombed bullet bullets corpse corpses gore grenade grenades gun guns gunman gunshot kill
 killed killer killing kills murder murdered murderer pistol pistols revolver rifle rifles shotgun suicide
 crap damn hell lingerie naked nude nudes nudity panties piss sex sexual sexy slut stripper underwear whore
+chink chinks gypsies gypsy retard retarded retards
 `);
 
 const words = new Set();
@@ -70,7 +59,10 @@ for (const size of ['10', '20', '35', '40', '50']) {
     }
   }
 }
+/** Newer first names that the sources below do not carry yet. */
+const NEWER_NAMES = list('wren');
 const names = [
+  ...NEWER_NAMES,
   ...read('dist.female.first').map((line) => line.split(/\s+/)[0]),
   ...read('dist.male.first').map((line) => line.split(/\s+/)[0]),
   ...read('baby-names.csv').slice(1).map((line) => line.split(',')[1].replaceAll('"', '')),

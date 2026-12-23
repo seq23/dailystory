@@ -53,6 +53,7 @@ export const ENV: Record<string, string> = {
   OPENAI_API_KEY: "oa-test",
   LOVABLE_API_KEY: "lv-test",
   RUNWARE_API_KEY: "rw-test",
+  STORY_PICTURES: "on",
 };
 
 /** Answers a non-AI request (REST, auth, RPC) in a test; undefined = the default empty answer. */

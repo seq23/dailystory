@@ -13,15 +13,23 @@ const NAMES = words(
 );
 /** Everyday things a picture needs, some of which people are also called. */
 const KEPT = words(
-  "a an the child autumn summer winter spring sky river forest sunny star hill lake rock sand rose lily daisy robin brook dawn holly ivy violet willow hope joy art will may red green brown black white gray grey king queen prince princess lion tiger bear fox wolf " +
+  "a an the child autumn summer winter spring sky river forest sunny star hill lake rock sand rose lily daisy robin brook willow red green brown black white gray grey king queen prince princess lion tiger bear fox wolf " +
     "daytime treehouse soccer playground sandbox teddy grandma mommy swings nightlight tiptoes popsicle dropping hitting wrapping tomatoes potatoes scarves",
 );
-const ADULT = words("beer wine vodka tequila cigarette drunk gun rifle pistol bomb corpse murder kill naked nude sex sexy stripper hell damn");
+const ADULT = words("beer wine vodka tequila cigarette drunk gun rifle pistol bomb corpse murder kill naked nude sex sexy stripper hell damn retard retarded chink gypsy gypsies");
+/** Mostly heard as names, and not something a picture needs. */
+const KEPT_OUT = words(
+  "mark hope will may june april grace faith joy dawn holly ivy violet ruby pearl jade amber jay wren max sam leo bill frank art angel chip penny ginger basil sage reed olive bo li na jo al ed billy bob carol heather eve",
+);
 
 describe("the scene word list", () => {
   it("has the tens of thousands of everyday words a story needs", () => {
     expect(SCENE_WORDS.size).toBeGreaterThan(40_000);
     expect(KEPT.filter((w) => !SCENE_WORDS.has(w))).toEqual([]);
+  });
+
+  it("leaves off words that are mostly heard as names", () => {
+    expect(KEPT_OUT.filter((w) => SCENE_WORDS.has(w))).toEqual([]);
   });
 
   it("leaves off first names", () => {

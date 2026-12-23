@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4?target
 import { adminIdsFrom } from "../_shared/callerCheck.ts";
 import { handlePromptStudio, runRequest, type GenerateParams, type GenerateResult } from "./handler.ts";
 import { serve } from "../_shared/serve.ts";
+import { pictureSwitch } from "../_shared/pictureSwitch.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -73,6 +74,6 @@ serve((req) =>
       return response;
     },
     generate,
-    paidConfigured: runwareKey.length > 0,
+    paidConfigured: pictureSwitch() === "on",
   }, corsHeaders)
 );

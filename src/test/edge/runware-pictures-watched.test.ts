@@ -128,6 +128,9 @@ describe("R-KID-01: no name reaches Runware, and every page still gets a picture
     ["a nickname", "The child called Zephy runs up the hill", "Zephy"],
     ["a friend called Lizzie", "The child runs up a hill with Lizzie", "Lizzie"],
     ["a brother called T.J.", "The child and T.J. run up a hill", "T\\.J"],
+    ["Will, beside the word will", "The child and Will watch as they build", "Will"],
+    ["Mark", "The child and Mark draw a red kite", "Mark"],
+    ["Hope", "The child and Hope sit under a tree", "Hope"],
     ["Rosa", "The child hugs Rosa by the door", "Rosa"],
     ["a name with its accent", "The child hides from Zoë behind a tree", "Zoë"],
   ])("%s: asked once more, then our own scene is drawn", async (_l, scene, name) => {
@@ -143,7 +146,7 @@ describe("R-KID-01: no name reaches Runware, and every page still gets a picture
     expect(rows(r, "image_generation_debug")[0].context).toMatchObject({ sceneSource: "code", sceneFault: "scene-words-refused" });
   });
 
-  it.each(["An", "Rose", "Will", "Hope"])("%s, a name that is also an everyday word, leaves only as that word", async (name) => {
+  it.each(["An", "Rose"])("%s, a name that is also an everyday word, leaves only as that word", async (name) => {
     const { r, body } = await draw(`The child holds ${name} apple under a tree`);
     expect(body.scene).toBe(`the child holds ${name.toLowerCase()} apple under a tree`);
     expect(runwareCalls(r)[0].body).not.toContain(`${name} apple`);
@@ -306,12 +309,31 @@ describe("the daily check's answer", () => {
     expect(runwareCalls(r)).toEqual([]);
   });
 
-  it.each([
-    ["never used", ""],
-    ["last set to on", "on"],
-  ])("with no key and the switch %s, the key is missing", async (_l, STORY_PICTURES) => {
-    const { body } = await health({}, { RUNWARE_API_KEY: "", STORY_PICTURES });
+  it("with the switch on and no key, the key is missing", async () => {
+    const { body } = await health({}, { RUNWARE_API_KEY: "", STORY_PICTURES: "on" });
     expect(body).toMatchObject({ success: false, provider: "no-key" });
+  });
+
+  it.each<[string, string | undefined | Error]>([
+    ["missing", undefined],
+    ["empty", ""],
+    ["off", "off"],
+    ["On", "On"],
+    ["something else", "yes"],
+    ["unreadable", new Error("env read refused")],
+  ])("with a key and the switch %s, no picture is made and the check says off", async (_l, value) => {
+    const set = () => Object.defineProperty(edgeState().env, "STORY_PICTURES", {
+      configurable: true, enumerable: false,
+      get: () => { if (value instanceof Error) throw value; return value; },
+    });
+    set();
+    const checked = await health({ runware: good });
+    expect(checked.body).toMatchObject({ success: true, provider: "off" });
+    expect(runwareCalls(checked.r)).toEqual([]);
+    const r = await run(await post({}), { distiller: "The child runs up a hill" });
+    expect(JSON.parse(r.text)).toMatchObject({ success: false, error: "pictures-off" });
+    expect(runwareCalls(r)).toEqual([]);
+    expect(writerCalls(r)).toEqual([]);
   });
 
   it("goes red when the counter that limits pictures is down", async () => {
@@ -426,5 +448,30 @@ describe("a picture that fails leaves a reason behind, and no child's data", () 
         expect(JSON.stringify(row)).not.toMatch(ANY_NAME);
       }
     }
+  });
+});
+
+describe("the admin tools obey the picture switch", () => {
+  beforeEach(() => {
+    edgeState().env.ADMIN_USER_IDS = "admin-1";
+    edgeState().userIdFor = () => "admin-1";
+  });
+  const asAdmin = (fn: string, body?: unknown) =>
+    new Request(`https://project.supabase.test/functions/v1/${fn}`, {
+      method: body ? "POST" : "GET",
+      headers: { Authorization: `Bearer ${tokenFor("authenticated", "admin-1")}` },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+
+  it.each([["off", 503], ["on", 200]])("prompt-studio with the switch %s answers %i to an admin", async (value, status) => {
+    edgeState().env.STORY_PICTURES = value;
+    const r = await runFunction("prompt-studio", asAdmin("prompt-studio", {}), "routed", route({}));
+    expect(r.response.status).toBe(status);
+  });
+
+  it.each([["off", 0], ["on", 1]])("the picture diagnostic with the switch %s makes %i Runware calls", async (value, calls) => {
+    edgeState().env.STORY_PICTURES = value;
+    const r = await runFunction("system-diagnostics", asAdmin("system-diagnostics?operation=runware-diagnostic"), "routed", route({ runware: account(12.5) }));
+    expect(runwareCalls(r), r.text.slice(0, 400) + r.logs.join(" ").slice(0, 600)).toHaveLength(calls);
   });
 });

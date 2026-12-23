@@ -29,6 +29,7 @@ import {
   checkRunware,
   readRunware,
 } from '../_shared/runwareHealth.ts';
+import { pictureSwitch } from '../_shared/pictureSwitch.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Headers':
@@ -50,8 +51,6 @@ let lastCheck: { at: number; health: PictureHealth } | null = null;
 
 /** A request turned away while pictures were off says nothing about whether they work. */
 const EXPECTED_FALLBACKS = ['pictures-off'];
-
-const noPictureKey = () => !Deno.env.get('RUNWARE_API_KEY')?.trim();
 
 /**
  * A good key is not enough: pictures also need the scene writer, the counter and our records.
@@ -120,20 +119,13 @@ async function pictureFault(): Promise<{ fault: string | null; fixedScenes?: str
   }
 }
 
-/**
- * No picture key is on purpose only when the picture switch (sync-edge-secrets, story_pictures)
- * last said off; it records STORY_PICTURES on every "on" and "off". Otherwise the key was lost.
- */
-function offHealth(): PictureHealth {
-  return Deno.env.get('STORY_PICTURES')?.trim() === 'off' ? { ok: true, off: true } : { ok: false, reason: 'no-key' };
-}
-
 async function providerHealth(): Promise<PictureHealth> {
   if (lastCheck && Date.now() - lastCheck.at < (lastCheck.health.ok ? 60_000 : 15_000)) {
     return lastCheck.health;
   }
-  let health: PictureHealth = noPictureKey()
-    ? offHealth()
+  const pictures = pictureSwitch();
+  let health: PictureHealth = pictures === 'off' ? { ok: true, off: true }
+    : pictures === 'no-key' ? { ok: false, reason: 'no-key' }
     : await checkRunware(Deno.env.get('RUNWARE_API_KEY'), { minBalanceUsd: COST_PER_IMAGE_USD });
   if (health.ok && !health.off) {
     const { fault, fixedScenes } = await pictureFault();
@@ -364,7 +356,7 @@ serve(async (req) => {
   }
 
   // No picture key: stop here, so no page text is sent anywhere.
-  if (noPictureKey()) {
+  if (pictureSwitch() !== 'on') {
     await logAttempt({ sessionId, userId, pageNumber, success: false, failureReason: 'pictures-off', processingTimeMs: Date.now() - startedAt });
     return json({ success: false, error: 'pictures-off' });
   }
