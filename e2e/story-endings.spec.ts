@@ -16,6 +16,14 @@ const reader = (page: Page) => page.getByTestId('story-text-scroll-mobile');
 const screenOf = (page: Page) => page.getByTestId('ending-choice');
 const card = (page: Page, kind: EndingKind | 'surprise') => page.locator(`[data-ending="${kind}"]`);
 
+// No walk may leave an uncaught error on the page.
+let crashes: string[] = [];
+test.beforeEach(({ page }) => {
+  crashes = [];
+  page.on('pageerror', (error) => crashes.push(error.message));
+});
+test.afterEach(() => expect(crashes).toEqual([]));
+
 async function openChoice(page: Page, { width = 390, lang = 'en' } = {}) {
   await page.setViewportSize({ width, height: width === 320 ? 640 : 844 });
   await page.route('**/*', route => /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/)/.test(route.request().url())
