@@ -935,10 +935,12 @@ export default function Institutions() {
                     <li>
                       Voice mode, where a reader talks with the reading helper, still uses ElevenLabs,
                       which hears what the reader says and receives the words the reader asks about.
-                      The app does not send it the story's title or the reader's name, but the
-                      microphone can pick the name up if it is said aloud or played through the
-                      speakers. The helper runs on Anthropic's Claude through ElevenLabs, and
-                      ElevenLabs keeps a text record of the conversation.
+                      The app does not send the story's title, the story's text or the reader's
+                      saved name to the voice helper; “that word” is sent in place of a word that
+                      matches the saved name. A name said aloud near the microphone, a nickname or
+                      another form of the name can still reach the voice helper. The helper runs on
+                      Anthropic's Claude through ElevenLabs, and ElevenLabs keeps a text record of
+                      the conversation.
                     </li>
                     <li>Pictures are turned off.</li>
                     <li>

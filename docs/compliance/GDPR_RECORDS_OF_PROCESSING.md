@@ -96,7 +96,7 @@
 | Field | Description |
 |-------|-------------|
 | **Purpose** | Read stories aloud to users |
-| **Categories of Personal Data** | Story text, which includes the child’s first name when the story uses it; words a reader taps to hear; in voice mode, what the reader says and the words the reader asks about (the app does not send the story title or the reader’s name; the microphone can pick the name up) |
+| **Categories of Personal Data** | Story text, which includes the child’s first name when the story uses it; words a reader taps to hear; in voice mode, what the reader says and the words the reader asks about. The app does not send the story’s title, the story’s text or the reader’s saved name to the voice helper; “that word” is sent in place of a word that matches the saved name. A name said aloud near the microphone, a nickname or another form of the name can still reach the voice helper |
 | **Legal Basis** | Contract (Art. 6(1)(b)) |
 | **Source of Data** | Generated story content |
 | **Recipients** | ElevenLabs (processor) for home accounts and voice mode, where its voice helper runs on Anthropic’s Claude (backups: Google, Anthropic, OpenAI); Cloudflare Workers AI (processor) reads aloud for linked and school accounts |

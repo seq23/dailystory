@@ -81,6 +81,25 @@ describe("which words are the name", () => {
     ["Zoë", "Zoë".normalize("NFD")],
     ["小明", "小明的"],
     ["지우", "지우가"],
+    // accents dropped, either way round
+    ["Zoë", "Zoe"],
+    ["Zoe", "Zoë"],
+    ["Søren", "Soren"],
+    ["Łucja", "Lucja's"],
+    ["Алёна", "Алена"],
+    ["Маша", "Ма\u0301ша"],
+    // joined names
+    ["Mary Jane", "MaryJane"],
+    ["Anne-Marie", "AnneMarie"],
+    ["Mary Jo Smith", "MaryJo"],
+    // Russian case endings
+    ["Иван", "Ивана"],
+    ["Маша", "Маши"],
+    ["Маша", "Машей"],
+    ["Андрей", "Андрею"],
+    ["Мария", "Марии"],
+    ["Дмитрий", "Дмитрию"],
+    ["Игорь", "Игоря"],
   ])("name %s: %s is not said", (name, word) => {
     expect(wordForHelper(word, name)).toBe(WITHHELD);
   });
@@ -90,6 +109,12 @@ describe("which words are the name", () => {
     ["Al", "also"],
     ["Mary Jane", "marigold"],
     ["O'Brien", "open"],
+    ["Zoë", "zoo"],
+    ["Иван", "диван"],
+    ["Иван", "ива"],
+    ["Маша", "машина"],
+    ["Мария", "марионетка"],
+    ["Ия", "и"],
   ])("name %s: the ordinary word %s is said", (name, word) => {
     expect(wordForHelper(word, name)).toBe(`"${word}"`);
   });
