@@ -13,7 +13,8 @@ const ts = createRequire(import.meta.url)('typescript');
 const ATTRS = /^(placeholder|title|aria-label|alt|label|aria-description|aria-valuetext|description|heading|subtitle|tooltip|helperText|emptyText|ctaLabel|message|content)$/;
 const PROPS = /^(title|description|label|message|subtitle|heading|hint|helpText|emptyText|cta|ctaText|tooltip|question|body|detail|buttonText|text)$/;
 const SINKS = /^(toast(\.\w+)?|sonnerToast(\.\w+)?|alert|confirm|window\.(alert|confirm)|set\w*(Error|Message|Status|Notice|Feedback)\w*)$/;
-const words = (s) => /\p{Script=Latin}{2,}/u.test(s.replace(/&[a-z]+;/g, ''));
+// HTML entities and email addresses are spelled the same in every language.
+const words = (s) => /\p{Script=Latin}{2,}/u.test(s.replace(/&[a-z]+;|[\w.+-]+@[\w-]+(\.[\w-]+)+/g, ''));
 const prose = (s) => words(s) && (/\p{L}\s+\p{L}/u.test(s) || /^[A-Z]\p{Ll}+[.!?…]*$/u.test(s.trim()));
 const textOf = (n) => (ts.isTemplateExpression(n) ? n.head.text + n.templateSpans.map((s, i) => `{{v${i}}}` + s.literal.text).join('') : n.text);
 const isStr = (n) => n && (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n) || ts.isTemplateExpression(n));

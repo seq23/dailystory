@@ -14,6 +14,12 @@ The database RPC independently rejects duplicate/blank identifiers and nonminima
 
 Both remote adapters implement the same `RosterAdapter` contract as CSV. An authenticated school-admin-only edge endpoint previews provider students, and the same transactional import RPC saves them into the selected class. Provider IDs are namespaced. Credentials are server-only, school-scoped, and never returned to the browser. Missing credentials show **Not connected**; configuration alone is labelled **Configured (not yet verified)**. Pagination is bounded; provider errors never substitute made-up students or blank existing records. No integration account was created and no live roster was fetched during development.
 
+## Without a school, and the sample class
+
+`/schools` shows the school workspace only to an account that belongs to a school. Signed out, or signed in with no school membership, it shows the doors that work today ([SchoolDoors](../src/components/SchoolDoors.tsx)): **See a sample class**, and, signed out, the school sign-in link below it. An account whose records could not be read is never told it has none.
+
+`/schools/sample` ([SampleClass](../src/pages/SampleClass.tsx)) is a class of eight invented children held in [sampleClass.ts](../src/data/sampleClass.ts). It reads and writes nothing: no database client and no school API in the page. Every view and every printed page says the children are invented, and it is labelled as what a school sees under a signed agreement. Guards: `src/test/guards/sample-class.test.tsx` and `e2e/sample-class.spec.ts` (network log, 320/390/1280 px, printed PDF).
+
 ## App reading in the class view
 
 Added 31 Oct 2026 by migration `20261031210000_institution_app_reading.sql` (additive). A teacher or school admin links a child profile **on their own account** (for example a classroom profile) to a roster child they can already see, under *Link an app profile to a roster child*. The RPC `institution_link_app_profile` requires both: profile ownership and class access. One profile per roster child. Unlinking (`institution_unlink_app_profile`, the profile owner or school admin) stops future copies and keeps recorded history.
