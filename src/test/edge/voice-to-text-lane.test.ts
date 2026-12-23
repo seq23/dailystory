@@ -20,7 +20,7 @@ beforeEach(() => {
   s.env = { ...ENV };
   s.userIdFor = (t) => (t === USER_TOKEN ? "user-1" : null);
   s.rpc = { paid_call_hit: null, institution_ai_lane: "school", read_aloud_practice_hit: { allowed: true, used: 1, limit: 5 } };
-  s.tables = { subscribers: [{ subscribed: true, subscription_end: "2999-01-01T00:00:00Z" }] };
+  s.tables = { subscribers: [] }; // unpaid, so read-aloud practice is counted
 });
 afterEach(() => {
   vi.unstubAllGlobals();
