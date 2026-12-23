@@ -149,6 +149,8 @@ test('every printed page of the sample says the children are invented', async ({
     const file = info.outputPath(`${name}.pdf`);
     writeFileSync(file, pdf);
     writeFileSync(`test-results/sample-print-${name}.pdf`, pdf);
+    // The sheet a school printer really gets, kept to be looked at.
+    writeFileSync(`test-results/sample-letter-${name}.pdf`, await page.pdf({ format: 'Letter', printBackground: true }));
     const sheets = execFileSync('pdftotext', ['-layout', file, '-'], { encoding: 'utf8' })
       .split('\f')
       .filter((sheet) => sheet.trim());
