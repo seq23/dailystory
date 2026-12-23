@@ -11,16 +11,12 @@
 // src/test/guards/free-story-paywall.test.ts and src/test/edge/paid-limits.test.ts.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4?target=deno";
 
-import { FREE_STORY_LIMIT, FREE_LIMIT_CODE, isNewStoryRequest } from "./freeStoryRules.ts";
+import { FREE_ACCOUNT_CALLS_PER_DAY, FREE_LIMIT_CODE, FREE_STORY_LIMIT, FREE_STORY_TRIES, isNewStoryRequest } from "./freeStoryRules.ts";
 import { hasPaidAccess } from "./readAloudAllowance.ts";
 import { sha256Short } from "./paidCallGuard.ts";
 
 export { FREE_STORY_LIMIT, FREE_LIMIT_CODE, isNewStoryRequest };
 
-/** How often one story can be asked for again (a failed or repeated first page). */
-export const FREE_STORY_TRIES = 6;
-/** Story-writing calls a day for a free account: three 20-page stories, retries and repairs. */
-export const FREE_ACCOUNT_CALLS_PER_DAY = 80;
 const DAY = 86_400;
 /** One new story is counted at a time, so calls sent together cannot all read the old count. */
 const NEW_STORY_GAP_SECONDS = 10;

@@ -14,3 +14,8 @@ export function isNewStoryRequest(body: any): boolean {
   if (config.existingStory) return false;
   return !NON_STORY_SESSION_TYPES.has(sessionType);
 }
+
+/** How often one story can be asked for again (a failed or repeated first page). */
+export const FREE_STORY_TRIES = 6;
+/** Story-writing calls a day for a free account: three 20-page stories, retries and repairs. */
+export const FREE_ACCOUNT_CALLS_PER_DAY = 80;

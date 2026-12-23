@@ -3,11 +3,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { edgeState } from "./state";
 import { ENV, runFunction, tokenFor, type Route } from "./harness";
-import {
-  FREE_ACCOUNT_CALLS_PER_DAY,
-  FREE_STORY_TRIES,
-  checkFreeStoryAllowance,
-} from "../../../supabase/functions/_shared/freeStoryAllowance";
+import { FREE_ACCOUNT_CALLS_PER_DAY, FREE_STORY_TRIES } from "../../../supabase/functions/_shared/freeStoryRules";
+
+// Loaded by name, as the harness loads functions: the module is Deno code, outside the app's typecheck.
+const checkFreeStoryAllowance = async (req: Request, body: unknown) => {
+  const name = "freeStoryAllowance";
+  const mod = await import(/* @vite-ignore */ `../../../supabase/functions/_shared/${name}.ts`);
+  return mod.checkFreeStoryAllowance(req, body);
+};
 
 const USER_TOKEN = tokenFor("authenticated", "user-1");
 const PAID = [{ subscribed: true, subscription_end: "2999-01-01T00:00:00Z" }];
