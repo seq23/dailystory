@@ -70,7 +70,7 @@ jobs:
                 "- out-of-credit: the Runware account needs credit (an owner decision).",
                 "- provider-down, provider-slow, provider-empty, provider-error, rate-limited: Runware did not answer properly.",
                 "- no-scene-writer-key or recent-pictures-failed: Runware is fine, but pictures are not being made. The reasons are in image_generation_debug.failure_reason.",
-                "- scene-writer-failing: more than half of the newest pictures (ten or more) used the fixed scene instead of the sentence from the writer. The reason is in image_generation_debug.context.sceneFault (scene-writer-down, scene-writer-bad-reply, scene-words-refused).",
+                "- scene-writer-failing: more than half of the newest pictures (ten or more) used the fixed scene instead of the sentence from the writer. The reason is in image_generation_debug.context.sceneFault (scene-words-refused, page-too-short). A writer that does not answer (scene-writer-down, scene-writer-bad-reply) makes no picture and shows as recent-pictures-failed.",
                 "- no-picture-records: stories were made in the last 3 days but no picture was even tried.",
                 "- counter-down: the usage counter does not answer, so every picture request is refused.",
                 "- records-not-written or records-unreadable: the picture records could not be written or read, so the check cannot say.",

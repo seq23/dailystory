@@ -39,8 +39,8 @@ Every prompt is exactly three parts:
    age, avatar type, skin tone, cultural features, favourite colour. It is
    byte-identical on every page, so the hero cannot drift.
 2. **Scene** — one English sentence describing only what is visually happening
-   on this page. Produced by a fast AI call (`google/gemini-3.6-flash`,
-   3s timeout) that is explicitly forbidden from describing the main
+   on this page. Produced by Cloudflare Workers AI (the story
+   writer's Gemma model; 14 s for both asks together) that is explicitly forbidden from describing the main
    character's face, age, skin, hair, or clothing — that is the character
    sheet's job. The previous page's scene is passed in for continuity, so
    pronouns ("she climbed higher") resolve correctly.
@@ -52,9 +52,10 @@ Every prompt is exactly three parts:
     child", child body proportions), and the prompt requires the child to be
     visible head-to-waist so pages don't become close-ups of a stray hand.
 
-If the AI distiller fails or times out, `extractScene()` falls back to the
-page's first two sentences with dialogue stripped (`sceneSource: 'extracted'`).
-An image is always attempted.
+If Workers AI fails, times out or gives nothing usable, there is no picture: the
+function answers `success: false` and the client shows its static drawing. No other
+provider is asked. If its words are refused twice (`_shared/sceneWords.ts`), or the page
+is too short to describe, the scene is built in code (`sceneSource: 'code'`).
 
 ### Language = culture, never translation
 
@@ -214,7 +215,7 @@ A child never sees an error page or a broken image.
   "success": true,
   "imageURL": "https://im.runware.ai/...webp",
   "scene": "A child tiptoes into a sunlit library where a small orange cat sleeps",
-  "sceneSource": "ai",        // or "extracted"
+  "sceneSource": "ai",        // or "code"
   "seed": 1831790622,
   "prompt": "...", "provider": "runware", "model": "runware:100@1"
 }
@@ -234,4 +235,5 @@ Frontend: `SimpleImageService`, `HealthCheckService`, `healthLegacy`,
 `SmartOrchestrationBypass`, `ImageTierTester`, `debug/SystemValidation`,
 `useImageGenerationWithDeduplication`.
 
-Secrets required: `RUNWARE_API_KEY` (image), `LOVABLE_API_KEY` (distiller).
+Secrets required: `RUNWARE_API_KEY` (image), `CLOUDFLARE_ACCOUNT_ID` and
+`CLOUDFLARE_WORKERS_AI_TOKEN` (scene writer).

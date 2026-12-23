@@ -274,7 +274,7 @@
 
 ### "Where is data stored?"
 
-> **United States.** All user data is stored in Supabase (AWS us-east-1). Payment data is processed by Stripe (US/EU regional processing — we never see full card numbers). Static assets are served via Cloudflare's global CDN. AI text, pictures and narration go to the AI vendors listed on `/subprocessors`; some keep what they receive for a set time (Runware keeps generated images up to 7 days). Where a vendor has signed or accepted a DPA with us, that agreement covers the transfer, including SCCs where it provides them; for ElevenLabs, Runware and the Lovable AI Gateway the DPA is still in progress. Full details at `/data-transfers`.
+> **United States.** All user data is stored in Supabase (AWS us-east-1). Payment data is processed by Stripe (US/EU regional processing — we never see full card numbers). Static assets are served via Cloudflare's global CDN. AI text, pictures and narration go to the AI vendors listed on `/subprocessors`; some keep what they receive for a set time (Runware keeps generated images up to 7 days). Where a vendor has signed or accepted a DPA with us, that agreement covers the transfer, including SCCs where it provides them; for ElevenLabs and Runware the DPA is still in progress. Full details at `/data-transfers`.
 
 ### "Do you sell data?"
 
