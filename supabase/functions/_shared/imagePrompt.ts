@@ -1,6 +1,10 @@
 import { clampAge } from "./grades.ts";
-import { genderOf, standInFor } from "./deidentify.ts";
-import { maskReader, namesInScene, takenWords } from "./sceneNames.ts";
+import { deidentify, genderOf, wordRe } from "./deidentify.ts";
+import { refusedPositions } from "./sceneWords.ts";
+// Her words, 22 Dec 2026. Every change here, a safety fix included, keeps both halves true:
+// "the whole point of t2r is the child sees themselves in thep ic and their first name is in the story!!!"
+// So: the character sheet, seed and family background come from our own settings and are never
+// filtered; every page gets a picture with the child in it; only the one-sentence scene is checked.
 /**
  * imagePrompt.ts — THE single source of truth for story-image prompts.
  *
@@ -35,7 +39,9 @@ export interface BuiltPrompt {
   negativePrompt: string;
   seed: number;
   scene: string;
-  sceneSource: 'ai';
+  /** 'code' = the fixed scene, and sceneFault says why the writer's was not used. */
+  sceneSource: 'ai' | 'code';
+  sceneFault?: SceneFault;
 }
 
 // ---------------------------------------------------------------------------
@@ -350,37 +356,44 @@ export function buildCharacterSheet(user: ImageUserInfo, sessionId = ''): string
         : 'neat age-appropriate hair',
   ];
 
-  if (user.favoriteColor) {
-    parts.push(`wearing a ${user.favoriteColor} shirt`);
-  }
+  // Only a colour from our picker: a typed one could be any word, a name included.
+  const colour = String(user.favoriteColor ?? '').trim().toLowerCase();
+  if (SHIRT_COLOURS.includes(colour)) parts.push(`wearing a ${colour} shirt`);
 
   return parts.join(', ');
 }
 
 // ---------------------------------------------------------------------------
-// 3. SCENE — AI distiller. No scene from it means no picture.
+// 3. SCENE — AI distiller, checked word by word; a fixed scene when it cannot be used.
 // ---------------------------------------------------------------------------
 
 // Reasoning models spend ~2-4s before emitting the sentence; 3s aborted most
 // calls.
 const DISTILL_TIMEOUT_MS = 7000;
 
+/** The keys of src/components/ui/color-picker.tsx, and white. */
+const SHIRT_COLOURS = [
+  'red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'brown', 'gray', 'grey',
+  'turquoise', 'black', 'white',
+];
+
 export type SceneFault =
   | 'no-scene-writer-key'
   | 'page-too-short'
   | 'scene-writer-down'
   | 'scene-writer-bad-reply'
+  | 'scene-words-refused'
   | 'names-in-scene';
 
 /**
- * Turns one story page into one visual sentence naming nobody. Any failure, timeout or odd
+ * Turns one story page into one visual sentence about "the child". Any failure, timeout or odd
  * reply is a fault: the raw page never reaches the picture maker.
  */
 export async function distillScene(
   pageText: string,
   previousScene: string | undefined,
   apiKey: string | undefined,
-  again = false,
+  opts: { standIn?: string; again?: string } = {},
 ): Promise<{ scene: string } | { fault: SceneFault }> {
   if (!apiKey) return { fault: 'no-scene-writer-key' };
   if (!pageText || pageText.trim().length < 12) return { fault: 'page-too-short' };
@@ -403,13 +416,16 @@ export async function distillScene(
             role: 'system',
             content:
               'You convert a page of a children\'s story into ONE short English sentence describing only what is VISUALLY happening, for an illustrator. ' +
-              'Rules: concrete nouns, actions, objects, place and time of day only. ' +
-              'Describe every person and animal only by role and look ("a girl with curly hair", "her older brother", "a small brown bear"), ' +
+              'Rules: concrete nouns, actions, objects and place only. Leave out the time of day unless it is night. ' +
+              'The main character of the page' + (opts.standIn ? ` (called ${opts.standIn} there)` : '') +
+              ' is always in the sentence: call them "the child", put them first and say what they are doing. ' +
+              'Describe every other person and animal only by role and look ("a friend", "an older brother", "a small brown bear"), ' +
               'never by name or nickname, even when the page names them. ' +
+              'Use only plain everyday words and write numbers as words. ' +
               'Never describe the main character\'s face, age, skin, hair or clothing. ' +
               'No dialogue, no thoughts, no emotions, no adjectives about feelings. ' +
               'Under 30 words. Reply with the sentence and nothing else.' +
-              (again ? ' Your last sentence used a name. Use no name at all.' : ''),
+              (opts.again ?? ''),
           },
           {
             role: 'user',
@@ -534,6 +550,7 @@ export function assemblePrompt(opts: {
     `${characterSheet}.`,
     `Scene: ${scene.replace(/[.\s]+$/, '')}${backdropHint}.`,
     // Keep the child whole and in context — stops close-ups of stray hands.
+    'The child is the main character of the scene.',
     'The child is fully visible in the scene, head to at least the waist.',
     isDark ? `${STYLE}, ${AFRO_LIGHTING}` : STYLE,
   ].join(' ');
@@ -569,14 +586,75 @@ export function sceneHasSetting(scene: string): boolean {
   return SETTING_WORDS.some((w) => new RegExp(`\\b${w}s?\\b`).test(lower));
 }
 
-/** No scene that is safe to send, so there is no picture. The message is a fixed code. */
-export class NoScene extends Error {
-  constructor(fault: SceneFault) {
-    super(fault);
-  }
+/**
+ * What a page can hold that a picture can show: what is done, an animal, a thing. Read only when
+ * the model's own sentence cannot be used; "form/form" means the same picture.
+ */
+const ACTIONS: Record<string, string> = {
+  running: 'run/runs/ran/running', jumping: 'jump/jumps/jumped/jumping', walking: 'walk/walks/walked/walking',
+  reading: 'reads/reading', sleeping: 'sleep/sleeps/slept/sleeping/asleep', eating: 'eat/eats/ate/eating',
+  swimming: 'swim/swims/swam/swimming', climbing: 'climb/climbs/climbed/climbing', digging: 'dig/digs/dug/digging',
+  drawing: 'draw/draws/drew/drawing', painting: 'paints/painted/painting', building: 'build/builds/built/building',
+  planting: 'plant/plants/planted/planting', riding: 'ride/rides/rode/riding', dancing: 'dance/dances/danced/dancing',
+  singing: 'sing/sings/sang/singing', hugging: 'hug/hugs/hugged/hugging', hiding: 'hide/hides/hid/hiding',
+  waving: 'waves/waved/waving', throwing: 'throw/throws/threw/throwing', catching: 'catch/catches/caught/catching',
+  kicking: 'kick/kicks/kicked/kicking', baking: 'bake/bakes/baked/baking', cooking: 'cook/cooks/cooked/cooking',
+  washing: 'wash/washes/washed/washing', crying: 'cry/cries/cried/crying', resting: 'rest/rests/rested/resting',
+  holding: 'hold/holds/held/holding', carrying: 'carry/carries/carried/carrying', sitting: 'sit/sits/sat/sitting',
+  looking: 'look/looks/looked/looking',
+};
+const ANIMALS = (
+  'dog/dogs puppy/puppies cat/cats kitten/kittens rabbit/rabbits bunny/bunnies bear/bears fox/foxes frog/frogs ' +
+  'duck/ducks bird/birds owl/owls fish turtle/turtles horse/horses pony/ponies cow/cows pig/pigs sheep lamb/lambs ' +
+  'goat/goats hen/hens chicken/chickens mouse/mice squirrel/squirrels deer lion/lions tiger/tigers ' +
+  'elephant/elephants monkey/monkeys giraffe/giraffes zebra/zebras penguin/penguins whale/whales ' +
+  'dolphin/dolphins butterfly/butterflies bee/bees snail/snails ladybug/ladybugs hedgehog/hedgehogs ' +
+  'dinosaur/dinosaurs dragon/dragons unicorn/unicorns crab/crabs seal/seals'
+).split(' ');
+const THINGS = (
+  'ball/balls balloon/balloons kite/kites book/books blanket/blankets bed/beds box/boxes bag/bags basket/baskets ' +
+  'bucket/buckets cake/cakes cupcake/cupcakes cookie/cookies apple/apples flower/flowers leaf/leaves ' +
+  'stick/sticks rock/rocks shell/shells bike/bikes scooter/scooters wagon/wagons sled/sleds boat/boats ' +
+  'drum/drums crayon/crayons lamp/lamps flashlight/flashlights lantern/lanterns umbrella/umbrellas hat/hats ' +
+  'boots coat/coats scarf/scarves mittens socks shoes cup/cups bowl/bowls spoon/spoons pillow/pillows ' +
+  'teddy/teddies doll/dolls robot/robots block/blocks puzzle/puzzles ladder/ladders map/maps key/keys ' +
+  'letter/letters seed/seeds pumpkin/pumpkins snowman/snowmen sandcastle/sandcastles swing/swings ' +
+  'slide/slides window/windows door/doors table/tables chair/chairs'
+).split(' ');
+
+/** The form the page uses, of whichever entry it names first. */
+function firstOnPage(lower: string, entries: string[]): { entry: number; word: string } | undefined {
+  let found: { entry: number; word: string; at: number } | undefined;
+  entries.forEach((forms, entry) => {
+    const match = new RegExp(`\\b(?:${forms.split('/').join('|')})\\b`).exec(lower);
+    if (match && (!found || match.index < found.at)) found = { entry, word: match[0], at: match.index };
+  });
+  return found;
 }
 
-/** One-call convenience wrapper used by the edge function. */
+/**
+ * Our own scene for a page the writer could not describe: the child with what the page names.
+ * It says nothing about how anyone feels, so a sad or sick page is never drawn as a happy one.
+ */
+export function fixedScene(pageText: string): string {
+  const lower = pageText.toLowerCase();
+  const action = firstOnPage(lower, Object.values(ACTIONS));
+  const nouns = [ANIMALS, THINGS].flatMap((entries) => {
+    const found = firstOnPage(lower, entries);
+    if (!found) return [];
+    const single = found.word === entries[found.entry].split('/')[0] && !found.word.endsWith('s');
+    return [single ? `${/^[aeiou]/.test(found.word) ? 'an' : 'a'} ${found.word}` : found.word];
+  });
+  const place = SETTING_WORDS.find((w) => new RegExp(`\\b${w}s?\\b`).test(lower));
+  return (
+    'the child' +
+    (action ? ` ${Object.keys(ACTIONS)[action.entry]}` : '') +
+    (nouns.length ? ` with ${nouns.join(' and ')}` : '') +
+    (place ? `, setting: ${place}` : '')
+  );
+}
+
+/** One-call convenience wrapper used by the edge function. Every page gets a scene. */
 export async function buildImagePrompt(opts: {
   pageText: string;
   previousScene?: string;
@@ -584,29 +662,46 @@ export async function buildImagePrompt(opts: {
   sessionId: string;
   lovableApiKey?: string;
 }): Promise<BuiltPrompt> {
-  // R-KID-01: the page text goes to the Lovable gateway (Gemini), whose terms we have not
-  // proven to exclude training, so the child's name is swapped for a stand-in first.
-  const reader = opts.user.name ?? '';
-  const original = [opts.pageText, opts.previousScene ?? ''];
-  const standIn = standInFor(genderOf(opts.user.avatar?.type), takenWords(original));
-  const [pageText, previousScene] = maskReader(original, reader, standIn);
+  // R-KID-01: the reader's name is swapped for a stand-in before the scene writer sees the page.
+  // Only what is sent out changes; the story the child reads keeps their name.
+  const { texts: [pageText, previousScene], pairs } = deidentify(
+    [opts.pageText, opts.previousScene ?? ''],
+    [{ name: opts.user.name ?? '', gender: genderOf(opts.user.avatar?.type) }],
+  );
 
   let scene = '';
-  for (const again of [false, true]) {
+  let fault: SceneFault | undefined;
+  let again: string | undefined;
+  for (let ask = 0; ask < 2 && !scene; ask++) {
     const written = await distillScene(
       pageText,
       opts.previousScene === undefined ? undefined : previousScene,
       opts.lovableApiKey,
-      again,
+      { standIn: pairs[0]?.[0], again },
     );
-    if ('fault' in written) throw new NoScene(written.fault);
-    if (!namesInScene(written.scene, original.join('\n'), [reader, standIn])) {
-      scene = written.scene;
+    if ('fault' in written) {
+      fault = written.fault;
       break;
     }
+    // The stand-in is the child. Only words on our list leave (./sceneWords.ts), so no name can.
+    const said = pairs
+      .reduce((text, [standIn]) => text.replace(wordRe(standIn), 'the child'), written.scene)
+      .normalize('NFC')
+      .toLowerCase();
+    const refused = refusedPositions(said);
+    if (!refused.length && /\bthe child\b/.test(said)) {
+      scene = said;
+      fault = undefined;
+    } else {
+      fault = 'scene-words-refused';
+      again = refused.length
+        ? ` Your last sentence was not used: words number ${refused.join(', ')} were not plain everyday words.`
+        : ' Your last sentence was not used: it did not say what "the child" is doing.';
+    }
   }
-  if (!scene) throw new NoScene('names-in-scene');
 
+  const sceneSource = scene ? 'ai' : 'code';
+  if (!scene) scene = fixedScene(opts.pageText);
   const assembled = assemblePrompt({ scene, user: opts.user, sessionId: opts.sessionId });
-  return { ...assembled, scene, sceneSource: 'ai' };
+  return { ...assembled, scene, sceneSource, sceneFault: fault };
 }

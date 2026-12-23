@@ -17,7 +17,6 @@
 
 import {
   buildImagePrompt,
-  NoScene,
   type ImageUserInfo,
 } from '../_shared/imagePrompt.ts';
 import { privacyLaneForRequest } from '../_shared/privacyLane.ts';
@@ -46,26 +45,28 @@ const COST_PER_IMAGE_USD = 0.0013;
  * The health URL is public, so one answer is reused for a short while. A failure is kept
  * for less than the monitor's 20s retry, so its next try asks Runware again.
  */
-type PictureHealth = { ok: true } | { ok: false; reason: string };
+type PictureHealth = ({ ok: true; off?: boolean } | { ok: false; reason: string }) & { fixedScenes?: string };
 let lastCheck: { at: number; health: PictureHealth } | null = null;
 
-/** A page that fell back by design says nothing about whether pictures work. */
-const EXPECTED_FALLBACKS = ['names-in-scene', 'page-too-short'];
+/** A request turned away while pictures were off says nothing about whether they work. */
+const EXPECTED_FALLBACKS = ['pictures-off'];
+
+const noPictureKey = () => !Deno.env.get('RUNWARE_API_KEY')?.trim();
 
 /**
  * A good key is not enough: pictures also need the scene writer, the counter and our records.
  * Nothing here is paid for; anything that cannot be read is not healthy.
  */
-async function pictureFault(): Promise<string | null> {
-  if (!Deno.env.get('LOVABLE_API_KEY')) return 'no-scene-writer-key';
+async function pictureFault(): Promise<{ fault: string | null; fixedScenes?: string }> {
+  if (!Deno.env.get('LOVABLE_API_KEY')) return { fault: 'no-scene-writer-key' };
   try {
     await paidCallDeps().hit(['health:pictures'], [60], [1000]);
   } catch {
-    return 'counter-down';
+    return { fault: 'counter-down' };
   }
   try {
     const client = await getServiceClient();
-    if (!client) return 'records-unreadable';
+    if (!client) return { fault: 'records-unreadable' };
 
     // A refused insert would make the tries below look quiet, so write a row and take it away.
     const probe = await client
@@ -73,13 +74,13 @@ async function pictureFault(): Promise<string | null> {
       .insert({ session_id: 'health-check', page_number: 0, tier: 'health', status: 'health', edge_function: 'runware-generate-image' })
       .select('id');
     const probeId = probe.data?.[0]?.id;
-    if (probe.error || !probeId) return 'records-not-written';
+    if (probe.error || !probeId) return { fault: 'records-not-written' };
     await client.from('image_generation_debug').delete().eq('id', probeId);
 
     const daysAgo = (days: number) => Date.now() - days * 24 * 60 * 60 * 1000;
     const tries = await client
       .from('image_generation_debug')
-      .select('status, failure_reason, created_at')
+      .select('status, failure_reason, created_at, context')
       .neq('tier', 'health')
       .gte('created_at', new Date(daysAgo(14)).toISOString())
       .order('created_at', { ascending: false })
@@ -91,33 +92,52 @@ async function pictureFault(): Promise<string | null> {
       .gte('created_at', new Date(daysAgo(3)).toISOString())
       .limit(1);
     if (tries.error || stories.error || !Array.isArray(tries.data) || !Array.isArray(stories.data)) {
-      return 'records-unreadable';
+      return { fault: 'records-unreadable' };
     }
 
-    type Try = { status?: string; failure_reason?: string | null; created_at: string };
+    type Try = { status?: string; failure_reason?: string | null; created_at: string; context?: { sceneSource?: string | null } | null };
     const all = tries.data as Try[];
     const since = (days: number) => (row: Try) => Date.parse(row.created_at) >= daysAgo(days);
-    if (stories.data.length > 0 && !all.some(since(3))) return 'no-picture-records';
+    if (stories.data.length > 0 && !all.some(since(3))) return { fault: 'no-picture-records' };
 
     const judged = all.filter((row) => !EXPECTED_FALLBACKS.includes(row.failure_reason ?? ''));
     const failed = (row: Try) => row.status === 'failure';
     const today = judged.filter(since(1));
     const lastFive = judged.slice(0, 5);
     const allFailed = (today.length > 0 && today.every(failed)) || (lastFive.length >= 3 && lastFive.every(failed));
-    return allFailed ? 'recent-pictures-failed' : null;
+    if (allFailed) return { fault: 'recent-pictures-failed' };
+    // How often the newest pictures used our own scene instead of the writer's. The child still
+    // gets a picture, so a few are reported, not red. Normally under 1 in 10; more than half of
+    // ten or more is not chance, the writer is failing.
+    const made = judged.filter((row) => row.status === 'success').slice(0, 20);
+    const fixed = made.filter((row) => row.context?.sceneSource === 'code').length;
+    return {
+      fault: made.length >= 10 && fixed * 2 > made.length ? 'scene-writer-failing' : null,
+      fixedScenes: made.length ? `${fixed} of ${made.length}` : undefined,
+    };
   } catch {
-    return 'records-unreadable';
+    return { fault: 'records-unreadable' };
   }
+}
+
+/**
+ * No picture key is on purpose only when the picture switch (sync-edge-secrets, story_pictures)
+ * last said off; it records STORY_PICTURES on every "on" and "off". Otherwise the key was lost.
+ */
+function offHealth(): PictureHealth {
+  return Deno.env.get('STORY_PICTURES')?.trim() === 'off' ? { ok: true, off: true } : { ok: false, reason: 'no-key' };
 }
 
 async function providerHealth(): Promise<PictureHealth> {
   if (lastCheck && Date.now() - lastCheck.at < (lastCheck.health.ok ? 60_000 : 15_000)) {
     return lastCheck.health;
   }
-  let health: PictureHealth = await checkRunware(Deno.env.get('RUNWARE_API_KEY'), { minBalanceUsd: COST_PER_IMAGE_USD });
-  if (health.ok) {
-    const fault = await pictureFault();
-    if (fault) health = { ok: false, reason: fault };
+  let health: PictureHealth = noPictureKey()
+    ? offHealth()
+    : await checkRunware(Deno.env.get('RUNWARE_API_KEY'), { minBalanceUsd: COST_PER_IMAGE_USD });
+  if (health.ok && !health.off) {
+    const { fault, fixedScenes } = await pictureFault();
+    health = fault ? { ok: false, reason: fault, fixedScenes } : { ok: true, fixedScenes };
   }
   lastCheck = { at: Date.now(), health };
   return health;
@@ -231,6 +251,7 @@ async function logAttempt(entry: {
   failureReason?: string;
   processingTimeMs: number;
   sceneSource?: string;
+  sceneFault?: string;
 }): Promise<void> {
   try {
     const client = await getServiceClient();
@@ -248,7 +269,7 @@ async function logAttempt(entry: {
       success: entry.success,
       failure_reason: entry.failureReason ?? null,
       processing_time_ms: entry.processingTimeMs,
-      context: { sceneSource: entry.sceneSource ?? null },
+      context: { sceneSource: entry.sceneSource ?? null, sceneFault: entry.sceneFault ?? null },
     });
     reportLost('image_generation_debug', debug?.error);
 
@@ -298,7 +319,8 @@ serve(async (req) => {
     return json({
       status: health.ok ? 'healthy' : 'unhealthy',
       success: health.ok,
-      provider: health.ok ? 'ok' : health.reason,
+      provider: health.ok ? (health.off ? 'off' : 'ok') : health.reason,
+      ...(health.fixedScenes && { fixedScenes: health.fixedScenes }),
       contract: 'POST { pageText, sessionId, pageNumber, userInfo, previousScene? }',
       model: RUNWARE_MODEL,
       costPerImageUsd: COST_PER_IMAGE_USD,
@@ -341,6 +363,12 @@ serve(async (req) => {
     return json({ success: false, skipped: 'school-privacy', error: 'Pictures are off for school accounts' });
   }
 
+  // No picture key: stop here, so no page text is sent anywhere.
+  if (noPictureKey()) {
+    await logAttempt({ sessionId, userId, pageNumber, success: false, failureReason: 'pictures-off', processingTimeMs: Date.now() - startedAt });
+    return json({ success: false, error: 'pictures-off' });
+  }
+
   try {
     const built = await buildImagePrompt({
       pageText,
@@ -366,6 +394,7 @@ serve(async (req) => {
       success: true,
       processingTimeMs: Date.now() - startedAt,
       sceneSource: built.sceneSource,
+      sceneFault: built.sceneFault,
     });
 
     return json({
@@ -381,7 +410,7 @@ serve(async (req) => {
     });
   } catch (error) {
     // Fixed reason codes only: a raw message can quote the page text.
-    const reason = error instanceof RunwareFailure || error instanceof NoScene
+    const reason = error instanceof RunwareFailure
       ? error.message
       : 'prompt-build-failed';
     console.error(`[image] generation failed: ${reason}`);

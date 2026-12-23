@@ -11,7 +11,7 @@ describe("image prompt: the child's name never leaves for the Lovable gateway", 
     const bodies: string[] = [];
     vi.stubGlobal("fetch", vi.fn(async (_url: string, init: RequestInit) => {
       bodies.push(String(init.body));
-      return new Response(JSON.stringify({ choices: [{ message: { content: "A small dog runs across a sunny park." } }] }), { status: 200 });
+      return new Response(JSON.stringify({ choices: [{ message: { content: "The child runs after a small dog in a sunny park." } }] }), { status: 200 });
     }));
     const built = await buildImagePrompt({
       pageText: "Aiden Brooks ran to the park, and Aiden laughed as the dog chased the ball.",
@@ -23,17 +23,58 @@ describe("image prompt: the child's name never leaves for the Lovable gateway", 
     expect(bodies).toHaveLength(1);
     expect(bodies[0]).toContain("ran to the park");
     expect(bodies[0]).not.toMatch(/Aiden|Brooks/);
-    expect(built.scene).toBe("A small dog runs across a sunny park");
+    expect(built.scene).toBe("the child runs after a small dog in a sunny park");
   });
 
-  it("with no gateway key the page cannot be checked for names, so nothing is built for the image model", async () => {
+  it("with no gateway key nothing is asked, and the scene is our own words and a setting", async () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal("fetch", fetchSpy);
-    await expect(buildImagePrompt({
+    const built = await buildImagePrompt({
       pageText: "Mia climbed the tall hill and Mia waved at the red kite in the sky.",
       user: { name: "Mia", age: 6, avatar: { type: "girl" } },
       sessionId: "s2",
-    })).rejects.toThrow("no-scene-writer-key");
+    });
     expect(fetchSpy).not.toHaveBeenCalled();
+    expect(built).toMatchObject({ scene: "the child climbing with a kite, setting: hill", sceneSource: "code" });
+    expect(built.positivePrompt).not.toMatch(/Mia|climbed|red kite|waved/);
+  });
+});
+
+// Her words, 22 Dec 2026: "the whole point of t2r is the child sees themselves in thep ic and their
+// first name is in the story!!!" The descriptions below are what main drew before this change
+// (copied from its output): no safety check may take a word out of them.
+const HEAD = (kind: string) =>
+  `a cheerful young ${kind}, exactly 6 years old, unmistakably a small child, child body proportions with a large head and short limbs, round soft childlike face, no makeup, no jewellery, `;
+const PLAIN = (skin: string) => `North American features, ${skin}, expressive friendly eyes, neat age-appropriate hair`;
+const DEEP = (hair: string) =>
+  `African American Black child of West African descent, rich deep mahogany-brown African skin with warm golden-red undertones, luminous and even, natural healthy sheen, full tonal range with soft readable shadows, expressive friendly eyes, ${hair}`;
+const SEED = 1035351572;
+const TONES: Array<[string, string]> = [
+  ["pale", "pale fair skin"],
+  ["light", "light skin"],
+  ["medium", "warm medium-tan skin"],
+  ["olive", "olive skin"],
+];
+const SHEETS: Array<[string, string, string]> = ["boy", "girl"].flatMap((type): Array<[string, string, string]> => [
+  ...TONES.map(([tone, skin]): [string, string, string] => [type, tone, HEAD(type) + PLAIN(skin)]),
+  [type, "dark", HEAD(type) + DEEP(type === "boy"
+    ? "short natural 4C coily afro with a neatly shaped hairline"
+    : "natural 4C afro-textured hair in two neat afro puff buns with soft baby hairs")],
+]);
+
+describe("the finished picture request keeps the child as main drew them", () => {
+  it.each(SHEETS)("%s, %s skin: the whole description, the seed and the child in the scene", async (type, skinTone, sheet) => {
+    vi.stubGlobal("fetch", vi.fn(async () =>
+      new Response(JSON.stringify({ choices: [{ message: { content: "The child flies a red kite in the park" } }] }), { status: 200 })));
+    const built = await buildImagePrompt({
+      pageText: "Zephyrine flew the red kite in the park all afternoon.",
+      user: { name: "Zephyrine", age: 6, avatar: { type, skinTone } },
+      sessionId: "story-1",
+      lovableApiKey: "k",
+    });
+    expect(built.positivePrompt.startsWith(`${sheet}. Scene: the child flies a red kite in the park`)).toBe(true);
+    expect(built.positivePrompt).toContain("The child is the main character of the scene.");
+    expect(built.positivePrompt).not.toContain("Zephyrine");
+    expect(built.seed).toBe(SEED);
   });
 });
