@@ -157,9 +157,9 @@ async function handle(req: Request): Promise<Response> {
     // Cost guardrail, as in elevenlabs-tts: hard cap characters per request.
     const text = String(rawText).slice(0, TTS_MAX_CHARACTERS);
 
-    // Linked and school accounts hear Cora on Workers AI; ElevenLabs is never called for them
-    // (../_shared/readAloudVoice.ts). Decided by the database, failing closed to school; a
-    // voice or model the browser sends is ignored on that lane.
+    // Every account hears Cora on Workers AI (../_shared/readAloudVoice.ts): VOICE_ROUTE says
+    // workers-ai for both lanes, so the ElevenLabs branch below is retired and unreachable.
+    // A voice or model the browser sends is ignored.
     const lane = await privacyLaneForRequest(req, body);
     const school = VOICE_ROUTE[lane] === "workers-ai";
 
@@ -189,9 +189,10 @@ async function handle(req: Request): Promise<Response> {
     }
 
     // --- TIER 2: In-memory LKG cache ---
+    // Keyed by the persistent hash (whole text, voice, model): createRequestHash reads only the
+    // first 200 characters of what it is given, so two pages that start alike would share audio.
     const requestHash = UniversalLKGCache.createRequestHash({
-      pageText: text.substring(0, 100),
-      storyText: text.substring(0, 200),
+      pageText: cacheHash,
       userInfo: { voiceId, modelId },
       sessionId: clientSessionId || 'tts-unknown',
       pageNumber: 1
@@ -212,7 +213,7 @@ async function handle(req: Request): Promise<Response> {
       );
     }
     
-    console.log(`🔄 Cache MISS — generating via ${school ? 'Workers AI (school lane)' : 'ElevenLabs Flash v2.5'}`);
+    console.log(`🔄 Cache MISS — generating via ${school ? 'Workers AI (Cora)' : 'ElevenLabs Flash v2.5'}`);
 
     // Only a cache miss spends money, so only a miss is charged. Over the limit the
     // client reads the page in the browser voice (useFallback), as on any refusal.

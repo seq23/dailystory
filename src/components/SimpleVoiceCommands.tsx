@@ -70,7 +70,7 @@ export const SimpleVoiceCommands: React.FC = () => {
     },
     
     wordHelp: (args: any) => {
-      DebugLogger.log('audio', 'Voice command: word help', args);
+      DebugLogger.log('audio', 'Voice command: word help');
       window.dispatchEvent(new CustomEvent('voice:wordHelp', { 
         detail: args || null 
       }));
@@ -124,7 +124,8 @@ export const SimpleVoiceCommands: React.FC = () => {
       toast.error(`Voice error: ${errorMessage}`);
     },
     onMessage: (message) => {
-      DebugLogger.log('audio', 'Voice message received', message);
+      // The words are not logged: the helper says the child's name.
+      DebugLogger.log('audio', 'Voice message received', { source: message.source });
       
       // For now, just log the message - the @11labs/react library handles status updates
       // The status from useConversation hook will automatically update UI

@@ -12,6 +12,16 @@ const corsHeaders = {
   "Vary": "Origin, Access-Control-Request-Headers",
 };
 
+// The live voice helper is switched off (23 Dec 2026): ElevenLabs does not allow a live voice agent
+// for under-18s on any plan, and this is a children's reading app. Every caller is refused before
+// anything else happens: no sign-in read, no database, no outside call. The code below is kept and
+// unreachable. The buttons are hidden by src/config/voiceHelper.ts.
+const VOICE_HELPER_AVAILABLE: boolean = false;
+const VOICE_HELPER_OFF = {
+  error: "The talking reading helper is switched off. Read to me still reads your story aloud.",
+  code: "VOICE_HELPER_OFF",
+};
+
 // Agent configuration for natural conversation mode
 const AGENT_CONFIGURATION = {
   // Ensure Charlotte speaks naturally during conversations
@@ -59,6 +69,13 @@ serve(async (req) => {
   // Handle CORS and health checks
   const healthResponse = handleHealthAndCors(req);
   if (healthResponse) return healthResponse;
+
+  if (!VOICE_HELPER_AVAILABLE) {
+    return new Response(JSON.stringify(VOICE_HELPER_OFF), {
+      status: 403,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
 
   // Paid call: a signed-in user only. A guest pass is refused (../_shared/paidCallGuard.ts).
   const refused = await paidCallRefusal(req, 'elevenlabs-agent-signed-url', corsHeaders, { allowGuests: false, signInFor: 'to talk with your reading helper' });
