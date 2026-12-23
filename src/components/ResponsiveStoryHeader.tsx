@@ -17,6 +17,7 @@ import NewStoryCTA from "@/components/NewStoryCTA";
 import { DifficultyLevelMapper } from "@/services/DifficultyLevelMapper";
 import { readsAtLabel } from "@/lib/readingLevelMap";
 import { AvatarUtils } from "@/utils/avatarUtils";
+import { uiText } from '@/i18n/uiText';
 interface ResponsiveStoryHeaderProps {
   storyTitle?: string;
   currentDifficulty?: string; // Frontend difficulty format ("beginner", "developing", etc.)
@@ -252,7 +253,7 @@ export const ResponsiveStoryHeader = ({
               <Badge variant="guest">{t("welcomeHero.freeTrial", "Free Trial")}</Badge>
               <Avatar className="h-8 w-8">
                 {hasSelectedAvatar && (
-                  <AvatarImage src={getAvatarUrl()} alt={userInfo?.name || "Guest"} />
+                  <AvatarImage src={getAvatarUrl()} alt={userInfo?.name || uiText('Guest')} />
                 )}
                 <AvatarFallback>{userInfo?.name?.charAt(0)?.toUpperCase() || "G"}</AvatarFallback>
               </Avatar>
@@ -592,7 +593,7 @@ export const ResponsiveStoryHeader = ({
                 <div className="flex items-center gap-2 ml-1">
                   <Avatar className="h-7 w-7">
                     {hasSelectedAvatar && (
-                      <AvatarImage src={getAvatarUrl()} alt={userInfo?.name || "Guest"} />
+                      <AvatarImage src={getAvatarUrl()} alt={userInfo?.name || uiText('Guest')} />
                     )}
                     <AvatarFallback>{userInfo?.name?.charAt(0)?.toUpperCase() || "G"}</AvatarFallback>
                   </Avatar>
@@ -605,7 +606,7 @@ export const ResponsiveStoryHeader = ({
                 <div className="flex items-center gap-2 ml-1">
                   <Avatar className="h-8 w-8">
                     {hasSelectedAvatar && (
-                      <AvatarImage src={getAvatarUrl()} alt={userInfo?.name || "Guest"} />
+                      <AvatarImage src={getAvatarUrl()} alt={userInfo?.name || uiText('Guest')} />
                     )}
                     <AvatarFallback>{userInfo?.name?.charAt(0)?.toUpperCase() || "G"}</AvatarFallback>
                   </Avatar>

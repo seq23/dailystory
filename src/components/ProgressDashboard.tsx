@@ -170,8 +170,8 @@ export const ProgressDashboard = ({ userInfo, userId, isVisible, onClose, isPrem
                       />
                       <p className="text-xs text-muted-foreground">
                         {readingLevel.level < 5 
-                          ? `Read more stories to reach the next level!`
-                          : `You've reached the highest level! 🎉`}
+                          ? uiText('Read more stories to reach the next level!')
+                          : uiText("You've reached the highest level! 🎉")}
                       </p>
                     </div>
                   </CardContent>

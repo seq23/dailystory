@@ -73,7 +73,7 @@ export function PasswordChangeForm() {
     } catch (error: any) {
       toast({
         title: uiText("Failed to update password"),
-        description: error.message || "Please try again later.",
+        description: error.message || uiText('Please try again later.'),
         variant: "destructive",
       });
     } finally {

@@ -952,8 +952,8 @@ const handleImageFallbackUsed = useCallback((isUsingFallback: boolean) => {
       // Show new dismissible toast
       // Calm, not red: the story still works without its pictures.
       const toastResult = toast({
-        title: "Pictures are taking a break",
-        description: "The story still works. Keep reading; pictures come back on their own.",
+        title: uiText('Pictures are taking a break'),
+        description: uiText('The story still works. Keep reading; pictures come back on their own.'),
       });
       
       // Track the toast for potential dismissal
@@ -1326,7 +1326,7 @@ useEffect(() => {
       // A guest is never left on an error screen: show the backup story (27 Oct 2026).
       if (!isPremium) { startBackupStory(); return; }
       setIsLoading(false);
-      setError('Story setup is taking longer than usual. Please try again or check your connection.');
+      setError(uiText('Story setup is taking longer than usual. Please try again or check your connection.'));
     }, SAFETY_TIMEOUT_MS, 'CleanStoryDisplay');
     
     return () => {
@@ -2103,8 +2103,8 @@ const initializeStory = async () => {
         
         // Show small toast instead of blocking error
         toast({
-          title: "📖 System Recovery Mode",
-          description: "Reading backup content while our story magic recharges!",
+          title: uiText('📖 System Recovery Mode'),
+          description: uiText('Reading backup content while our story magic recharges!'),
           duration: 5000,
         });
         
@@ -2144,7 +2144,7 @@ const initializeStory = async () => {
         const gradeToShow = ExpertDifficultyManager.getCurrentGradeLevel(userInfo);
         toast({
           title: uiText("Reading Level"),
-          description: `Reading at ${gradeToShow} Grade Level`,
+          description: uiText('Reading at {{grade}} Grade Level', { grade: gradeToShow }),
           duration: 3000,
         });
       }
@@ -2222,7 +2222,7 @@ const initializeStory = async () => {
             const randomGrade = ExpertDifficultyManager.getRandomGradeLevel();
             toast({
               title: uiText("Reading Level"),
-              description: `You're reading a ${randomGrade} Grade story today!`,
+              description: uiText("You're reading a {{grade}} Grade story today!", { grade: randomGrade }),
               duration: 4000,
             });
           }
@@ -2268,8 +2268,8 @@ const initializeStory = async () => {
       if (!effectiveUser.avatar?.type) {
         DebugLogger.error('story', '[CRITICAL] Avatar type is missing! This will cause pronoun issues.');
         toast({
-          title: "Character Error",
-          description: "Avatar information is missing. Please refresh and select your character again.",
+          title: uiText('Character Error'),
+          description: uiText('Avatar information is missing. Please refresh and select your character again.'),
           variant: "destructive"
         });
         return;
@@ -2314,8 +2314,8 @@ const initializeStory = async () => {
         
         // Show friendly toast instead of blocking error
         toast({
-          title: "📖 System Recovery Mode",
-          description: "Reading backup content while our story magic recharges!",
+          title: uiText('📖 System Recovery Mode'),
+          description: uiText('Reading backup content while our story magic recharges!'),
           duration: 5000,
         });
         
@@ -2392,7 +2392,7 @@ const initializeStory = async () => {
         const randomGrade = ExpertDifficultyManager.getRandomGradeLevel();
         toast({
           title: uiText("Reading Level"),
-          description: `You're reading a ${randomGrade} Grade story today!`,
+          description: uiText("You're reading a {{grade}} Grade story today!", { grade: randomGrade }),
           duration: 4000,
         });
       }
@@ -2442,7 +2442,7 @@ const initializeStory = async () => {
     
   } catch (error) {
     DebugLogger.error('story', 'Story initialization failed', error);
-    setError('Failed to create your story. Please try again.');
+    setError(uiText('Failed to create your story. Please try again.'));
   } finally {
     // Always clear initialization guard
     isInitializingRef.current = false;
@@ -2542,7 +2542,7 @@ const initializeStory = async () => {
       return result;
     } catch (error) {
       DebugLogger.error('story', '💥 Premium Live Generation: Exception in generateNextPage', error);
-      setError('Failed to continue the story. Please try again.');
+      setError(uiText('Failed to continue the story. Please try again.'));
       return;
     } finally {
       pageGenerationLock.current = false;
@@ -2641,7 +2641,7 @@ const initializeStory = async () => {
 
     } catch (error) {
       DebugLogger.error('story', '💥 Premium: Exception in handleGenerateNextPageAndAdvance', error);
-      setError('Failed to generate next page. Please try again.');
+      setError(uiText('Failed to generate next page. Please try again.'));
     }
   }, [isPremium, isLoadingNextPage, currentPage, story.length, liveContext, generateNextPage, setStory, setLiveContext, setCurrentPage, setIsStoryComplete, setError]);
 
@@ -3080,7 +3080,7 @@ const initializeStory = async () => {
     }
     
     setIsBatchGenerating(false);
-    try { toast({ title: 'Illustrations ready', duration: 3000 }); } catch {}
+    try { toast({ title: uiText('Illustrations ready'), duration: 3000 }); } catch {}
   };
 
   const countWords = (text: string) => {
@@ -3314,14 +3314,14 @@ const handleDockCoach = () => {
           if (stepped.expertGrade) setExpertGradeLevel(stepped.expertGrade);
           toast({
             title: "🎉 Congratulations!",
-            description: `Advanced to ${stepped.label}! Your next story starts there.`,
+            description: uiText('Advanced to {{level}}! Your next story starts there.', { level: stepped.label }),
             variant: "default",
             duration: 5000,
           });
         } else if (wpm < 80) {
           toast({
-            title: "Keep Practicing",
-            description: `Continue reading at ${readingStep(readGrade).label}`,
+            title: uiText('Keep Practicing'),
+            description: uiText('Continue reading at {{level}}', { level: readingStep(readGrade).label }),
             duration: 3000,
           });
         }
@@ -3672,7 +3672,7 @@ const handleRestartTimer = () => {
       }
     } catch (error) {
       DebugLogger.error('story', 'Failed to generate new story', error);
-      toast({ title: 'Magic Failed', description: 'Please try again in a moment.', variant: 'destructive' });
+      toast({ title: uiText('Magic Failed'), description: uiText('Please try again in a moment.'), variant: 'destructive' });
     } finally {
       setIsGeneratingNewStory(false);
       setIsGeneratingRewrite(false);
@@ -3791,8 +3791,8 @@ const handleRestartTimer = () => {
       DebugLogger.warn('performance', 'Ending generation watchdog triggered (40s)');
       setIsGeneratingEnding(false);
       toast({
-        title: "Continuing with story progression",
-        description: "Story ending may appear shortly...",
+        title: uiText('Continuing with story progression'),
+        description: uiText('Story ending may appear shortly...'),
         variant: "default",
         duration: 5000
       });
@@ -3889,8 +3889,8 @@ const handleRestartTimer = () => {
           performanceManager.setTimeout(() => setJustAdvanced(false), 600, 'backup ending advanced cleanup');
           
           toast({
-            title: "Story concluded",
-            description: "Using backup ending due to service timeout",
+            title: uiText('Story concluded'),
+            description: uiText('Using backup ending due to service timeout'),
             variant: "default",
             duration: 5000
           });
@@ -3898,7 +3898,7 @@ const handleRestartTimer = () => {
           throw new Error('Template fallback failed');
         }
       } catch (fallbackError) {
-        toast({ title: "Ending failed", description: uiText("Please try again."), variant: "destructive" });
+        toast({ title: uiText('Ending failed'), description: uiText("Please try again."), variant: "destructive" });
       }
     } finally {
       setIsGeneratingEnding(false);
@@ -3964,8 +3964,8 @@ const handleRestartTimer = () => {
       // Never a dead button: at the top or bottom the tap says so.
       toast({
         title: direction === 'up'
-          ? `Already at the hardest level (${from.label})`
-          : `Already at the easiest level (${from.label})`,
+          ? uiText('Already at the hardest level ({{level}})', { level: from.label })
+          : uiText('Already at the easiest level ({{level}})', { level: from.label }),
         duration: 3000,
       });
       return;
@@ -4004,10 +4004,10 @@ const handleRestartTimer = () => {
     const inBackupMode = storySource === 'fallback';
     const nextPageNow = isPremium && !inBackupMode && !!liveContextRef.current && currentPage === story.length - 1;
     toast({
-      title: `Reading level: ${step.label}`,
+      title: uiText('Reading level: {{level}}', { level: step.label }),
       description: inBackupMode || !isPremium
-        ? `Starting a new story ${direction === 'up' ? 'a little harder' : 'a little easier'}.`
-        : `The next page will be ${direction === 'up' ? 'a little harder' : 'a little easier'}.`,
+        ? uiText('Starting a new story {{detail}}.', { detail: direction === 'up' ? 'a little harder' : 'a little easier' })
+        : uiText('The next page will be {{detail}}.', { detail: direction === 'up' ? 'a little harder' : 'a little easier' }),
       duration: 3000,
     });
 
@@ -4379,7 +4379,7 @@ const handleRestartTimer = () => {
                         )}
                         <ImageWithFallback
                           src={displayImage}
-          alt={`Story illustration for page ${currentPage + 1}: ${displayedStory[safeCurrentPage]?.substring(0, 100)}...`}
+          alt={uiText('Story illustration for page {{page}}: {{text}}...', { page: currentPage + 1, text: displayedStory[safeCurrentPage]?.substring(0, 100) })}
                           className="w-full h-full object-contain rounded-lg"
                           containerClassName="bg-gradient-to-br from-muted/10 to-muted/30"
                           fallbackText={`📖 Page ${currentPage + 1}`}
@@ -4495,7 +4495,7 @@ const handleRestartTimer = () => {
                           <div className="relative w-full h-full">
                             <ImageWithFallback
                               src={displayImage}
-                              alt={`Story illustration for page ${currentPage + 1}: ${displayedStory[safeCurrentPage]?.substring(0, 100)}...`}
+                              alt={uiText('Story illustration for page {{page}}: {{text}}...', { page: currentPage + 1, text: displayedStory[safeCurrentPage]?.substring(0, 100) })}
                               fallbackText={`📖 Page ${currentPage + 1}`}
                               onLoadingChange={handleImageLoadingChange}
                               onFallbackUsed={handleImageFallbackUsed}

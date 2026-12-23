@@ -208,7 +208,7 @@ export const PremiumSidebar = ({ currentView, onViewChange, userInfo, isPremium,
       </div>
 
       <SidebarContent className="p-2">
-        <Link to="/schools" className="px-4 py-2 text-sm underline">School workspace</Link>
+        <Link to="/schools" className="px-4 py-2 text-sm underline">{uiText('School workspace')}</Link>
         {/* Who is reading now */}
         {!effectiveCollapsed && activeChild && (
           <div className="px-3 py-3 mb-2 flex items-center gap-3">

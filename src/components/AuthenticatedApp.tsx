@@ -173,7 +173,7 @@ export const AuthenticatedApp = ({ user }: AuthenticatedAppProps) => {
     } catch { /* storage blocked: may retry next load, which is harmless (idempotent) */ }
     redeemAccessCode(fromLink || undefined).then((r) => {
       if (r.ok) toast.success(premiumUntilLabel(r.premiumUntil) ?? uiText("Premium is on"));
-      else if (fromLink) toast.error(`That code didn't go through: ${r.message}`);
+      else if (fromLink) toast.error(uiText("That code didn't go through: {{reason}}", { reason: r.message }));
     });
   }, [subLoading, isSubscriptionActive, user.id, user.user_metadata?.access_code]);
 

@@ -26,8 +26,8 @@ export const ValidationFeedback: React.FC<ValidationFeedbackProps> = ({
         <div className="space-y-3">
           <p className="font-medium text-sm">
             {hasCoppaViolation 
-              ? "Personal information detected - please review for safety" 
-              : "This content is not appropriate for children"
+              ? uiText('Personal information detected - please review for safety') 
+              : uiText('This content is not appropriate for children')
             }
           </p>
           

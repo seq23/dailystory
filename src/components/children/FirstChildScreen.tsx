@@ -29,7 +29,7 @@ export function FirstChildScreen({ parentName, premiumUntil, hasPremium }: { par
         <div className="mt-6">
           <ChildForm
             submitLabel="Add child and start reading"
-            onSaved={(c) => toast.success(`Saved: ${c.display_name}. Tap "New Story" to start.`)}
+            onSaved={(c) => toast.success(uiText('Saved: {{name}}. Tap "New Story" to start.', { name: c.display_name }))}
           />
         </div>
       </div>

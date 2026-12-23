@@ -54,7 +54,7 @@ export const AccountDeletion = ({ userEmail }: AccountDeletionProps) => {
 
       if (error) {
         DebugLogger.error("auth", "Account deletion failed", error);
-        toast.error(error.message || "Failed to delete account. Please try again.");
+        toast.error(error.message || uiText('Failed to delete account. Please try again.'));
         return;
       }
 
@@ -65,7 +65,7 @@ export const AccountDeletion = ({ userEmail }: AccountDeletionProps) => {
         // Redirect to home page
         window.location.href = "/";
       } else {
-        toast.error(data?.error || "Failed to delete account. Please try again.");
+        toast.error(data?.error || uiText('Failed to delete account. Please try again.'));
       }
     } catch (err) {
       DebugLogger.error("auth", "Account deletion error", err);

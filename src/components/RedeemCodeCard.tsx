@@ -27,7 +27,7 @@ export function RedeemCodeCard({ className, onRedeemed }: RedeemCodeCardProps) {
   const submit = async () => {
     if (!code.trim()) {
       setState("error");
-      setMessage("Type your code first.");
+      setMessage(uiText('Type your code first.'));
       return;
     }
     setState("working");
@@ -91,7 +91,7 @@ export function RedeemCodeCard({ className, onRedeemed }: RedeemCodeCardProps) {
           ) : state === "error" ? (
             uiText("Try again")
           ) : (
-            "Use code"
+            uiText('Use code')
           )}
         </Button>
       </div>

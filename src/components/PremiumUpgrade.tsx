@@ -100,7 +100,7 @@ export const PremiumUpgrade: React.FC<PremiumUpgradeProps> = ({
       }
     } catch (error) {
       DebugLogger.error('auth', 'Subscription error', error);
-      setCheckoutError("Checkout didn't open. Please try again.");
+      setCheckoutError(uiText("Checkout didn't open. Please try again."));
     } finally {
       setIsLoading(false);
     }

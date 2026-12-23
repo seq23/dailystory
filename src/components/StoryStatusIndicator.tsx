@@ -65,15 +65,15 @@ export const StoryStatusIndicator = () => {
   const handleClick = () => {
     if (currentMode === 'backup') {
       toast({
-        title: "⚠️ Using Pre-Written Content",
-        description: "AI is taking a break. You're reading quality backup stories! Parents: This is normal during high demand.",
+        title: uiText('⚠️ Using Pre-Written Content'),
+        description: uiText("AI is taking a break. You're reading quality backup stories! Parents: This is normal during high demand."),
         variant: "warning",
         duration: 7000,
       });
     } else if (currentMode === 'emergency') {
       toast({
-        title: "🚨 Emergency Content Mode",
-        description: "System experiencing critical issues. Using emergency content. Parents: Please refresh the page.",
+        title: uiText('🚨 Emergency Content Mode'),
+        description: uiText('System experiencing critical issues. Using emergency content. Parents: Please refresh the page.'),
         variant: "destructive",
         duration: 10000,
       });

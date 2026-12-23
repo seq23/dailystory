@@ -183,9 +183,9 @@ export const PremiumHeader = ({
                         setIsDropdownOpen(false);
                         try {
                           await setActiveChild(c.id);
-                          toast.success(`${c.display_name} is reading now`);
+                          toast.success(uiText('{{name}} is reading now', { name: c.display_name }));
                         } catch (err) {
-                          toast.error(err instanceof Error ? err.message : "Please try again.");
+                          toast.error(err instanceof Error ? err.message : uiText('Please try again.'));
                         }
                       }}
                     >

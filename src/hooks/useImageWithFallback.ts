@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { ImageFallbackService } from '@/services/ImageFallbackService';
 import { ImageLoadingManager } from '@/services/ImageLoadingManager';
 import { DebugLogger } from '@/services/DebugLogger';
+import { uiText } from '@/i18n/uiText';
 
 interface UseImageWithFallbackOptions {
   fallbackText?: string;
@@ -122,7 +123,7 @@ export const useImageWithFallback = (
       if (isDebugMode) {
         debugLog('All retry attempts failed, using fallback');
       }
-      setError('Failed to load image after retries');
+      setError(uiText('Failed to load image after retries'));
       const fallbackUrl = ImageFallbackService.getBestFallback({
         text: fallbackText
       });

@@ -68,7 +68,7 @@ export const EmailVerificationBanner = ({ user, onDismiss, accountCreatedAt }: E
       });
 
       if (error) {
-        toast.error(`Failed to resend verification email: ${error.message}`);
+        toast.error(uiText('Failed to resend verification email: {{reason}}', { reason: error.message }));
       } else {
         toast.success(uiText("Verification email sent! Check your inbox and spam folder."));
       }

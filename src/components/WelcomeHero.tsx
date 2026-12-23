@@ -97,7 +97,7 @@ export const WelcomeHero = ({ onGetStarted, onSignIn }: WelcomeHeroProps) => {
               <div className="flex items-center font-comic mobile-text-fixed truncate">
                 <span className="text-sm font-bold text-white drop-shadow-lg">Time</span>
                 <span className="text-sm font-schoolbell text-yellow-300 drop-shadow-lg">-2-</span>
-                <span className="text-sm font-bold text-white drop-shadow-lg">Read</span>
+                <span className="text-sm font-bold text-white drop-shadow-lg">{uiText('Read')}</span>
               </div>
             </div>
 
@@ -144,7 +144,7 @@ export const WelcomeHero = ({ onGetStarted, onSignIn }: WelcomeHeroProps) => {
                     <SelectValue placeholder={t("welcomeHero.languageSelector.placeholder")} />
                   </SelectTrigger>
                   <SelectContent className="bg-white border border-gray-200 rounded-lg shadow-lg z-50">
-                    <SelectItem value="en">English</SelectItem>
+                    <SelectItem value="en">{uiText('English')}</SelectItem>
                     <SelectItem value="ar">العربية</SelectItem>
                     <SelectItem value="ur">اردو</SelectItem>
                     <SelectItem value="es">Español</SelectItem>
@@ -202,7 +202,7 @@ export const WelcomeHero = ({ onGetStarted, onSignIn }: WelcomeHeroProps) => {
                       -2-
                     </span>
                     <span className="text-lg sm:text-2xl md:text-4xl font-bold text-white drop-shadow-lg">
-                      Read
+                      {uiText('Read')}
                     </span>
                   </div>
                   <p className="text-xs sm:text-sm text-white/80 whitespace-nowrap">{t("welcomeHero.companyTagline")}</p>
@@ -386,9 +386,9 @@ export const WelcomeHero = ({ onGetStarted, onSignIn }: WelcomeHeroProps) => {
             </div>
             <div className="flex items-center gap-2 text-xs text-white/60">
               <span className="text-white/40">{t("welcomeHero.footer.familyOfTools", "Our Family of Tools")}:</span>
-              <a href="/" className="hover:text-white/90 transition-colors font-medium text-white/70">Time-2-Read</a>
+              <a href="/" className="hover:text-white/90 transition-colors font-medium text-white/70">{uiText('Time-2-Read')}</a>
               <span className="text-white/30">·</span>
-              <a href="https://levels.time-2-read.com" target="_blank" rel="noopener noreferrer" className="hover:text-white/90 transition-colors font-medium text-white/70">HeyGetOnMyLevel</a>
+              <a href="https://levels.time-2-read.com" target="_blank" rel="noopener noreferrer" className="hover:text-white/90 transition-colors font-medium text-white/70">{uiText('HeyGetOnMyLevel')}</a>
             </div>
           </div>
 

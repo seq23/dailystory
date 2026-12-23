@@ -221,7 +221,7 @@ export const MiniGames = ({ userInfo, storyText, isVisible, onComplete, onClose 
       }
     } catch (e: any) {
       DebugLogger.warn('error', 'Games save failed', e);
-      toast({ title: t('postSession.saveFailed', 'Could not save'), description: e?.message || 'Unknown error' });
+      toast({ title: t('postSession.saveFailed', 'Could not save'), description: e?.message || uiText('Unknown error') });
     }
 
     onComplete(score);
@@ -255,8 +255,8 @@ export const MiniGames = ({ userInfo, storyText, isVisible, onComplete, onClose 
               {/* Game Title */}
               <div className="text-center">
                 <Badge className="mb-2">
-                  {currentGame.type === 'word-match' && 'Word Match'}
-                  {currentGame.type === 'character-emotion' && 'Emotion Game'}
+                  {currentGame.type === 'word-match' && uiText('Word Match')}
+                  {currentGame.type === 'character-emotion' && uiText('Emotion Game')}
                 </Badge>
               </div>
 
@@ -356,7 +356,7 @@ export const MiniGames = ({ userInfo, storyText, isVisible, onComplete, onClose 
                     )}
                   </div>
                   <p className="text-sm text-gray-500">
-                    {gamesCompleted < 2 ? 'Next game coming up...' : 'All games complete!'}
+                    {gamesCompleted < 2 ? uiText('Next game coming up...') : uiText('All games complete!')}
                   </p>
                 </div>
               )}
@@ -369,7 +369,7 @@ export const MiniGames = ({ userInfo, storyText, isVisible, onComplete, onClose 
               
               <div>
                 <h3 className="text-xl font-bold mb-2">
-                  {score === 3 ? uiText("Perfect!") : score >= 2 ? uiText("Great job!") : 'Good try!'}
+                  {score === 3 ? uiText("Perfect!") : score >= 2 ? uiText("Great job!") : uiText('Good try!')}
                 </h3>
                 <p className="text-gray-600"> {uiText("You scored")} {score}  {uiText("out of 3!")} </p>
               </div>

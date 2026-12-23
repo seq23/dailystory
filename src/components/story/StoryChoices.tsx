@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { normalizeStoryChoices } from '../../../supabase/functions/_shared/storyChoices';
+import { uiText } from '@/i18n/uiText';
 
 export function StoryChoices({ choices, grade, disabled, onChoose }: {
   choices: unknown;
@@ -18,8 +19,8 @@ export function StoryChoices({ choices, grade, disabled, onChoose }: {
     finally { inFlight.current = false; setBusy(false); }
   };
   return (
-    <section aria-label="Pick what happens next" aria-busy={disabled || busy} className="my-4 w-full">
-      <p className="mb-2 text-center font-semibold">What happens next? Pick one!</p>
+    <section aria-label={uiText('Pick what happens next')} aria-busy={disabled || busy} className="my-4 w-full">
+      <p className="mb-2 text-center font-semibold">{uiText('What happens next? Pick one!')}</p>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {normalizeStoryChoices(choices, grade).map((choice) => (
           <Button key={choice} type="button" variant="outline" disabled={disabled || busy}

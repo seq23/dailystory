@@ -62,7 +62,7 @@ export const ImageGenerationStatusIndicator = ({
         <AlertDescription>
           {isBatchGenerating 
             ? `Generating story illustrations... ${batchProgress || ''}`
-            : 'Creating illustration for this page...'
+            : uiText('Creating illustration for this page...')
           }
         </AlertDescription>
       </Alert>

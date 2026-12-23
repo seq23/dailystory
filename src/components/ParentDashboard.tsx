@@ -337,7 +337,7 @@ export const ParentDashboard = ({ userInfo, isVisible, onClose }: ParentDashboar
                           </Badge>
                         )}
                         {progress.storiesRead === 0 && progress.wordsLearned === 0 && (
-                          <EmptyState message="No milestones yet — start reading to earn them!" />
+                          <EmptyState message={uiText('No milestones yet — start reading to earn them!')} />
                         )}
                       </div>
                     </CardContent>
@@ -377,7 +377,7 @@ export const ParentDashboard = ({ userInfo, isVisible, onClose }: ParentDashboar
                       })}
                     </div>
                     {progress.weeklyMinutes.every(m => m === 0) && (
-                      <EmptyState message="No reading sessions recorded this week yet." />
+                      <EmptyState message={uiText('No reading sessions recorded this week yet.')} />
                     )}
                   </CardContent>
                 </Card>
@@ -433,7 +433,7 @@ export const ParentDashboard = ({ userInfo, isVisible, onClose }: ParentDashboar
                       <Progress value={Math.min(progress.storiesRead, weeklyGoal) / weeklyGoal * 100} />
                       <div className="text-sm text-muted-foreground">
                         {progress.storiesRead} {uiText("of")} {weeklyGoal} {uiText("completed")}
-                        {progress.storiesRead >= weeklyGoal && " ✅ Goal reached!"}
+                        {progress.storiesRead >= weeklyGoal && uiText('✅ Goal reached!')}
                       </div>
                       <div className="flex gap-2">
                         <Button variant="outline" size="sm" onClick={() => setWeeklyGoal(Math.max(1, weeklyGoal - 1))}>-</Button>
@@ -457,7 +457,7 @@ export const ParentDashboard = ({ userInfo, isVisible, onClose }: ParentDashboar
                       <Progress value={Math.min(todayMinutes, dailyTimeGoal) / dailyTimeGoal * 100} />
                       <div className="text-sm text-muted-foreground">
                         {todayMinutes} {uiText("of")} {dailyTimeGoal} {uiText("minutes today")}
-                        {todayMinutes >= dailyTimeGoal && " ✅ Goal reached!"}
+                        {todayMinutes >= dailyTimeGoal && uiText('✅ Goal reached!')}
                       </div>
                       <div className="flex gap-2">
                         <Button variant="outline" size="sm" onClick={() => setDailyTimeGoal(Math.max(5, dailyTimeGoal - 5))}>-5m</Button>
@@ -518,8 +518,8 @@ export const ParentDashboard = ({ userInfo, isVisible, onClose }: ParentDashboar
                       <Progress value={Math.min(progress.averageComprehensionScore, 100)} />
                       <div className="text-sm text-muted-foreground">
                         {progress.quizzesTaken} {uiText("quizzes completed")}
-                        {progress.quizzesTaken === 0 && " — take a quiz after reading!"}
-                        {progress.averageComprehensionScore >= 70 && progress.quizzesTaken > 0 && " ✅ Above target"}
+                        {progress.quizzesTaken === 0 && uiText('— take a quiz after reading!')}
+                        {progress.averageComprehensionScore >= 70 && progress.quizzesTaken > 0 && uiText('✅ Above target')}
                       </div>
                     </CardContent>
                   </Card>
@@ -541,8 +541,8 @@ export const ParentDashboard = ({ userInfo, isVisible, onClose }: ParentDashboar
                       <Progress value={Math.min(progress.averageGameScore, 100)} />
                       <div className="text-sm text-muted-foreground">
                         {progress.gamesPlayed} {uiText("games played")}
-                        {progress.gamesPlayed === 0 && " — try a learning game!"}
-                        {progress.averageGameScore >= 70 && progress.gamesPlayed > 0 && " ✅ Above target"}
+                        {progress.gamesPlayed === 0 && uiText('— try a learning game!')}
+                        {progress.averageGameScore >= 70 && progress.gamesPlayed > 0 && uiText('✅ Above target')}
                       </div>
                     </CardContent>
                   </Card>
@@ -590,7 +590,7 @@ export const ParentDashboard = ({ userInfo, isVisible, onClose }: ParentDashboar
                 {progress.storiesRead === 0 && progress.quizzesTaken === 0 && progress.gamesPlayed === 0 ? (
                   <Card>
                     <CardContent className="py-8">
-                      <EmptyState message={`No activity data for ${childLabel} yet. Start reading stories to see insights here!`} />
+                      <EmptyState message={uiText('No activity data for {{name}} yet. Start reading stories to see insights here!', { name: childLabel })} />
                     </CardContent>
                   </Card>
                 ) : (
@@ -654,7 +654,7 @@ export const ParentDashboard = ({ userInfo, isVisible, onClose }: ParentDashboar
                               <p className="text-muted-foreground text-sm mt-1">
                                 {totalWeekMin} {uiText("total minutes across")} {activeDays} {uiText("active day")}{activeDays !== 1 ? 's' : ''}.
                                 {activeDays > 0 && ` Average: ${avgPerDay} min/day.`}
-                                {activeDays === 0 && ' No reading sessions recorded this week yet.'}
+                                {activeDays === 0 && uiText('No reading sessions recorded this week yet.')}
                               </p>
                             </div>
                           );
@@ -690,7 +690,7 @@ export const ParentDashboard = ({ userInfo, isVisible, onClose }: ParentDashboar
                             <div className="p-4 bg-muted/50 rounded-lg space-y-2" data-testid="quiz-skills">
                               <h4 className="font-semibold text-foreground text-sm">{uiText("Reading skills")}</h4>
                               <p className="text-sm text-foreground">
-                                {progress.skillsSummary || `Skills show here after a few more quizzes (3 answers per skill).`}
+                                {progress.skillsSummary || uiText('Skills show here after a few more quizzes (3 answers per skill).')}
                               </p>
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1">
                                 {QUIZ_SKILLS.filter((sk) => progress.skills[sk]?.total).map((sk) => {
@@ -719,7 +719,7 @@ export const ParentDashboard = ({ userInfo, isVisible, onClose }: ParentDashboar
                                     {trend !== null && (
                                       trend > 5 ? ` 📈 Up ${trend} pts — great improvement!`
                                       : trend < -5 ? ` 📉 Down ${Math.abs(trend)} pts — may need easier content.`
-                                      : ` ➡️ Stable compared to prior quizzes.`
+                                      : uiText('➡️ Stable compared to prior quizzes.')
                                     )}
                                   </p>
                                 </div>
@@ -972,7 +972,7 @@ export const ParentDashboard = ({ userInfo, isVisible, onClose }: ParentDashboar
                 </CardHeader>
                 <CardContent className="space-y-6">
                   {progress.recentQuizzes.length === 0 && progress.recentGames.length === 0 ? (
-                    <EmptyState message="No quiz or game results yet. Complete a story quiz or play a learning game to see results here." />
+                    <EmptyState message={uiText('No quiz or game results yet. Complete a story quiz or play a learning game to see results here.')} />
                   ) : (
                     <>
                       {/* Summary cards */}

@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { uiText } from '@/i18n/uiText';
 
 type Access = "checking" | "signed_out" | "refused" | "ok";
 
@@ -32,12 +33,12 @@ export function AdminOnly({ children }: { children: ReactNode }) {
   return (
     <main className="max-w-md mx-auto px-4 py-16 text-center" data-testid="admin-only" data-access={access}>
       {access === "checking" ? (
-        <p className="text-muted-foreground">Checking access…</p>
+        <p className="text-muted-foreground">{uiText('Checking access…')}</p>
       ) : (
         <>
-          <h1 className="text-xl font-semibold mb-2">{access === "signed_out" ? "Sign in required" : "Admin access required"}</h1>
-          <p className="text-muted-foreground mb-4">This page is for the Time-2-Read team only.</p>
-          {access === "signed_out" && <Link className="text-primary underline" to="/auth">Sign in</Link>}
+          <h1 className="text-xl font-semibold mb-2">{access === "signed_out" ? uiText('Sign in required') : uiText('Admin access required')}</h1>
+          <p className="text-muted-foreground mb-4">{uiText('This page is for the Time-2-Read team only.')}</p>
+          {access === "signed_out" && <Link className="text-primary underline" to="/auth">{uiText('Sign in')}</Link>}
         </>
       )}
     </main>

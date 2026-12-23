@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { toast } from '@/hooks/use-toast';
 import { DebugLogger } from '@/services/DebugLogger';
+import { uiText } from '@/i18n/uiText';
 
 /**
  * Monitors story source changes and provides persistent yellow/green toast notifications
@@ -29,8 +30,8 @@ export const useStorySourceNotifications = () => {
         if (currentSource === 'fallback') {
           // Show yellow warning toast for backup mode (persistent on every page)
           toast({
-            title: "⚠️ Using Pre-Written Content",
-            description: "AI is taking a break. You're reading quality backup stories! Parents: This is normal during high demand.",
+            title: uiText('⚠️ Using Pre-Written Content'),
+            description: uiText("AI is taking a break. You're reading quality backup stories! Parents: This is normal during high demand."),
             variant: "warning",
             duration: 7000, // 7 seconds
           });
@@ -43,8 +44,8 @@ export const useStorySourceNotifications = () => {
         } else if (currentSource === 'emergency') {
           // Show red emergency toast for nuclear fallback (critical system failure)
           toast({
-            title: "🚨 System Recovery Mode",
-            description: "Our storytelling system is experiencing issues. Emergency content is being used while we restore full service.",
+            title: uiText('🚨 System Recovery Mode'),
+            description: uiText('Our storytelling system is experiencing issues. Emergency content is being used while we restore full service.'),
             variant: "destructive", 
             duration: 10000, // 10 seconds for critical alerts
           });
@@ -60,8 +61,8 @@ export const useStorySourceNotifications = () => {
           
           if (!hasShownRecovery && !hasShownRecoveryRef.current) {
             toast({
-              title: "✅ AI Stories Restored",
-              description: "AI generation is back online! Enjoying fresh new stories.",
+              title: uiText('✅ AI Stories Restored'),
+              description: uiText('AI generation is back online! Enjoying fresh new stories.'),
               variant: "default",
               duration: 4000, // 4 seconds
               className: "border-green-500 bg-green-50 text-green-800",
