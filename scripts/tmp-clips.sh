@@ -4,7 +4,7 @@
 set -euo pipefail
 mkdir -p /tmp/clips
 python3 -m pip install --quiet --user --break-system-packages gTTS
-say() { python3 -m gtts.cli -l "$1" -o "/tmp/clips/$2.mp3" "$3"; }
+say() { "$HOME/.local/bin/gtts-cli" -l "$1" -o "/tmp/clips/$2.mp3" "$3"; test -s "/tmp/clips/$2.mp3"; }
 say en en "next page"
 say es es "siguiente"
 say fr fr "page suivante"
