@@ -767,7 +767,7 @@ export const ReadAloudCoach: React.FC<ReadAloudCoachProps> = ({
                   <Button 
                     size="lg" 
                     onClick={startRecording} 
-                    className="bg-green-700 hover:bg-green-800 text-white font-semibold px-8 py-4 text-lg h-14" 
+                    className="bg-green-700 hover:bg-green-800 text-white font-semibold px-6 py-2 text-lg h-auto min-h-14 whitespace-normal" 
                     disabled={limitReached || clipLimitReached || attempts >= MAX_ATTEMPTS_PER_SENTENCE}
                   >
                     <Mic className="w-5 h-5 mr-2" />  {uiText("Start Reading!")} </Button>
@@ -775,7 +775,7 @@ export const ReadAloudCoach: React.FC<ReadAloudCoachProps> = ({
                     <StopCircle className="w-4 h-4" />  {uiText("Stop All Sounds")} </Button>
                 </>
               ) : (
-                <Button size="lg" onClick={stopRecording} variant="outline" className="bg-red-50 border-red-300 text-red-700 font-semibold px-8 py-4 text-lg h-14">
+                <Button size="lg" onClick={stopRecording} variant="outline" className="bg-red-50 border-red-300 text-red-700 font-semibold px-6 py-2 text-lg h-auto min-h-14 whitespace-normal">
                   <StopCircle className="w-5 h-5 mr-2" />  {uiText("Stop Reading")} </Button>
               )}
 

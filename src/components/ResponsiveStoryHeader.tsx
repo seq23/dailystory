@@ -416,7 +416,7 @@ export const ResponsiveStoryHeader = ({
             {/* Story Controls: kept at the row's end on a phone too (where they sat beside the
                 title before), so the "Start here!" chip under them stays on screen. */}
             {showLevelControls && (
-              <div data-testid="story-controls" className={cn("ml-auto flex items-center", isMobile ? "gap-1" : "gap-2")}>
+              <div data-testid="story-controls" className={cn("ms-auto flex items-center", isMobile ? "gap-1" : "gap-2")}>
                  {onNewStory && (
                   <NewStoryCTA
                     isPremium={true}
@@ -517,7 +517,7 @@ export const ResponsiveStoryHeader = ({
                           className="transition-all duration-300"
                         >
                           <LogOut className="w-4 h-4" />
-                          {!isMobileOrTablet && <span className="ml-2">{t("nav.endSession", "End Session")}</span>}
+                          {!isMobileOrTablet && <span className="ms-2">{t("nav.endSession", "End Session")}</span>}
                         </MobileOptimizedButton>
                       </TooltipTrigger>
                       <TooltipContent side="bottom">{t("nav.endSession", "End Session")}</TooltipContent>
@@ -558,7 +558,7 @@ export const ResponsiveStoryHeader = ({
             {/* Action Buttons */}
             <div className={cn(
               "flex items-center",
-              isMobileOrTablet ? "gap-1" : "gap-2 ml-4"
+              isMobileOrTablet ? "gap-1" : "gap-2 ms-4"
             )}>
               {onHome && !isPremium && (
                 <TooltipProvider>
@@ -577,7 +577,7 @@ export const ResponsiveStoryHeader = ({
                       >
                         <Home className={cn(
                           isMobile ? "w-4 h-4" : "w-5 h-5",
-                          !isMobileOrTablet && "mr-2"
+                          !isMobileOrTablet && "me-2"
                         )} />
                         {!isMobileOrTablet && t("common.home", "Home")}
                       </MobileOptimizedButton>
@@ -590,7 +590,7 @@ export const ResponsiveStoryHeader = ({
 
               {/* Inline avatar + Free Trial badge next to Home (tablet guests) */}
               {!isPremium && isTablet && (
-                <div className="flex items-center gap-2 ml-1">
+                <div className="flex items-center gap-2 ms-1">
                   <Avatar className="h-7 w-7">
                     {hasSelectedAvatar && (
                       <AvatarImage src={getAvatarUrl()} alt={userInfo?.name || uiText('Guest')} />
@@ -603,7 +603,7 @@ export const ResponsiveStoryHeader = ({
 
               {/* Desktop guests: show avatar + Free Trial badge */}
               {!isPremium && !isMobileOrTablet && (
-                <div className="flex items-center gap-2 ml-1">
+                <div className="flex items-center gap-2 ms-1">
                   <Avatar className="h-8 w-8">
                     {hasSelectedAvatar && (
                       <AvatarImage src={getAvatarUrl()} alt={userInfo?.name || uiText('Guest')} />
@@ -656,7 +656,7 @@ export const ResponsiveStoryHeader = ({
                 )}
                 <span className={cn(
                   "text-xs sm:text-sm text-gray-600 whitespace-nowrap",
-                  isMobileOrTablet ? "mr-1" : "font-medium px-2"
+                  isMobileOrTablet ? "me-1" : "font-medium px-2"
                 )}>
                   {t("storyDisplay.readingLevel", "Reading Level")}:
                 </span>
@@ -765,7 +765,7 @@ export const ResponsiveStoryHeader = ({
           )}>
             <div className={cn("flex items-center flex-nowrap", isMobileOrTablet ? "gap-1 sm:gap-2" : "gap-3")}> 
               {(isMobile || isTablet) && (
-                <div className={cn("flex items-center gap-2", isMobile ? "mr-1" : "mr-2")}>
+                <div className={cn("flex items-center gap-2", isMobile ? "me-1" : "me-2")}>
                   {onHome && (
                     <TooltipProvider>
                       <Tooltip>
@@ -800,7 +800,7 @@ export const ResponsiveStoryHeader = ({
                             className="h-12 px-4 rounded-xl hover:bg-gray-100"
                             aria-label={t("common.home", "Home")}
                           >
-                            <Home className="w-5 h-5 mr-2" />
+                            <Home className="w-5 h-5 me-2" />
                             {t("common.home", "Home")}
                           </MobileOptimizedButton>
                         </TooltipTrigger>
@@ -842,7 +842,7 @@ export const ResponsiveStoryHeader = ({
                   {!isMobile && (
                     <span className={cn(
                       "text-xs sm:text-sm text-gray-600 whitespace-nowrap",
-                      isMobileOrTablet ? "mr-1" : "font-medium px-2"
+                      isMobileOrTablet ? "me-1" : "font-medium px-2"
                     )}>
                       {t("storyDisplay.readingLevel", "Reading Level")}:
                     </span>

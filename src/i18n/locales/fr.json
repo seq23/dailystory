@@ -2821,6 +2821,7 @@
     "typePicture": "Image : {{type}}",
     "toneSkin": "Couleur de peau : {{tone}}",
     "chosenPicture": "Image choisie : {{type}}, couleur de peau {{tone}}",
+    "typeAndTone": "{{type}}, couleur de peau {{tone}}",
     "guidesInEnglish": "Ces guides sont en anglais.",
     "addChildAndStart": "Ajouter l’enfant et commencer à lire",
     "notificationsHotkey": "Alertes ({hotkey})",

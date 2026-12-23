@@ -229,7 +229,7 @@ const NewStoryCTA: React.FC<NewStoryCTAProps> = ({
           </span>
         ) : (
           <span className="relative inline-grid grid-cols-[auto,1fr] items-center w-full min-w-0">
-            <span className="col-span-1 flex items-center justify-start md:justify-center pr-1 md:pr-2" style={{ width: iconPx }}>
+            <span className="col-span-1 flex items-center justify-start md:justify-center pe-1 md:pe-2" style={{ width: iconPx }}>
               {isGeneratingRewrite ? (
                 <div className="animate-spin rounded-full border-2 border-current border-t-transparent" style={{ width: iconPx, height: iconPx }} aria-label={uiText("Refreshing story")} />
               ) : (
@@ -249,7 +249,7 @@ const NewStoryCTA: React.FC<NewStoryCTAProps> = ({
                 />
               )}
             </span>
-            <span className="col-span-1 min-w-0 text-left whitespace-nowrap text-xs sm:text-sm">{label}</span>
+            <span className="col-span-1 min-w-0 text-start whitespace-nowrap text-xs sm:text-sm">{label}</span>
           </span>
         )}
       </Button>
@@ -260,13 +260,13 @@ const NewStoryCTA: React.FC<NewStoryCTAProps> = ({
           data-testid="start-here-coach"
           className={cn(
             "absolute z-30 pointer-events-none motion-safe:animate-enter flex flex-col-reverse top-full mt-1",
-            narrowRow ? "left-0 items-start" : "left-1/2 -translate-x-1/2 items-center",
+            narrowRow ? "start-0 items-start" : "left-1/2 -translate-x-1/2 items-center",
           )}
         >
           <span className="whitespace-nowrap rounded-full border-2 border-primary bg-background text-foreground text-xs font-semibold px-2.5 py-0.5 shadow-md">
             {t("labels.startHere", "Start here!")}
           </span>
-          <svg className={cn("h-2 w-3 -mb-px text-primary", narrowRow && "ml-4")} viewBox="0 0 12 8" aria-hidden="true" focusable="false">
+          <svg className={cn("h-2 w-3 -mb-px text-primary", narrowRow && "ms-4")} viewBox="0 0 12 8" aria-hidden="true" focusable="false">
             <path d="M6,0 L12,8 L0,8 Z" fill="currentColor" />
           </svg>
         </span>

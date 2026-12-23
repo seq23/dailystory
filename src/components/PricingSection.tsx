@@ -57,7 +57,7 @@ export function PricingSection({ compact }: PricingSectionProps) {
         </header>
 
         {/* ── 3-column pricing grid ── */}
-        <div className="grid gap-6 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {/* Free */}
           <Card>
             <CardHeader>
@@ -78,7 +78,7 @@ export function PricingSection({ compact }: PricingSectionProps) {
                 ))}
               </ul>
               <Link to="/?action=new-story">
-                <Button variant="outline" className="w-full">
+                <Button variant="outline" className="w-full h-auto min-h-10 whitespace-normal">
                   {uiText("Start Free")}
                 </Button>
               </Link>
@@ -144,14 +144,14 @@ export function PricingSection({ compact }: PricingSectionProps) {
                       {pending === plan
                         ? uiText("Opening checkout…")
                         // one span: the button is a flex row, and loose parts would not wrap as one sentence
-                        : <span>{uiText("Start {{days}}-day free trial", { days: TRIAL_DAYS })} · <bdi dir="ltr">{PLAN_PRICES[plan].label}</bdi>{uiText(PLAN_PRICES[plan].period)}</span>}
+                        : <span>{uiText("Start {{days}}-day free trial", { days: TRIAL_DAYS })} · <span className="whitespace-nowrap"><bdi dir="ltr">{PLAN_PRICES[plan].label}</bdi>{uiText(PLAN_PRICES[plan].period)}</span></span>}
                     </Button>
                   ))}
                   {error && <p role="alert" className="text-sm text-destructive">{error} {uiText("Tap a plan to try again.")}</p>}
                 </div>
               ) : (
                 <Link to="/auth">
-                  <Button className="w-full">{uiText("Start {{days}}-day free trial", { days: TRIAL_DAYS })}</Button>
+                  <Button className="w-full h-auto min-h-10 whitespace-normal">{uiText("Start {{days}}-day free trial", { days: TRIAL_DAYS })}</Button>
                 </Link>
               )}
               <TrialTerms plans={["monthly", "annual"]} className="mt-3" />
@@ -181,7 +181,7 @@ export function PricingSection({ compact }: PricingSectionProps) {
                 ))}
               </ul>
               <a href="mailto:hello@time-2-read.com?subject=School%20pricing">
-                <Button variant="outline" className="w-full gap-2">
+                <Button variant="outline" className="w-full gap-2 h-auto min-h-10 whitespace-normal">
                   <Mail className="w-4 h-4" />
                   {uiText("Contact Us")}
                 </Button>
@@ -197,7 +197,7 @@ export function PricingSection({ compact }: PricingSectionProps) {
             {uiText("See what the reading experience looks like for free and premium users.")}
           </p>
 
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {/* Reading experience – all users */}
             <Card>
               <CardHeader>
@@ -271,7 +271,7 @@ export function PricingSection({ compact }: PricingSectionProps) {
 
         {/* ── Read-aloud practice and voice commands: signed-in accounts only ── */}
         <div className="mt-10">
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <Card className="border-primary/20">
               <CardHeader>
                 <CardTitle className="text-base">{t("pricingVoice.coachTitle")}</CardTitle>

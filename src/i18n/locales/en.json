@@ -2700,6 +2700,7 @@
     "typePicture": "{{type}} picture",
     "toneSkin": "{{tone}} skin tone",
     "chosenPicture": "Chosen picture: {{type}}, {{tone}} skin tone",
+    "typeAndTone": "{{type}}, {{tone}} skin tone",
     "guidesInEnglish": "These guides are in English.",
     "addChildAndStart": "Add child and start reading",
     "notificationsHotkey": "Notifications ({hotkey})",

@@ -2802,6 +2802,7 @@
     "typePicture": "चित्र: {{type}}",
     "toneSkin": "त्वचा का रंग: {{tone}}",
     "chosenPicture": "चुना हुआ चित्र: {{type}}, त्वचा का रंग {{tone}}",
+    "typeAndTone": "{{type}}, त्वचा का रंग {{tone}}",
     "guidesInEnglish": "ये मार्गदर्शिकाएँ अंग्रेज़ी में हैं।",
     "addChildAndStart": "बच्चा जोड़ें और पढ़ना शुरू करें",
     "notificationsHotkey": "सूचनाएँ ({hotkey})",

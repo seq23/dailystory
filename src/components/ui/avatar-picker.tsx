@@ -152,7 +152,7 @@ export const AvatarPicker = React.forwardRef<
           className="h-14 w-14 rounded-full object-cover ring-4 ring-primary"
         />
         <p className="text-sm">
-          <span className="font-semibold">{uiText("Selected:")}</span> {uiText(TYPE_LABELS[value.type] ?? "Other")}, {t(`userInfoForm.fields.skinTone.options.${value.skinTone}`, value.skinTone)} {uiText("skin tone")}
+          <span className="font-semibold">{uiText("Selected:")}</span> {uiText("{{type}}, {{tone}} skin tone", { type: uiText(TYPE_LABELS[value.type] ?? "Other"), tone: t(`userInfoForm.fields.skinTone.options.${value.skinTone}`, value.skinTone) })}
         </p>
       </div>
     </div>

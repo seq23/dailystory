@@ -872,7 +872,7 @@ export const AuthenticatedApp = ({ user }: AuthenticatedAppProps) => {
                   data-testid="view-back"
                   className="mb-3 inline-flex min-h-11 items-center gap-1 rounded-full border border-border bg-background px-4 text-base font-medium text-foreground shadow-sm hover:bg-muted"
                 >
-                  <span aria-hidden>←</span> {uiText("Back")}
+                  <span aria-hidden className="inline-block rtl:rotate-180">←</span> {uiText("Back")}
                 </button>
               )}
 

@@ -2802,6 +2802,7 @@
     "typePicture": "صورة: {{type}}",
     "toneSkin": "لون البشرة: {{tone}}",
     "chosenPicture": "الصورة المختارة: {{type}}، لون البشرة {{tone}}",
+    "typeAndTone": "{{type}}، لون البشرة {{tone}}",
     "guidesInEnglish": "هذه الأدلة باللغة الإنجليزية.",
     "addChildAndStart": "أضف طفلك وابدأ القراءة",
     "notificationsHotkey": "الإشعارات ({hotkey})",

@@ -376,9 +376,9 @@ export const LoginScreen = ({ userInfo, onBack }: LoginScreenProps = {}) => {
             window.location.href = '/';
           }
         }}
-        className="absolute top-4 left-4 z-50 text-white hover:bg-white/20 border border-white/30 backdrop-blur-sm bg-black/20 rounded-lg px-3 py-2 shadow-lg transition-all duration-200 hover:scale-105"
+        className="absolute top-4 start-4 z-50 text-white hover:bg-white/20 border border-white/30 backdrop-blur-sm bg-black/20 rounded-lg px-3 py-2 shadow-lg transition-all duration-200 hover:scale-105"
         >
-          <ArrowLeft className="w-4 h-4 mr-2" />
+          <ArrowLeft className="w-4 h-4 me-2 rtl:rotate-180" />
           {uiText("Back")}
         </Button>
 
@@ -444,9 +444,9 @@ export const LoginScreen = ({ userInfo, onBack }: LoginScreenProps = {}) => {
         
         <CardContent className="max-sm:px-4 max-sm:pb-4">
           <Tabs defaultValue="signup" className="space-y-3 sm:space-y-6">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="signup">{t("loginScreen.tabs.createAccount")}</TabsTrigger>
-              <TabsTrigger value="signin">{t("loginScreen.tabs.signIn")}</TabsTrigger>
+            <TabsList className="grid h-auto w-full grid-cols-2">
+              <TabsTrigger value="signup" className="h-full whitespace-normal leading-tight">{t("loginScreen.tabs.createAccount")}</TabsTrigger>
+              <TabsTrigger value="signin" className="h-full whitespace-normal leading-tight">{t("loginScreen.tabs.signIn")}</TabsTrigger>
             </TabsList>
 
             <TabsContent value="signup" className="space-y-3 sm:space-y-6">

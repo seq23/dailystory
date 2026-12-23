@@ -2803,6 +2803,7 @@
     "typePicture": "图片：{{type}}",
     "toneSkin": "肤色：{{tone}}",
     "chosenPicture": "已选图片：{{type}}，肤色：{{tone}}",
+    "typeAndTone": "{{type}}，肤色：{{tone}}",
     "guidesInEnglish": "这些指南为英文版。",
     "addChildAndStart": "添加孩子并开始阅读",
     "notificationsHotkey": "通知 ({hotkey})",
