@@ -168,6 +168,8 @@
 /* On paper the banner heads every page (a repeating table header), and nothing floats over the class. */
 @media print {
   body:has(.sample-class) .fixed { display: none !important; }
+  /* The cookie banner is not printed, so the room the body keeps for it would be a blank last sheet. */
+  body:has(.sample-class) { padding-bottom: 0; }
   .school-workspace.sample-class { display: table; width: 100%; max-width: none; padding: 0; }
   .school-workspace .sample-banner {
     display: table-header-group;
