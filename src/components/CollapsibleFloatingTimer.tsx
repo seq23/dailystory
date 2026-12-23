@@ -10,6 +10,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 import { cn } from "@/lib/utils";
+import { VOICE_HELPER_AVAILABLE } from '@/config/voiceHelper';
 
 interface CollapsibleFloatingTimerProps {
   timeRemaining: number;
@@ -593,7 +594,7 @@ useEffect(() => {
         {t('timer.expired.subtitle', 'Choose what you\'d like to do next:')}
       </p>
       <div className="grid grid-cols-1 gap-2">
-        {isPremium && (
+        {isPremium && VOICE_HELPER_AVAILABLE && (
           <Button
             onClick={() => {
               // Start voice quiz

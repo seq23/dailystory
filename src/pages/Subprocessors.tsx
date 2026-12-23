@@ -84,7 +84,8 @@ const Subprocessors = () => {
         </p>
         <p className="text-sm text-muted-foreground mt-1" data-testid="latest-change">
           December 23, 2026: Lovable AI Gateway removed. The sentence that describes a story picture is now
-          written by Cloudflare Workers AI; if it fails, no picture is made.
+          written by Cloudflare Workers AI; if it fails, no picture is made. Reading aloud for home accounts also
+          moved from ElevenLabs to Cloudflare Workers AI, and the talking voice helper was switched off.
         </p>
         <p className="text-sm text-muted-foreground mt-1" data-testid="previous-change">
           December 5, 2026: OpenRouter removed. Story text, quizzes and word help are written by Cloudflare
