@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 
 import { useCharlotteAudioCoordination } from './useCharlotteAudioCoordination';
 import { DebugLogger } from '@/services/DebugLogger';
-import { wordForHelper } from '@/lib/voiceHelperText';
+import { helperChild, helperVariables, replyTitle, replyWord, type HelperChild } from '@/lib/voiceHelperText';
 import { voiceRefusalMessage } from '@/lib/voiceRefusal';
 
 /**
@@ -16,12 +16,14 @@ export const useVoiceIntegration = () => {
   const voiceSystemRef = useRef<any>(null);
   const { canCharlotteSpeak, requestCharlotteSpeech, releaseCharlotteSpeech } = useCharlotteAudioCoordination();
 
-  // Enhanced word context resolution function
+  // Enhanced word context resolution function.
+  // No log here or in the tools below holds a word or a tool's arguments: the helper knows the
+  // child's first name, so either one can carry it.
   const getContextualWord = (providedWord?: string): string => {
-    DebugLogger.log('audio', 'Getting contextual word:', { providedWord });
+    DebugLogger.log('audio', 'Getting contextual word');
     
     if (providedWord && providedWord.trim()) {
-      DebugLogger.log('audio', 'Using provided word:', providedWord.trim());
+      DebugLogger.log('audio', 'Using provided word');
       return providedWord.trim();
     }
     
@@ -29,14 +31,14 @@ export const useVoiceIntegration = () => {
     const hoveredWord = (window as any).__hoveredWord;
     const lastSelectedWord = (window as any).__lastSelectedWord;
     
-    DebugLogger.log('audio', 'Global word context:', { hoveredWord, lastSelectedWord });
+    DebugLogger.log('audio', 'Global word context:', { hasHovered: !!hoveredWord, hasSelected: !!lastSelectedWord });
     
     if (hoveredWord?.trim()) {
-      DebugLogger.log('audio', 'Using hovered word:', hoveredWord.trim());
+      DebugLogger.log('audio', 'Using hovered word');
       return hoveredWord.trim();
     }
     if (lastSelectedWord?.trim()) {
-      DebugLogger.log('audio', 'Using last selected word:', lastSelectedWord.trim());
+      DebugLogger.log('audio', 'Using last selected word');
       return lastSelectedWord.trim();
     }
     
@@ -45,7 +47,9 @@ export const useVoiceIntegration = () => {
   };
 
   // A reply is sent to the voice helper: it names a word only when the word is not the reader's name.
-  const said = (word: string) => wordForHelper(word, (window as any).__userName);
+  // Set when a session starts, from the server's verdict; null means no name is sent.
+  const childRef = useRef<HelperChild | null>(null);
+  const said = (word: string) => replyWord(word, childRef.current, (window as any).__userName);
 
   // Define client tools for voice commands - Enhanced Charlotte/Buddy capabilities
   const clientTools = {
@@ -117,7 +121,7 @@ export const useVoiceIntegration = () => {
     // ENHANCED WORD ASSISTANCE TOOLS with Context Awareness
     wordHelp: (args: any) => {
       const word = getContextualWord(args?.word || args?.text);
-      DebugLogger.log('audio', 'Voice command: general word help for:', word);
+      DebugLogger.log('audio', 'Voice command: general word help');
       
       if (word) {
         // Trigger comprehensive word help modal or voice explanation
@@ -131,7 +135,7 @@ export const useVoiceIntegration = () => {
 
     hearWord: (args: any) => {
       const word = getContextualWord(args?.word || args?.text);
-      DebugLogger.log('audio', 'Voice command: hear word:', word);
+      DebugLogger.log('audio', 'Voice command: hear word');
       
       if (word) {
         // Use existing VoiceHoverController functionality
@@ -145,7 +149,7 @@ export const useVoiceIntegration = () => {
 
     explainWord: (args: any) => {
       const word = getContextualWord(args?.word || args?.text);
-      DebugLogger.log('audio', 'Voice command: explain word:', word);
+      DebugLogger.log('audio', 'Voice command: explain word');
       
       if (word) {
         // Use existing VoiceHoverController functionality  
@@ -159,7 +163,7 @@ export const useVoiceIntegration = () => {
 
     syllableWord: (args: any) => {
       const word = getContextualWord(args?.word || args?.text);
-      DebugLogger.log('audio', 'Voice command: syllables for:', word);
+      DebugLogger.log('audio', 'Voice command: syllables');
       
       if (word) {
         // Enhanced syllable breakdown with counting (using Charlotte's service)
@@ -177,11 +181,12 @@ export const useVoiceIntegration = () => {
         detail: { action: 'start' }
       }));
       // Never the title: it can hold the reader's first name.
-      return "Great! Let's start a quiz about your story!";
+      const title = replyTitle((window as any).__storyTitle, childRef.current, (window as any).__userName);
+      return `Great! Let's start a quiz about ${title ? `"${title}"` : 'your story'}!`;
     },
 
     askQuestion: (args: any) => {
-      DebugLogger.log('audio', 'Voice command: ask question', args);
+      DebugLogger.log('audio', 'Voice command: ask question');
       const { question, options } = args || {};
       
       if (question && options) {
@@ -200,7 +205,7 @@ export const useVoiceIntegration = () => {
     },
 
     processAnswer: (args: any) => {
-      DebugLogger.log('audio', 'Voice command: process answer', args);
+      DebugLogger.log('audio', 'Voice command: process answer');
       const answer = args?.answer || args?.text || args;
       
       window.dispatchEvent(new CustomEvent('voice:quiz', {
@@ -269,7 +274,8 @@ export const useVoiceIntegration = () => {
       }));
     },
     onMessage: (message) => {
-      DebugLogger.log('audio', 'Voice message received in integration hook:', message);
+      // The words are not logged: the helper says the child's name.
+      DebugLogger.log('audio', 'Voice message received in integration hook', { source: message.source });
     }
   });
 
@@ -331,7 +337,8 @@ export const useVoiceIntegration = () => {
         }
         
         DebugLogger.log('audio', 'Got signed URL, starting session...');
-        const sessionResult = await startSession({ signedUrl: data.signed_url });
+        childRef.current = helperChild(data.first_name_ok, (window as any).__userName);
+        const sessionResult = await startSession({ signedUrl: data.signed_url, dynamicVariables: helperVariables(childRef.current) });
         DebugLogger.log('audio', 'Session started successfully:', sessionResult);
       } catch (error: any) {
         DebugLogger.error('audio', 'Failed to start voice session:', error);
