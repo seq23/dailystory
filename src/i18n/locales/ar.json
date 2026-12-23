@@ -1159,11 +1159,17 @@
     }
   },
   "endStory": {
-    "confirm": {
-      "title": "هل أنت متأكد؟",
-      "desc": "سيُنشئ هذا صفحة أخيرة للقصة. يمكنك بعدها حفظها في مكتبتك، لكن الجلسة ستستمر. أنهِ الجلسة بالزر الأحمر أعلى الصفحة.",
-      "continue": "نعم، أنا مستعد للصفحة الأخيرة!",
-      "cancel": "لا، سأواصل القراءة"
+    "choose": {
+      "title": "كيف تريد أن تنتهي القصة؟",
+      "line": "المس صورة.",
+      "home": "دفء البيت",
+      "cheer": "الجميع يهتف فرحًا",
+      "find": "اكتشاف شيء جديد",
+      "surprise": "فاجئني",
+      "keepReading": "تابع القراءة",
+      "writing": "نكتب خاتمة قصتك...",
+      "stillWriting": "ما زلنا نكتب...",
+      "hear": "استمع: {{label}}"
     },
     "modal": {
       "title": "اكتملت قصتك!",
@@ -2578,11 +2584,6 @@
     "continueReadingAt": "تابع القراءة في مستوى {{level}}",
     "magicFailed": "لم ينجح السحر",
     "pleaseTryAgainInA": "حاول مرة أخرى بعد لحظات.",
-    "continuingWithStoryProgression": "تستمر القصة",
-    "storyEndingMayAppearShortly": "قد تظهر نهاية القصة قريبًا...",
-    "storyConcluded": "انتهت القصة",
-    "usingBackupEndingDueTo": "نستخدم نهاية احتياطية لأن الخدمة تأخرت",
-    "endingFailed": "تعذّر إنشاء النهاية",
     "alreadyAtTheHardestLevel": "أنت بالفعل في أصعب مستوى ({{level}})",
     "alreadyAtTheEasiestLevel": "أنت بالفعل في أسهل مستوى ({{level}})",
     "readingLevel": "مستوى القراءة: {{level}}",

@@ -444,9 +444,9 @@ export const LoginScreen = ({ userInfo, onBack }: LoginScreenProps = {}) => {
         
         <CardContent className="max-sm:px-4 max-sm:pb-4">
           <Tabs defaultValue="signup" className="space-y-3 sm:space-y-6">
-            <TabsList className="grid h-auto w-full grid-cols-2">
-              <TabsTrigger value="signup" className="h-full whitespace-normal leading-tight">{t("loginScreen.tabs.createAccount")}</TabsTrigger>
-              <TabsTrigger value="signin" className="h-full whitespace-normal leading-tight">{t("loginScreen.tabs.signIn")}</TabsTrigger>
+            <TabsList className="grid h-auto min-h-10 w-full grid-cols-2">
+              <TabsTrigger value="signup" className="h-full whitespace-normal px-1 text-xs leading-tight min-[360px]:px-3 min-[360px]:text-sm">{t("loginScreen.tabs.createAccount")}</TabsTrigger>
+              <TabsTrigger value="signin" className="h-full whitespace-normal px-1 text-xs leading-tight min-[360px]:px-3 min-[360px]:text-sm">{t("loginScreen.tabs.signIn")}</TabsTrigger>
             </TabsList>
 
             <TabsContent value="signup" className="space-y-3 sm:space-y-6">

@@ -11,6 +11,8 @@ const catalog = (lang: string) => JSON.parse(readFileSync(`src/i18n/locales/${la
 const english = flat(catalog('en'));
 
 // Names, and the stories themselves, which are English.
+// an invented story for the reader and the ending-choice screen
+const STORY = 'The little fox walks to a big tree. A bird sits on a low branch. The fox sees a blue door and a small red key. The bird waves a wing and sings a song.';
 const NAMES = /Time-2-Read|Time2Read|HeyGetOnMyLevel|Cookie|alt\+T|Spry Labs|Spry|Premium|Stripe|Buddy|Sami|Sam|parent@example\.test|privacy@time-2-read\.com|PDF|CCPA|GDPR|FERPA|DPO|OK|AI|URL|EN|ES|FR|PT|Español|Português|Français|English|Google|Apple/g;
 
 async function words(page: Page): Promise<string[]> {
@@ -135,7 +137,7 @@ async function look(page: Page, info: TestInfo, lang: string, screen: string, pr
 
 for (const lang of LANGUAGES) {
   test(`${lang}: every family screen is in ${lang}`, async ({ page }, info) => {
-    test.setTimeout(120_000);
+    test.setTimeout(150_000);
     const rtl = lang === 'ar' || lang === 'ur';
     const problems: string[] = [];
     page.on('pageerror', (error) => problems.push(`page error: ${error.message}`));
@@ -172,6 +174,28 @@ for (const lang of LANGUAGES) {
       }
       await page.goto('/pricing');
       await look(page, info, lang, 'account-pricing', problems);
+    }
+
+    // a Premium child reads a story and taps Finish Story (story pictures stay off)
+    state.tables.subscribers.push({ id: 'fixture-sub', user_id: user.id, email: user.email, subscribed: true, subscription_end: '2035-01-01T00:00:00Z', subscription_tier: 'monthly' });
+    state.story = { success: true, pages: [STORY] };
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => {
+      localStorage.setItem('storyImagesEnabled', '0');
+      localStorage.setItem('cookie-consent-status', 'essential');
+    });
+    await page.goto('/');
+    await page.getByRole('button', { name: catalog(lang).welcomeHero.ctaButtonNew }).first().click();
+    const dialog = page.getByTestId('new-story-dialog');
+    await dialog.getByRole('button', { name: /^\+ / }).first().click();
+    await dialog.getByTestId('write-story').click();
+    await expect(page.getByTestId('story-text-scroll-mobile')).toContainText('The little fox walks', { timeout: 20_000 });
+    await look(page, info, lang, 'story', problems);
+    await page.getByRole('button', { name: catalog(lang).nav.endStory }).first().click();
+    await expect(page.getByTestId('ending-choice')).toBeVisible();
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      await look(page, info, lang, 'ending-choice', problems);
     }
     expect([...new Set(problems)]).toEqual([]);
   });

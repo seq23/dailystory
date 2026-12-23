@@ -16,6 +16,7 @@ import { toast } from '@/hooks/use-toast';
 import { RepairService } from './repairService';
 import { DebugLogger } from '@/services/DebugLogger';
 import { reportBackupModeUsed } from '@/lib/reportStoryFailure';
+import { readyEnding, type EndingKind } from '../../supabase/functions/_shared/storyEndings';
 import { backupPageFrom, minWordsForGrade } from '../../supabase/functions/_shared/livePage';
 import { readsAtGradeOf } from '../../supabase/functions/_shared/gradeWords';
 import { uiText } from '@/i18n/uiText';
@@ -429,113 +430,73 @@ export class LiveGenerationService {
     }
   }
 
-  // Generate an explicit concluding page without ending the reading session
-  static async generateEndingPage(context: LiveGenerationContext, sessionId?: string): Promise<LivePageResult> {
+  /** How long the child waits for a written ending before the ready-made one is shown. */
+  static readonly ENDING_TIMEOUT_MS = 35_000;
+
+  /**
+   * The page that concludes the story, of the sort the child picked (docs/story-choices.md).
+   * It always answers: a slow, failed, refused or backup answer gives the hand-written
+   * ending of the SAME sort. The pick is sent with the request and is never saved or logged.
+   */
+  static async generateEndingPage(context: LiveGenerationContext, endingKind: EndingKind, grade: unknown, sessionId?: string): Promise<LivePageResult> {
+    const nextPageNumber = context.currentPage + 1;
+    const readyMade = (reason: string): LivePageResult => {
+      reportBackupModeUsed(`ending_${reason}`, nextPageNumber);
+      return { content: readyEnding(endingKind, grade, context.userInfo.name), isComplete: true, isBackup: true };
+    };
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
-      const nextPageNumber = context.currentPage + 1;
-      
-      const { StoryGenerationService } = await import('./storyGenerationService');
-      
-      // CRITICAL FIX: Preserve user's original themes, characters, and settings for conclusion
-      // Don't overwrite specialRequest - let user's preferences guide the ending
-      const endingUserInfo = {
-        ...context.userInfo,
-        specialRequest: `${context.userInfo.specialRequest || 'adventure'} - please provide a satisfying conclusion to this story: ${context.storyContext.slice(-1)[0]?.substring(0, 100)}...`
+      const writtenEnding = async () => {
+        const { StoryGenerationService } = await import('./storyGenerationService');
+
+        // Keep the reader's own themes, characters and settings for the conclusion.
+        const endingUserInfo = {
+          ...context.userInfo,
+          specialRequest: `${context.userInfo.specialRequest || 'adventure'} - please provide a satisfying conclusion to this story: ${context.storyContext.slice(-1)[0]?.substring(0, 100)}...`
+        };
+
+        return StoryGenerationService.generateStory(endingUserInfo, {
+          sessionType: 'premium',
+          pageNumber: nextPageNumber,
+          existingStory: (context.storyContext || []).join('\n\n'),
+          sessionId: sessionId || generateSessionIdWithPrefix('live-ending'),
+          isEndingPage: true,
+          endingKind,
+          // The ending is written at the reader's level too (it was sent with none).
+          difficulty: DifficultyLevelMapper.toBackend(context.difficulty) as DifficultyLevel,
+          expertGradeLevel: context.expertGradeLevel
+        });
       };
-      
-      // CRITICAL FIX: Use consistent session ID format
-      const actualSessionId = sessionId || generateSessionIdWithPrefix(`live-ending-${context.userInfo.name}`);
-      DebugLogger.log('story', 'LiveGen: Ending Page Session ID created', {
-        actualSessionId,
-        providedSessionId: sessionId,
-        nextPageNumber,
-        endingUserInfo: { name: endingUserInfo.name, specialRequest: endingUserInfo.specialRequest?.substring(0, 50) + '...' }
+      const tooSlow = new Promise<'timeout'>((resolve) => {
+        timer = setTimeout(() => resolve('timeout'), this.ENDING_TIMEOUT_MS);
       });
-      
-      // Wrap with 35-45s Promise.race timeout for robust timeout handling
-      const timeoutPromise = new Promise<never>((_, reject) => {
-        setTimeout(() => reject(new Error('Ending page generation timeout (46s)')), 46000); // > STORY_FETCH_TIMEOUT_MS
-      });
-      
-      const generationPromise = StoryGenerationService.generateStory(endingUserInfo, {
-        sessionType: 'premium', 
-        pageNumber: nextPageNumber,
-        existingStory: (context.storyContext || []).join('\n\n'),
-        sessionId: actualSessionId,
-        isEndingPage: true,
-        // The ending is written at the reader's level too (it was sent with none).
-        difficulty: DifficultyLevelMapper.toBackend(context.difficulty) as DifficultyLevel,
-        expertGradeLevel: context.expertGradeLevel
-      });
-      
-      const result = await Promise.race([generationPromise, timeoutPromise]);
 
-      if (!result.success || !result.pages || result.pages.length === 0) {
-        DebugLogger.error('story', 'Live Generation: 4-tier ending failed', result.error);
-        // On timeout or failure, immediately call template-service fallback
-        try {
-          const { data, error } = await LiveGenerationService.backupTemplatePage(DifficultyLevelMapper.toBackend(context.difficulty), endingUserInfo, nextPageNumber, context.storyContext || []);
+      const result = await Promise.race([writtenEnding(), tooSlow]);
 
-          if (!error && data?.pages?.length) {
-            const fallbackContent = data.pages[0];
-            DebugLogger.log('story', 'Template-service fallback succeeded for ending page');
-            return {
-              content: fallbackContent,
-              isComplete: true,
-              nextContext: undefined
-            };
-          }
-        } catch (fallbackError) {
-          DebugLogger.error('story', 'Template fallback also failed for ending', fallbackError);
-        }
-        
-        return this.generateFallbackNextPage(context, nextPageNumber, 'unified_system_error', true);
-      }
+      if (result === 'timeout') return readyMade('timeout');
+      if (!result.success || !result.pages?.length) return readyMade('failed');
+      // Only the writer that followed the pick echoes it back; anything else is a backup page.
+      if (result.metadata?.endingKind !== endingKind) return readyMade('unmatched');
+      const pages = result.pages;
+      if (!pages[0] || pages[0].trim().length < 10) return readyMade('too_short');
 
-      // Extract ALL ending pages from unified system - backend handles validation
-      const allPages = result.pages || [];
-      if (allPages.length === 0 || !allPages[0] || allPages[0].length < 10) {
-        return this.generateFallbackNextPage(context, nextPageNumber, 'content_too_short_conclusion', true);
-      }
-
-      DebugLogger.log('story', `Live Generation: Ending generated with ${allPages.length} page(s)`, { pageCount: allPages.length });
-      // PHASE 4: Use dynamic character validation for ending pages
-      const { mapDifficultyToLevel, getMinCharactersPerPage } = await import('../../supabase/functions/_shared/validation-utils');
-      const backendDifficultyForValidation = DifficultyLevelMapper.toBackend(context.difficulty) as DifficultyLevel;
-      const validationLevel = mapDifficultyToLevel(context.expertGradeLevel || backendDifficultyForValidation);
-      const minCharsPerPage = getMinCharactersPerPage(validationLevel);
-      if (result.pages && result.pages.length > 0 && result.pages[0] && result.pages[0].length >= minCharsPerPage) {
-        try {
-          (globalThis as any).__LAST_PAGE_SOURCE__ = 'ai';
-          (globalThis as any).__LAST_STORY_SOURCE__ = 'ai';
-          DebugLogger.log('story', 'Confirmed AI-generated story ending content, setting source tracking');
-        } catch {}
-      } else {
-        DebugLogger.warn('story', 'AI call succeeded but story ending content insufficient, setting source to unknown');
-        try {
-          (globalThis as any).__LAST_PAGE_SOURCE__ = 'unknown';
-          (globalThis as any).__LAST_STORY_SOURCE__ = 'unknown';
-          DebugLogger.warn('story', 'Set Live ending source to unknown due to insufficient content');
-        } catch {}
-      }
-
-      // Emit story generation complete event
+      try {
+        (globalThis as any).__LAST_PAGE_SOURCE__ = 'ai';
+        (globalThis as any).__LAST_STORY_SOURCE__ = 'ai';
+      } catch {}
       window.dispatchEvent(new CustomEvent('story:generation:complete'));
 
       return {
-        content: allPages.length === 1 ? allPages[0] : allPages,
+        content: pages.length === 1 ? pages[0] : pages,
         isComplete: true,
         nextContext: undefined,
-        endingPageCount: allPages.length
+        endingPageCount: pages.length
       };
     } catch (error) {
       DebugLogger.error('story', 'Live Generation: Error generating ending page', error);
-      const wrappedError = ErrorHandler.handleError(error as Error, 'LiveGenerationService.generateEndingPage');
-      return {
-        content: '',
-        isComplete: true,
-        error: 'Failed to generate story ending. Please try again.'
-      };
+      return readyMade('error');
+    } finally {
+      clearTimeout(timer);
     }
   }
 

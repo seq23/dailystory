@@ -875,11 +875,17 @@
       "freshDesc": "You’ll remain in this session and start a brand‑new live adventure.",
       "closeLabel": "Stay here"
     },
-    "confirm": {
-      "title": "Are you sure?",
-      "desc": "This will create a last page to this story. You can then save it in your library but it won't end your session (End session using the red button in the header).",
-      "continue": "Yes, I’m ready for the last page!",
-      "cancel": "No — I’ll keep going"
+    "choose": {
+      "title": "How should it end?",
+      "line": "Tap a picture.",
+      "home": "Home and cozy",
+      "cheer": "Everyone cheers",
+      "find": "Find something new",
+      "surprise": "Surprise me",
+      "keepReading": "Keep reading",
+      "writing": "Writing your ending...",
+      "stillWriting": "Still writing...",
+      "hear": "Hear: {{label}}"
     }
   },
   "nav": {
@@ -2476,11 +2482,6 @@
     "continueReadingAt": "Continue reading at {{level}}",
     "magicFailed": "Magic Failed",
     "pleaseTryAgainInA": "Please try again in a moment.",
-    "continuingWithStoryProgression": "Continuing with story progression",
-    "storyEndingMayAppearShortly": "Story ending may appear shortly...",
-    "storyConcluded": "Story concluded",
-    "usingBackupEndingDueTo": "Using backup ending due to service timeout",
-    "endingFailed": "Ending failed",
     "alreadyAtTheHardestLevel": "Already at the hardest level ({{level}})",
     "alreadyAtTheEasiestLevel": "Already at the easiest level ({{level}})",
     "readingLevel": "Reading level: {{level}}",

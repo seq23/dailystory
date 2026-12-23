@@ -512,11 +512,17 @@
       "freshDesc": "Permanecerás en esta sesión y comenzarás una aventura completamente nueva.",
       "closeLabel": "Quedarme aquí"
     },
-    "confirm": {
-      "title": "¿Crear una página final?",
-      "desc": "Añadiremos una última página para cerrar esta historia. Podrás guardarla o pulsar Siguiente para comenzar una secuela. Tu sesión no terminará.",
-      "continue": "Crear mi final",
-      "cancel": "Seguir leyendo"
+    "choose": {
+      "title": "¿Cómo debe terminar?",
+      "line": "Toca un dibujo.",
+      "home": "En casa y a gusto",
+      "cheer": "Todos celebran",
+      "find": "Descubrir algo nuevo",
+      "surprise": "Sorpréndeme",
+      "keepReading": "Seguir leyendo",
+      "writing": "Escribiendo el final de tu cuento...",
+      "stillWriting": "Seguimos escribiendo...",
+      "hear": "Escuchar: {{label}}"
     }
   },
   "nav": {
@@ -2565,11 +2571,6 @@
     "continueReadingAt": "Sigue leyendo en {{level}}",
     "magicFailed": "La magia falló",
     "pleaseTryAgainInA": "Inténtalo de nuevo en un momento.",
-    "continuingWithStoryProgression": "El cuento sigue adelante",
-    "storyEndingMayAppearShortly": "El final del cuento puede aparecer enseguida...",
-    "storyConcluded": "El cuento terminó",
-    "usingBackupEndingDueTo": "Usamos un final de reserva porque el servicio tardó demasiado",
-    "endingFailed": "No se pudo crear el final",
     "alreadyAtTheHardestLevel": "Ya estás en el nivel más difícil ({{level}})",
     "alreadyAtTheEasiestLevel": "Ya estás en el nivel más fácil ({{level}})",
     "readingLevel": "Nivel de lectura: {{level}}",

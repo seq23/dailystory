@@ -771,7 +771,7 @@ export const ReadAloudCoach: React.FC<ReadAloudCoachProps> = ({
                     disabled={limitReached || clipLimitReached || attempts >= MAX_ATTEMPTS_PER_SENTENCE}
                   >
                     <Mic className="w-5 h-5 mr-2" />  {uiText("Start Reading!")} </Button>
-                  <Button size="sm" variant="destructive" onClick={stopAllAudio} className="gap-2">
+                  <Button size="sm" variant="destructive" onClick={stopAllAudio} className="gap-2 h-auto min-h-9 whitespace-normal">
                     <StopCircle className="w-4 h-4" />  {uiText("Stop All Sounds")} </Button>
                 </>
               ) : (

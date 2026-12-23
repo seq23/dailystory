@@ -1,4 +1,6 @@
 import { StoryChoices } from "@/components/story/StoryChoices";
+import { EndingChoice } from "@/components/story/EndingChoice";
+import type { EndingKind } from "../../supabase/functions/_shared/storyEndings";
 import { uiText, useUiLanguage } from "@/i18n/uiText";
 import { useLocation } from "react-router-dom";
 import { StoryAudioControls } from "@/components/story/StoryAudioControls";
@@ -3781,125 +3783,50 @@ const handleRestartTimer = () => {
     setShowEndStoryModal(false);
   };
 
-  // Generate a concluding page (Premium) without ending the session
-  const handleGenerateEndingPage = async () => {
+  // Generate a concluding page (Premium) without ending the session. The service always
+  // answers with an ending of the picked sort, so there is no failure branch here.
+  const handleGenerateEndingPage = async (endingKind: EndingKind) => {
     if (!isPremium || !liveContext || isGeneratingEnding) return;
     setIsGeneratingEnding(true);
-    
-    // Add 40s watchdog for ending generation
-    const watchdogTimeout = ManagedTimers.setTimeout(() => {
-      DebugLogger.warn('performance', 'Ending generation watchdog triggered (40s)');
-      setIsGeneratingEnding(false);
-      toast({
-        title: uiText('Continuing with story progression'),
-        description: uiText('Story ending may appear shortly...'),
-        variant: "default",
-        duration: 5000
-      });
-    }, 40000);
-    
     try {
-      // Wrap with 35s Promise.race timeout for robust timeout handling
-      const timeoutPromise = new Promise<never>((_, reject) => {
-        ManagedTimers.setTimeout(() => reject(new Error('Ending generation timeout (35s)')), 35000, 'CleanStoryDisplay');
+      const result = await LiveGenerationService.generateEndingPage(liveContext, endingKind, levelRef.current.grade);
+
+      // Handle multiple ending pages
+      const endingPages = Array.isArray(result.content) ? result.content : [result.content];
+      const endingPageCount = result.endingPageCount || endingPages.length;
+
+      // Store original story length BEFORE adding ending pages
+      setOriginalStoryLength(story.length);
+
+      setStory(prev => [...prev, ...endingPages]);
+      StoryContentLogger.logStoryChange('premium_ending_page', 'after', [...story, ...endingPages], {
+        endingPageIndex: story.length,
+        endingPageCount,
+        isComplete: true,
+        liveContextCleared: true,
+        originalStoryLength: story.length
       });
-      
-      const generationPromise = LiveGenerationService.generateEndingPage(liveContext);
-      const result = await Promise.race([generationPromise, timeoutPromise]);
-      
-      clearTimeout(watchdogTimeout);
-      
-      if (result && !result.error) {
-        StoryContentLogger.logStoryChange('premium_ending_page', 'before', [...story], {
-          contentPreview: Array.isArray(result.content) ? result.content[0]?.substring(0, 100) : result.content?.substring(0, 100),
-          currentStoryLength: story.length,
-          hasLiveContext: !!liveContext
-        });
-        
-        // Token validation for premium ending page
-        const validationLevel = UnifiedValidator.mapDifficultyToLevel(currentDifficulty);
-        // Backend now handles all validation - trust the response
-        // Keep analytics logging but remove frontend re-validation
-        DebugLogger.log('story', 'Premium ending generated', {
-          contentLength: result.content?.length || 0,
-          difficulty: currentDifficulty
-        });
-        
-        // Handle multiple ending pages
-        const endingPages = Array.isArray(result.content) ? result.content : [result.content];
-        const endingPageCount = result.endingPageCount || endingPages.length;
-        
-        // Store original story length BEFORE adding ending pages
-        setOriginalStoryLength(story.length);
-        
-        setStory(prev => [...prev, ...endingPages]);
-        StoryContentLogger.logStoryChange('premium_ending_page', 'after', [...story, ...endingPages], {
-          endingPageIndex: story.length,
-          endingPageCount,
-          isComplete: true,
-          liveContextCleared: true,
-          originalStoryLength: story.length
-        });
-        setIsStoryComplete(true);
-        setLiveContext(null);
+      setIsStoryComplete(true);
+      setLiveContext(null);
 
-        // Track the range of ending pages
-        const firstEndingPageIndex = story.length;
-        const lastEndingPageIndex = story.length + endingPages.length - 1;
-        setLastEndingPageIndex(lastEndingPageIndex);
-        
-        // Store ending page count for pagination display
-        window.__endingPageCount__ = endingPageCount;
-        window.__firstEndingPageIndex__ = firstEndingPageIndex;
+      // Track the range of ending pages
+      const firstEndingPageIndex = story.length;
+      const lastEndingPageIndex = story.length + endingPages.length - 1;
+      setLastEndingPageIndex(lastEndingPageIndex);
 
-        // Auto-advance to the newly generated concluding page
-        setCurrentPage(prev => prev + 1);
-        setJustAdvanced(true);
-        performanceManager.setTimeout(() => setJustAdvanced(false), 600, 'ending page advanced cleanup');
+      // Store ending page count for pagination display
+      window.__endingPageCount__ = endingPageCount;
+      window.__firstEndingPageIndex__ = firstEndingPageIndex;
 
-        // Show expanded "Finish Story" CTA on the ending page only
-        finishExpandedOnPageRef.current = lastEndingPageIndex;
-        setFinishCTAExpanded(true);
-        setHighlightSave(true);
-      }
-    } catch (e) {
-      clearTimeout(watchdogTimeout);
-      DebugLogger.error('story', 'Failed to generate ending page', e);
-      
-      // Fall back to template service on timeout or error
-      try {
-        const { data, error } = await supabase.functions.invoke('template-service', {
-          body: {
-            difficulty: DifficultyLevelMapper.toBackend(currentDifficulty),
-            userInfo: { ...userInfo, difficultyLevel: currentDifficulty },
-            pageCount: 1,
-            templateIndex: 0,
-            isEnding: true
-          }
-        });
+      // Go to the concluding page, wherever in the story the child was
+      setCurrentPage(firstEndingPageIndex);
+      setJustAdvanced(true);
+      performanceManager.setTimeout(() => setJustAdvanced(false), 600, 'ending page advanced cleanup');
 
-        if (!error && data?.pages?.length) {
-          const endingContent = data.pages[0];
-          setOriginalStoryLength(story.length);
-          setStory(prev => [...prev, endingContent]);
-          setIsStoryComplete(true);
-          setLiveContext(null);
-          setCurrentPage(prev => prev + 1);
-          setJustAdvanced(true);
-          performanceManager.setTimeout(() => setJustAdvanced(false), 600, 'backup ending advanced cleanup');
-          
-          toast({
-            title: uiText('Story concluded'),
-            description: uiText('Using backup ending due to service timeout'),
-            variant: "default",
-            duration: 5000
-          });
-        } else {
-          throw new Error('Template fallback failed');
-        }
-      } catch (fallbackError) {
-        toast({ title: uiText('Ending failed'), description: uiText("Please try again."), variant: "destructive" });
-      }
+      // Show expanded "Finish Story" CTA on the ending page only
+      finishExpandedOnPageRef.current = lastEndingPageIndex;
+      setFinishCTAExpanded(true);
+      setHighlightSave(true);
     } finally {
       setIsGeneratingEnding(false);
     }
@@ -5022,17 +4949,10 @@ const handleRestartTimer = () => {
       </Dialog>
 
       {isPremium && showConfirmEndStory && (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center">
-          <div className="absolute inset-0 bg-background/70 backdrop-blur-sm" />
-          <div className="relative z-[111] bg-background border border-border rounded-2xl shadow-2xl w-[92vw] max-w-xl p-6 animate-scale-in" role="dialog" aria-labelledby="endstory-confirm-title" aria-describedby="endstory-confirm-desc">
-            <h3 id="endstory-confirm-title" className="text-xl font-bold mb-2">{t('endStory.confirm.title', 'Create an ending page?')}</h3>
-            <p id="endstory-confirm-desc" className="text-sm text-muted-foreground mb-5">{t('endStory.confirm.desc', "We’ll add a last page to wrap up this story. You can save it, or press Next to start a sequel. Your session will not end.")}</p>
-            <div className="flex flex-col sm:flex-row gap-3 justify-end">
-              <MobileOptimizedButton onClick={() => { setShowConfirmEndStory(false); handleGenerateEndingPage(); }} longPressDuration={500} mobileSize="default">{t('endStory.confirm.continue', 'Create my ending')}</MobileOptimizedButton>
-              <MobileOptimizedButton variant="ghost" onClick={() => setShowConfirmEndStory(false)} longPressDuration={500} mobileSize="default">{t('endStory.confirm.cancel', 'Keep reading')}</MobileOptimizedButton>
-            </div>
-          </div>
-        </div>
+        <EndingChoice
+          onChoose={async (kind) => { await handleGenerateEndingPage(kind); setShowConfirmEndStory(false); }}
+          onKeepReading={() => setShowConfirmEndStory(false)}
+        />
       )}
 
       {/* End Session Confirmation */}

@@ -598,11 +598,17 @@
       "freshDesc": "Vous resterez dans cette session et commencerez une toute nouvelle aventure en direct.",
       "closeLabel": "Rester ici"
     },
-    "confirm": {
-      "title": "Êtes-vous sûr ?",
-      "desc": "Cela crée la dernière page de l’histoire. Vous pourrez ensuite l’enregistrer dans la bibliothèque, mais la séance continuera. Pour la terminer, utilisez le bouton rouge de l’en-tête.",
-      "continue": "Oui, je suis prêt pour la dernière page !",
-      "cancel": "Non, je continue"
+    "choose": {
+      "title": "Comment veux-tu que ça finisse ?",
+      "line": "Touche une image.",
+      "home": "À la maison, bien au chaud",
+      "cheer": "Tout le monde applaudit",
+      "find": "Découvrir du nouveau",
+      "surprise": "Surprends-moi",
+      "keepReading": "Continuer à lire",
+      "writing": "J'écris la fin de ton histoire...",
+      "stillWriting": "J'écris encore...",
+      "hear": "Écouter : {{label}}"
     }
   },
   "nav": {
@@ -2597,11 +2603,6 @@
     "continueReadingAt": "Continuez à lire au niveau {{level}}",
     "magicFailed": "La magie n’a pas fonctionné",
     "pleaseTryAgainInA": "Veuillez réessayer dans un instant.",
-    "continuingWithStoryProgression": "L’histoire continue",
-    "storyEndingMayAppearShortly": "La fin de l’histoire pourrait apparaître bientôt...",
-    "storyConcluded": "L’histoire est terminée",
-    "usingBackupEndingDueTo": "Fin de secours utilisée car le service a mis trop de temps",
-    "endingFailed": "La fin n’a pas pu être créée",
     "alreadyAtTheHardestLevel": "Vous êtes déjà au niveau le plus difficile ({{level}})",
     "alreadyAtTheEasiestLevel": "Vous êtes déjà au niveau le plus facile ({{level}})",
     "readingLevel": "Niveau de lecture : {{level}}",
