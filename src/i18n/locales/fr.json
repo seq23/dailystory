@@ -598,11 +598,17 @@
       "freshDesc": "Vous resterez dans cette session et commencerez une toute nouvelle aventure en direct.",
       "closeLabel": "Rester ici"
     },
-    "confirm": {
-      "title": "Êtes-vous sûr ?",
-      "desc": "Cela crée la dernière page de l’histoire. Vous pourrez ensuite l’enregistrer dans la bibliothèque, mais la séance continuera. Pour la terminer, utilisez le bouton rouge de l’en-tête.",
-      "continue": "Oui, je suis prêt pour la dernière page !",
-      "cancel": "Non, je continue"
+    "choose": {
+      "title": "Comment veux-tu que ça finisse ?",
+      "line": "Touche une image.",
+      "home": "À la maison, bien au chaud",
+      "cheer": "Tout le monde applaudit",
+      "find": "Découvrir du nouveau",
+      "surprise": "Surprends-moi",
+      "keepReading": "Continuer à lire",
+      "writing": "J'écris ta fin...",
+      "stillWriting": "J'écris encore...",
+      "hear": "Écouter : {{label}}"
     }
   },
   "nav": {

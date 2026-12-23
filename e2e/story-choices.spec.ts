@@ -54,9 +54,9 @@ test('Premium choices fit a phone, drive the next page, and disappear after Fini
   await expect(choices).toBeVisible();
   expect(generated()).toHaveLength(before + 1);
 
-  state.story = { success: true, pages: [ending] };
+  state.story = { success: true, pages: [ending], metadata: { endingKind: 'home' } };
   await page.getByRole('button', { name: /^finish story!?$/i }).first().click();
-  await page.getByRole('button', { name: 'Yes, I’m ready for the last page!', exact: true }).click();
+  await page.getByRole('button', { name: 'Home and cozy', exact: true }).click();
   await expect(page.getByTestId('story-text-scroll-mobile')).toContainText('The end.');
   expect(generated()[generated().length - 1].body.config.isEndingPage).toBe(true);
   await expect(choices).toHaveCount(0);
