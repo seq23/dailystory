@@ -42,7 +42,20 @@ mutate("a failed lane check counts as family", HANDLER, branch, 'catch(() => "fa
 mutate("a failed school hearing falls back to OpenAI", HANDLER,
   'return json({ error: HEARING_UNAVAILABLE_MESSAGE, code: HEARING_UNAVAILABLE_CODE }, 503, { "Retry-After": "60" });', "", EDGE);
 mutate("the live function calls every account family", INDEX, "lane: privacyLaneForRequest,", 'lane: async () => "family",', EDGE);
-mutate("guests are let in", INDEX, "allowGuests: false", "allowGuests: true", EDGE);
+// Guests have two locks (both older than this change): the function's allowGuests and the
+// guard's empty guest allowance. Both come off for the test to go red.
+{
+  const GUARD = "supabase/functions/_shared/paidCallGuard.ts";
+  const before = readFileSync(GUARD, "utf8");
+  const lock = 'caller.kind === "guest" && L.guest.length === 0';
+  if (before.split(lock).length !== 2) throw new Error("guest lock: text not found exactly once");
+  writeFileSync(GUARD, before.replace(lock, "false"));
+  try {
+    mutate("guests are let in (both locks off)", INDEX, "allowGuests: false", "allowGuests: true", EDGE);
+  } finally {
+    writeFileSync(GUARD, before);
+  }
+}
 mutate("family accounts moved to Workers AI too", HANDLER, branch, 'catch(() => "school")) !== "never") {', EDGE);
 mutate("an answer with no transcript counts as heard", SPEECH,
   'if (body?.success === false || typeof body?.result?.text !== "string") throw new Error("Workers AI gave no transcript");\n  return {\n    text: body.result.text.trim(),\n    segments: Array.isArray(body.result.segments)',
