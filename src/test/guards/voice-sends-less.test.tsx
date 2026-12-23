@@ -3,10 +3,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, renderHook, act, fireEvent } from "@testing-library/react";
 
-const captured: { tools: Record<string, (args?: unknown) => string> } = { tools: {} };
+const captured: { tools: Record<string, (args?: unknown) => string>; onMessage?: (m: unknown) => void } = { tools: {} };
 vi.mock("@11labs/react", () => ({
-  useConversation: (options: { clientTools: typeof captured.tools }) => {
+  useConversation: (options: { clientTools: typeof captured.tools; onMessage?: (m: unknown) => void }) => {
     captured.tools = options.clientTools;
+    captured.onMessage = options.onMessage;
     return { status: "disconnected", isSpeaking: false, startSession: vi.fn(), endSession: vi.fn() };
   },
 }));
@@ -22,6 +23,7 @@ vi.mock("@/services/CharlotteVoiceService", () => ({
 import { useVoiceIntegration } from "@/hooks/useVoiceIntegration";
 import { SimpleVoiceCommands } from "@/components/SimpleVoiceCommands";
 import { wordForHelper, WITHHELD } from "@/lib/voiceHelperText";
+import { DebugLogger } from "@/services/DebugLogger";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -53,6 +55,24 @@ describe.each(Object.entries(mount))("%s", (_name, mountIt) => {
         expect(String(captured.tools[tool](args)), tool).not.toMatch(/zephyrine|adventure/i);
       }
     }
+  });
+});
+
+describe("the reading screen's log lines", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("carry no name, word, tool argument or message text", () => {
+    const logged = vi.spyOn(DebugLogger, "log");
+    renderHook(() => useVoiceIntegration());
+    w.__hoveredWord = "Zephyrine";
+    w.__lastSelectedWord = "Zephyrine";
+    for (const tool of Object.keys(captured.tools)) {
+      captured.tools[tool]({ word: "Zephyrine", answer: "Zephyrine" });
+      captured.tools[tool]({});
+    }
+    captured.onMessage!({ source: "ai", message: "Well done, Zephyrine!" });
+    expect(logged.mock.calls.length).toBeGreaterThanOrEqual(5);
+    expect(JSON.stringify(logged.mock.calls)).not.toMatch(/zephyrine/i);
   });
 });
 

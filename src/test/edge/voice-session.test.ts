@@ -26,7 +26,7 @@ afterEach(() => vi.unstubAllGlobals());
 // Everything outside would answer happily: only the switch stops a session.
 const route: Route = (url, init) => {
   if (url.includes("get_signed_url")) return json({ signed_url: "wss://api.elevenlabs.io/v1/convai/conversation?token=test" });
-  if (url.includes("api.elevenlabs.io")) return json({});
+  if (new URL(url).hostname === "api.elevenlabs.io") return json({});
   if (url.includes("/auth/v1/user")) {
     const token = String(new Headers(init?.headers).get("Authorization")).replace("Bearer ", "");
     return token === USER_TOKEN ? json({ id: "user-1", aud: "authenticated" }) : json({ message: "invalid" }, 401);
