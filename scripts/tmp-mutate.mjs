@@ -9,6 +9,8 @@ const HANDLER = "supabase/functions/_shared/voiceToText.ts";
 const INDEX = "supabase/functions/voice-to-text/index.ts";
 const SPEECH = "supabase/functions/_shared/schoolSpeech.ts";
 const UI = "src/components/ReadAloudCoach.tsx";
+const SUBS = "src/test/guards/subprocessors-page.test.tsx";
+const DATA = "src/data/subprocessors.ts";
 
 const vitest = (file) => spawnSync("npx", ["vitest", "run", file], { encoding: "utf8", maxBuffer: 1 << 26 });
 const tally = (r) => ((r.stdout + r.stderr).replace(/\u001b\[[0-9;]*m/g, "").match(/Tests\s+.*/g) ?? []).join("; ");
@@ -24,6 +26,7 @@ const check = (label, r, wantRed) => {
 check("baseline edge", vitest(EDGE), false);
 check("baseline unit", vitest(UNIT), false);
 check("baseline coach", vitest(COACH), false);
+check("baseline subprocessors", vitest(SUBS), false);
 
 const mutate = (label, file, from, to, test) => {
   const before = readFileSync(file, "utf8");
@@ -63,5 +66,7 @@ mutate("an answer with no transcript counts as heard", SPEECH,
 mutate("the coach ignores the could-not-hear answer", UI,
   'if (body?.code === HEARING_UNAVAILABLE_CODE) return { kind: "hearing", count: null };', "", COACH);
 
+mutate("the OpenAI line stops saying which accounts", DATA, "Voice clips (home accounts only, never linked or school accounts)", "Voice clips", SUBS);
+mutate("the Workers AI line stops saying the clip never goes to OpenAI", DATA, "and the clip is not sent to OpenAI", "", SUBS);
 console.log(`MUTATION | unexpected results: ${bad}`);
 process.exit(bad ? 1 : 0);
