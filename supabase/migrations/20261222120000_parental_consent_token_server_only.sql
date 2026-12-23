@@ -1,7 +1,4 @@
--- The consent link's token is read only by the server functions. Signed-in accounts keep reading
--- the rest of their own consent rows (row policy unchanged); no app code reads this table.
--- A table-wide SELECT covers every column, so it is withdrawn and the other columns granted back.
+-- Parents' consent records are read by the server functions only. The June lockdown (20260605140544)
+-- already withdrew SELECT on this table from anon and authenticated; this repeats it for this table
+-- so it holds on its own. Nothing is granted. No app code reads this table.
 REVOKE SELECT ON public.parental_consents FROM anon, authenticated;
-GRANT SELECT (id, child_profile_id, parent_email, consent_status, token_expires_at, verified_at,
-  revoked_at, ip_address, user_agent, created_at, updated_at)
-  ON public.parental_consents TO authenticated;
