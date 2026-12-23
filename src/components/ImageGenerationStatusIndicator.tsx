@@ -61,7 +61,7 @@ export const ImageGenerationStatusIndicator = ({
         <Loader2 className="h-4 w-4 animate-spin" />
         <AlertDescription>
           {isBatchGenerating 
-            ? `Generating story illustrations... ${batchProgress || ''}`
+            ? `${uiText("Generating story illustrations...")} ${batchProgress || ''}`
             : uiText('Creating illustration for this page...')
           }
         </AlertDescription>

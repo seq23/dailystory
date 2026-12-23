@@ -53,7 +53,7 @@ export function MyAccount({ isPremium, premiumUntil, freeStoriesLeft, devTestMod
             {isPremium
               ? (premiumUntilLabel(premiumUntil) ?? uiText("Premium is on"))
               : typeof freeStoriesLeft === "number"
-                ? `Free account: ${freeStoriesLeft} of ${FREE_STORY_LIMIT} free stories left.`
+                ? uiText("Free account: {{used}} of {{limit}} free stories left.", { used: freeStoriesLeft, limit: FREE_STORY_LIMIT })
                 : uiText("Free account.")}
           </p>
         </div>

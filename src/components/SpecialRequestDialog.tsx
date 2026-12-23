@@ -453,7 +453,7 @@ export const SpecialRequestDialog: React.FC<SpecialRequestDialogProps> = ({
             {isGenerating && <Loader2 className="h-4 w-4 mr-2 animate-spin" aria-hidden />}
             {isGenerating 
               ? (mode === 'new' ? uiText("Writing your story…") : uiText("Refreshing…"))
-              : (mode === 'new' ? (activeChild ? `Write ${activeChild.display_name}'s story` : uiText("Write story")) : uiText("Refresh story"))
+              : (mode === 'new' ? (activeChild ? uiText("Write {{name}}'s story", { name: activeChild.display_name }) : uiText("Write story")) : uiText("Refresh story"))
             }
           </Button>
         </DialogFooter>

@@ -145,7 +145,7 @@ export const PremiumHeader = ({
                   variant="ghost"
                   className="flex items-center gap-1.5 sm:gap-2 px-1.5 sm:px-3 py-1.5 sm:py-2 h-auto rounded-lg border hover:bg-gray-100 shrink-0"
                   data-testid="reader-switcher"
-                  aria-label={activeChild ? `Reading as ${activeChild.display_name}. Tap to switch child` : uiText("Add a child")}
+                  aria-label={activeChild ? uiText("Reading as {{name}}. Tap to switch child", { name: activeChild.display_name }) : uiText("Add a child")}
                 >
                   {switchingToId ? (
                     <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ring-2 ring-primary" aria-hidden><Loader2 className="w-4 h-4 animate-spin" /></span>

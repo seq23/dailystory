@@ -79,7 +79,7 @@ export const ProgressDashboard = ({ userInfo, userId, isVisible, onClose, isPrem
             <CardTitle className="text-3xl font-bold">{uiText("Your Reading Journey")}</CardTitle>
             <CardDescription className="text-lg">
               {hasAnyActivity 
-                ? `${readingLevel.label} · Level ${readingLevel.level}`
+                ? uiText("{{label}} · Level {{level}}", { label: uiText(readingLevel.label), level: readingLevel.level })
                 : uiText("Start reading to track your progress!")}
             </CardDescription>
           </div>
@@ -161,7 +161,7 @@ export const ProgressDashboard = ({ userInfo, userId, isVisible, onClose, isPrem
                   <CardContent>
                     <div className="space-y-3">
                       <div className="flex justify-between">
-                        <span>{readingLevel.label}</span>
+                        <span>{uiText(readingLevel.label)}</span>
                         <span className="font-semibold">{uiText("Level")} {readingLevel.level}</span>
                       </div>
                       <Progress 

@@ -4230,8 +4230,8 @@ const handleRestartTimer = () => {
           canIncrease={!lockDifficulty}
           canDecrease={!lockDifficulty}
           levelLabel={readingStep(readingGrade).label}
-          increaseHint={stepReadingGrade(readingGrade, 'up').atEdge ? `Already at the hardest level (${readingStep(readingGrade).label})` : `Make harder: ${stepReadingGrade(readingGrade, 'up').step.label}`}
-          decreaseHint={stepReadingGrade(readingGrade, 'down').atEdge ? `Already at the easiest level (${readingStep(readingGrade).label})` : `Make easier: ${stepReadingGrade(readingGrade, 'down').step.label}`}
+          increaseHint={stepReadingGrade(readingGrade, 'up').atEdge ? uiText('Already at the hardest level ({{level}})', { level: readingStep(readingGrade).label }) : uiText('Make harder: {{level}}', { level: stepReadingGrade(readingGrade, 'up').step.label })}
+          decreaseHint={stepReadingGrade(readingGrade, 'down').atEdge ? uiText('Already at the easiest level ({{level}})', { level: readingStep(readingGrade).label }) : uiText('Make easier: {{level}}', { level: stepReadingGrade(readingGrade, 'down').step.label })}
           onEndSession={() => setShowEndSessionConfirm(true)}
           onSaveStory={isPremium ? handleSaveStoryNow : undefined}
           isSaving={isSaving}

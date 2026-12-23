@@ -1,3 +1,4 @@
+import { uiText } from "@/i18n/uiText";
 import { useState, useEffect } from "react";
 import { performanceManager } from '@/services/PerformanceManager';
 import { Card, CardContent } from "@/components/ui/card";
@@ -152,11 +153,11 @@ export const AchievementNotification = ({
               </h2>
               
               <h3 className={`text-xl font-semibold ${config.textClass} mb-3`}>
-                {achievement.title}
+                {uiText(achievement.title)}
               </h3>
               
               <p className={`text-sm ${config.textClass} opacity-90 leading-relaxed`}>
-                {achievement.description}
+                {uiText(achievement.description)}
               </p>
             </div>
 

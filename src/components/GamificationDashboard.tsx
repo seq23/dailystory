@@ -205,12 +205,12 @@ export const GamificationDashboard = ({
                         <div className="text-3xl">{achievement.icon}</div>
                         <div className="flex-1">
                           <div className="flex items-center gap-2 mb-1">
-                            <h4 className="font-semibold text-gray-900">{achievement.title}</h4>
+                            <h4 className="font-semibold text-gray-900">{uiText(achievement.title)}</h4>
                             <Badge className={`text-xs ${getRarityColor(achievement.rarity)}`}>
                               {achievement.rarity}
                             </Badge>
                           </div>
-                          <p className="text-sm text-gray-600 mb-2">{achievement.description}</p>
+                          <p className="text-sm text-gray-600 mb-2">{uiText(achievement.description)}</p>
                           <div className="flex items-center justify-between text-xs">
                             <span className="text-green-600 font-medium">
                               +{achievement.points}  {uiText("points")} </span>
@@ -238,8 +238,8 @@ export const GamificationDashboard = ({
                           <div className="flex items-start gap-3">
                             <div className="text-2xl opacity-50">{achievement.icon}</div>
                             <div className="flex-1">
-                              <h4 className="font-semibold text-gray-700">{achievement.title}</h4>
-                              <p className="text-sm text-gray-600 mb-2">{achievement.description}</p>
+                              <h4 className="font-semibold text-gray-700">{uiText(achievement.title)}</h4>
+                              <p className="text-sm text-gray-600 mb-2">{uiText(achievement.description)}</p>
                               <div className="space-y-2">
                                 <Progress 
                                   value={(achievement.currentProgress / achievement.requirement) * 100} 

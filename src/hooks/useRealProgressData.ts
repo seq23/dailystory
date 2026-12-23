@@ -1,3 +1,4 @@
+import { uiText } from "@/i18n/uiText";
 /**
  * REAL PROGRESS DATA HOOK
  * Fetches actual user activity from Supabase tables:
@@ -142,10 +143,10 @@ export function useRealProgressData(userId?: string): RealProgressData {
           recentActivity.push({
             date: r.started_at,
             type: 'story',
-            title: 'Reading Session',
+            title: uiText('Reading Session'),
             description: r.completed_at 
-              ? `Completed in ${r.time_spent || 0} min, ${r.words_read || 0} words read`
-              : `Read for ${r.time_spent || 0} minutes`
+              ? uiText('Completed in {{minutes}} min, {{words}} words read', { minutes: r.time_spent || 0, words: r.words_read || 0 })
+              : uiText('Read for {{minutes}} minutes', { minutes: r.time_spent || 0 })
           });
         });
 
@@ -153,8 +154,8 @@ export function useRealProgressData(userId?: string): RealProgressData {
           recentActivity.push({
             date: q.created_at,
             type: 'quiz',
-            title: q.story_title || 'Quiz',
-            description: `Scored ${q.score}/${q.total_questions}`
+            title: q.story_title || uiText('Quiz'),
+            description: uiText('Scored {{score}}/{{total}}', { score: q.score, total: q.total_questions })
           });
         });
 

@@ -73,7 +73,7 @@ export function ChildrenList({ className }: { className?: string }) {
                       }
                     }}
                   >
-                    {switching === c.id ? uiText("Switching…") : `Read as ${c.display_name}`}
+                    {switching === c.id ? uiText("Switching…") : uiText("Read as {{name}}", { name: c.display_name })}
                   </button>
                 )}
               </div>

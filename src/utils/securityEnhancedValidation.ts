@@ -1,3 +1,4 @@
+import { uiText } from "@/i18n/uiText";
 /**
  * Enhanced Security Validation Utilities
  * Provides client-side security checks and validation
@@ -82,23 +83,23 @@ export class EnhancedSecurityValidator {
     const personalInfoPatterns = [
       {
         pattern: /\b\d{3}-\d{2}-\d{4}\b/g, // SSN
-        message: 'Social Security Number detected'
+        message: uiText('Social Security Number detected')
       },
       {
         pattern: /\b\d{3}-\d{3}-\d{4}\b/g, // Phone
-        message: 'Phone number detected'
+        message: uiText('Phone number detected')
       },
       {
         pattern: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/g, // Email
-        message: 'Email address detected'
+        message: uiText('Email address detected')
       },
       {
         pattern: /\b\d+\s+[A-Za-z\s]+\s+(Street|St|Avenue|Ave|Road|Rd|Drive|Dr|Lane|Ln|Boulevard|Blvd)\b/gi, // Address
-        message: 'Physical address detected'
+        message: uiText('Physical address detected')
       },
       {
         pattern: /\b\d{5}(-\d{4})?\b/g, // ZIP code
-        message: 'ZIP code detected'
+        message: uiText('ZIP code detected')
       }
     ];
 

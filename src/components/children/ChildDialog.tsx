@@ -38,7 +38,7 @@ export function ChildDialog() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="max-h-[100dvh] overflow-y-auto sm:max-w-lg" data-testid="child-dialog">
         <DialogHeader>
-          <DialogTitle>{child ? `Edit ${child.display_name}` : uiText("Add a child")}</DialogTitle>
+          <DialogTitle>{child ? uiText("Edit {{name}}", { name: child.display_name }) : uiText("Add a child")}</DialogTitle>
           <DialogDescription>
             {child ? uiText("Change their name, grade, age or picture.") : uiText("Each child gets stories at their own level.")}
           </DialogDescription>

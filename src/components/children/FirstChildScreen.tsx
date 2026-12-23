@@ -22,7 +22,7 @@ export function FirstChildScreen({ parentName, premiumUntil, hasPremium }: { par
             <span aria-hidden>✓</span> {premiumUntilLabel(premiumUntil) ?? uiText("Premium is on")}
           </p>
         )}
-        <h1 className="text-2xl font-bold text-gray-900">{first ? `Welcome, ${first}!` : uiText("Welcome!")}</h1>
+        <h1 className="text-2xl font-bold text-gray-900">{first ? uiText("Welcome, {{name}}!", { name: first }) : uiText("Welcome!")}</h1>
         <p className="mt-1 text-gray-700">
           {uiText("Who's reading? Add your first child. You can add brothers and sisters next.")}
         </p>

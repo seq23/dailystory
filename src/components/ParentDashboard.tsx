@@ -202,7 +202,7 @@ export const ParentDashboard = ({ userInfo, isVisible, onClose }: ParentDashboar
           <CardDescription>
             {showingAllChildren
               ? uiText("Showing data across all children. Select a child in Controls to filter.")
-              : `Showing data for ${childLabel}`}
+              : uiText("Showing data for {{name}}", { name: childLabel })}
           </CardDescription>
         </div>
       </CardHeader>
@@ -636,7 +636,7 @@ export const ParentDashboard = ({ userInfo, isVisible, onClose }: ParentDashboar
                         ) : progress.currentStreak > 0 ? (
                           <div className="p-4 bg-accent/30 rounded-lg border-l-4 border-primary/60">
                             <h4 className="font-semibold text-foreground">{uiText("Getting Started")}</h4>
-                            <p className="text-muted-foreground">{childLabel} {uiText("read")} {progress.currentStreak === 1 ? uiText("yesterday or today") : `${progress.currentStreak} days in a row`}{uiText(". Encourage reading at the same time each day to build a habit.")}</p>
+                            <p className="text-muted-foreground">{progress.currentStreak === 1 ? uiText("{{name}} read yesterday or today. Encourage reading at the same time each day to build a habit.", { name: childLabel }) : uiText("{{name}} read {{days}} days in a row. Encourage reading at the same time each day to build a habit.", { name: childLabel, days: progress.currentStreak })}</p>
                           </div>
                         ) : (
                           <div className="p-4 bg-muted rounded-lg border-l-4 border-muted-foreground/40">
@@ -653,7 +653,7 @@ export const ParentDashboard = ({ userInfo, isVisible, onClose }: ParentDashboar
                               <h4 className="font-semibold text-foreground text-sm">{uiText("This Week")}</h4>
                               <p className="text-muted-foreground text-sm mt-1">
                                 {totalWeekMin} {uiText("total minutes across")} {activeDays} {uiText("active day")}{activeDays !== 1 ? 's' : ''}.
-                                {activeDays > 0 && ` Average: ${avgPerDay} min/day.`}
+                                {activeDays > 0 && ` ${uiText("Average: {{minutes}} min/day.", { minutes: avgPerDay })}`}
                                 {activeDays === 0 && uiText('No reading sessions recorded this week yet.')}
                               </p>
                             </div>
@@ -674,16 +674,16 @@ export const ParentDashboard = ({ userInfo, isVisible, onClose }: ParentDashboar
                           <>
                             <div className={`p-4 rounded-lg border-l-4 ${progress.averageComprehensionScore >= 80 ? 'bg-accent/30 border-primary' : progress.averageComprehensionScore >= 60 ? 'bg-accent/20 border-primary/60' : 'bg-muted border-muted-foreground/40'}`}>
                               <h4 className="font-semibold text-foreground">
-                                {uiText("Average:")} {progress.averageComprehensionScore}{uiText("% across")} {progress.quizzesTaken} {uiText("quiz")}{progress.quizzesTaken !== 1 ? 'zes' : ''}
+                                {uiText("Average: {{percent}}% · Quizzes taken: {{count}}", { percent: progress.averageComprehensionScore, count: progress.quizzesTaken })}
                               </h4>
                               <p className="text-muted-foreground">
                                 {progress.averageComprehensionScore >= 90
-                                  ? `Exceptional! ${childLabel} consistently understands story content at a high level. Consider increasing difficulty.`
+                                  ? uiText("Exceptional! {{name}} consistently understands story content at a high level. Consider increasing difficulty.", { name: childLabel })
                                   : progress.averageComprehensionScore >= 80
-                                  ? `Strong comprehension. The current difficulty level seems well-matched for ${childLabel}.`
+                                  ? uiText("Strong comprehension. The current difficulty level seems well-matched for {{name}}.", { name: childLabel })
                                   : progress.averageComprehensionScore >= 60
-                                  ? `Developing well. ${childLabel} grasps main ideas but may miss details. Discussing stories together can help.`
-                                  : `${childLabel} is building comprehension skills. Consider lowering difficulty or reading stories together.`}
+                                  ? uiText("Developing well. {{name}} grasps main ideas but may miss details. Discussing stories together can help.", { name: childLabel })
+                                  : uiText("{{name}} is building comprehension skills. Consider lowering difficulty or reading stories together.", { name: childLabel })}
                               </p>
                             </div>
                             {/* Strengths by skill: each quiz answer is saved with its skill. */}
@@ -717,8 +717,8 @@ export const ParentDashboard = ({ userInfo, isVisible, onClose }: ParentDashboar
                                   <p className="text-muted-foreground text-sm mt-1">
                                     {uiText("Last 3 quizzes:")} {recentAvg}%.
                                     {trend !== null && (
-                                      trend > 5 ? ` 📈 Up ${trend} pts — great improvement!`
-                                      : trend < -5 ? ` 📉 Down ${Math.abs(trend)} pts — may need easier content.`
+                                      trend > 5 ? ` ${uiText("📈 Up {{points}} pts — great improvement!", { points: trend })}`
+                                      : trend < -5 ? ` ${uiText("📉 Down {{points}} pts — may need easier content.", { points: Math.abs(trend) })}`
                                       : uiText('➡️ Stable compared to prior quizzes.')
                                     )}
                                   </p>
@@ -967,7 +967,7 @@ export const ParentDashboard = ({ userInfo, isVisible, onClose }: ParentDashboar
                 <CardHeader>
                   <CardTitle>{uiText("Quiz & Game Results")}</CardTitle>
                   <CardDescription>
-                    {activeChild ? `Results for ${activeChild.display_name}` : uiText("Results across all children")}
+                    {activeChild ? uiText("Results for {{name}}", { name: activeChild.display_name }) : uiText("Results across all children")}
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
