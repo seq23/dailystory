@@ -161,7 +161,7 @@ describe("wiring: every child-text function resolves the lane, images are off fo
   });
   it("runware-generate-image refuses school requests before any prompt is built or sent", () => {
     const src = read("supabase/functions/runware-generate-image/index.ts");
-    const gate = src.indexOf("=== 'school'");
+    const gate = src.indexOf("if (lane !== 'family')");
     expect(gate).toBeGreaterThan(0);
     expect(gate).toBeLessThan(src.indexOf("await buildImagePrompt("));
     expect(gate).toBeLessThan(src.indexOf("await callRunware("));
