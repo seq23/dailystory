@@ -11,16 +11,16 @@ const answer = () => new Response(JSON.stringify({ choices: [{ message: { role: 
 const originalConsole = { ...console };
 afterEach(() => { Object.assign(console, originalConsole); vi.unstubAllGlobals(); });
 
-async function ask(config: Record<string, unknown>, who: { role?: 'authenticated' | 'anon'; childProfileId?: string } = {}): Promise<Run> {
+async function ask(config: Record<string, unknown>, who: { lane?: 'school'; childProfileId?: string } = {}): Promise<Run> {
   // A signed-in Premium parent with the model keys set, or no model is ever asked.
   const state = edgeState();
   state.env = { ...ENV };
   state.userIdFor = (t) => (t === tokenFor('authenticated') ? 'user-1' : null);
-  state.rpc = { paid_call_hit: null, institution_ai_lane: 'family' };
+  state.rpc = { paid_call_hit: null, institution_ai_lane: who.lane ?? 'family' };
   state.tables = { subscribers: [{ subscribed: true, subscription_end: '2999-01-01T00:00:00Z' }] };
   const req = new Request('https://project.supabase.test/functions/v1/generate-adaptive-story', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenFor(who.role ?? 'authenticated')}` },
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenFor('authenticated')}` },
     body: JSON.stringify({
       bundle: {
         storyContent: 'Write about a fox and a bird.',
@@ -93,8 +93,8 @@ describe('the ending pick reaches the model as fixed words', () => {
   }, 30_000);
 
   it('a school child\'s ending carries the pick and goes only to the no-training routes', async () => {
-    // A child profile named by a request with no verifiable account is the school lane.
-    const run = await ask({ endingKind: 'home' }, { role: 'anon', childProfileId: '00000000-0000-4000-8000-000000000001' });
+    // The database says which account is a school's (institution_ai_lane); never the browser.
+    const run = await ask({ endingKind: 'home' }, { lane: 'school', childProfileId: '00000000-0000-4000-8000-000000000001' });
     const hosts = run.outbound.filter((o) => isAiUrl(o.url)).map((o) => new URL(o.url).host);
     expect(hosts.length).toBeGreaterThan(0);
     expect(hosts.filter((h) => h !== 'api.openai.com' && h !== 'api.cloudflare.com')).toEqual([]);
