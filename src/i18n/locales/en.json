@@ -2237,6 +2237,8 @@
     "extra_account_made_but_the_code_didn_t_go_through_message_you_can_try_it_again_in_my_account": "Account made, but the code didn't go through: {{message}} You can try it again in My Account.",
     "extra_this_story_is_too_short_for_a_quiz": "This story is too short for a quiz",
     "extra_could_not_make_a_quiz_for_this_story": "Could not make a quiz for this story",
+    "try_again_soon": "Try again soon",
+    "i_can_t_translate_that_word_right_now": "I can't translate that word right now.",
     "extra_could_not_generate_quiz": "Could not generate quiz",
     "extra_resume_timer": "Resume Timer",
     "extra_privacy_alert": "Privacy Alert",

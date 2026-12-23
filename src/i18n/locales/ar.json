@@ -2220,6 +2220,8 @@
     "extra_account_made_but_the_code_didn_t_go_through_message_you_can_try_it_again_in_my_account": "تم إنشاء الحساب، لكن الرمز لم يعمل: {{message}} يمكنك المحاولة من «حسابي».",
     "extra_this_story_is_too_short_for_a_quiz": "هذه القصة قصيرة جدًا للاختبار",
     "extra_could_not_make_a_quiz_for_this_story": "تعذّر إعداد أسئلة لهذه القصة",
+    "try_again_soon": "حاول مرة أخرى قريبًا",
+    "i_can_t_translate_that_word_right_now": "لا أستطيع ترجمة هذه الكلمة الآن.",
     "extra_could_not_generate_quiz": "تعذّر إنشاء الاختبار",
     "extra_resume_timer": "متابعة المؤقّت",
     "extra_privacy_alert": "تنبيه الخصوصية",

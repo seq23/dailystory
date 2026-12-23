@@ -79,8 +79,10 @@ describe("the usage counter is down", () => {
   });
 
   it("reading aloud still works for a child mid-story", async () => {
+    edgeState().env.ELEVENLABS_API_KEY = "test-voice-key";
     const r = await runFunction("elevenlabs-tts-smart", call("elevenlabs-tts-smart", { text: "The fox ran home." }), "audio", route);
-    expect(r.response.status).toBe(200);
+    expect(JSON.parse(r.text), r.text.slice(0, 200)).toMatchObject({ success: true });
+    expect(r.outbound.map((o) => new URL(o.url).hostname)).toContain("api.elevenlabs.io");
   });
 });
 
@@ -110,6 +112,24 @@ describe("a free account's stories", () => {
     expect(await check(story("new-one"))).toMatchObject({ allowed: false, reason: "limit" });
     expect(await check(story("old-b"))).toMatchObject({ allowed: true, reason: "same-story" });
     expect(counted()).toEqual(["old-a", "old-b", "old-c"]);
+  });
+
+  it("a story that failed to write is asked for again and counted once", async () => {
+    const down: Route = (url, init) => (/openai|openrouter|lovable|groq|googleapis|x\.ai|cloudflare\.com/.test(new URL(url).hostname) ? json({ error: "down" }, 500) : route(url, init));
+    const body = { ...story("retry-me"), bundle: { storyContent: "a red kite", userInfo: { name: "Zephyrine", age: 6, grade: "1st" }, language: "en" } };
+    for (let attempt = 0; attempt < 2; attempt++) {
+      full = [];
+      const r = await runFunction("generate-adaptive-story", call("generate-adaptive-story", body), "echo", down);
+      expect(JSON.parse(r.text), r.text.slice(0, 200)).toMatchObject({ success: false, errorType: "ai_generation_failed" });
+      expect(counted()).toHaveLength(1);
+    }
+  }, 60_000);
+
+  it("a new story is added to the ones already counted, and none is dropped", async () => {
+    edgeState().appMetadata = { free_story_keys: ["old-a", "old-b"] };
+    expect(await check(story("third"))).toMatchObject({ allowed: true, used: 3 });
+    expect(counted().slice(0, 2)).toEqual(["old-a", "old-b"]);
+    expect(counted()).toHaveLength(3);
   });
 
   it("one new story at a time: the second of two sent together is asked to wait", async () => {
