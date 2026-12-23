@@ -105,7 +105,7 @@ describe("the walk can see a request that should not be there", () => {
 
   it("the same account as a family one reaches the picture service", async () => {
     const run = await call("runware-generate-image", APP_CALLS[APP_CALLS.length - 1].body, "echo");
-    expect(strangers(run)).toContain("api.runware.ai");
+    expect(strangers(run), `${run.text}\n${run.logs.join("\n").slice(-1500)}`).toContain("api.runware.ai");
   });
 
   it("and its read-aloud reaches ElevenLabs", async () => {

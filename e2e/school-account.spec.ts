@@ -59,7 +59,7 @@ for (const width of [390, 1280] as const) {
     const story = page.getByTestId(width < 768 ? 'story-text-scroll-mobile' : 'story-text-scroll').filter({ visible: true });
     await expect(story).toContainText('The little fox', { timeout: 20_000 });
     // The picture was asked for, refused, and the page shows the stand-in, not a picture from anywhere else.
-    await expect(page.locator('img[src*="story-picture-placeholder"]').first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('img[src*="story-picture-placeholder"]').filter({ visible: true }).first()).toBeVisible({ timeout: 20_000 });
     expect(asked.some((u) => u.endsWith('/functions/v1/runware-generate-image'))).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await page.screenshot({ path: testInfo.outputPath(`school-story-${width}.png`) });
