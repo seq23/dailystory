@@ -626,7 +626,7 @@ const THINGS = (
 function firstOnPage(lower: string, entries: string[]): { entry: number; word: string } | undefined {
   let found: { entry: number; word: string; at: number } | undefined;
   entries.forEach((forms, entry) => {
-    const match = new RegExp(`\\b(?:${forms.replaceAll('/', '|')})\\b`).exec(lower);
+    const match = new RegExp(`\\b(?:${forms.split('/').join('|')})\\b`).exec(lower);
     if (match && (!found || match.index < found.at)) found = { entry, word: match[0], at: match.index };
   });
   return found;
