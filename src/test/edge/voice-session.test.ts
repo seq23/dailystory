@@ -30,13 +30,13 @@ const route: Route = (url, init) => {
   return undefined;
 };
 
-const start = async (headers: Record<string, string>) => {
+const start = async (headers: Record<string, string>, body = "{}") => {
   const r = await runFunction(
     "elevenlabs-agent-signed-url",
     new Request("https://project.supabase.test/functions/v1/elevenlabs-agent-signed-url", {
       method: "POST",
       headers: { "Content-Type": "application/json", ...headers },
-      body: "{}",
+      body,
     }),
     "echo",
     route,
@@ -65,11 +65,29 @@ describe("starting a voice session", () => {
   });
 
   // As available as before for both kinds of account: whether schools get voice mode is the owner's call.
-  it.each(["family", "school"])("starts for a signed-in %s account", async (lane) => {
+  // Only the family account is told it may send the child's first name.
+  it.each([
+    ["family", true],
+    ["school", false],
+  ])("starts for a signed-in %s account, first name allowed: %s", async (lane, allowed) => {
     edgeState().rpc.institution_ai_lane = lane;
     const r = await start(signedIn);
     expect(r.status).toBe(200);
-    expect(r.body).toEqual({ signed_url: SIGNED });
+    expect(r.body).toEqual({ signed_url: SIGNED, first_name_ok: allowed });
     expect(r.toVoice).toHaveLength(1);
+  });
+
+  it("a browser that calls a school account a family one is not believed", async () => {
+    edgeState().rpc.institution_ai_lane = "school";
+    const claim = JSON.stringify({ first_name_ok: true, lane: "family", privacyLane: "family", isFamily: true });
+    const r = await start({ ...signedIn, "x-privacy-lane": "family" }, claim);
+    expect(r.body.first_name_ok).toBe(false);
+  });
+
+  it("gives no permission to anyone it refuses", async () => {
+    const guest = await start({ Authorization: `Bearer ${ENV.SUPABASE_ANON_KEY}` });
+    edgeState().rpc.institution_ai_lane = new Error("connection refused");
+    const unread = await start(signedIn);
+    for (const r of [guest, unread]) expect(r.body).not.toHaveProperty("first_name_ok");
   });
 });

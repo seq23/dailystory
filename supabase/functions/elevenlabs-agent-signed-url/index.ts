@@ -65,7 +65,8 @@ serve(async (req) => {
   if (refused) return refused;
 
   // Voice mode does not start when we cannot read whether this is a school account.
-  if ((await readPrivacyLaneForRequest(req, null)) === "unknown") {
+  const lane = await readPrivacyLaneForRequest(req, null);
+  if (lane === "unknown") {
     return new Response(JSON.stringify({ error: "The reading helper can't start right now. Please try again.", code: "LANE_UNKNOWN" }), {
       status: 503,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -127,7 +128,9 @@ serve(async (req) => {
     }
 
     console.log('✅ ElevenLabs signed URL obtained successfully');
-    return new Response(JSON.stringify(data), {
+    // Only a family account may tell the voice helper the child's first name. Decided here, from
+    // the database, never from anything the browser says about itself.
+    return new Response(JSON.stringify({ ...data, first_name_ok: lane === "family" }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error) {

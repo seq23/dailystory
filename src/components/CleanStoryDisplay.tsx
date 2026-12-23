@@ -1068,7 +1068,7 @@ useEffect(() => {
 useEffect(() => {
   DebugLogger.log('story', 'userInfo avatar check:', {
     hasUserInfo: !!userInfo,
-    name: userInfo?.name,
+    hasName: !!userInfo?.name,
     avatar: userInfo?.avatar,
     avatarType: userInfo?.avatar?.type,
     avatarSkinTone: userInfo?.avatar?.skinTone
@@ -1487,9 +1487,8 @@ useEffect(() => {
         page: currentPage,
         textLength: currentStoryText.length,
         hasHash: !!contentHash,
-        storyTitle: window.__storyTitle,
-        userName: window.__userName,
-        textPreview: currentStoryText.substring(0, 100) + '...'
+        hasTitle: !!window.__storyTitle,
+        hasName: !!window.__userName
       });
     } catch (error) {
       DebugLogger.error('ui', 'Failed to set content variables', error);

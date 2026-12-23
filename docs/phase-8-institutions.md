@@ -32,6 +32,20 @@ Reports keep the two sources apart and never add them together: class totals, qu
 
 Any account that is an institution member or owns a linked profile, and any request naming a linked profile, is on the **school lane** (`public.institution_ai_lane`, service role only; `supabase/functions/_shared/privacyLane.ts`). The edge functions for story pages, quizzes, word definitions, translation and spelling resolve the lane from the verified account before calling the router; a signed-in account that cannot be confirmed is treated as school. In `storyTextProvider.ts` every lane, school and family, uses the same two text routes in order (her ruling 5 Dec 2026, `TEXT_CHAIN`): Workers AI called directly, then, only when Workers AI fails or gives an unusable answer, OpenAI's paid API called directly with `store:false` (OpenAI does not train on API data and keeps it up to 30 days for abuse monitoring; no zero data retention). `assertSchoolSafeRequest()` checks every request before it is sent: one of those two routes, called directly, names masked. OpenRouter and every other host are refused. If both routes fail, the caller's backup content is used. Pictures are off for school accounts (Runware keeps images 7 days without its enterprise Zero Data Retention). The reasons per provider are recorded in `config/product_inference.json` under `text_chain.school_lane`; the guard is `src/test/guards/school-privacy-lane.test.ts`. Family text takes the same two routes; the lane still decides pictures. A teacher's own household profiles are also on the school lane, which is the stricter side.
 
+## Voice helper and the child's first name
+
+Owner ruling, 23 Dec 2026, verbatim: "i dont wnat he name held back for voice service". Just before it: "u need to figure out a root solution to keep the app 's original charm first name of child and also build for schools".
+
+What the code does:
+
+- `elevenlabs-agent-signed-url` answers `first_name_ok: true` only when `institution_ai_lane` reads the account as family. School accounts get `false`; a guest, or an account whose lane cannot be read, gets no session.
+- On `first_name_ok`, the browser sends ElevenLabs the first word of the saved name as the `child_first_name` variable (one word of letters, at most 24; anything else is sent as "there"), and tool replies may carry the story title with the whole saved name cut to that word. No other part of the saved name is put in a title or word reply. A name written without spaces (for example in Chinese) is one word, so it goes whole.
+- On every other account the session carries `child_first_name: "there"` and no reply carries the name or the title (`src/lib/voiceHelperText.ts`).
+- The live ElevenLabs agent's prompt and opening line are kept at ElevenLabs, not in this repo. They must use `{{child_first_name}}` for the helper to greet by name, and are changed only after this code is published.
+- Not designed here: the school voice.
+
+Family privacy pages and the consent email must say this before it ships; their wording is the owner's to approve.
+
 ## Connections and authority
 
 Rostering is CSV upload (the default) or ClassLink. Clever was removed 22 Nov 2026: no paid rostering (owner ruling, time-2-read brain). ClassLink's partner terms are not yet confirmed in writing; until a first school connects, CSV stays the default route. ClassLink has two halves:

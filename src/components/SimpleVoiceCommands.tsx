@@ -1,5 +1,5 @@
 import { uiText } from "@/i18n/uiText";
-import React, { useCallback } from 'react';
+import React, { useCallback, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useConversation } from '@11labs/react';
@@ -9,10 +9,12 @@ import { supabase } from '@/integrations/supabase/client';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { DebugLogger } from '@/services/DebugLogger';
 import { voiceRefusalMessage } from '@/lib/voiceRefusal';
+import { helperChild, helperVariables, replyTitle, type HelperChild } from '@/lib/voiceHelperText';
 
 export const SimpleVoiceCommands: React.FC = () => {
   const engine = charlotteVoiceService;
   const { isMobileOrTablet } = useIsMobile();
+  const childRef = useRef<HelperChild | null>(null);
 
   // Define client tools for voice commands
   const clientTools = {
@@ -39,8 +41,8 @@ export const SimpleVoiceCommands: React.FC = () => {
         }).catch((error) => {
           DebugLogger.error('audio', 'Audio playback failed', error);
         });
-        // Sent to the voice helper: no title, no name.
-        return "Starting to read your story with Charlotte's voice";
+        const title = replyTitle((window as any).__storyTitle, childRef.current, (window as any).__userName);
+        return `Starting to read ${title ? `"${title}"` : 'your story'} with Charlotte's voice`;
       }
       
       DebugLogger.warn('audio', 'No story content available - text variable is empty');
@@ -70,7 +72,7 @@ export const SimpleVoiceCommands: React.FC = () => {
     },
     
     wordHelp: (args: any) => {
-      DebugLogger.log('audio', 'Voice command: word help', args);
+      DebugLogger.log('audio', 'Voice command: word help');
       window.dispatchEvent(new CustomEvent('voice:wordHelp', { 
         detail: args || null 
       }));
@@ -124,7 +126,8 @@ export const SimpleVoiceCommands: React.FC = () => {
       toast.error(`Voice error: ${errorMessage}`);
     },
     onMessage: (message) => {
-      DebugLogger.log('audio', 'Voice message received', message);
+      // The words are not logged: the helper says the child's name.
+      DebugLogger.log('audio', 'Voice message received', { source: message.source });
       
       // For now, just log the message - the @11labs/react library handles status updates
       // The status from useConversation hook will automatically update UI
@@ -186,7 +189,8 @@ export const SimpleVoiceCommands: React.FC = () => {
         }
         
         DebugLogger.log('audio', 'About to call startSession with signed URL');
-        const sessionResult = await startSession({ signedUrl: data.signed_url });
+        childRef.current = helperChild(data.first_name_ok, (window as any).__userName);
+        const sessionResult = await startSession({ signedUrl: data.signed_url, dynamicVariables: helperVariables(childRef.current) });
         DebugLogger.log('audio', 'Session started successfully', sessionResult);
       } catch (error: any) {
         DebugLogger.error('audio', 'Failed to start voice session', {
