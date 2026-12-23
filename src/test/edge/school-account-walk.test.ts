@@ -40,6 +40,8 @@ const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200
 const route: Route = (url) => {
   if (url.includes("/auth/v1/user")) return json({ id: "test-school-account", aud: "authenticated" });
   if (new URL(url).hostname === "api.runware.ai") return json({ data: [{ taskType: "imageInference", imageURL: "https://im.runware.test/p.webp" }] });
+  // The scene writer, for the picture tests: they run "routed", so a picture can get all the way out.
+  if (new URL(url).hostname === "api.cloudflare.com") return json({ choices: [{ message: { content: "The child builds a tower of blocks in a bright room" }, finish_reason: "stop" }] });
   return undefined;
 };
 
@@ -94,7 +96,7 @@ describe.each([
   }, 30000);
 
   it("gets no picture: the picture service is never asked, and the answer says why", async () => {
-    const run = await call("runware-generate-image", APP_CALLS[APP_CALLS.length - 1].body, "echo");
+    const run = await call("runware-generate-image", APP_CALLS[APP_CALLS.length - 1].body, "routed");
     expect(run.outbound.filter((o) => new URL(o.url).hostname === "api.runware.ai")).toEqual([]);
     expect(JSON.parse(run.text)).toMatchObject({ success: false, skipped: "school-privacy" });
   });
@@ -104,8 +106,8 @@ describe("the walk can see a request that should not be there", () => {
   beforeEach(() => account("family"));
 
   it("the same account as a family one reaches the picture service", async () => {
-    const run = await call("runware-generate-image", APP_CALLS[APP_CALLS.length - 1].body, "echo");
-    expect(strangers(run), `${run.text}\n${run.logs.join("\n").slice(-1500)}`).toContain("api.runware.ai");
+    const run = await call("runware-generate-image", APP_CALLS[APP_CALLS.length - 1].body, "routed");
+    expect(strangers(run), run.text.slice(0, 300)).toContain("api.runware.ai");
   });
 
   it("and its read-aloud reaches ElevenLabs", async () => {
