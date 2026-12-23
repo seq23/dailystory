@@ -943,7 +943,8 @@ const handleImageFallbackUsed = useCallback((isUsingFallback: boolean) => {
     }
     
     // Consolidated toast logic with deduplication
-    if (!fallbackToastShownRef.current) {
+    // Not for the school stand-in: those pictures are off, not on a break, and never come back.
+    if (!fallbackToastShownRef.current && pageImages[currentPage] !== ImageFallbackService.PICTURES_OFF_FOR_SCHOOLS) {
       // Dismiss any existing toast first
       if (currentToastRef.current) {
         currentToastRef.current.dismiss();
