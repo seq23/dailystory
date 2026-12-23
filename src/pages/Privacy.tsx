@@ -96,7 +96,7 @@ const Privacy = () => {
             <li><strong>Usage analytics:</strong> 90 days (anonymized after)</li>
             <li><strong>Security/audit logs:</strong> 90 days</li>
             <li><strong>Debug logs:</strong> 30 days</li>
-            <li><strong>Voice clips:</strong> Not kept by us. The recording and the words heard are used once to act on the command or score the practice, then dropped. OpenAI does not train on API data, and its API data-controls page (<a className="underline" href="https://developers.openai.com/api/docs/guides/your-data">developers.openai.com/api/docs/guides/your-data</a>, checked 22 Nov 2026) lists speech-to-text (<code>/v1/audio/transcriptions</code>) with no abuse-monitoring retention</li>
+            <li><strong>Voice clips:</strong> Not kept by us. The recording and the words heard are used once to act on the command or score the practice, then dropped. For home accounts OpenAI turns the clip into text: it does not train on API data, and its API data-controls page (<a className="underline" href="https://developers.openai.com/api/docs/guides/your-data">developers.openai.com/api/docs/guides/your-data</a>, checked 22 Nov 2026) lists speech-to-text (<code>/v1/audio/transcriptions</code>) with no abuse-monitoring retention. For linked and school accounts Cloudflare Workers AI turns the clip into text: Cloudflare says it does not train on it or keep it after answering</li>
             <li><strong>COPPA incident records:</strong> 2 years</li>
             <li><strong>Inactive accounts:</strong> Anonymized after 3 years of inactivity</li>
           </ul>
@@ -111,8 +111,10 @@ const Privacy = () => {
             <li>
               <strong>Voice:</strong> the microphone is shown only to signed-in accounts, and opens only when a child
               or adult taps it; signed-out guests get no microphone, and our speech-to-text service refuses them. A
-              story voice command clip (up to 7 seconds) or a read-aloud practice clip is sent to OpenAI to turn
-              speech into text. When the browser can measure the sound level (current Chrome, Safari, Edge and
+              story voice command clip (up to 7 seconds) or a read-aloud practice clip is turned into text by OpenAI for
+              home accounts and by Cloudflare Workers AI for linked and school accounts. A linked or school
+              account’s clip is never sent to OpenAI; if it cannot be turned into text, the child is asked to
+              try again. When the browser can measure the sound level (current Chrome, Safari, Edge and
               Firefox can), a clip with no speech in it is not sent. We do not store the recording or the
               transcript.
             </li>

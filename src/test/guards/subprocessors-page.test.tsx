@@ -295,7 +295,8 @@ describe("/subprocessors", () => {
     expect(oa.dataProcessed).toMatch(/up to 30 days/);
     expect(oa.dataProcessed).toMatch(/Admin pictures: a fixed picture description, with no reader’s data/);
     // One line per use, voice last (a parent reads it at 320 px).
-    expect(oa.dataProcessed.split("\n").map((l) => l.split(":")[0].trim())).toEqual(["Backup text, only when Workers AI fails or gives an unusable answer", "Admin pictures", "Voice clips"]);
+    expect(oa.dataProcessed.split("\n").map((l) => l.split(":")[0].trim())).toEqual(["Backup text, only when Workers AI fails or gives an unusable answer", "Admin pictures", "Voice clips (home accounts only, never linked or school accounts)"]);
+    expect(oa.role).toMatch(/turns voice clips from home accounts into text$/);
     const STALE = /OpenAI (now )?receives only voice clips|written only by\s+Cloudflare Workers AI|no other AI model is tried|Workers AI only|only Workers AI|goes only to (Cloudflare )?Workers AI|Workers AI is unavailable|providers that do not (keep|retain)|no-retention routes only|names are masked before any AI request/i;
     for (const { path, text } of complianceDocs()) expect(text.match(STALE)?.[0], path).toBeUndefined();
     // docs/sales too: what we tell a school must match (review of #198, 5 Dec 2026).
@@ -338,7 +339,10 @@ describe("/subprocessors", () => {
     const wai = subprocessors.find((v) => v.name === "Cloudflare Workers AI")!;
     const el = subprocessors.find((v) => v.name === "ElevenLabs")!;
     expect(wai.role).toMatch(/reads stories and tapped words aloud/);
-    expect(wai.role).not.toMatch(/linked and school/);
+    // Only the voice-clip words are about linked and school accounts: reading aloud is for every account.
+    expect(wai.role).toMatch(/reads stories and tapped words aloud, and turns voice clips from linked and school accounts into text$/);
+    expect(wai.role.match(/linked and school/g)).toHaveLength(1);
+    expect(wai.dataProcessed).toMatch(/if that fails, the child is asked to try again and the clip is not sent to OpenAI/);
     expect(wai.dataProcessed).toMatch(/It also reads aloud: the finished story, including the reader’s first name when the story uses it/);
     expect(wai.dataProcessed).toMatch(/if it fails, the device’s own voice reads instead, never ElevenLabs/);
     expect(el.role).toMatch(/no longer receives anything from readers/);
