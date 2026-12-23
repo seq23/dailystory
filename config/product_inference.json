@@ -12,7 +12,6 @@
       "provider_endpoints": [
         "api.openai.com",
         "api.runware.ai",
-        "ai.gateway.lovable.dev",
         "api.dictionaryapi.dev",
         "api.cloudflare.com/client/v4/accounts/*/ai"
       ],
@@ -22,9 +21,7 @@
         "gpt-6-luna",
         "gpt-image-1",
         "whisper-1",
-        "tts-1-hd",
-        "google/gemini-3.6-flash",
-        "google/gemini-3-flash-preview"
+        "tts-1-hd"
       ],
       "why_not_free": "Subscribers pay for this inference; it is cost of goods, not an unattended probe. The owner's zero-paid rule is about automation this repo runs on a schedule, and this lane runs only when a paying reader opens a story.",
       "guard": "src/test/guards/zero-paid-llm.test.ts keeps this lane listed here, so a new paid call site cannot appear unrecorded.",
@@ -89,7 +86,7 @@
           },
           {
             "provider": "Lovable AI gateway",
-            "why": "Serves Google Gemini models (google/gemini-*), so the same Gemini restriction applies. Not in the text chain; the image-prompt helper still calls it (images are outside this chain)."
+            "why": "Serves Google Gemini models (google/gemini-*), so the same Gemini restriction applies. Not called anywhere since 23 Dec 2026: the picture scene step moved to Workers AI (scene_step)."
           },
           {
             "provider": "Groq / Cerebras free tiers",
@@ -123,14 +120,24 @@
             },
             {
               "tier": "lovable-gateway / Gemini",
-              "why": "Already out of the text chain (Gemini API terms bar under-18 services); the image scene step that still calls it is skipped for schools, see images."
+              "why": "Not called on any lane since 23 Dec 2026 (Gemini API terms bar under-18 services)."
             }
           ],
           "images": {
             "decision": "Off for school accounts: runware-generate-image answers success:false (skipped: school-privacy) before any prompt is built, and the client shows its static picture.",
-            "why": "Runware never trains on API data (runware.ai/docs/platform/zero-data-retention, read 31 Oct 2026), but without its enterprise Zero Data Retention it keeps generated images for 7 days, and the scene-writing step sends page text to the Lovable gateway (Gemini). Turn pictures back on for schools only once Runware ZDR is enabled on the account and the scene step uses a school-safe route."
+            "why": "Runware never trains on API data (runware.ai/docs/platform/zero-data-retention, read 31 Oct 2026), but without its enterprise Zero Data Retention it keeps generated images for 7 days. Turn pictures back on for schools only once Runware ZDR is enabled on the account."
           }
         }
+      },
+      "scene_step": {
+        "decided": "2026-12-23",
+        "applies_to": "the one-sentence picture scene written from a story page (supabase/functions/_shared/imagePrompt.ts), family and guest pages only",
+        "route": "workers-ai",
+        "models": [
+          "@cf/google/gemma-4-26b-a4b-it"
+        ],
+        "on_failure": "No picture: the client shows its static drawing. OpenAI and every other route are never asked (storyTextProvider.ts `only`).",
+        "names": "The reader's own name is replaced with a stand-in before the request; other names on the page go as written, and no name passes the word list on the way to Runware."
       },
       "voice_chain": {
         "decided": "2026-12-05",

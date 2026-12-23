@@ -1,13 +1,15 @@
 // R-KID-01 (risk brain): a child's name never goes to a model route that may train on it.
-// The picture step sends each story page to the Lovable AI gateway (Gemini); before #163 the
-// page went with the child's real name in it. The name is swapped for a stand-in first.
+// The picture step sends each story page to Cloudflare Workers AI and to nobody else. The child's
+// name is swapped for a stand-in first.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { buildImagePrompt } from "../../../supabase/functions/_shared/imagePrompt.ts";
+import { buildImagePrompt, SceneWriterFailure } from "../../../supabase/functions/_shared/imagePrompt.ts";
 
 afterEach(() => vi.unstubAllGlobals());
+const KEYS: Record<string, string> = { CLOUDFLARE_ACCOUNT_ID: "a", CLOUDFLARE_WORKERS_AI_TOKEN: "t", OPENAI_API_KEY: "o" };
+const env = (name: string) => KEYS[name];
 
-describe("image prompt: the child's name never leaves for the Lovable gateway", () => {
-  it("the gateway request carries a stand-in, not the name, in the page and the previous scene", async () => {
+describe("image prompt: the child's name never leaves for the scene writer", () => {
+  it("the request carries a stand-in, not the name, in the page and the previous scene", async () => {
     const bodies: string[] = [];
     vi.stubGlobal("fetch", vi.fn(async (_url: string, init: RequestInit) => {
       bodies.push(String(init.body));
@@ -18,7 +20,7 @@ describe("image prompt: the child's name never leaves for the Lovable gateway", 
       previousScene: "Aiden sits under a big oak tree.",
       user: { name: "Aiden Brooks", age: 7, avatar: { type: "boy" } },
       sessionId: "s1",
-      lovableApiKey: "k",
+      env,
     });
     expect(bodies).toHaveLength(1);
     expect(bodies[0]).toContain("ran to the park");
@@ -26,16 +28,28 @@ describe("image prompt: the child's name never leaves for the Lovable gateway", 
     expect(built.scene).toBe("the child runs after a small dog in a sunny park");
   });
 
-  it("with no gateway key nothing is asked, and the scene is our own words and a setting", async () => {
+  it("with no scene writer key nothing is asked and no picture request is built", async () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal("fetch", fetchSpy);
+    await expect(buildImagePrompt({
+      pageText: "Mia climbed the tall hill and Mia waved at the red kite in the sky.",
+      user: { name: "Mia", age: 6, avatar: { type: "girl" } },
+      sessionId: "s2",
+      env: (name) => (name === "OPENAI_API_KEY" ? "o" : undefined),
+    })).rejects.toThrow(new SceneWriterFailure("no-scene-writer-key"));
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("words refused twice: the scene is our own words and a setting", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () =>
+      new Response(JSON.stringify({ choices: [{ message: { content: "The child waves to Mia on the hill" } }] }), { status: 200 })));
     const built = await buildImagePrompt({
       pageText: "Mia climbed the tall hill and Mia waved at the red kite in the sky.",
       user: { name: "Mia", age: 6, avatar: { type: "girl" } },
       sessionId: "s2",
+      env,
     });
-    expect(fetchSpy).not.toHaveBeenCalled();
-    expect(built).toMatchObject({ scene: "the child climbing with a kite, setting: hill", sceneSource: "code" });
+    expect(built).toMatchObject({ scene: "the child climbing with a kite, setting: hill", sceneSource: "code", sceneFault: "scene-words-refused" });
     expect(built.positivePrompt).not.toMatch(/Mia|climbed|red kite|waved/);
   });
 });
@@ -70,7 +84,7 @@ describe("the finished picture request keeps the child as main drew them", () =>
       pageText: "Zephyrine flew the red kite in the park all afternoon.",
       user: { name: "Zephyrine", age: 6, avatar: { type, skinTone } },
       sessionId: "story-1",
-      lovableApiKey: "k",
+      env,
     });
     expect(built.positivePrompt.startsWith(`${sheet}. Scene: the child flies a red kite in the park`)).toBe(true);
     expect(built.positivePrompt).toContain("The child is the main character of the scene.");

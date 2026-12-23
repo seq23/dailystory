@@ -196,7 +196,7 @@ function withFloor(body: Record<string, unknown>): Record<string, unknown> {
  * Send one chat-completions request down TEXT_CHAIN: Workers AI, then the paid OpenAI API.
  * Returns the first answer with real text, or a refusal (the last provider's own status and
  * body, else 503), so the caller's error handling serves its backup content (Backup Mode).
- * Never any other provider.
+ * Never any other provider. `only` keeps a request on one of the two.
  */
 export async function chatCompletionWithFallback(
   apiBody: Record<string, unknown>,
@@ -214,6 +214,11 @@ export async function chatCompletionWithFallback(
      * try is cut to the time remaining.
      */
     deadline?: number;
+    /**
+     * Keep this request on one route of TEXT_CHAIN: when that route fails, nothing else is asked.
+     * The picture scene step uses it (./imagePrompt.ts): no answer means no picture.
+     */
+    only?: Provider;
     /** Privacy lane; defaults to the request's lane (./privacyLane.ts withPrivacyLane), else "family". */
     lane?: PrivacyLane;
   } = {},
@@ -291,7 +296,7 @@ export async function chatCompletionWithFallback(
       return null;
     }
     // With a deadline, leave OpenAI its reserve when there is room for both.
-    const until = opts.deadline === undefined ? undefined
+    const until = opts.deadline === undefined || opts.only ? opts.deadline
       : opts.deadline - now() >= OPENAI_RESERVE_MS + MIN_TRY_MS ? opts.deadline - OPENAI_RESERVE_MS : opts.deadline;
     const body = { ...withFloor(toCompatibleBody(masked, STORY_TEXT_MODEL)), chat_template_kwargs: WORKERS_AI_NO_THINKING };
     for (let i = 0; i < WORKERS_AI_TRIES; i++) {
@@ -325,7 +330,8 @@ export async function chatCompletionWithFallback(
   };
 
   const route: Record<Provider, () => Promise<ProviderResult | null>> = { "workers-ai": tryWorkersAi, openai: tryOpenAi };
-  for (const provider of TEXT_CHAIN) {
+  const chain = opts.only ? TEXT_CHAIN.filter((p) => p === opts.only) : TEXT_CHAIN;
+  for (const provider of chain) {
     const answered = await route[provider]();
     if (answered) return answered;
   }
@@ -334,7 +340,7 @@ export async function chatCompletionWithFallback(
   const summary = attempts.map((a) => `${a.provider}${a.model ? " " + a.model : ""} ${a.status ?? "-"}: ${a.error ?? "ok"}`).join(" | ");
   return {
     response: lastRefusal ?? new Response(summary || "No text provider is configured", { status: 503, statusText: "No text provider answered" }),
-    provider: TEXT_CHAIN[TEXT_CHAIN.length - 1],
+    provider: chain[chain.length - 1],
     attempts,
     lane,
   };

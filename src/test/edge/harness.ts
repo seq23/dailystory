@@ -51,7 +51,6 @@ export const ENV: Record<string, string> = {
   CLOUDFLARE_WORKERS_AI_TOKEN: "cf-test",
   CLOUDFLARE_ACCOUNT_ID: "cf-account",
   OPENAI_API_KEY: "oa-test",
-  LOVABLE_API_KEY: "lv-test",
   RUNWARE_API_KEY: "rw-test",
   STORY_PICTURES: "on",
 };

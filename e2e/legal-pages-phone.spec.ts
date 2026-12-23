@@ -73,7 +73,7 @@ for (const width of [320, 390] as const) {
           expect(box!.x + box!.width, `${await row.locator('p').first().innerText()} fits ${width} px`).toBeLessThanOrEqual(width);
         }
         await expect(page.getByText(/· DPA signed$/)).toHaveCount(6);
-        await expect(page.getByText(/· DPA in progress$/)).toHaveCount(3);
+        await expect(page.getByText(/· DPA in progress$/)).toHaveCount(2);
       }
       // The fonts are our own files now (22 Nov 2026): the faces load from this site, and the page
       // asks Google and Microsoft for nothing.

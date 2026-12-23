@@ -120,7 +120,7 @@ Her words, 22 Dec 2026, kept true by every change here, a safety fix included:
 - The story page the child reads keeps their first name.
 - The picture's main character is the child. The character sheet, the seed and the family's
   background details come from our own settings and are never filtered.
-- Every page gets a picture. The one-sentence scene is checked against the word list in
+- A page gets a picture when the scene writer answers. The one-sentence scene is checked against the word list in
   `supabase/functions/_shared/sceneWords.ts`; the writer is asked twice. Only if both answers
   fail is the scene built from what the page names (the action, an animal, a thing, the place),
   with nothing about how anyone feels. A listed word that is also somebody's name (for example
@@ -128,7 +128,8 @@ Her words, 22 Dec 2026, kept true by every change here, a safety fix included:
 - The word list is generated: `node scripts/generate_scene_words.mjs <folder>` (the sources and
   their licences are named at the top of the script): everyday words from SCOWL, minus first
   names and adult words, plus everyday things that are also names. Change the script, not the list.
-- The scene writer runs on the Lovable gateway (her ruling, 8 Nov 2026). No new name
+- The scene writer runs on Cloudflare Workers AI only (since 23 Dec 2026). If it fails, there is no
+  picture (the app shows its own drawing) and no other company is asked. No new name
   stand-ins (her ruling, 22 Nov 2026): only the reader's own name is swapped, as before.
 - Pictures are made only when the key is present and `STORY_PICTURES` is exactly `on`; anything
   else is off and nothing is sent to any model. Switch with

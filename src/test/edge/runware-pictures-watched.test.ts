@@ -45,7 +45,7 @@ const route = (w: World): Route => {
   return (url, init) => {
   const method = init?.method ?? "GET";
   if (host(url) === "api.runware.ai") return (w.runware ?? picture)();
-  if (host(url) === "ai.gateway.lovable.dev") {
+  if (host(url) === "api.cloudflare.com") {
     const reply = Array.isArray(w.distiller) ? w.distiller[Math.min(asked++, w.distiller.length - 1)] : w.distiller;
     return reply === null || reply === undefined
       ? new Response("down", { status: 503 })
@@ -92,7 +92,9 @@ const post = async (over: Record<string, unknown> = {}, signedIn = false) => {
   });
 };
 const runwareCalls = (r: Run) => r.outbound.filter((o) => host(o.url) === "api.runware.ai");
-const writerCalls = (r: Run) => r.outbound.filter((o) => host(o.url) === "ai.gateway.lovable.dev");
+const writerCalls = (r: Run) => r.outbound.filter((o) => host(o.url) === "api.cloudflare.com");
+/** Every AI host asked, other than the scene writer and the picture maker. */
+const otherAi = (r: Run) => r.outbound.map((o) => host(o.url)).filter((h) => /openai|lovable|openrouter|googleapis|anthropic/.test(h));
 const rows = (r: Run, table: string) =>
   r.outbound
     .filter((o) => o.url.includes(`/rest/v1/${table}`) && o.body)
@@ -100,7 +102,7 @@ const rows = (r: Run, table: string) =>
     .flat() as Array<Record<string, unknown>>;
 const ANY_NAME = /Zephyrine|Quillon|Ottoline|Vasquine/i;
 
-describe("R-KID-01: no name reaches Runware, and every page still gets a picture of the child", () => {
+describe("R-KID-01: no name reaches Runware, and every picture is of the child", () => {
   const draw = async (distiller: World["distiller"], over: Record<string, unknown> = {}) => {
     const r = await run(await post(over), { distiller });
     return { r, body: JSON.parse(r.text) as { success: boolean; error?: string; scene?: string } };
@@ -193,19 +195,60 @@ describe("R-KID-01: no name reaches Runware, and every page still gets a picture
     expect(runwareCalls(r)[0].body).not.toMatch(ANY_NAME);
   });
 
-  it("scene writer down: the raw page is never sent to the picture maker; our own scene is", async () => {
+  const noPicture = (r: Run, body: { success: boolean; error?: string }, reason: string) => {
+    expect(r.response.status).toBe(200);
+    expect(body).toEqual({ success: false, error: reason });
+    expect(runwareCalls(r)).toEqual([]);
+    expect(otherAi(r)).toEqual([]);
+    expect(rows(r, "image_generation_debug")[0]).toMatchObject({ status: "failure", failure_reason: reason });
+    expect(rows(r, "cost_tracking")).toEqual([]);
+    expect(r.logs.join("\n")).not.toMatch(ANY_NAME);
+  };
+
+  it("scene writer down: the same writer is asked once more, then there is no picture and nobody else is asked", async () => {
+    expect(edgeState().env.OPENAI_API_KEY).toBeTruthy();
     const { r, body } = await draw(null);
-    expect(writerCalls(r)).toHaveLength(1);
-    expect(body).toMatchObject({ success: true, scene: FIXED });
-    expect(runwareCalls(r)[0].body).not.toMatch(/hugged|glowing|waved|Zephyrine|Quillon|Ottoline/i);
-    expect(rows(r, "image_generation_debug")[0].context).toMatchObject({ sceneSource: "code", sceneFault: "scene-writer-down" });
+    expect(writerCalls(r)).toHaveLength(2);
+    noPicture(r, body, "scene-writer-down");
   });
 
-  it("with no scene writer key nothing is asked, and the child still gets a picture", async () => {
-    edgeState().env.LOVABLE_API_KEY = "";
+  it.each([
+    ["an empty answer", ""],
+    ["talk about the task", `As an AI I cannot describe ${SIBLING} in one sentence`],
+    ["two lines", `The child hugs ${SIBLING}\nThe child waves at a dragon`],
+  ])("%s: no picture, and nobody else is asked", async (_l, answer) => {
+    const { r, body } = await draw(answer);
+    noPicture(r, body, "scene-writer-bad-reply");
+  });
+
+  it("a writer that fails after its first words were refused makes no picture", async () => {
+    const { r, body } = await draw([`The child hugs ${SIBLING}`, ""]);
+    noPicture(r, body, "scene-writer-bad-reply");
+  });
+
+  it.each(["CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_WORKERS_AI_TOKEN"])("with no %s nothing is asked and there is no picture", async (secret) => {
+    edgeState().env[secret] = "";
     const { r, body } = await draw("The child waves");
     expect(writerCalls(r)).toEqual([]);
-    expect(body).toMatchObject({ success: true, scene: FIXED });
+    noPicture(r, body, "no-scene-writer-key");
+  });
+
+  it("the page goes to Workers AI directly, with the reader's name masked", async () => {
+    const { r, body } = await draw("The child hugs a friend beside a glowing egg");
+    expect(body.success).toBe(true);
+    expect(writerCalls(r).map((o) => o.url)).toEqual(["https://api.cloudflare.com/client/v4/accounts/cf-account/ai/v1/chat/completions"]);
+    expect(writerCalls(r)[0].body).toContain("glowing dragon egg");
+    expect(writerCalls(r)[0].body).not.toMatch(/Zephyrine/);
+    expect(otherAi(r)).toEqual([]);
+  });
+
+  it.each(["school", null])("a signed-in account on the lane %s sends its page nowhere", async (lane) => {
+    edgeState().rpc = { paid_call_hit: null, institution_ai_lane: lane };
+    const r = await run(await post({}, true), { distiller: "The child waves" });
+    expect(JSON.parse(r.text)).toMatchObject({ success: false, skipped: "school-privacy" });
+    expect(writerCalls(r)).toEqual([]);
+    expect(runwareCalls(r)).toEqual([]);
+    expect(otherAi(r)).toEqual([]);
   });
 
   it("a page too short to describe gets our own scene", async () => {
@@ -215,9 +258,9 @@ describe("R-KID-01: no name reaches Runware, and every page still gets a picture
   });
 
   it("a favourite colour that is not one of ours is left out of the picture request", async () => {
-    const { r } = await draw("The child waves", { userInfo: { name: CHILD, age: 7, favoriteColor: SIBLING } });
+    const { r } = await draw("The child waves under a tree", { userInfo: { name: CHILD, age: 7, favoriteColor: SIBLING } });
     expect(runwareCalls(r)[0].body).not.toMatch(ANY_NAME);
-    const blue = await draw("The child waves", { userInfo: { name: CHILD, age: 7, favoriteColor: "Blue" } });
+    const blue = await draw("The child waves under a tree", { userInfo: { name: CHILD, age: 7, favoriteColor: "Blue" } });
     expect(runwareCalls(blue.r)[0].body).toContain("wearing a blue shirt");
   });
 
@@ -372,8 +415,8 @@ describe("the daily check's answer", () => {
     expect((await health(world)).body).toMatchObject({ success: false, status: "unhealthy", provider: reason });
   });
 
-  it("says success:false with no scene writer key, since no picture could be made", async () => {
-    expect((await health({ runware: good }, { LOVABLE_API_KEY: "" })).body).toMatchObject({ success: false, provider: "no-scene-writer-key" });
+  it.each(["CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_WORKERS_AI_TOKEN"])("says success:false with no %s, since no picture could be made", async (secret) => {
+    expect((await health({ runware: good }, { [secret]: "" })).body).toMatchObject({ success: false, provider: "no-scene-writer-key", hasSceneWriterKey: false });
   });
 
   it("asks Runware once a minute at most, however often it is called", async () => {

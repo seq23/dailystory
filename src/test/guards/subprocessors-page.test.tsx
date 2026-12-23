@@ -172,7 +172,6 @@ describe("/subprocessors", () => {
     // Checked against each vendor's live legal page, 22 Nov 2026 (links in the tracker rows).
     expect(Object.fromEntries(rows.filter((r) => !r.matrix).map((r) => [r.name, r.dpa]))).toEqual({
       "Cloudflare Workers AI": "signed-cloudflare",
-      "Lovable AI Gateway (Google Gemini)": "in-progress",
       ClassLink: "school-provider",
       "Free Dictionary API": "no-personal-data",
     });
@@ -180,7 +179,7 @@ describe("/subprocessors", () => {
     page();
     const shown = (id: string) => screen.queryAllByTestId(id).map((b) => b.closest(".min-w-0")!.querySelector("h3")!.textContent).sort();
     expect(shown("dpa-signed")).toEqual(["Cloudflare", "GitHub", "OpenAI", "Resend", "Stripe", "Supabase"]);
-    expect(shown("dpa-in-progress")).toEqual(["ElevenLabs", "Lovable AI Gateway (Google Gemini)", "Runware"]);
+    expect(shown("dpa-in-progress")).toEqual(["ElevenLabs", "Runware"]);
     expect(shown("dpa-signed-cloudflare")).toEqual(["Cloudflare Workers AI"]);
     expect(shown("dpa-school-provider")).toEqual(["ClassLink"]);
     expect(shown("dpa-no-personal-data")).toEqual(["Free Dictionary API"]);
@@ -188,7 +187,7 @@ describe("/subprocessors", () => {
     expect(screen.getAllByTestId(/^dpa-/)).toHaveLength(subprocessors.length);
     for (const v of subprocessors) expect(screen.getAllByText(DPA_LABEL[v.dpa]).length, v.name).toBeGreaterThan(0);
     expect(screen.getAllByText("DPA signed")).toHaveLength(6);
-    expect(screen.getAllByText("DPA in progress")).toHaveLength(3);
+    expect(screen.getAllByText("DPA in progress")).toHaveLength(2);
   });
 
   it("the DPA check catches a badge the tracker does not back, and a signed row with no source", () => {
@@ -196,7 +195,7 @@ describe("/subprocessors", () => {
     const rows = trackerRows(md);
     const flip = (name: string, dpa: DpaStatus) => subprocessors.map((v) => (v.name === name ? { ...v, dpa } : v));
     expect(dpaProblems(flip("ElevenLabs", "signed"), rows)).toEqual(['ElevenLabs: page "signed", tracker "in-progress"']);
-    expect(dpaProblems(flip("Lovable AI Gateway (Google Gemini)", "signed-cloudflare"), rows)).toEqual(['Lovable AI Gateway (Google Gemini): page "signed-cloudflare", tracker "in-progress"']);
+    expect(dpaProblems(flip("Runware", "signed-cloudflare"), rows)).toEqual(['Runware: page "signed-cloudflare", tracker "in-progress"']);
     // A badge with no tracker row: a vendor added to the page but not to the tracker.
     expect(dpaProblems([...subprocessors, { name: "NewVendor", dpa: "no-personal-data" }], rows)).toEqual(['NewVendor: shows "no-personal-data" but the tracker has no row']);
     // A "signed" row whose source link is gone.
@@ -247,7 +246,7 @@ describe("/subprocessors", () => {
     for (const [name, el] of [["/privacy", <Privacy />], ["/data-transfers", <DataTransfers />]] as const) {
       const { container, unmount } = render(<MemoryRouter>{el}</MemoryRouter>);
       for (const v of subprocessors) expect(container.textContent, `${name} names ${v.name}`).toContain(v.name);
-      expect(container.textContent, `${name} names no vendor we do not use`).not.toMatch(/Anthropic|OpenRouter/);
+      expect(container.textContent, `${name} names no vendor we do not use`).not.toMatch(/Anthropic|OpenRouter|Lovable/);
       const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       for (const v of subprocessors) {
         // The vendor's own status, before the next vendor's name.
@@ -273,7 +272,7 @@ describe("/subprocessors", () => {
     page();
     const links = screen.getAllByRole("link", { name: /Privacy Policy →/ }).map((a) => new URL(a.getAttribute("href")!));
     expect(links.length).toBe(subprocessors.filter((s) => s.privacyUrl).length);
-    expect(links.length).toBeGreaterThanOrEqual(11); // 12 until OpenRouter left the list (5 Dec 2026)
+    expect(links.length).toBeGreaterThanOrEqual(10); // 12 until OpenRouter (5 Dec 2026) and Lovable (23 Dec 2026) left the list
     for (const u of links) expect(u.pathname, u.href).not.toMatch(/^\/?$/);
     expect(links.map((u) => u.href)).toContain("https://runware.ai/privacy");
     expect(screen.getAllByText("Publishes no privacy policy")).toHaveLength(subprocessors.filter((s) => !s.privacyUrl).length);
@@ -307,7 +306,26 @@ describe("/subprocessors", () => {
     }
     const { container } = page();
     expect(container.textContent!.match(STALE)?.[0]).toBeUndefined();
-    expect(screen.getByTestId("latest-change").textContent).toMatch(/only when Workers AI fails or gives an unusable answer does OpenAI’s paid API write them/);
+    expect(screen.getByTestId("previous-change").textContent).toMatch(/only when Workers AI fails or gives an unusable answer does OpenAI’s paid API write them/);
+  });
+
+  // 23 Dec 2026: the picture scene step runs on Workers AI and on nothing else
+  // (imagePrompt.ts, storyTextProvider.ts `only`). Wherever we say who gets story text, we say that.
+  it("the page, the questionnaire and the sales sheet say who describes a picture, and that OpenAI does not", () => {
+    const q = readFileSync(join(root, "docs/compliance/SECURITY_QUESTIONNAIRE_ANSWERS.md"), "utf8");
+    const wai = subprocessors.find((v) => v.name === "Cloudflare Workers AI")!;
+    for (const [where, text] of [
+      ["page", wai.dataProcessed],
+      ["Q15", q.split("**Q15")[1].split("**Q16")[0]],
+      ["Q27", q.split("**Q27:")[1].split("**Q28:")[0]],
+      ["Q99", q.split("**Q99:")[1].split("**Q100:")[0]],
+      ["sales", readFileSync(join(root, "docs/sales/capabilities.md"), "utf8")],
+    ]) {
+      expect(text, where).toMatch(/describe a story picture \(never on school accounts\), Workers AI receives the story page.s text/);
+      expect(text, where).toMatch(/other names on the page are sent as written; if it fails, no picture is made and that text is not sent to OpenAI/);
+    }
+    page();
+    expect(screen.getByTestId("latest-change").textContent).toMatch(/Lovable AI Gateway removed/);
   });
 
   // Her pick, 5 Dec 2026 ("Cora works"): linked and school accounts are read aloud by Cloudflare
@@ -341,6 +359,6 @@ describe("/subprocessors", () => {
     }
     expect(stale).toEqual([]);
     page();
-    expect(screen.getByTestId("latest-change").textContent).toMatch(/Reading aloud for linked and school accounts moved from ElevenLabs to Cloudflare Workers AI/);
+    expect(screen.getByTestId("previous-change").textContent).toMatch(/Reading aloud for linked and school accounts moved from ElevenLabs to Cloudflare Workers AI/);
   });
 });
