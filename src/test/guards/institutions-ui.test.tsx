@@ -98,12 +98,17 @@ const show = () =>
 // The wording agreed for the school page (reviewer's sentence with the 5 Dec 2026 account checks).
 const SCHOOL_AI_TEXT = "For linked and school accounts, story pages and quizzes are written by Cloudflare Workers AI. Cloudflare's published terms say it does not train on this text or keep it after answering. If Workers AI fails or gives an unusable answer, the same request goes to OpenAI's paid API; our account does not share data with OpenAI for training, and OpenAI keeps it for up to 30 days to check for abuse. Before either service sees a story or quiz request, the reader's own first name is swapped for a stand-in. Nothing else is removed: other names, places or details a child types, and any text sent for spelling, translation or word meanings, are sent as written. To read a story or a tapped word aloud, the text, including the reader's first name when the story uses it, goes to Cloudflare's voice service (Workers AI). Cloudflare states it does not keep this text after answering or use it to train AI models. Voice mode, where a reader talks with the reading helper, still uses ElevenLabs, which hears what the reader says and receives the words the reader asks about. The app does not send the story's title, the story's text or the reader's saved name to the voice helper; “that word” is sent in place of a word that matches the saved name. A name said aloud near the microphone, a nickname or another form of the name can still reach the voice helper. The helper runs on Anthropic's Claude through ElevenLabs, and ElevenLabs keeps a text record of the conversation. Pictures are turned off. Every service we use is listed on our Subprocessors page.";
 describe("school workspace user journeys", () => {
-  it("offers sign-in without loading student data for a signed-out visitor", async () => {
+  it("shows the sample class door, with school sign-in below it, without loading student data for a signed-out visitor", async () => {
     mocks.user = "";
     show();
-    expect(
-      await screen.findByRole("link", { name: "Sign in" }),
-    ).toHaveAttribute("href", "/auth");
+    const signIn = await screen.findByRole("link", { name: "School sign-in" });
+    expect(signIn).toHaveAttribute("href", "/auth");
+    const door = screen.getByRole("link", { name: /See a sample class/ });
+    expect(door).toHaveAttribute("href", "/schools/sample");
+    expect(door.compareDocumentPosition(signIn) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByText("School reading workspace")).not.toBeInTheDocument();
+    expect(screen.queryByText("For educators")).not.toBeInTheDocument();
+    expect(screen.queryByText(/No school records are linked/)).not.toBeInTheDocument();
     expect(mocks.load).not.toHaveBeenCalled();
   });
   it("keeps loading until authentication and workspace records have resolved", async () => {
@@ -111,19 +116,29 @@ describe("school workspace user journeys", () => {
     mocks.session = new Promise((resolve) => { resolveSession = resolve; });
     show();
     expect(screen.getByRole("status")).toHaveTextContent("Loading school records");
-    expect(screen.queryByRole("link", { name: "Sign in" })).not.toBeInTheDocument();
-    expect(screen.queryByText(/No school access assigned/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /See a sample class/ })).not.toBeInTheDocument();
+    expect(screen.queryByText(/No school records are linked/)).not.toBeInTheDocument();
     expect(mocks.load).not.toHaveBeenCalled();
     resolveSession({ data: { session: { user: { id: "fixture-adult" } } } });
     expect(await screen.findByRole("button", { name: "Reader A" })).toBeInTheDocument();
   });
-  it("shows a membership empty state without sample students", async () => {
+  it("gives an account with no school the sample door and how a school gets set up", async () => {
     mocks.load.mockResolvedValue(EMPTY_WORKSPACE);
     show();
-    expect(
-      await screen.findByText(/No school access assigned/),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "No school records are linked to this account.",
+    );
+    expect(screen.getByRole("link", { name: /See a sample class/ })).toHaveAttribute("href", "/schools/sample");
+    expect(screen.getByRole("link", { name: "privacy@time-2-read.com" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "School sign-in" })).not.toBeInTheDocument();
     expect(screen.queryByText("Reader A")).not.toBeInTheDocument();
+  });
+  it("never says an account has no school records when they could not be read", async () => {
+    mocks.load.mockRejectedValue(new Error("read failed"));
+    show();
+    expect(await screen.findByRole("alert")).toHaveTextContent("read failed");
+    expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
+    expect(screen.queryByText(/No school records are linked/)).not.toBeInTheDocument();
   });
   it("renders recorded-only class and student reports, and requires a selected class for entry", async () => {
     show();
@@ -171,7 +186,7 @@ describe("school workspace user journeys", () => {
     show();
     await screen.findByRole("button", { name: "Reader A" });
     mocks.listener("SIGNED_OUT", null);
-    await screen.findByRole("link", { name: "Sign in" });
+    await screen.findByRole("link", { name: "School sign-in" });
     expect(screen.queryByText("Reader A")).not.toBeInTheDocument();
   });
   it("clears unsaved observations when switching classes", async () => {

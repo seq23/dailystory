@@ -18,6 +18,7 @@ import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
 import Auth from "./pages/Auth";
 import Institutions from "./pages/Institutions";
+import SampleClass from "./pages/SampleClass";
 import ResetPassword from "./pages/ResetPassword";
 import PromptTesting from "./pages/PromptTesting";
 import { AdminOnly } from "./components/AdminOnly";
@@ -106,6 +107,7 @@ const App = () => {
               <Route path="/pricing" element={<Pricing />} />
               <Route path="/auth" element={<Auth />} />
               <Route path="/schools" element={<Institutions />} />
+              <Route path="/schools/sample" element={<SampleClass />} />
               <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/privacy" element={<Privacy />} />
               <Route path="/terms" element={<Terms />} />

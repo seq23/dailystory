@@ -28,6 +28,8 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
+      # pdftotext reads back the printed sample class (e2e/sample-class.spec.ts).
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
       - run: npm run build
       - name: Journey over vite preview
         # One Playwright run: a second run would wipe test-results/ and lose the first
@@ -35,11 +37,12 @@ jobs:
         # is checked at 390/820/1280 px; /pricing voice and read-aloud at 390/820 px;
         # /subprocessors, the five long-form legal pages and the /schools, book companion and reading
         # log tables at 320/390 px (the site has one light
-        # theme, so light only); /vendors moving to /subprocessors.
+        # theme, so light only); /vendors moving to /subprocessors; the /schools doors and the
+        # sample class at 320/390/1280 px, on screen and on paper.
         run: |
           npx vite preview --port 4173 --strictPort &
           npx --yes wait-on@8.0.1 http://localhost:4173 --timeout 60000
-          PLAYWRIGHT_BASE_URL=http://localhost:4173 npx playwright test e2e/parent-journey.spec.ts e2e/story-choices.spec.ts e2e/story-voice.spec.ts e2e/start-here-chip.spec.ts e2e/pricing-voice.spec.ts e2e/header-phone.spec.ts e2e/subprocessors-phone.spec.ts e2e/legal-pages-phone.spec.ts e2e/tables-phone.spec.ts e2e/auth-phone.spec.ts --project=chromium --retries=1
+          PLAYWRIGHT_BASE_URL=http://localhost:4173 npx playwright test e2e/parent-journey.spec.ts e2e/story-choices.spec.ts e2e/story-voice.spec.ts e2e/start-here-chip.spec.ts e2e/pricing-voice.spec.ts e2e/header-phone.spec.ts e2e/subprocessors-phone.spec.ts e2e/legal-pages-phone.spec.ts e2e/tables-phone.spec.ts e2e/auth-phone.spec.ts e2e/sample-class.spec.ts --project=chromium --retries=1
       # The one upload: every capture for review (voice-*, start-here-*, pricing-voice-*),
       # and on a failure the traces and error snapshots too.
       - if: always()
