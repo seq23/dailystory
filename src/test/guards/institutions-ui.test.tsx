@@ -125,9 +125,8 @@ describe("school workspace user journeys", () => {
   it("gives an account with no school the sample door and how a school gets set up", async () => {
     mocks.load.mockResolvedValue(EMPTY_WORKSPACE);
     show();
-    expect(await screen.findByRole("status")).toHaveTextContent(
-      "No school records are linked to this account.",
-    );
+    // The loading line is a status too, so wait for the words and then check their role.
+    expect(await screen.findByText(/No school records are linked to this account\./)).toHaveAttribute("role", "status");
     expect(screen.getByRole("link", { name: /See a sample class/ })).toHaveAttribute("href", "/schools/sample");
     expect(screen.getByRole("link", { name: "privacy@time-2-read.com" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "School sign-in" })).not.toBeInTheDocument();
