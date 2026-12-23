@@ -566,7 +566,7 @@
       "saveAndEnd": "Enregistrer l'histoire et terminer",
       "endWithoutSaving": "Terminer sans enregistrer"
     },
-    "save": "Save Changes",
+    "save": "Enregistrer",
     "end": "Terminer"
   },
   "timer": {
@@ -843,43 +843,43 @@
   },
   "parent": {
     "manager": {
-      "title": "Manage Children",
-      "description": "Add and manage child profiles for personalized reading experiences",
+      "title": "Profils des enfants",
+      "description": "Ajoutez, modifiez ou supprimez les profils des enfants",
       "loading": "Loading children...",
-      "addTitle": "Add New Child",
-      "addDescription": "Create a child profile with personalized preferences",
-      "manageTitle": "Current Children",
-      "manageDescription": "View and edit existing child profiles",
-      "empty": "No children added yet. Add your first child profile above.",
+      "addTitle": "Ajouter un enfant",
+      "addDescription": "Créez un profil pour personnaliser la lecture",
+      "manageTitle": "Gérer les enfants",
+      "manageDescription": "Modifiez ou supprimez des profils",
+      "empty": "Aucun profil d’enfant pour le moment.",
       "labels": {
         "name": "Prénom",
-        "grade": "Grade Level",
+        "grade": "Niveau",
         "language": "Langue"
       },
       "actions": {
-        "add": "Add Child",
+        "add": "Ajouter",
         "edit": "Modifier",
-        "save": "Save Changes",
+        "save": "Enregistrer",
         "cancel": "Annuler",
         "delete": "Supprimer"
       },
       "toasts": {
-        "added": "Child profile added successfully!",
-        "saved": "Child profile updated successfully!",
-        "deleted": "Child profile deleted successfully!",
-        "failedAdd": "Failed to add child profile",
-        "failedSave": "Failed to save changes",
-        "failedDelete": "Failed to delete child profile"
+        "added": "Enfant ajouté",
+        "saved": "Modifications enregistrées",
+        "deleted": "Enfant supprimé",
+        "failedAdd": "Impossible d’ajouter l’enfant",
+        "failedSave": "Impossible d’enregistrer",
+        "failedDelete": "Impossible de supprimer"
       }
     },
     "children": {
-      "title": "Active Child",
-      "description": "Select which child is currently reading",
-      "activeLabel": "Currently Reading As",
-      "selectChild": "Select a child",
-      "noChildren": "No children added",
+      "title": "Choix de l’enfant",
+      "description": "Choisissez l’enfant que ce tableau de bord contrôle",
+      "activeLabel": "Enfant actif",
+      "selectChild": "Choisir un enfant",
+      "noChildren": "Aucun enfant pour le moment",
       "loading": "Chargement...",
-      "updated": "Active child updated successfully!"
+      "updated": "Enfant actif mis à jour"
     },
     "controls": {
       "title": "Contrôle parental",
@@ -887,7 +887,7 @@
       "minDifficulty": "Difficulté minimale",
       "minExpertGrade": "Classe minimale avancée (mode expert)",
       "allowDecreaseBelowMin": "Autoriser un niveau inférieur au minimum (souple)",
-      "save": "Save Changes",
+      "save": "Enregistrer",
       "saved": "Paramètres enregistrés",
       "error": "Impossible d’enregistrer les paramètres"
     }
@@ -2759,7 +2759,6 @@
     "expand": "Développer",
     "minimize": "Réduire",
     "responseTime": "Temps de réponse",
-    "ms": "ms",
     "successRate": "Taux de réussite",
     "cacheHitRate": "Taux de succès du cache",
     "templates": "Modèles",
@@ -2775,9 +2774,9 @@
     "chosenPicture": "Image choisie : {{type}}, couleur de peau {{tone}}",
     "guidesInEnglish": "Ces guides sont en anglais.",
     "addChildAndStart": "Ajouter l’enfant et commencer à lire",
-    "notificationsHotkey": "Notifications ({hotkey})",
-    "notification": "Notification",
-    "notifications": "Notifications",
+    "notificationsHotkey": "Alertes ({hotkey})",
+    "notification": "Alerte",
+    "notifications": "Alertes",
     "daysFreeTrial": "Essai gratuit de {{days}} jours"
   }
 }

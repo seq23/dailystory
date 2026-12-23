@@ -802,43 +802,43 @@
   },
   "parent": {
     "manager": {
-      "title": "Manage Children",
-      "description": "Add and manage child profiles for personalized reading experiences",
+      "title": "ملفات الأطفال",
+      "description": "أضف ملفات الأطفال أو عدّلها أو احذفها",
       "loading": "Loading children...",
-      "addTitle": "Add New Child",
-      "addDescription": "Create a child profile with personalized preferences",
-      "manageTitle": "Current Children",
-      "manageDescription": "View and edit existing child profiles",
-      "empty": "No children added yet. Add your first child profile above.",
+      "addTitle": "إضافة طفل",
+      "addDescription": "أنشئ ملفًا لتخصيص القراءة",
+      "manageTitle": "إدارة الأطفال",
+      "manageDescription": "عدّل الملفات أو احذفها",
+      "empty": "لا توجد ملفات أطفال بعد.",
       "labels": {
         "name": "الاسم",
-        "grade": "Grade Level",
+        "grade": "الصف",
         "language": "اللغة"
       },
       "actions": {
-        "add": "Add Child",
+        "add": "إضافة",
         "edit": "تعديل",
-        "save": "Save Changes",
+        "save": "حفظ",
         "cancel": "إلغاء",
         "delete": "حذف"
       },
       "toasts": {
-        "added": "Child profile added successfully!",
-        "saved": "Child profile updated successfully!",
-        "deleted": "Child profile deleted successfully!",
-        "failedAdd": "Failed to add child profile",
-        "failedSave": "Failed to save changes",
-        "failedDelete": "Failed to delete child profile"
+        "added": "تمت إضافة الطفل",
+        "saved": "تم حفظ التغييرات",
+        "deleted": "تم حذف الطفل",
+        "failedAdd": "تعذّرت إضافة الطفل",
+        "failedSave": "تعذّر الحفظ",
+        "failedDelete": "تعذّر الحذف"
       }
     },
     "children": {
-      "title": "Active Child",
-      "description": "Select which child is currently reading",
-      "activeLabel": "Currently Reading As",
-      "selectChild": "Select a child",
-      "noChildren": "No children added",
+      "title": "اختيار الطفل",
+      "description": "اختر الطفل الذي تتحكم فيه لوحة التحكم هذه",
+      "activeLabel": "الطفل النشط",
+      "selectChild": "اختر طفلًا",
+      "noChildren": "لا يوجد أطفال بعد",
       "loading": "جاري التحميل...",
-      "updated": "Active child updated successfully!"
+      "updated": "تم تغيير الطفل النشط"
     },
     "controls": {
       "title": "إعدادات الوالدين",
@@ -846,7 +846,7 @@
       "minDifficulty": "أدنى مستوى للصعوبة",
       "minExpertGrade": "أدنى صف متقدّم (وضع الخبير)",
       "allowDecreaseBelowMin": "السماح بالنزول عن الحد الأدنى (مرن)",
-      "save": "Save Changes",
+      "save": "حفظ",
       "saved": "تم حفظ الإعدادات",
       "error": "تعذّر حفظ الإعدادات"
     }
@@ -1130,7 +1130,7 @@
   },
   "nav": {
     "endSession": "إنهاء الجلسة",
-    "save": "Save Changes",
+    "save": "حفظ",
     "endStory": "إنهاء القصة",
     "end": "إنهاء",
     "next": "ماذا سيحدث بعد ذلك؟",
@@ -2740,7 +2740,6 @@
     "expand": "توسيع",
     "minimize": "تصغير",
     "responseTime": "زمن الاستجابة",
-    "ms": "مللي ثانية",
     "successRate": "نسبة النجاح",
     "cacheHitRate": "نسبة الإصابة في الذاكرة المؤقتة",
     "templates": "القوالب",

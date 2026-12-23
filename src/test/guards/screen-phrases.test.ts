@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { GRADE_PROFILES } from '@/lib/grades';
@@ -29,7 +29,7 @@ const NOT_APP_COPY: [RegExp, string][] = [
 // Exact strings allowed in one file: names, units, story titles and developer panels.
 const ALLOWED: Record<string, string[]> = {
   'src/components/AdaptiveEnhancedLoading.tsx': ['Orbit v2'],
-  'src/components/WelcomeHero.tsx': ['EN', 'ES', 'PT', 'FR', 'Time', 'Español', 'Português', 'Français'],
+  'src/components/WelcomeHero.tsx': ['EN', 'ES', 'PT', 'FR', 'Time', 'Read', 'Español', 'Português', 'Français'],
   'src/components/MobileActionDock.tsx': ['Buddy'],
   'src/components/DismissibleSystemStatus.tsx': ['ms'],
   'src/lib/readingLadder.ts': ['{{v0}} grade'], // checked grade by grade below
@@ -45,10 +45,12 @@ const flat = (value: object, prefix = ''): [string, string][] =>
   Object.entries(value).flatMap(([key, entry]) => typeof entry === 'string'
     ? [[prefix + key, entry] as [string, string]] : flat(entry, `${prefix}${key}.`));
 const LOCALES = join(ROOT, 'src/i18n/locales');
-const catalogs = Object.fromEntries(readdirSync(LOCALES).filter((f) => f.endsWith('.json')).map((f) =>
+// the phrase files the app loads, as config.ts imports them
+const LOADED = [...readFileSync(join(ROOT, 'src/i18n/config.ts'), 'utf8').matchAll(/from '\.\/locales\/([\w-]+\.json)'/g)].map((m) => m[1]);
+const catalogs = Object.fromEntries(LOADED.map((f) =>
   [f.replace('.json', ''), Object.fromEntries(flat(JSON.parse(readFileSync(join(LOCALES, f), 'utf8'))))]));
 const english = catalogs.en;
-const slots = (s: string) => (s.match(/\{\{\s*[\w.]+\s*\}\}/g) ?? []).sort().join();
+const slots = (s: string) => (s.match(/\{\{\s*[\w.]+\s*\}\}|\{\w+\}/g) ?? []).sort().join();
 
 const scan = scanScreenPhrases(ROOT, (rel: string) => DEVELOPER.test(rel)) as { files: string[]; hits: Hit[] };
 
@@ -95,7 +97,7 @@ describe('every phrase file is complete', () => {
     const wrongSlots = Object.keys(english).filter((key) => catalog[key] && slots(catalog[key]) !== slots(english[key]));
     // a sentence of two or more words that reads exactly like the English was never translated
     const stillEnglish = Object.keys(english).filter((key) => {
-      const words = english[key].replace(/\{\{[^}]*\}\}|Time-2-Read/g, '').match(/\p{L}{2,}/gu) ?? [];
+      const words = english[key].replace(/\{\{[^}]*\}\}|\{\w+\}|Time-2-Read/g, '').match(/\p{L}{2,}/gu) ?? [];
       if (SAME.test(english[key].trim()) || words.length < 2) return false;
       return catalog[key] === english[key] || (SCRIPT[language] !== undefined && !SCRIPT[language].test(catalog[key] ?? ''));
     });

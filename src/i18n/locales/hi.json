@@ -418,7 +418,7 @@
     "next": "आगे क्या होगा?",
     "endStory": "कहानी समाप्त करें",
     "endSession": "सत्र समाप्त करें",
-    "save": "Save Changes",
+    "save": "सहेजें",
     "endSessionConfirm": {
       "endWithoutSaving": "बिना सेव किए समाप्त करें",
       "title": "सत्र समाप्त करें?",
@@ -830,43 +830,43 @@
   },
   "parent": {
     "manager": {
-      "title": "Manage Children",
-      "description": "Add and manage child profiles for personalized reading experiences",
+      "title": "बच्चों की प्रोफ़ाइलें",
+      "description": "बच्चों की प्रोफ़ाइलें जोड़ें, बदलें या हटाएँ",
       "loading": "Loading children...",
-      "addTitle": "Add New Child",
-      "addDescription": "Create a child profile with personalized preferences",
-      "manageTitle": "Current Children",
-      "manageDescription": "View and edit existing child profiles",
-      "empty": "No children added yet. Add your first child profile above.",
+      "addTitle": "बच्चा जोड़ें",
+      "addDescription": "पढ़ाई को निजी बनाने के लिए प्रोफ़ाइल बनाएँ",
+      "manageTitle": "बच्चों का प्रबंधन",
+      "manageDescription": "प्रोफ़ाइलें बदलें या हटाएँ",
+      "empty": "अभी कोई बच्चे की प्रोफ़ाइल नहीं है।",
       "labels": {
         "name": "नाम",
-        "grade": "Grade Level",
+        "grade": "कक्षा",
         "language": "भाषा"
       },
       "actions": {
-        "add": "Add Child",
+        "add": "जोड़ें",
         "edit": "बदलें",
-        "save": "Save Changes",
+        "save": "सहेजें",
         "cancel": "रद्द करें",
         "delete": "हटाएँ"
       },
       "toasts": {
-        "added": "Child profile added successfully!",
-        "saved": "Child profile updated successfully!",
-        "deleted": "Child profile deleted successfully!",
-        "failedAdd": "Failed to add child profile",
-        "failedSave": "Failed to save changes",
-        "failedDelete": "Failed to delete child profile"
+        "added": "बच्चा जोड़ दिया गया",
+        "saved": "बदलाव सहेजे गए",
+        "deleted": "बच्चा हटा दिया गया",
+        "failedAdd": "बच्चा नहीं जोड़ा जा सका",
+        "failedSave": "सहेजा नहीं जा सका",
+        "failedDelete": "हटाया नहीं जा सका"
       }
     },
     "children": {
-      "title": "Active Child",
-      "description": "Select which child is currently reading",
-      "activeLabel": "Currently Reading As",
-      "selectChild": "Select a child",
-      "noChildren": "No children added",
+      "title": "बच्चे का चयन",
+      "description": "चुनें कि यह डैशबोर्ड किस बच्चे को नियंत्रित करता है",
+      "activeLabel": "सक्रिय बच्चा",
+      "selectChild": "बच्चा चुनें",
+      "noChildren": "अभी कोई बच्चा नहीं है",
       "loading": "लोड हो रहा है...",
-      "updated": "Active child updated successfully!"
+      "updated": "सक्रिय बच्चा बदल दिया गया"
     },
     "controls": {
       "title": "अभिभावक नियंत्रण",
@@ -874,7 +874,7 @@
       "minDifficulty": "न्यूनतम कठिनाई",
       "minExpertGrade": "न्यूनतम उन्नत कक्षा (विशेषज्ञ मोड)",
       "allowDecreaseBelowMin": "ज़रूरत पर न्यूनतम से आसान स्तर की अनुमति दें",
-      "save": "Save Changes",
+      "save": "सहेजें",
       "saved": "सेटिंग सहेजी गईं",
       "error": "सेटिंग सहेजी नहीं जा सकीं"
     }
@@ -2740,7 +2740,6 @@
     "expand": "फैलाएँ",
     "minimize": "छोटा करें",
     "responseTime": "जवाब का समय",
-    "ms": "मि.से.",
     "successRate": "सफलता दर",
     "cacheHitRate": "कैश हिट दर",
     "templates": "टेम्पलेट",

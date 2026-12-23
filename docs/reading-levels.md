@@ -239,8 +239,8 @@ The guard checks that each line below still holds the named symbol.
 | supabase/functions/_shared/grades.ts:314 | backendDifficultyOf | already-converted value → backend (backend-first) |
 | supabase/functions/_shared/grades.ts:321 | readingLevelForDifficulty | backend → frontend level |
 | supabase/functions/_shared/grades.ts:335 | minimumGradeForGuardrail | guardrail → lowest grade allowed |
-| src/lib/readingLadder.ts:60 | startingReadingGrade | child → grade the ladder starts at |
-| src/lib/readingLadder.ts:85 | withReadingGrade | grade → userInfo fields a story is written from |
+| src/lib/readingLadder.ts:61 | startingReadingGrade | child → grade the ladder starts at |
+| src/lib/readingLadder.ts:86 | withReadingGrade | grade → userInfo fields a story is written from |
 | src/services/DifficultyLevelMapper.ts:45 | toBackend | delegates to frontendLevelToDifficulty |
 | src/services/DifficultyLevelMapper.ts:50 | fromBackendValue | delegates to backendDifficultyOf |
 | supabase/functions/_shared/DifficultyLevelMapper.ts:46 | toBackend | delegates to frontendLevelToDifficulty |

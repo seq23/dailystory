@@ -581,7 +581,7 @@
     "next": "接下来会发生什么？",
     "createEnding": "创建我的结尾",
     "endSession": "结束会话",
-    "save": "Save Changes",
+    "save": "保存",
     "endSessionConfirm": {
       "endWithoutSaving": "不保存直接结束",
       "title": "结束阅读？",
@@ -878,43 +878,43 @@
   },
   "parent": {
     "manager": {
-      "title": "Manage Children",
-      "description": "Add and manage child profiles for personalized reading experiences",
+      "title": "孩子档案",
+      "description": "添加、编辑或删除孩子档案",
       "loading": "Loading children...",
-      "addTitle": "Add New Child",
-      "addDescription": "Create a child profile with personalized preferences",
-      "manageTitle": "Current Children",
-      "manageDescription": "View and edit existing child profiles",
-      "empty": "No children added yet. Add your first child profile above.",
+      "addTitle": "添加孩子",
+      "addDescription": "创建档案，打造个性化阅读",
+      "manageTitle": "管理孩子",
+      "manageDescription": "编辑或删除档案",
+      "empty": "还没有孩子档案。",
       "labels": {
         "name": "名字",
-        "grade": "Grade Level",
+        "grade": "年级",
         "language": "语言"
       },
       "actions": {
-        "add": "Add Child",
+        "add": "添加",
         "edit": "编辑",
-        "save": "Save Changes",
+        "save": "保存",
         "cancel": "取消",
         "delete": "删除"
       },
       "toasts": {
-        "added": "Child profile added successfully!",
-        "saved": "Child profile updated successfully!",
-        "deleted": "Child profile deleted successfully!",
-        "failedAdd": "Failed to add child profile",
-        "failedSave": "Failed to save changes",
-        "failedDelete": "Failed to delete child profile"
+        "added": "已添加孩子",
+        "saved": "更改已保存",
+        "deleted": "已删除孩子",
+        "failedAdd": "添加孩子失败",
+        "failedSave": "保存失败",
+        "failedDelete": "删除失败"
       }
     },
     "children": {
-      "title": "Active Child",
-      "description": "Select which child is currently reading",
-      "activeLabel": "Currently Reading As",
-      "selectChild": "Select a child",
-      "noChildren": "No children added",
+      "title": "选择孩子",
+      "description": "选择此面板管理哪个孩子",
+      "activeLabel": "当前孩子",
+      "selectChild": "选择孩子",
+      "noChildren": "还没有添加孩子",
       "loading": "加载中...",
-      "updated": "Active child updated successfully!"
+      "updated": "当前孩子已更新"
     },
     "controls": {
       "title": "家长设置",
@@ -922,7 +922,7 @@
       "minDifficulty": "最低难度",
       "minExpertGrade": "进阶模式最低年级",
       "allowDecreaseBelowMin": "允许适当低于最低难度",
-      "save": "Save Changes",
+      "save": "保存",
       "saved": "设置已保存",
       "error": "未能保存设置"
     }
@@ -2741,7 +2741,6 @@
     "expand": "展开",
     "minimize": "最小化",
     "responseTime": "响应时间",
-    "ms": "毫秒",
     "successRate": "成功率",
     "cacheHitRate": "缓存命中率",
     "templates": "模板",

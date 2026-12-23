@@ -480,7 +480,7 @@
       "saveAndEnd": "Guardar historia y terminar",
       "endWithoutSaving": "Terminar sin guardar"
     },
-    "save": "Save Changes",
+    "save": "Guardar",
     "endStory": "Terminar cuento",
     "end": "Terminar"
   },
@@ -864,43 +864,43 @@
   },
   "parent": {
     "manager": {
-      "title": "Manage Children",
-      "description": "Add and manage child profiles for personalized reading experiences",
+      "title": "Perfiles infantiles",
+      "description": "Añade, edita o elimina perfiles infantiles",
       "loading": "Loading children...",
-      "addTitle": "Add New Child",
-      "addDescription": "Create a child profile with personalized preferences",
-      "manageTitle": "Current Children",
-      "manageDescription": "View and edit existing child profiles",
-      "empty": "No children added yet. Add your first child profile above.",
+      "addTitle": "Añadir un niño",
+      "addDescription": "Crea un perfil para personalizar la lectura",
+      "manageTitle": "Administrar niños",
+      "manageDescription": "Edita o elimina perfiles",
+      "empty": "Todavía no hay perfiles infantiles.",
       "labels": {
         "name": "Nombre",
-        "grade": "Grade Level",
+        "grade": "Grado",
         "language": "Idioma"
       },
       "actions": {
-        "add": "Add Child",
+        "add": "Añadir",
         "edit": "Editar",
-        "save": "Save Changes",
+        "save": "Guardar",
         "cancel": "Cancelar",
         "delete": "Eliminar"
       },
       "toasts": {
-        "added": "Child profile added successfully!",
-        "saved": "Child profile updated successfully!",
-        "deleted": "Child profile deleted successfully!",
-        "failedAdd": "Failed to add child profile",
-        "failedSave": "Failed to save changes",
-        "failedDelete": "Failed to delete child profile"
+        "added": "Niño añadido",
+        "saved": "Cambios guardados",
+        "deleted": "Niño eliminado",
+        "failedAdd": "No se pudo añadir al niño",
+        "failedSave": "No se pudo guardar",
+        "failedDelete": "No se pudo eliminar"
       }
     },
     "children": {
-      "title": "Active Child",
-      "description": "Select which child is currently reading",
-      "activeLabel": "Currently Reading As",
-      "selectChild": "Select a child",
-      "noChildren": "No children added",
+      "title": "Selección de niño",
+      "description": "Elige qué niño controla este panel",
+      "activeLabel": "Niño activo",
+      "selectChild": "Elegir niño",
+      "noChildren": "Todavía no hay niños",
       "loading": "Cargando...",
-      "updated": "Active child updated successfully!"
+      "updated": "Niño activo actualizado"
     },
     "controls": {
       "title": "Controles para familias",
@@ -908,7 +908,7 @@
       "minDifficulty": "Dificultad mínima",
       "minExpertGrade": "Grado mínimo avanzado (modo experto)",
       "allowDecreaseBelowMin": "Permitir bajar del mínimo (flexible)",
-      "save": "Save Changes",
+      "save": "Guardar",
       "saved": "Ajustes guardados",
       "error": "No se pudieron guardar los ajustes"
     }
@@ -2727,7 +2727,6 @@
     "expand": "Ampliar",
     "minimize": "Minimizar",
     "responseTime": "Tiempo de respuesta",
-    "ms": "ms",
     "successRate": "Porcentaje de éxito",
     "cacheHitRate": "Aciertos de caché",
     "templates": "Plantillas",
