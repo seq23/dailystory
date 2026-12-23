@@ -2767,6 +2767,11 @@
     "lastUpdated": "Dernière mise à jour",
     "ourSubprocessors": "Nos sous-traitants ultérieurs",
     "atSchool": "À l’école",
-    "madeBy": "Time-2-Read est conçu par Spry Labs aux États-Unis."
+    "madeBy": "Time-2-Read est conçu par Spry Labs aux États-Unis.",
+    "boy": "Garçon",
+    "girl": "Fille",
+    "typePicture": "Image : {{type}}",
+    "toneSkin": "Couleur de peau : {{tone}}",
+    "chosenPicture": "Image choisie : {{type}}, couleur de peau {{tone}}"
   }
 }

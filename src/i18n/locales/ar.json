@@ -2748,6 +2748,11 @@
     "lastUpdated": "آخر تحديث",
     "ourSubprocessors": "معالجو البيانات الفرعيون لدينا",
     "atSchool": "في المدرسة",
-    "madeBy": "تطبيق Time-2-Read من صنع Spry Labs في الولايات المتحدة."
+    "madeBy": "تطبيق Time-2-Read من صنع Spry Labs في الولايات المتحدة.",
+    "boy": "ولد",
+    "girl": "بنت",
+    "typePicture": "صورة: {{type}}",
+    "toneSkin": "لون البشرة: {{tone}}",
+    "chosenPicture": "الصورة المختارة: {{type}}، لون البشرة {{tone}}"
   }
 }

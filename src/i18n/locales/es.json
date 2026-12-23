@@ -2735,6 +2735,11 @@
     "lastUpdated": "Última actualización",
     "ourSubprocessors": "Nuestros subencargados",
     "atSchool": "En la escuela",
-    "madeBy": "Time-2-Read es una creación de Spry Labs en Estados Unidos."
+    "madeBy": "Time-2-Read es una creación de Spry Labs en Estados Unidos.",
+    "boy": "Niño",
+    "girl": "Niña",
+    "typePicture": "Imagen: {{type}}",
+    "toneSkin": "Tono de piel: {{tone}}",
+    "chosenPicture": "Imagen elegida: {{type}}, tono de piel {{tone}}"
   }
 }

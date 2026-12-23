@@ -2748,6 +2748,11 @@
     "lastUpdated": "आखिरी अपडेट",
     "ourSubprocessors": "हमारे उप-प्रोसेसर",
     "atSchool": "स्कूल में",
-    "madeBy": "Time-2-Read को Spry Labs ने अमेरिका में बनाया है।"
+    "madeBy": "Time-2-Read को Spry Labs ने अमेरिका में बनाया है।",
+    "boy": "लड़का",
+    "girl": "लड़की",
+    "typePicture": "चित्र: {{type}}",
+    "toneSkin": "त्वचा का रंग: {{tone}}",
+    "chosenPicture": "चुना हुआ चित्र: {{type}}, त्वचा का रंग {{tone}}"
   }
 }

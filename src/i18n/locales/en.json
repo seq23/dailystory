@@ -2646,6 +2646,11 @@
     "lastUpdated": "Last updated",
     "ourSubprocessors": "Our subprocessors",
     "atSchool": "At school",
-    "madeBy": "Time-2-Read is made by Spry Labs in the USA."
+    "madeBy": "Time-2-Read is made by Spry Labs in the USA.",
+    "boy": "Boy",
+    "girl": "Girl",
+    "typePicture": "{{type}} picture",
+    "toneSkin": "{{tone}} skin tone",
+    "chosenPicture": "Chosen picture: {{type}}, {{tone}} skin tone"
   }
 }

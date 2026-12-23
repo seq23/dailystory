@@ -2749,6 +2749,11 @@
     "lastUpdated": "最后更新",
     "ourSubprocessors": "我们的子处理方",
     "atSchool": "在学校",
-    "madeBy": "Time-2-Read 由美国的 Spry Labs 打造。"
+    "madeBy": "Time-2-Read 由美国的 Spry Labs 打造。",
+    "boy": "男孩",
+    "girl": "女孩",
+    "typePicture": "图片：{{type}}",
+    "toneSkin": "肤色：{{tone}}",
+    "chosenPicture": "已选图片：{{type}}，肤色：{{tone}}"
   }
 }
