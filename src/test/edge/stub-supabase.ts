@@ -55,6 +55,20 @@ export function createClient() {
       return answer instanceof Error ? { data: null, error: { message: answer.message } } : { data: answer ?? null, error: null };
     },
     from: (table: string) => query(table),
+    // Stored files by "bucket/path" (edgeState().storage). There is no delete on purpose.
+    storage: {
+      from: (bucket: string) => ({
+        download: async (path: string) => {
+          const bytes = state.storage?.[`${bucket}/${path}`];
+          // Not a real Blob: the test window's Blob has no arrayBuffer(), which Deno's has.
+          return bytes ? { data: { arrayBuffer: async () => new Uint8Array(bytes).buffer }, error: null } : { data: null, error: { message: "not found" } };
+        },
+        upload: async (path: string, body: ArrayBuffer) => {
+          if (state.storage) state.storage[`${bucket}/${path}`] = new Uint8Array(body);
+          return { data: {}, error: null };
+        },
+      }),
+    },
     functions: { invoke: async () => ({ data: null, error: null }) },
   };
 }

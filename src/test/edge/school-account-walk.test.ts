@@ -107,6 +107,13 @@ describe.each([
     expect(run.outbound.filter((o) => new URL(o.url).hostname === "api.runware.ai")).toEqual([]);
     expect(JSON.parse(run.text)).toMatchObject({ success: false, skipped: "school-privacy" });
   });
+
+  it("cannot start the talking helper: refused before anything is sent anywhere", async () => {
+    const run = await call("elevenlabs-agent-signed-url", {}, "audio");
+    expect(run.response.status).toBe(403);
+    expect(JSON.parse(run.text)).toMatchObject({ code: "VOICE_HELPER_OFF" });
+    expect(run.outbound).toEqual([]);
+  });
 });
 
 describe("the walk can see a request that should not be there", () => {
@@ -117,8 +124,11 @@ describe("the walk can see a request that should not be there", () => {
     expect(strangers(run), run.text.slice(0, 300)).toContain("api.runware.ai");
   });
 
-  it("and its read-aloud reaches ElevenLabs", async () => {
-    const run = await call("elevenlabs-tts", APP_CALLS[6].body, "audio");
-    expect(strangers(run)).toContain("api.elevenlabs.io");
+  // Read-aloud is one voice for every account, so it can no longer tell the two lanes apart.
+  it.each(APP_CALLS.slice(5, 7))("$fn: the family account is read to by Cora too, and ElevenLabs is never asked", async ({ fn, body }) => {
+    const run = await call(fn, body, "audio");
+    expect(run.response.status, run.text.slice(0, 300)).toBe(200);
+    expect(hosts(run)).toContain("api.cloudflare.com");
+    expect(hosts(run)).not.toContain("api.elevenlabs.io");
   });
 });

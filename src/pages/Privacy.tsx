@@ -48,7 +48,7 @@ const Privacy = () => {
         </Link>
         <h1 className="text-3xl md:text-4xl font-bold text-foreground">{uiText("Privacy Policy")}</h1>
         <p className="text-muted-foreground mt-2">Effective date: November 22, 2026</p>
-        <p className="text-xs text-muted-foreground">Last updated: November 22, 2026</p>
+        <p className="text-xs text-muted-foreground">Last updated: December 23, 2026</p>
       </header>
 
       <section className="container mx-auto px-4 pb-12 space-y-6">

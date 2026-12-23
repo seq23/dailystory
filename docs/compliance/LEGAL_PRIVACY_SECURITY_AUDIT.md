@@ -254,7 +254,7 @@ personal_info_incidents (
 | Cloudflare Workers AI | AI Story Generation | ✅ Available |
 | OpenAI | AI story text only when Workers AI fails or gives an unusable answer; Speech-to-text | ✅ Available |
 | Anthropic | AI Fallback | ⚠️ Pending |
-| ElevenLabs | Voice/TTS on home accounts; voice mode | ⚠️ Pending |
+| ElevenLabs | No reader feature since December 2026; administrators’ voice tools only | ⚠️ Pending |
 | Runware | Image Generation | ⚠️ Pending |
 | Resend | Email Delivery | ⚠️ Pending |
 

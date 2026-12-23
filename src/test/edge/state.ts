@@ -6,6 +6,8 @@ export interface EdgeState {
   tables: Record<string, Array<Record<string, unknown>>>;
   /** Every row a function inserted, by table, in order (reset by runFunction). */
   inserts?: Array<{ table: string; row: unknown }>;
+  /** Stored files by "bucket/path". */
+  storage?: Record<string, Uint8Array>;
   /** The signed-in account's app_metadata; admin.updateUserById writes it. */
   appMetadata?: Record<string, unknown>;
   /** Set to make admin.updateUserById fail. */

@@ -89,6 +89,7 @@ import type { DifficultyLevel } from "@/types";
 import { CollapsibleFloatingTimer } from "@/components/CollapsibleFloatingTimer";
 
 import { MobileActionDock } from "@/components/MobileActionDock";
+import { VOICE_HELPER_AVAILABLE } from '@/config/voiceHelper';
 
 import { ResponsiveStoryHeader } from "@/components/ResponsiveStoryHeader";
 import { ModernProgressTowers } from "@/components/ModernProgressTowers";
@@ -1068,7 +1069,7 @@ useEffect(() => {
 useEffect(() => {
   DebugLogger.log('story', 'userInfo avatar check:', {
     hasUserInfo: !!userInfo,
-    name: userInfo?.name,
+    hasName: !!userInfo?.name,
     avatar: userInfo?.avatar,
     avatarType: userInfo?.avatar?.type,
     avatarSkinTone: userInfo?.avatar?.skinTone
@@ -1487,9 +1488,8 @@ useEffect(() => {
         page: currentPage,
         textLength: currentStoryText.length,
         hasHash: !!contentHash,
-        storyTitle: window.__storyTitle,
-        userName: window.__userName,
-        textPreview: currentStoryText.substring(0, 100) + '...'
+        hasTitle: !!window.__storyTitle,
+        hasName: !!window.__userName
       });
     } catch (error) {
       DebugLogger.error('ui', 'Failed to set content variables', error);
@@ -4319,21 +4319,23 @@ const handleRestartTimer = () => {
                       onAudioStateChange={handleAudioStateChangeDual}
                       onAudioPlayed={handleAudioPlayed}
                     />
-                    <Button 
-                      variant={isConnected ? "default" : "outline"} 
-                      size="lg" 
-                      onClick={handleVoiceToggle}
-                      disabled={isConnecting}
-                      className={cn(
-                        "transition-all",
-                        isConnected && "ring-2 ring-primary/40",
-                        isSpeaking && "bg-warning text-warning-foreground"
-                      )}
-                      aria-label={isConnected ? uiText("Stop talking to Buddy") : uiText("Talk to Buddy")}
-                    >
-                      <Mic className={cn("w-4 h-4 mr-2", isSpeaking && "animate-pulse")} />
-                      {isConnecting ? uiText("Connecting...") : isConnected ? uiText("Buddy Listening") : uiText("Talk to Buddy")}
-                    </Button>
+                    {VOICE_HELPER_AVAILABLE && (
+                      <Button 
+                        variant={isConnected ? "default" : "outline"} 
+                        size="lg" 
+                        onClick={handleVoiceToggle}
+                        disabled={isConnecting}
+                        className={cn(
+                          "transition-all",
+                          isConnected && "ring-2 ring-primary/40",
+                          isSpeaking && "bg-warning text-warning-foreground"
+                        )}
+                        aria-label={isConnected ? uiText("Stop talking to Buddy") : uiText("Talk to Buddy")}
+                      >
+                        <Mic className={cn("w-4 h-4 mr-2", isSpeaking && "animate-pulse")} />
+                        {isConnecting ? uiText("Connecting...") : isConnected ? uiText("Buddy Listening") : uiText("Talk to Buddy")}
+                      </Button>
+                    )}
                     <Button onClick={handleSaveStoryNow} size="lg" variant={highlightSave ? "secondary" : "outline"} disabled={isSaving} aria-label={t('nav.save','Save')} className={cn(highlightSave ? 'ring-2 ring-primary/40' : '')}>
                       {isSaving ? (
                         <Loader2 className="w-4 h-4 animate-spin mr-2" />

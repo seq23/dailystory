@@ -8,6 +8,7 @@ import { useCharlotteAudioCoordination } from './useCharlotteAudioCoordination';
 import { DebugLogger } from '@/services/DebugLogger';
 import { wordForHelper } from '@/lib/voiceHelperText';
 import { voiceRefusalMessage } from '@/lib/voiceRefusal';
+import { VOICE_HELPER_AVAILABLE } from '@/config/voiceHelper';
 
 /**
  * Hook to integrate the main UI voice buttons with the SimpleVoiceCommands system
@@ -18,10 +19,10 @@ export const useVoiceIntegration = () => {
 
   // Enhanced word context resolution function
   const getContextualWord = (providedWord?: string): string => {
-    DebugLogger.log('audio', 'Getting contextual word:', { providedWord });
+    DebugLogger.log('audio', 'Getting contextual word');
     
     if (providedWord && providedWord.trim()) {
-      DebugLogger.log('audio', 'Using provided word:', providedWord.trim());
+      DebugLogger.log('audio', 'Using provided word');
       return providedWord.trim();
     }
     
@@ -29,14 +30,14 @@ export const useVoiceIntegration = () => {
     const hoveredWord = (window as any).__hoveredWord;
     const lastSelectedWord = (window as any).__lastSelectedWord;
     
-    DebugLogger.log('audio', 'Global word context:', { hoveredWord, lastSelectedWord });
+    DebugLogger.log('audio', 'Global word context:', { hasHovered: !!hoveredWord, hasSelected: !!lastSelectedWord });
     
     if (hoveredWord?.trim()) {
-      DebugLogger.log('audio', 'Using hovered word:', hoveredWord.trim());
+      DebugLogger.log('audio', 'Using hovered word');
       return hoveredWord.trim();
     }
     if (lastSelectedWord?.trim()) {
-      DebugLogger.log('audio', 'Using last selected word:', lastSelectedWord.trim());
+      DebugLogger.log('audio', 'Using last selected word');
       return lastSelectedWord.trim();
     }
     
@@ -117,7 +118,7 @@ export const useVoiceIntegration = () => {
     // ENHANCED WORD ASSISTANCE TOOLS with Context Awareness
     wordHelp: (args: any) => {
       const word = getContextualWord(args?.word || args?.text);
-      DebugLogger.log('audio', 'Voice command: general word help for:', word);
+      DebugLogger.log('audio', 'Voice command: general word help');
       
       if (word) {
         // Trigger comprehensive word help modal or voice explanation
@@ -131,7 +132,7 @@ export const useVoiceIntegration = () => {
 
     hearWord: (args: any) => {
       const word = getContextualWord(args?.word || args?.text);
-      DebugLogger.log('audio', 'Voice command: hear word:', word);
+      DebugLogger.log('audio', 'Voice command: hear word');
       
       if (word) {
         // Use existing VoiceHoverController functionality
@@ -145,7 +146,7 @@ export const useVoiceIntegration = () => {
 
     explainWord: (args: any) => {
       const word = getContextualWord(args?.word || args?.text);
-      DebugLogger.log('audio', 'Voice command: explain word:', word);
+      DebugLogger.log('audio', 'Voice command: explain word');
       
       if (word) {
         // Use existing VoiceHoverController functionality  
@@ -159,7 +160,7 @@ export const useVoiceIntegration = () => {
 
     syllableWord: (args: any) => {
       const word = getContextualWord(args?.word || args?.text);
-      DebugLogger.log('audio', 'Voice command: syllables for:', word);
+      DebugLogger.log('audio', 'Voice command: syllables');
       
       if (word) {
         // Enhanced syllable breakdown with counting (using Charlotte's service)
@@ -181,7 +182,7 @@ export const useVoiceIntegration = () => {
     },
 
     askQuestion: (args: any) => {
-      DebugLogger.log('audio', 'Voice command: ask question', args);
+      DebugLogger.log('audio', 'Voice command: ask question');
       const { question, options } = args || {};
       
       if (question && options) {
@@ -200,7 +201,7 @@ export const useVoiceIntegration = () => {
     },
 
     processAnswer: (args: any) => {
-      DebugLogger.log('audio', 'Voice command: process answer', args);
+      DebugLogger.log('audio', 'Voice command: process answer');
       const answer = args?.answer || args?.text || args;
       
       window.dispatchEvent(new CustomEvent('voice:quiz', {
@@ -269,11 +270,13 @@ export const useVoiceIntegration = () => {
       }));
     },
     onMessage: (message) => {
-      DebugLogger.log('audio', 'Voice message received in integration hook:', message);
+      // The words are not logged: the helper says the child's name.
+      DebugLogger.log('audio', 'Voice message received in integration hook', { source: message.source });
     }
   });
 
   const handleVoiceToggle = useCallback(async () => {
+    if (!VOICE_HELPER_AVAILABLE) return; // switched off: nothing is asked of the server
     if (status === 'connected') {
       DebugLogger.log('audio', 'Voice session already connected, ending...');
       // Restore natural pronunciation when ending voice session

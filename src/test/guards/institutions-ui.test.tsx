@@ -13,6 +13,7 @@ import Institutions from "@/pages/Institutions";
 import { EMPTY_WORKSPACE } from "@/lib/institutions/report";
 import { TEXT_CHAIN } from "../../../supabase/functions/_shared/storyTextProvider";
 import { VOICE_ROUTE } from "../../../supabase/functions/_shared/readAloudVoice";
+import { VOICE_HELPER_AVAILABLE } from "@/config/voiceHelper";
 const mocks = vi.hoisted(() => ({
   load: vi.fn(),
   profiles: vi.fn(async () => [] as Array<{ id: string; display_name: string }>),
@@ -96,7 +97,7 @@ const show = () =>
     </MemoryRouter>,
   );
 // The wording agreed for the school page (reviewer's sentence with the 5 Dec 2026 account checks).
-const SCHOOL_AI_TEXT = "For linked and school accounts, story pages and quizzes are written by Cloudflare Workers AI. Cloudflare's published terms say it does not train on this text or keep it after answering. If Workers AI fails or gives an unusable answer, the same request goes to OpenAI's paid API; our account does not share data with OpenAI for training, and OpenAI keeps it for up to 30 days to check for abuse. Before either service sees a story or quiz request, the reader's own first name is swapped for a stand-in. Nothing else is removed: other names, places or details a child types, and any text sent for spelling, translation or word meanings, are sent as written. To read a story or a tapped word aloud, the text, including the reader's first name when the story uses it, goes to Cloudflare's voice service (Workers AI). Cloudflare states it does not keep this text after answering or use it to train AI models. Voice mode, where a reader talks with the reading helper, still uses ElevenLabs, which hears what the reader says and receives the words the reader asks about. The app does not send the story's title, the story's text or the reader's saved name to the voice helper; “that word” is sent in place of a word that matches the saved name. A name said aloud near the microphone, a nickname or another form of the name can still reach the voice helper. The helper runs on Anthropic's Claude through ElevenLabs, and ElevenLabs keeps a text record of the conversation. Pictures are turned off. Every service we use is listed on our Subprocessors page.";
+const SCHOOL_AI_TEXT = "For linked and school accounts, story pages and quizzes are written by Cloudflare Workers AI. Cloudflare's published terms say it does not train on this text or keep it after answering. If Workers AI fails or gives an unusable answer, the same request goes to OpenAI's paid API; our account does not share data with OpenAI for training, and OpenAI keeps it for up to 30 days to check for abuse. Before either service sees a story or quiz request, the reader's own first name is swapped for a stand-in. Nothing else is removed: other names, places or details a child types, and any text sent for spelling, translation or word meanings, are sent as written. To read a story or a tapped word aloud, the text, including the reader's first name when the story uses it, goes to Cloudflare's voice service (Workers AI). Cloudflare states it does not keep this text after answering or use it to train AI models. The talking reading helper (voice mode) is switched off, and reading aloud no longer uses ElevenLabs. Pictures are turned off. Every service we use is listed on our Subprocessors page.";
 describe("school workspace user journeys", () => {
   it("offers sign-in without loading student data for a signed-out visitor", async () => {
     mocks.user = "";
@@ -292,6 +293,8 @@ describe("school workspace user journeys", () => {
     expect(document.body.textContent).not.toMatch(/do not\s+train on or keep it/);
     expect(TEXT_CHAIN).toEqual(["workers-ai", "openai"]);
     expect(VOICE_ROUTE.school).toBe("workers-ai");
+    // The page says the helper is off, so the switch must be off.
+    expect(VOICE_HELPER_AVAILABLE).toBe(false);
     expect(said).not.toMatch(/ElevenLabs receives the finished story/);
   });
   // One app for schools is built but switched off (src/config/schoolsOneApp.ts): the page says
