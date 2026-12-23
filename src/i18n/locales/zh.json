@@ -1,4 +1,53 @@
 {
+  "schoolDoors": {
+    "back": "返回阅读",
+    "title": "看看班级是什么样子。无需登录，无需姓名。",
+    "who": "适合教师、家长互助组、图书馆和各类小组。",
+    "doors": "从这里开始",
+    "sampleDoor": "查看示例班级",
+    "sampleDoorNote": "八名虚构的儿童，以及学校能看到的那类记录。你在那里的操作不会被保存。",
+    "noRecords": "此账户未关联任何学校记录。学校需签署协议后获得工作区。请写信给我们：",
+    "signIn": "学校登录"
+  },
+  "sampleClass": {
+    "banner": "示例班级，儿童均为虚构",
+    "label": "签署协议的学校所看到的内容",
+    "ways": "离开此视图",
+    "leave": "退出示例",
+    "toClass": "返回班级",
+    "intro": "八名虚构的儿童及其虚构的记录。",
+    "sources": "两个来源，始终分别标注，绝不相加：教师记录的内容，以及与班级名单上的儿童关联的儿童档案在应用中的阅读。",
+    "teacherTotals": "教师记录 · 读完的故事：{{stories}} · 分钟：{{minutes}}",
+    "appTotals": "来自应用 · 读完的故事：{{stories}} · 分钟：{{minutes}}",
+    "noApp": "未关联应用档案",
+    "teacherQuiz": "按技能划分的测验结果 · 教师记录的全部题目",
+    "appQuiz": "按技能划分的测验结果 · 应用内全部题目",
+    "skill": "技能",
+    "correct": "答对 / 题数",
+    "score": "得分",
+    "students": "学生",
+    "student": "学生",
+    "pick": "选择一名学生查看按日期排列的阅读和技能记录",
+    "appStories": "应用内故事",
+    "appMinutes": "应用内分钟",
+    "history": "阅读记录",
+    "completed": "已读完",
+    "inProgress": "阅读中",
+    "teacherRecorded": "教师记录",
+    "fromApp": "来自应用",
+    "gradeLine": "学校年级：{{school}} · 阅读水平：{{reads}}",
+    "min": "{{minutes}} 分钟",
+    "realTitle": "正式版本",
+    "readOnly": "此示例仅供查看。在学校工作区中，教师还可以添加记录。",
+    "realText": "我们在签署协议后为每所学校及其首位管理员开通。请写信给我们：",
+    "skills": {
+      "vocabulary": "词汇",
+      "spelling": "拼写",
+      "definitions": "释义",
+      "context": "语境",
+      "inference": "推理"
+    }
+  },
   "welcomeHero": {
     "companyTagline": "为每个孩子提供个性化阅读助手",
     "carousel": {
