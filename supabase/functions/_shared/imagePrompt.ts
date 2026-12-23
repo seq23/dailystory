@@ -416,7 +416,7 @@ export async function distillScene(
             role: 'system',
             content:
               'You convert a page of a children\'s story into ONE short English sentence describing only what is VISUALLY happening, for an illustrator. ' +
-              'Rules: concrete nouns, actions, objects, place and time of day only. ' +
+              'Rules: concrete nouns, actions, objects and place only. Leave out the time of day unless it is night. ' +
               'The main character of the page' + (opts.standIn ? ` (called ${opts.standIn} there)` : '') +
               ' is always in the sentence: call them "the child", put them first and say what they are doing. ' +
               'Describe every other person and animal only by role and look ("a friend", "an older brother", "a small brown bear"), ' +
@@ -586,11 +586,72 @@ export function sceneHasSetting(scene: string): boolean {
   return SETTING_WORDS.some((w) => new RegExp(`\\b${w}s?\\b`).test(lower));
 }
 
-/** Our own scene for a page the writer could not describe: the child, where the page says. */
+/**
+ * What a page can hold that a picture can show: what is done, an animal, a thing. Read only when
+ * the model's own sentence cannot be used; "form/form" means the same picture.
+ */
+const ACTIONS: Record<string, string> = {
+  running: 'run/runs/ran/running', jumping: 'jump/jumps/jumped/jumping', walking: 'walk/walks/walked/walking',
+  reading: 'reads/reading', sleeping: 'sleep/sleeps/slept/sleeping/asleep', eating: 'eat/eats/ate/eating',
+  swimming: 'swim/swims/swam/swimming', climbing: 'climb/climbs/climbed/climbing', digging: 'dig/digs/dug/digging',
+  drawing: 'draw/draws/drew/drawing', painting: 'paints/painted/painting', building: 'build/builds/built/building',
+  planting: 'plant/plants/planted/planting', riding: 'ride/rides/rode/riding', dancing: 'dance/dances/danced/dancing',
+  singing: 'sing/sings/sang/singing', hugging: 'hug/hugs/hugged/hugging', hiding: 'hide/hides/hid/hiding',
+  waving: 'waves/waved/waving', throwing: 'throw/throws/threw/throwing', catching: 'catch/catches/caught/catching',
+  kicking: 'kick/kicks/kicked/kicking', baking: 'bake/bakes/baked/baking', cooking: 'cook/cooks/cooked/cooking',
+  washing: 'wash/washes/washed/washing', crying: 'cry/cries/cried/crying', resting: 'rest/rests/rested/resting',
+  holding: 'hold/holds/held/holding', carrying: 'carry/carries/carried/carrying', sitting: 'sit/sits/sat/sitting',
+  looking: 'look/looks/looked/looking',
+};
+const ANIMALS = (
+  'dog/dogs puppy/puppies cat/cats kitten/kittens rabbit/rabbits bunny/bunnies bear/bears fox/foxes frog/frogs ' +
+  'duck/ducks bird/birds owl/owls fish turtle/turtles horse/horses pony/ponies cow/cows pig/pigs sheep lamb/lambs ' +
+  'goat/goats hen/hens chicken/chickens mouse/mice squirrel/squirrels deer lion/lions tiger/tigers ' +
+  'elephant/elephants monkey/monkeys giraffe/giraffes zebra/zebras penguin/penguins whale/whales ' +
+  'dolphin/dolphins butterfly/butterflies bee/bees snail/snails ladybug/ladybugs hedgehog/hedgehogs ' +
+  'dinosaur/dinosaurs dragon/dragons unicorn/unicorns crab/crabs seal/seals'
+).split(' ');
+const THINGS = (
+  'ball/balls balloon/balloons kite/kites book/books blanket/blankets bed/beds box/boxes bag/bags basket/baskets ' +
+  'bucket/buckets cake/cakes cupcake/cupcakes cookie/cookies apple/apples flower/flowers leaf/leaves ' +
+  'stick/sticks rock/rocks shell/shells bike/bikes scooter/scooters wagon/wagons sled/sleds boat/boats ' +
+  'drum/drums crayon/crayons lamp/lamps flashlight/flashlights lantern/lanterns umbrella/umbrellas hat/hats ' +
+  'boots coat/coats scarf/scarves mittens socks shoes cup/cups bowl/bowls spoon/spoons pillow/pillows ' +
+  'teddy/teddies doll/dolls robot/robots block/blocks puzzle/puzzles ladder/ladders map/maps key/keys ' +
+  'letter/letters seed/seeds pumpkin/pumpkins snowman/snowmen sandcastle/sandcastles swing/swings ' +
+  'slide/slides window/windows door/doors table/tables chair/chairs'
+).split(' ');
+
+/** The form the page uses, of whichever entry it names first. */
+function firstOnPage(lower: string, entries: string[]): { entry: number; word: string } | undefined {
+  let found: { entry: number; word: string; at: number } | undefined;
+  entries.forEach((forms, entry) => {
+    const match = new RegExp(`\\b(?:${forms.replaceAll('/', '|')})\\b`).exec(lower);
+    if (match && (!found || match.index < found.at)) found = { entry, word: match[0], at: match.index };
+  });
+  return found;
+}
+
+/**
+ * Our own scene for a page the writer could not describe: the child with what the page names.
+ * It says nothing about how anyone feels, so a sad or sick page is never drawn as a happy one.
+ */
 export function fixedScene(pageText: string): string {
   const lower = pageText.toLowerCase();
+  const action = firstOnPage(lower, Object.values(ACTIONS));
+  const nouns = [ANIMALS, THINGS].flatMap((entries) => {
+    const found = firstOnPage(lower, entries);
+    if (!found) return [];
+    const single = found.word === entries[found.entry].split('/')[0] && !found.word.endsWith('s');
+    return [single ? `${/^[aeiou]/.test(found.word) ? 'an' : 'a'} ${found.word}` : found.word];
+  });
   const place = SETTING_WORDS.find((w) => new RegExp(`\\b${w}s?\\b`).test(lower));
-  return place ? `the child playing happily, setting: ${place}` : 'the child playing happily';
+  return (
+    'the child' +
+    (action ? ` ${Object.keys(ACTIONS)[action.entry]}` : '') +
+    (nouns.length ? ` with ${nouns.join(' and ')}` : '') +
+    (place ? `, setting: ${place}` : '')
+  );
 }
 
 /** One-call convenience wrapper used by the edge function. Every page gets a scene. */

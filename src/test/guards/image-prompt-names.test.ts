@@ -35,8 +35,8 @@ describe("image prompt: the child's name never leaves for the Lovable gateway", 
       sessionId: "s2",
     });
     expect(fetchSpy).not.toHaveBeenCalled();
-    expect(built).toMatchObject({ scene: "the child playing happily, setting: hill", sceneSource: "code" });
-    expect(built.positivePrompt).not.toMatch(/Mia|climbed|kite/);
+    expect(built).toMatchObject({ scene: "the child climbing with a kite, setting: hill", sceneSource: "code" });
+    expect(built.positivePrompt).not.toMatch(/Mia|climbed|red kite|waved/);
   });
 });
 

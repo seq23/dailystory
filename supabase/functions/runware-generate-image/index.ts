@@ -45,8 +45,14 @@ const COST_PER_IMAGE_USD = 0.0013;
  * The health URL is public, so one answer is reused for a short while. A failure is kept
  * for less than the monitor's 20s retry, so its next try asks Runware again.
  */
-type PictureHealth = { ok: true; off?: boolean } | { ok: false; reason: string };
+type PictureHealth = ({ ok: true; off?: boolean } | { ok: false; reason: string }) & { fixedScenes?: string };
 let lastCheck: { at: number; health: PictureHealth } | null = null;
+
+/**
+ * The signal that a missing picture key is on purpose: pictures were switched off then. Set to
+ * null in the change that turns them back on. A picture paid for after this time overrules it.
+ */
+const PICTURES_OFF_SINCE: string | null = '2026-12-23T02:57:37Z';
 
 /** A request turned away while pictures were off says nothing about whether they work. */
 const EXPECTED_FALLBACKS = ['pictures-off'];
@@ -57,16 +63,16 @@ const noPictureKey = () => !Deno.env.get('RUNWARE_API_KEY')?.trim();
  * A good key is not enough: pictures also need the scene writer, the counter and our records.
  * Nothing here is paid for; anything that cannot be read is not healthy.
  */
-async function pictureFault(): Promise<string | null> {
-  if (!Deno.env.get('LOVABLE_API_KEY')) return 'no-scene-writer-key';
+async function pictureFault(): Promise<{ fault: string | null; fixedScenes?: string }> {
+  if (!Deno.env.get('LOVABLE_API_KEY')) return { fault: 'no-scene-writer-key' };
   try {
     await paidCallDeps().hit(['health:pictures'], [60], [1000]);
   } catch {
-    return 'counter-down';
+    return { fault: 'counter-down' };
   }
   try {
     const client = await getServiceClient();
-    if (!client) return 'records-unreadable';
+    if (!client) return { fault: 'records-unreadable' };
 
     // A refused insert would make the tries below look quiet, so write a row and take it away.
     const probe = await client
@@ -74,7 +80,7 @@ async function pictureFault(): Promise<string | null> {
       .insert({ session_id: 'health-check', page_number: 0, tier: 'health', status: 'health', edge_function: 'runware-generate-image' })
       .select('id');
     const probeId = probe.data?.[0]?.id;
-    if (probe.error || !probeId) return 'records-not-written';
+    if (probe.error || !probeId) return { fault: 'records-not-written' };
     await client.from('image_generation_debug').delete().eq('id', probeId);
 
     const daysAgo = (days: number) => Date.now() - days * 24 * 60 * 60 * 1000;
@@ -92,44 +98,52 @@ async function pictureFault(): Promise<string | null> {
       .gte('created_at', new Date(daysAgo(3)).toISOString())
       .limit(1);
     if (tries.error || stories.error || !Array.isArray(tries.data) || !Array.isArray(stories.data)) {
-      return 'records-unreadable';
+      return { fault: 'records-unreadable' };
     }
 
     type Try = { status?: string; failure_reason?: string | null; created_at: string; context?: { sceneSource?: string | null } | null };
     const all = tries.data as Try[];
     const since = (days: number) => (row: Try) => Date.parse(row.created_at) >= daysAgo(days);
-    if (stories.data.length > 0 && !all.some(since(3))) return 'no-picture-records';
+    if (stories.data.length > 0 && !all.some(since(3))) return { fault: 'no-picture-records' };
 
     const judged = all.filter((row) => !EXPECTED_FALLBACKS.includes(row.failure_reason ?? ''));
     const failed = (row: Try) => row.status === 'failure';
     const today = judged.filter(since(1));
     const lastFive = judged.slice(0, 5);
     const allFailed = (today.length > 0 && today.every(failed)) || (lastFive.length >= 3 && lastFive.every(failed));
-    if (allFailed) return 'recent-pictures-failed';
-    // Pictures that all used our fixed scene: the child gets one, but not of this page.
-    const made = judged.filter((row) => row.status === 'success').slice(0, 5);
-    return made.length >= 3 && made.every((row) => row.context?.sceneSource === 'code') ? 'scene-writer-failing' : null;
+    if (allFailed) return { fault: 'recent-pictures-failed' };
+    // How often the newest pictures used our own scene instead of the writer's. The child still
+    // gets a picture, so a few are reported, not red. Normally under 1 in 10; more than half of
+    // ten or more is not chance, the writer is failing.
+    const made = judged.filter((row) => row.status === 'success').slice(0, 20);
+    const fixed = made.filter((row) => row.context?.sceneSource === 'code').length;
+    return {
+      fault: made.length >= 10 && fixed * 2 > made.length ? 'scene-writer-failing' : null,
+      fixedScenes: made.length ? `${fixed} of ${made.length}` : undefined,
+    };
   } catch {
-    return 'records-unreadable';
+    return { fault: 'records-unreadable' };
   }
 }
 
 /**
- * No picture key: off on purpose, unless a picture was made in the last day. A key that
- * vanished under working pictures is a fault; records that cannot be read are never "off".
+ * No picture key: off on purpose only while PICTURES_OFF_SINCE says so and no picture has been
+ * paid for since (the cost record is kept; the picture log is pruned). Otherwise the key was
+ * lost. Records that cannot be read are never "off".
  */
 async function offHealth(): Promise<PictureHealth> {
+  if (!PICTURES_OFF_SINCE) return { ok: false, reason: 'no-key' };
   try {
     const client = await getServiceClient();
     if (!client) return { ok: false, reason: 'records-unreadable' };
-    const made = await client
-      .from('image_generation_debug')
+    const paid = await client
+      .from('cost_tracking')
       .select('id')
-      .eq('status', 'success')
-      .gte('created_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
+      .eq('operation_type', 'image_generation')
+      .gte('created_at', PICTURES_OFF_SINCE)
       .limit(1);
-    if (made.error || !Array.isArray(made.data)) return { ok: false, reason: 'records-unreadable' };
-    return made.data.length > 0 ? { ok: false, reason: 'no-key' } : { ok: true, off: true };
+    if (paid.error || !Array.isArray(paid.data)) return { ok: false, reason: 'records-unreadable' };
+    return paid.data.length > 0 ? { ok: false, reason: 'no-key' } : { ok: true, off: true };
   } catch {
     return { ok: false, reason: 'records-unreadable' };
   }
@@ -143,8 +157,8 @@ async function providerHealth(): Promise<PictureHealth> {
     ? await offHealth()
     : await checkRunware(Deno.env.get('RUNWARE_API_KEY'), { minBalanceUsd: COST_PER_IMAGE_USD });
   if (health.ok && !health.off) {
-    const fault = await pictureFault();
-    if (fault) health = { ok: false, reason: fault };
+    const { fault, fixedScenes } = await pictureFault();
+    health = fault ? { ok: false, reason: fault, fixedScenes } : { ok: true, fixedScenes };
   }
   lastCheck = { at: Date.now(), health };
   return health;
@@ -327,6 +341,7 @@ serve(async (req) => {
       status: health.ok ? 'healthy' : 'unhealthy',
       success: health.ok,
       provider: health.ok ? (health.off ? 'off' : 'ok') : health.reason,
+      ...(health.fixedScenes && { fixedScenes: health.fixedScenes }),
       contract: 'POST { pageText, sessionId, pageNumber, userInfo, previousScene? }',
       model: RUNWARE_MODEL,
       costPerImageUsd: COST_PER_IMAGE_USD,

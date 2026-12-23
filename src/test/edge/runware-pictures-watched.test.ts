@@ -34,6 +34,8 @@ interface World {
   recent?: Array<{ status: string; failure_reason?: string; created_at?: string; context?: { sceneSource?: string } }> | Error;
   /** Story cost rows the "were stories made?" read answers with; an Error = the read fails. */
   stories?: Array<{ id: string }> | Error;
+  /** Picture cost rows the "was one paid for since the switch-off?" read answers with. */
+  paid?: Array<{ id: string }> | Error;
   insert?: () => Response;
 }
 const host = (url: string) => new URL(url).hostname;
@@ -61,7 +63,9 @@ const route = (w: World): Route => {
     const now = new Date().toISOString();
     return read(w.recent instanceof Error ? w.recent : (w.recent ?? []).map((r) => ({ created_at: now, ...r })));
   }
-  if (url.includes("/rest/v1/cost_tracking") && method === "GET") return read(w.stories ?? []);
+  if (url.includes("/rest/v1/cost_tracking") && method === "GET") {
+    return read((url.includes("eq.image_generation") ? w.paid : w.stories) ?? []);
+  }
   if (url.includes("/rest/v1/") && method === "DELETE") return new Response(null, { status: 204 });
   if (url.includes("/rest/v1/") && method === "POST") return w.insert?.() ?? json([{ id: "row-1" }], 201);
   return undefined;
@@ -105,7 +109,7 @@ describe("R-KID-01: no name reaches Runware, and every page still gets a picture
   };
   const reader = (name: string, pageText: string) => ({ pageText, userInfo: { name, age: 7 } });
   /** Our own scene for the default page: fixed words and a setting from the list. */
-  const FIXED = "the child playing happily, setting: tree";
+  const FIXED = "the child hugging with a dragon, setting: tree";
   const asked = (r: Run, ask = 0) => JSON.parse(writerCalls(r)[ask].body).messages as Array<{ content: string }>;
 
   it("the writer is told to put the child first and to show others by role and look", async () => {
@@ -126,10 +130,6 @@ describe("R-KID-01: no name reaches Runware, and every page still gets a picture
     ["a nickname", "The child called Zephy runs up the hill", "Zephy"],
     ["a friend called Lizzie", "The child runs up a hill with Lizzie", "Lizzie"],
     ["a brother called T.J.", "The child and T.J. run up a hill", "T\\.J"],
-    ["Will, beside the word will", "The child and Will watch as they build", "Will"],
-    ["Rose", "The child hands Rose a red flower", "Rose"],
-    ["Mark", "The child and Mark draw a red kite", "Mark"],
-    ["Hope", "The child and Hope sit under a tree", "Hope"],
     ["Rosa", "The child hugs Rosa by the door", "Rosa"],
     ["a name with its accent", "The child hides from Zoë behind a tree", "Zoë"],
   ])("%s: asked once more, then our own scene is drawn", async (_l, scene, name) => {
@@ -145,10 +145,10 @@ describe("R-KID-01: no name reaches Runware, and every page still gets a picture
     expect(rows(r, "image_generation_debug")[0].context).toMatchObject({ sceneSource: "code", sceneFault: "scene-words-refused" });
   });
 
-  it("a name that is also a listed word leaves only as that word, in lower case", async () => {
-    const { r, body } = await draw("The child holds An apple under a tree");
-    expect(body.scene).toBe("the child holds an apple under a tree");
-    expect(runwareCalls(r)[0].body).not.toContain("An apple");
+  it.each(["An", "Rose", "Will", "Hope"])("%s, a name that is also an everyday word, leaves only as that word", async (name) => {
+    const { r, body } = await draw(`The child holds ${name} apple under a tree`);
+    expect(body.scene).toBe(`the child holds ${name.toLowerCase()} apple under a tree`);
+    expect(runwareCalls(r)[0].body).not.toContain(`${name} apple`);
   });
 
   it("a sentence that leaves the child out is not used", async () => {
@@ -188,7 +188,7 @@ describe("R-KID-01: no name reaches Runware, and every page still gets a picture
   it("a page in another language still gets the child's picture", async () => {
     const pageText = `${CHILD} y ${SIBLING} corren por la colina verde.`;
     const { r, body } = await draw(`The child y ${SIBLING} corren por la colina`, reader(CHILD, pageText));
-    expect(body).toMatchObject({ success: true, scene: "the child playing happily" });
+    expect(body).toMatchObject({ success: true, scene: "the child" });
     expect(runwareCalls(r)[0].body).not.toMatch(ANY_NAME);
   });
 
@@ -196,7 +196,7 @@ describe("R-KID-01: no name reaches Runware, and every page still gets a picture
     const { r, body } = await draw(null);
     expect(writerCalls(r)).toHaveLength(1);
     expect(body).toMatchObject({ success: true, scene: FIXED });
-    expect(runwareCalls(r)[0].body).not.toMatch(/hugged|dragon|Zephyrine|Quillon|Ottoline/i);
+    expect(runwareCalls(r)[0].body).not.toMatch(/hugged|glowing|waved|Zephyrine|Quillon|Ottoline/i);
     expect(rows(r, "image_generation_debug")[0].context).toMatchObject({ sceneSource: "code", sceneFault: "scene-writer-down" });
   });
 
@@ -210,7 +210,7 @@ describe("R-KID-01: no name reaches Runware, and every page still gets a picture
   it("a page too short to describe gets our own scene", async () => {
     const { r, body } = await draw("The child waves", { pageText: "Go now." });
     expect(writerCalls(r)).toEqual([]);
-    expect(body).toMatchObject({ success: true, scene: "the child playing happily" });
+    expect(body).toMatchObject({ success: true, scene: "the child" });
   });
 
   it("a favourite colour that is not one of ours is left out of the picture request", async () => {
@@ -282,35 +282,42 @@ describe("the daily check's answer", () => {
     expect((await health({ runware: good, recent })).body).toMatchObject({ success: false, provider: "recent-pictures-failed" });
   });
 
-  const drawn = (...sources: string[]) => sources.map((sceneSource) => ({ status: "success", context: { sceneSource } }));
+  /** The newest pictures: how many used our own scene, then how many the writer's. */
+  const drawn = (code: number, ai: number) =>
+    [...Array(code).fill("code"), ...Array(ai).fill("ai")].map((sceneSource) => ({ status: "success", context: { sceneSource } }));
 
-  it("goes red when the newest pictures all used our own scene", async () => {
-    expect((await health({ runware: good, recent: drawn("code", "code", "code") })).body).toMatchObject({ success: false, provider: "scene-writer-failing" });
+  it.each([
+    ["most of ten", drawn(6, 4), "6 of 10"],
+    ["all of the newest twenty, however good the older ones were", [...drawn(20, 0), ...drawn(0, 30)], "20 of 20"],
+  ])("goes red when our own scene was used for %s", async (_l, recent, fixedScenes) => {
+    expect((await health({ runware: good, recent })).body).toMatchObject({ success: false, provider: "scene-writer-failing", fixedScenes });
   });
 
   it.each([
-    ["one of them used the writer's scene", drawn("code", "ai", "code")],
-    ["there are only two", drawn("code", "code")],
-  ])("stays healthy when our own scene was used but %s", async (_l, recent) => {
-    expect((await health({ runware: good, recent })).body).toMatchObject({ success: true, provider: "ok" });
+    ["half of ten", drawn(5, 5), "5 of 10"],
+    ["all of nine", drawn(9, 0), "9 of 9"],
+    ["one of many", drawn(1, 30), "1 of 20"],
+  ])("stays healthy and reports the share when our own scene was used for %s", async (_l, recent, fixedScenes) => {
+    expect((await health({ runware: good, recent })).body).toMatchObject({ success: true, provider: "ok", fixedScenes });
   });
 
-  it("with no key and nothing made in the last day, pictures are off on purpose", async () => {
-    const { r, body } = await health({ recent: [] }, { RUNWARE_API_KEY: "" });
+  it("with no key, switched off and nothing paid for since, pictures are off on purpose", async () => {
+    // Pictures made before the switch-off are still in the log; they do not make it a lost key.
+    const { r, body } = await health({ recent: rowsOf("success") }, { RUNWARE_API_KEY: "" });
     expect(body).toMatchObject({ success: true, status: "healthy", provider: "off" });
     expect(runwareCalls(r)).toEqual([]);
-    const read = decodeURIComponent(r.outbound.find((o) => o.url.includes("image_generation_debug"))!.url);
-    expect(read).toContain("status=eq.success");
-    expect(read).toContain("created_at=gte.");
+    const read = decodeURIComponent(r.outbound.find((o) => o.url.includes("cost_tracking"))!.url);
+    expect(read).toContain("operation_type=eq.image_generation");
+    expect(read).toContain("created_at=gte.2026-12-23T02:57:37Z");
   });
 
-  it("with no key but a picture made in the last day, the key is missing", async () => {
-    const { body } = await health({ recent: rowsOf("success") }, { RUNWARE_API_KEY: "" });
+  it("with no key but a picture paid for since the switch-off, the key is missing", async () => {
+    const { body } = await health({ paid: [{ id: "cost-1" }] }, { RUNWARE_API_KEY: "" });
     expect(body).toMatchObject({ success: false, provider: "no-key" });
   });
 
   it("with no key and unreadable records it is never called off", async () => {
-    const { body } = await health({ recent: new Error("statement timeout") }, { RUNWARE_API_KEY: "" });
+    const { body } = await health({ paid: new Error("statement timeout") }, { RUNWARE_API_KEY: "" });
     expect(body).toMatchObject({ success: false, provider: "records-unreadable" });
   });
 

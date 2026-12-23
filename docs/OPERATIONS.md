@@ -121,10 +121,19 @@ Her words, 22 Dec 2026, kept true by every change here, a safety fix included:
 - The picture's main character is the child. The character sheet, the seed and the family's
   background details come from our own settings and are never filtered.
 - Every page gets a picture. The one-sentence scene is checked against the word list in
-  `supabase/functions/_shared/sceneWords.ts`; the writer is asked twice, then the scene is built
-  from our own fixed words and a setting the page mentions. A listed word that is also
-  somebody's name (for example "an" or "star") can only leave in lower case, as the word.
+  `supabase/functions/_shared/sceneWords.ts`; the writer is asked twice. Only if both answers
+  fail is the scene built from what the page names (the action, an animal, a thing, the place),
+  with nothing about how anyone feels. A listed word that is also somebody's name (for example
+  "rose" or "star") can only leave in lower case, as the word.
+- The word list is generated: `node scripts/generate_scene_words.mjs <folder>` (the sources and
+  their licences are named at the top of the script): everyday words from SCOWL, minus first
+  names and adult words, plus everyday things that are also names. Change the script, not the list.
 - The scene writer runs on the Lovable gateway (her ruling, 8 Nov 2026). No new name
   stand-ins (her ruling, 22 Nov 2026): only the reader's own name is swapped, as before.
-- No picture key = pictures are off on purpose: nothing is sent to any model, and the daily
-  check reports `off` without an alarm unless a picture was made in the last 24 hours.
+- No picture key: nothing is sent to any model. The daily check reports `off` without an alarm
+  only while `PICTURES_OFF_SINCE` in `runware-generate-image` says pictures were switched off and
+  no picture has been paid for since. Otherwise the missing key is red. Set it to null in the
+  change that turns pictures back on; set it again if they are switched off on purpose.
+- The daily check reports how often the fixed scene was used. It is red only when more than half
+  of the newest pictures (ten or more) used it: normal use is under 1 in 10, so half means the
+  writer is failing, not chance.

@@ -84,10 +84,12 @@ for fn in "$@"; do
     rc=$?
     why=$(diagnose "$rc" "${code:-000}" "$body_file")
     off=$(jq -r 'select(.provider == "off") | "yes"' "$body_file" 2>/dev/null)
+    fixed=$(jq -r '.fixedScenes // empty' "$body_file" 2>/dev/null | tr -cd '0-9a-z ')
     rm -f "$body_file"
     if [ -z "$why" ]; then
-      if [ -n "$off" ]; then echo "  ⏸ $fn is off on purpose: no provider key, and nothing was made in the last day"
+      if [ -n "$off" ]; then echo "  ⏸ $fn is off on purpose: no provider key, and no picture since it was switched off"
       else echo "  ✅ $fn healthy (GET /health 200)"; fi
+      [ -n "$fixed" ] && echo "  $fn: the fixed scene was used on $fixed newest pictures"
       break
     fi
     echo "  ⚠️  $fn attempt $attempt/$MAX_ATTEMPTS: $why"
