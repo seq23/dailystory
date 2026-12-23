@@ -2577,7 +2577,7 @@
     "allGamesComplete": "所有游戏已完成！",
     "goodTry": "不错的尝试！",
     "whatItMeans": "意思",
-    "freeAccountOfFreeStories": "免费账户：{{limit}} 个免费故事还剩 {{used}} 个。",
+    "freeAccountOfFreeStories": "免费账户：{{limit}} 个免费故事还剩 {{left}} 个。",
     "writtenAndReviewedBy": "撰写与审核：",
     "theTeamThatBuildsThis": "，即 Spry Labs 开发这款阅读应用的团队。",
     "showingDataFor": "正在显示{{name}}的数据",

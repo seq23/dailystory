@@ -2474,7 +2474,7 @@
     "allGamesComplete": "All games complete!",
     "goodTry": "Good try!",
     "whatItMeans": "What it means",
-    "freeAccountOfFreeStories": "Free account: {{used}} of {{limit}} free stories left.",
+    "freeAccountOfFreeStories": "Free account: {{left}} of {{limit}} free stories left.",
     "writtenAndReviewedBy": "Written and reviewed by",
     "theTeamThatBuildsThis": ", the team that builds this reading app at Spry Labs.",
     "showingDataFor": "Showing data for {{name}}",

@@ -2576,7 +2576,7 @@
     "allGamesComplete": "सारे खेल पूरे हुए!",
     "goodTry": "अच्छी कोशिश!",
     "whatItMeans": "इसका मतलब",
-    "freeAccountOfFreeStories": "मुफ़्त खाता: {{limit}} में से {{used}} मुफ़्त कहानियाँ बाकी हैं।",
+    "freeAccountOfFreeStories": "मुफ़्त खाता: {{limit}} में से {{left}} मुफ़्त कहानियाँ बाकी हैं।",
     "writtenAndReviewedBy": "लेखन और समीक्षा:",
     "theTeamThatBuildsThis": ", वह टीम जो Spry Labs में यह पढ़ने वाला ऐप बनाती है।",
     "showingDataFor": "{{name}} का डेटा दिखाया जा रहा है",

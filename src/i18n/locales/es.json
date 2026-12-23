@@ -2563,7 +2563,7 @@
     "allGamesComplete": "¡Terminaste todos los juegos!",
     "goodTry": "¡Buen intento!",
     "whatItMeans": "Qué significa",
-    "freeAccountOfFreeStories": "Cuenta gratuita: quedan {{used}} de {{limit}} cuentos gratis.",
+    "freeAccountOfFreeStories": "Cuenta gratuita: quedan {{left}} de {{limit}} cuentos gratis.",
     "writtenAndReviewedBy": "Escrito y revisado por",
     "theTeamThatBuildsThis": ", el equipo que crea esta aplicación de lectura en Spry Labs.",
     "showingDataFor": "Datos de {{name}}",
