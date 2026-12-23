@@ -344,10 +344,12 @@ describe("/subprocessors", () => {
     expect(el.role).toMatch(/no longer receives anything from readers/);
     expect(el.dataProcessed).toMatch(/^Nothing new from any reader/);
     // What it was sent before stays on the page: it still holds it.
-    expect(el.dataProcessed).toMatch(/Sent before December 2026: for home accounts, story text \(including the child’s first name/);
+    expect(el.dataProcessed).toMatch(/for home accounts \(until December 23, 2026\) and for linked and school accounts \(until December 5, 2026\), story text \(including the child’s first name/);
+    expect(el.dataProcessed).toMatch(/signed-in accounts that used voice mode \(until December 23, 2026\), what the reader said/);
+    expect(el.dataProcessed).toMatch(/Anthropic’s Claude through ElevenLabs, with backups from Google, Anthropic or OpenAI/);
     expect(el.dataProcessed).toMatch(/keeps a text record of each of those voice conversations with no end date set/);
     const READS_ALOUD = /aloud|text-to-speech|\bTTS\b|narrat|story text|tapped words|words a reader taps/i;
-    const QUALIFIED = /before December 2026|moved from ElevenLabs|instead of ElevenLabs|from ElevenLabs to|never ElevenLabs|never called to read aloud|no longer/i;
+    const QUALIFIED = /until December (5|23), 2026|moved from ElevenLabs|instead of ElevenLabs|from ElevenLabs to|never ElevenLabs|never called to read aloud|no longer/i;
     const sales = readdirSync(join(root, "docs/sales")).filter((f) => f.endsWith(".md")).map((f) => `docs/sales/${f}`);
     const files = [...complianceDocs().map((d) => d.path), ...sales, "README.md", "docs/privacy/data-inventory.md", "docs/privacy/coppa-ferpa-readiness.md", "src/data/subprocessors.ts"];
     const stale: string[] = [];
@@ -361,6 +363,12 @@ describe("/subprocessors", () => {
       }
     }
     expect(stale).toEqual([]);
+    // Home accounts and voice mode reached ElevenLabs until 23 Dec, linked and school read-aloud
+    // until 5 Dec: no paper may date it all "before December 2026", and each vendor table says it in the page’s words.
+    expect(files.filter((f) => /before December 2026/.test(readFileSync(join(root, f), "utf8")))).toEqual([]);
+    for (const name of ["CUSTOMER_TRUST_PACKAGE", "ENTERPRISE_COMPLIANCE_CHECKLIST", "SECURITY_OVERVIEW", "VENDOR_DPA_TRACKER"]) {
+      expect(readFileSync(join(root, `docs/compliance/${name}.md`), "utf8"), name).toContain(el.dataProcessed);
+    }
     page();
     expect(screen.getByTestId("previous-change").textContent).toMatch(/Reading aloud for linked and school accounts moved from ElevenLabs to Cloudflare Workers AI/);
     expect(screen.getByTestId("latest-change").textContent).toMatch(/Reading aloud for home accounts also moved from ElevenLabs to Cloudflare Workers AI, and the talking voice helper was switched off/);
