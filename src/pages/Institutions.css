@@ -167,9 +167,10 @@
 .sample-history { list-style: disc; padding-inline-start: 1.25rem; }
 /* On paper the banner heads every page (a repeating table header), and nothing floats over the class. */
 @media print {
-  body:has(.sample-class) .fixed { display: none !important; }
-  /* The cookie banner is not printed, so the room the body keeps for it would be a blank last sheet. */
-  body:has(.sample-class) { padding-bottom: 0; }
+  /* Only the sample goes on paper. Anything beside it, or empty room kept around it (screen-height
+     wrappers, the cookie banner's padding), comes out as a last sheet with no banner. */
+  body:has(.sample-class) :not(:has(.sample-class), .sample-class, .sample-class *) { display: none !important; }
+  :has(.sample-class) { min-height: 0 !important; height: auto !important; padding-block: 0 !important; margin-block: 0 !important; }
   .school-workspace.sample-class { display: table; width: 100%; max-width: none; padding: 0; }
   .school-workspace .sample-banner {
     display: table-header-group;
