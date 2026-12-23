@@ -1,126 +1,96 @@
-import { uiText } from "@/i18n/uiText";
-import { useEffect, useState } from "react";
+import { uiText, useUiLanguage } from "@/i18n/uiText";
+import { useState } from "react";
 import { useSearchParams, Link } from "react-router-dom";
-import { Loader2, CheckCircle, XCircle, Clock, ArrowLeft } from "lucide-react";
+import { Loader2, CheckCircle, XCircle, Clock, ArrowLeft, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
 
-type VerificationStatus = "loading" | "success" | "already_verified" | "expired" | "error";
+// The page a consent email opens. Loading it records nothing: the button does.
+// The function's answers (supabase/functions/confirm-parental-consent) become these screens.
+const ANSWERS = ["recorded", "already", "expired", "invalid"] as const;
+type Screen = (typeof ANSWERS)[number] | "ask" | "sending" | "unknown";
 
 export default function VerifyConsent() {
+  useUiLanguage();
   const [searchParams] = useSearchParams();
-  const [status, setStatus] = useState<VerificationStatus>("loading");
-  const [message, setMessage] = useState("");
+  const token = searchParams.get("token");
+  const [screen, setScreen] = useState<Screen>(token ? "ask" : "invalid");
 
-  useEffect(() => {
-    const token = searchParams.get("token");
-    
-    if (!token) {
-      setStatus("error");
-      setMessage("Missing verification token");
-      return;
-    }
-
-    verifyConsent(token);
-  }, [searchParams]);
-
-  const verifyConsent = async (token: string) => {
+  const confirm = async () => {
+    setScreen("sending");
     try {
-      const { data, error } = await supabase.functions.invoke("confirm-parental-consent", {
-        body: {},
-        headers: {},
-      });
-
-      // The edge function returns HTML, but we'll handle the redirect on client side
-      // For now, redirect to the edge function directly
-      window.location.href = `https://cpzeuogomaixamrtnnmj.supabase.co/functions/v1/confirm-parental-consent?token=${token}`;
-      
-    } catch (error: any) {
-      setStatus("error");
-      setMessage(error.message || "Verification failed");
+      const { data, error } = await supabase.functions.invoke("confirm-parental-consent", { body: { token } });
+      const consent = (data as { consent?: unknown } | null)?.consent;
+      setScreen((!error && ANSWERS.find((known) => known === consent)) || "unknown");
+    } catch {
+      setScreen("unknown");
     }
   };
 
-  const getStatusIcon = () => {
-    switch (status) {
-      case "loading":
-        return <Loader2 className="w-16 h-16 text-primary animate-spin" />;
-      case "success":
-      case "already_verified":
-        return <CheckCircle className="w-16 h-16 text-[hsl(var(--green))]" />;
-      case "expired":
-        return <Clock className="w-16 h-16 text-yellow-500" />;
-      case "error":
-        return <XCircle className="w-16 h-16 text-destructive" />;
-    }
-  };
+  const pressable = screen === "ask" || screen === "sending" || screen === "unknown";
 
-  const getStatusTitle = () => {
-    switch (status) {
-      case "loading":
-        return uiText("Verifying Consent...");
-      case "success":
-        return uiText("Consent Verified!");
-      case "already_verified":
-        return uiText("Already Verified");
-      case "expired":
-        return uiText("Link Expired");
-      case "error":
-        return uiText("Verification Failed");
-    }
-  };
+  const content = {
+    ask: {
+      icon: <ShieldCheck className="w-16 h-16 text-primary" aria-hidden />,
+      title: uiText("Give your consent"),
+      body: uiText("This link was sent to you so you can give consent for a child's Time-2-Read reading profile. Nothing is recorded until you press the button."),
+    },
+    recorded: {
+      icon: <CheckCircle className="w-16 h-16 text-primary" aria-hidden />,
+      title: uiText("Consent recorded"),
+      body: uiText("Thank you. Your consent has been recorded."),
+    },
+    already: {
+      icon: <CheckCircle className="w-16 h-16 text-primary" aria-hidden />,
+      title: uiText("Already Verified"),
+      body: uiText("Your consent was already recorded for this link."),
+    },
+    expired: {
+      icon: <Clock className="w-16 h-16 text-yellow-500" aria-hidden />,
+      title: uiText("Link Expired"),
+      body: uiText("This link has expired. For help, write to privacy@time-2-read.com."),
+    },
+    invalid: {
+      icon: <XCircle className="w-16 h-16 text-destructive" aria-hidden />,
+      title: uiText("This link does not work"),
+      body: uiText("Open the link from the newest email we sent you, or write to privacy@time-2-read.com."),
+    },
+    unknown: {
+      icon: <XCircle className="w-16 h-16 text-destructive" aria-hidden />,
+      title: uiText("Not confirmed yet"),
+      body: uiText("We could not confirm that your consent was recorded. Please press the button again."),
+    },
+  }[screen === "sending" ? "ask" : screen];
 
   return (
     <div className="min-h-screen bg-gradient-hero flex items-center justify-center p-4">
       <Card className="w-full max-w-md bg-white/95 backdrop-blur-sm">
         <CardHeader className="text-center">
-          <div className="flex justify-center mb-4">
-            {getStatusIcon()}
-          </div>
-          <CardTitle className="text-2xl">{getStatusTitle()}</CardTitle>
-          <CardDescription>{message || "Processing your verification..."}</CardDescription>
+          <div className="flex justify-center mb-4">{content.icon}</div>
+          <CardTitle className="text-2xl">{content.title}</CardTitle>
+          <CardDescription aria-live="polite">{content.body}</CardDescription>
         </CardHeader>
-        <CardContent className="text-center">
-          {status === "loading" && (
-            <p className="text-muted-foreground">
-               {uiText("Please wait while we verify your parental consent...")} </p>
+        <CardContent className="text-center space-y-4">
+          {pressable && (
+            <>
+              <Button size="mobile" className="w-full gap-2" onClick={confirm} disabled={screen === "sending"}>
+                {screen === "sending" && <Loader2 className="w-4 h-4 animate-spin" aria-hidden />}
+                {screen === "sending" ? uiText("Saving…") : uiText("I consent")}
+              </Button>
+              <p className="text-sm text-muted-foreground">
+                {uiText("If you did not set up this profile, close this page.")}{" "}
+                <Link to="/privacy" className="underline">{uiText("Privacy Policy")}</Link>
+              </p>
+            </>
           )}
-          
-          {(status === "success" || status === "already_verified") && (
-            <div className="space-y-4">
-              <p className="text-muted-foreground">
-                 {uiText("Thank you! Your child can now use Time-2-Read with full features.")} </p>
+          {!pressable && (
+            <Button asChild variant="outline" size="mobile" className="w-full gap-2">
               <Link to="/">
-                <Button className="gap-2">
-                  <ArrowLeft className="w-4 h-4" />
-                   {uiText("Go to Time-2-Read")} </Button>
+                <ArrowLeft className="w-4 h-4" aria-hidden />
+                {screen === "recorded" || screen === "already" ? uiText("Go to Time-2-Read") : uiText("Back to Home")}
               </Link>
-            </div>
-          )}
-          
-          {status === "expired" && (
-            <div className="space-y-4">
-              <p className="text-muted-foreground">
-                 {uiText("This verification link has expired. Please contact the account holder to request a new verification email.")} </p>
-              <Link to="/">
-                <Button variant="outline" className="gap-2">
-                  <ArrowLeft className="w-4 h-4" />
-                   {uiText("Back to Home")} </Button>
-              </Link>
-            </div>
-          )}
-          
-          {status === "error" && (
-            <div className="space-y-4">
-              <p className="text-muted-foreground">
-                 {uiText("We couldn't verify your consent. The link may be invalid or there was a technical issue.")} </p>
-              <Link to="/">
-                <Button variant="outline" className="gap-2">
-                  <ArrowLeft className="w-4 h-4" />
-                   {uiText("Back to Home")} </Button>
-              </Link>
-            </div>
+            </Button>
           )}
         </CardContent>
       </Card>

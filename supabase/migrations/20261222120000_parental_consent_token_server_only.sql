@@ -1,0 +1,2 @@
+-- The consent link's token is read only by the server functions. Signed-in accounts keep reading
+-- the rest of their own consent rows (row policy unchanged); no app code reads this table.
