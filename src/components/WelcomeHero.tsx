@@ -94,7 +94,7 @@ export const WelcomeHero = ({ onGetStarted, onSignIn }: WelcomeHeroProps) => {
                 alt={uiText("Time-2-Read - Interactive reading platform for children with personalized stories")}
                 className="w-7 h-7 flex-shrink-0 drop-shadow-lg"
               />
-              <div className="flex items-center font-comic mobile-text-fixed truncate" lang="en" dir="ltr">
+              <div className="flex items-center font-comic mobile-text-fixed truncate" lang="en" dir="ltr" data-testid="brand-name">
                 <span className="text-sm font-bold text-white drop-shadow-lg">Time</span>
                 <span className="text-sm font-schoolbell text-yellow-300 drop-shadow-lg">-2-</span>
                 <span className="text-sm font-bold text-white drop-shadow-lg">Read</span>

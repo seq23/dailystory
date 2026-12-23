@@ -186,6 +186,7 @@ const NewStoryCTA: React.FC<NewStoryCTAProps> = ({
     <span className="relative inline-flex overflow-visible">
       <Button
         ref={btnRef}
+        data-testid="new-story-button"
         onClick={handleClick}
         variant={iconOnly ? "ghost" : "fun"}
         size={iconOnly ? "sm" : "default"}

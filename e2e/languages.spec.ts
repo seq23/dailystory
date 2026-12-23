@@ -32,6 +32,17 @@ async function words(page: Page): Promise<string[]> {
 
 async function look(page: Page, info: TestInfo, lang: string, screen: string, problems: string[]) {
   await page.waitForLoadState('networkidle');
+  // first, while the "Start here" chip is still up (it leaves after a few seconds)
+  for (const id of screen === 'reading' ? ['new-story-button', 'start-here-coach'] : []) {
+    const box = await page.evaluate((testid) => {
+      const element = [...document.querySelectorAll(`[data-testid="${testid}"]`)].find((e) => e.getBoundingClientRect().width > 1);
+      if (!element) return null;
+      const { left, right } = element.getBoundingClientRect();
+      return { left: Math.round(left), right: Math.round(right), width: window.innerWidth };
+    }, id);
+    if (!box) problems.push(`${screen}: no ${id} seen`);
+    else if (box.left < 0 || box.right > box.width) problems.push(`${screen}: ${id} off the screen at ${box.width} (${box.left} to ${box.right})`);
+  }
   await page.screenshot({ path: info.outputPath(`lang-${lang}-${screen}-${page.viewportSize()!.width}.png`), fullPage: true, animations: 'disabled' });
   const drawn = await words(page);
   if (drawn.join(' ').length < 40) problems.push(`${screen}: the screen is empty`);
@@ -57,6 +68,45 @@ async function look(page: Page, info: TestInfo, lang: string, screen: string, pr
     return false;
   }).map((button) => button.innerText.trim()));
   for (const text of spilled) problems.push(`${screen}: words spill out of the button "${text}"`);
+  // nothing a person can press or read as a control hangs off either edge (23 Dec 2026: Arabic "New story" did)
+  const outside = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('button, a[href], input, select, textarea, [role="button"], [role="tab"]')].filter((control) => {
+    const box = control.getBoundingClientRect();
+    if (box.width <= 1 || box.height <= 1 || !control.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return false;
+    for (let parent = control.parentElement; parent && parent !== document.body; parent = parent.parentElement) {
+      // a row the person can swipe
+      if (['auto', 'scroll'].includes(getComputedStyle(parent).overflowX) && parent.scrollWidth > parent.clientWidth + 1) return false;
+    }
+    return box.left < -1 || box.right > window.innerWidth + 1;
+  }).map((control) => (control.getAttribute('aria-label') || control.innerText || control.tagName).trim()));
+  for (const text of outside) problems.push(`${screen}: control off the screen "${text}"`);
+  // the brand name is shown whole or not at all, never "Tim"
+  const cut = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-testid="brand-name"]')].some((name) => {
+    const box = name.getBoundingClientRect();
+    const row = name.parentElement!.getBoundingClientRect();
+    if (!box.width || box.top >= row.bottom - 1) return false;
+    return name.scrollWidth > name.clientWidth + 1 || box.left < row.left - 1 || box.right > row.right + 1;
+  }));
+  if (cut) problems.push(`${screen}: the brand name is cut`);
+  if (['ar', 'ur'].includes(lang)) {
+    const latinComma = await page.evaluate(() => document.body.innerText.split('\n').filter((line) => /[\u0600-\u06FF]\s*,|,\s*[\u0600-\u06FF]/.test(line)));
+    for (const line of latinComma) problems.push(`${screen}: Latin comma in "${line}"`);
+    // "back" points to the right where the page reads right to left
+    if (screen === 'auth') {
+      const arrows = await page.evaluate(() => [...document.querySelectorAll('.lucide-arrow-left')].map((arrow) => getComputedStyle(arrow).transform));
+      if (!arrows.length) problems.push(`${screen}: no back arrow seen`);
+      if (arrows.some((transform) => !transform.startsWith('matrix(-1'))) problems.push(`${screen}: the back arrow points left`);
+    }
+  }
+  // a price stays on one line with its "/month" or "/year"
+  const split = await page.evaluate(() => [...document.querySelectorAll('button bdi')].filter((price) => {
+    const after = price.nextSibling;
+    if (!after) return false;
+    const range = document.createRange();
+    range.selectNodeContents(after);
+    const top = price.getBoundingClientRect().top;
+    return [...range.getClientRects()].some((rect) => Math.abs(rect.top - top) > 6);
+  }).map((price) => price.closest('button')!.innerText.replace(/\n/g, ' / ')));
+  for (const text of split) problems.push(`${screen}: price parted from its period "${text}"`);
   // inside Arabic or Urdu "$99" is drawn "99$" unless the price is held left to right
   const prices = await page.evaluate(() => {
     const backwards: string[] = [];
@@ -96,11 +146,14 @@ for (const lang of LANGUAGES) {
     const tables = { child_profiles: [] as Record<string, unknown>[] };
     const state = await mockSupabase(page, { user, tables });
 
-    await page.setViewportSize({ width: 390, height: 844 });
-    for (const [screen, path] of [['home', '/'], ['pricing', '/pricing'], ['auth', '/auth']]) {
-      await page.goto(path);
-      await look(page, info, lang, screen, problems);
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      for (const [screen, path] of [['home', '/'], ['pricing', '/pricing'], ['auth', '/auth']]) {
+        await page.goto(path);
+        await look(page, info, lang, screen, problems);
+      }
     }
+    await page.setViewportSize({ width: 390, height: 844 });
     expect(await page.evaluate(() => [document.documentElement.lang, document.documentElement.dir])).toEqual([lang, rtl ? 'rtl' : 'ltr']);
 
     await signInAs(page, user);
