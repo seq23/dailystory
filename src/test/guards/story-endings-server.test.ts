@@ -41,6 +41,31 @@ describe('the ending pick reaches the model as fixed words', () => {
     for (const other of ENDING_KINDS.filter((k) => k !== kind)) expect(sent).not.toContain(ENDING_KIND_RULES[other]);
     expect(sent).not.toContain('Keep the story going');
     expect(JSON.parse(run.text).metadata.endingKind).toBe(kind);
+    // Asked for an ending and nothing else: the shared "never conclude" block and the
+    // "next action" message made a real model write one more page instead.
+    expect(sent).not.toContain('always continue, never conclude');
+    expect(sent).not.toContain('continue naturally with the next action');
+    expect(sent).toContain('Now write the last page. It ends the story.');
+  }, 30_000);
+
+  it.each([
+    ['home', 'Home to rest. The end.'],
+    ['cheer', 'Hooray for everyone! The end.'],
+  ])('%s: the written ending closes on the picked sort, in plain words', async (kind, line) => {
+    const story: string = JSON.parse((await ask({ endingKind: kind })).text).story;
+    expect(story.startsWith('The fox and Quillon')).toBe(true);
+    expect(story.endsWith(` ${line}`)).toBe(true);
+  }, 30_000);
+
+  it.each([
+    ['a finding ending', { endingKind: 'find' }],
+    ['no pick', {}],
+    ['a page that is not the last', { endingKind: 'cheer', isEndingPage: false }],
+  ])('%s: no closing words are added', async (_name, config) => {
+    const story: string = JSON.parse((await ask(config)).text).story;
+    expect(story).toContain('Quillon');
+    expect(story).not.toContain('Hooray for everyone');
+    expect(story).not.toContain('Home to rest');
   }, 30_000);
 
   it('a kind the server does not know is ignored: nothing of it is sent and nothing is echoed', async () => {
@@ -58,6 +83,7 @@ describe('the ending pick reaches the model as fixed words', () => {
   ])('%s: the pick changes nothing', async (_name, config) => {
     const run = await ask({ endingKind: 'find', ...config });
     expect(prompts(run).length).toBeGreaterThan(0);
+    expect(prompts(run)).not.toContain('Now write the last page');
     expect(prompts(run)).not.toContain(ENDING_KIND_RULES.find);
     expect(prompts(run)).not.toContain(EVERY_ENDING_RULE);
   }, 30_000);

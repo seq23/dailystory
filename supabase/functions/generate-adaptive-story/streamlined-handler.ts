@@ -1,5 +1,5 @@
 import { parseStoryChoices, storyChoiceInstruction, type StoryChoices } from "../_shared/storyChoices.ts";
-import { endingKindInstruction, isEndingKind } from "../_shared/storyEndings.ts";
+import { endingKindInstruction, lastPageMessage, isEndingKind, withClosingLine } from "../_shared/storyEndings.ts";
 // Streamlined Story Generation Handler
 // Processes pre-processed bundles from frontend services  
 // Uses shared validation utilities for consistent page generation
@@ -614,7 +614,7 @@ Generate a corrected version that addresses these issues while keeping the story
         console.log(`✅ Retry successful with decision: ${retryValidationResult.decision}`);
         // Use the retry result with proper service detection
         const userInfoWithName = { ...userInfo, name: (userInfo as any).name || 'Child' };
-        const retryPlaceholderResolved = resolveAllPlaceholders(retryStoryText, { userInfo: userInfoWithName });
+        const retryPlaceholderResolved = withClosingLine(resolveAllPlaceholders(retryStoryText, { userInfo: userInfoWithName }), endingKind);
         const retryPages = sharedParseIntoPages(retryPlaceholderResolved, validationLevel, serviceType);
         
         // Calculate educational standards compliance for retry result
@@ -654,7 +654,7 @@ Generate a corrected version that addresses these issues while keeping the story
     
     // Step 2: Apply placeholder resolution to entire story ONCE (grammar processing moved to process-story-content)
     const userInfoWithName = { ...userInfo, name: (userInfo as any).name || 'Child' };
-    const placeholderResolved = resolveAllPlaceholders(storyText, { userInfo: userInfoWithName });
+    const placeholderResolved = withClosingLine(resolveAllPlaceholders(storyText, { userInfo: userInfoWithName }), endingKind);
     
     // Step 4: THEN parse into pages using shared validation utilities with service detection
     const pages = sharedParseIntoPages(placeholderResolved, validationLevel, serviceType);
@@ -986,7 +986,10 @@ async function generateStoryText(prompt: { systemPrompt: string; userPrompt: str
       
       // Attempt 1: Base prompt + complete instructions
       // Attempt 2: Same complete instructions + reliability emphasis
-      let enhancedSystemPrompt = prompt.systemPrompt + baseInstructions;
+      // The last page of a live story. The shared block above says "never conclude", and the
+      // continue message asks for the next action, so an ending page got one more page.
+      const lastPage = config?.sessionType === 'premium' && !!config?.isEndingPage;
+      let enhancedSystemPrompt = prompt.systemPrompt + (lastPage ? '' : baseInstructions);
       let finalUserPrompt = enhancedUserPrompt;
       
       // Progressive retry enhancement with *** reminders based on attempt number
@@ -1011,7 +1014,9 @@ async function generateStoryText(prompt: { systemPrompt: string; userPrompt: str
           // Multi-turn conversation for continuation pages
           ...(config?.existingStory ? [
             { role: 'assistant', content: config.existingStory },
-            { role: 'user', content: 'Continue the story from where you left off. If the last sentence was incomplete, complete it first, then continue naturally with the next action.' }
+            { role: 'user', content: lastPage
+              ? lastPageMessage(config.endingKind)
+              : 'Continue the story from where you left off. If the last sentence was incomplete, complete it first, then continue naturally with the next action.' }
           ] : [])
         ]
       };

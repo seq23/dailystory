@@ -38,7 +38,11 @@ nothing plays unasked.
 The app sends `config.endingKind` (`home`, `cheer` or `find`). The server keeps
 its own list: any other value, a free session or an ongoing page is ignored. A
 known kind adds that kind's fixed line and one gentle-ending rule to the system
-prompt, and the response echoes `metadata.endingKind`. If no written ending
+prompt, and the response echoes `metadata.endingKind`. The last-page request asks
+for the ending only (no "never conclude" block, no "next action" message), and a
+written home or cheer ending closes on fixed plain words ("Home to rest. The
+end." / "Hooray for everyone! The end."), because real runs on pre-reader pages
+often wrote one more page of the story instead. If no written ending
 arrives in 35 seconds, or the answer is an error, a backup page or has no
 matching echo, the reader shows the ready-made ending of the same kind from
 `supabase/functions/_shared/storyEndings.ts`. The pick is not stored, logged or

@@ -23,9 +23,31 @@ export const ENDING_KIND_RULES: Readonly<Record<EndingKind, string>> = Object.fr
   find: "End with them finding one small, wonderful, harmless thing.",
 });
 
+// The plain last words of the picked sort, added after the written ending. A pre-reader
+// page is mostly sight words, and in real runs the model often wrote one more page of the
+// story whatever it was asked, so "Everyone cheers" ended without a cheer. A finding
+// ending needs no line: the model names what was found.
+export const ENDING_CLOSING_LINES: Readonly<Record<EndingKind, string>> = Object.freeze({
+  home: "Home to rest. The end.",
+  cheer: "Hooray for everyone! The end.",
+  find: "",
+});
+
+/** The written ending with the picked sort's last words; unchanged without a pick. */
+export function withClosingLine(story: string, kind: unknown): string {
+  const line = isEndingKind(kind) ? ENDING_CLOSING_LINES[kind] : "";
+  return line && story.trim() ? `${story.trim()} ${line}` : story;
+}
+
 /** The lines added to the ending instruction; nothing for an unknown kind. */
 export function endingKindInstruction(kind: unknown): string {
   return isEndingKind(kind) ? ` ${EVERY_ENDING_RULE} ${ENDING_KIND_RULES[kind]}` : "";
+}
+
+/** The last message of an ending request, which asks for the ending and nothing else. */
+export function lastPageMessage(kind: unknown): string {
+  return "Now write the last page. It ends the story. Call the characters by name, never I or my." +
+    endingKindInstruction(kind);
 }
 
 // Hand-written endings, shown when no written ending arrives in time. No pronouns.
