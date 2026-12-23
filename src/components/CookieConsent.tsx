@@ -101,14 +101,14 @@ export const CookieConsent = () => {
                 {uiText("We use cookies to run the site and, if you allow, to see what helps.")}{" "}
                 <Link to="/privacy" className="text-primary underline">{uiText("Privacy")}</Link>
               </p>
-              <div className="flex flex-wrap gap-2 sm:shrink-0">
-                <Button size="sm" variant="outline" onClick={() => setShowCustomize(true)} className="min-h-10">
+              <div className="flex gap-2 shrink-0">
+                <Button size="sm" variant="outline" onClick={() => setShowCustomize(true)} className="min-h-10 !min-w-min !px-2 whitespace-normal leading-tight">
                   {uiText("Choices")}
                 </Button>
-                <Button size="sm" variant="outline" onClick={handleEssentialOnly} className="min-h-10">
+                <Button size="sm" variant="outline" onClick={handleEssentialOnly} className="min-h-10 !min-w-min !px-2 whitespace-normal leading-tight">
                   {uiText("Only needed")}
                 </Button>
-                <Button size="sm" onClick={handleAcceptAll} className="min-h-10">
+                <Button size="sm" onClick={handleAcceptAll} className="min-h-10 !min-w-min !px-2 whitespace-normal leading-tight">
                   {uiText("OK, allow all")}
                 </Button>
               </div>
