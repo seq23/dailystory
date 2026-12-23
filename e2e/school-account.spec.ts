@@ -43,6 +43,10 @@ async function schoolAccount(page: Page) {
 for (const width of [390, 1280] as const) {
   test(`an invented school account reads a story and opens its school page at ${width} px`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });
+    const broke: string[] = [];
+    const errors: string[] = [];
+    page.on('pageerror', (e) => broke.push(e.message));
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)); });
     const asked = await schoolAccount(page);
 
     await page.goto('/');
@@ -73,6 +77,8 @@ for (const width of [390, 1280] as const) {
     await testInfo.attach(`school-hosts-${width}.txt`, { body: hosts.join('\n'), contentType: 'text/plain' });
     console.log(`school account hosts at ${width} px: ${hosts.join(', ')}`);
     const database = new URL(SUPABASE_HOST).hostname;
+    console.log(`school account console errors at ${width} px: ${errors.length ? errors.join(' | ') : 'none'}`);
+    expect(broke).toEqual([]);
     expect(hosts).toContain(database);
     expect(hosts.filter((h) => h !== database && h !== 'localhost' && h !== '127.0.0.1')).toEqual([]);
   });
