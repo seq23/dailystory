@@ -42,6 +42,8 @@ describe('the ending pick reaches the model as fixed words', () => {
     const sent = prompts(run);
     expect(sent).toContain(ENDING_KIND_RULES[kind]);
     expect(sent).toContain(EVERY_ENDING_RULE);
+    // Twice in every request: in the system prompt and in the last-page message.
+    for (const call of run.outbound.filter((o) => isAiUrl(o.url))) expect(call.body.split(ENDING_KIND_RULES[kind])).toHaveLength(3);
     for (const other of ENDING_KINDS.filter((k) => k !== kind)) expect(sent).not.toContain(ENDING_KIND_RULES[other]);
     expect(sent).not.toContain('Keep the story going');
     expect(JSON.parse(run.text).metadata.endingKind).toBe(kind);
