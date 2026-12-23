@@ -42,6 +42,21 @@ async function look(page: Page, info: TestInfo, lang: string, screen: string, pr
     // in a script with its own letters, any English word at all
     if (['ar', 'ur', 'hi', 'zh'].includes(lang) && /[A-Za-z]{3,}/.test(line.replace(NAMES, ''))) problems.push(`${screen}: Latin "${line}"`);
   }
+  // a translation longer than the English can spill out of its button, where it is cut off
+  const spilled = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('button')].filter((button) => {
+    const box = button.getBoundingClientRect();
+    if (box.width <= 1) return false;
+    const texts = document.createTreeWalker(button, NodeFilter.SHOW_TEXT);
+    for (let node = texts.nextNode(); node; node = texts.nextNode()) {
+      // screen-reader-only words sit in a 1px box on purpose
+      if ((node.parentElement?.offsetWidth ?? 0) <= 1) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      if ([...range.getClientRects()].some((text) => text.left < box.left - 1 || text.right > box.right + 1)) return true;
+    }
+    return false;
+  }).map((button) => button.innerText.trim()));
+  for (const text of spilled) problems.push(`${screen}: words spill out of the button "${text}"`);
   const { scroll, width } = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, width: window.innerWidth }));
   if (scroll > width + 1) problems.push(`${screen}: scrolls sideways (${scroll} of ${width})`);
 }
