@@ -942,8 +942,7 @@ const handleImageFallbackUsed = useCallback((isUsingFallback: boolean) => {
       sessionStorage.setItem('lastImageFallback', now.toString());
     }
     
-    // Consolidated toast logic with deduplication
-    // Not for the school stand-in: those pictures are off, not on a break, and never come back.
+    // Consolidated toast logic with deduplication; never for the school stand-in (off, not on a break)
     if (!fallbackToastShownRef.current && pageImages[currentPage] !== ImageFallbackService.PICTURES_OFF_FOR_SCHOOLS) {
       // Dismiss any existing toast first
       if (currentToastRef.current) {
