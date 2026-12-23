@@ -41,7 +41,7 @@ const start = async (headers: Record<string, string>) => {
     "echo",
     route,
   );
-  return { status: r.response.status, body: JSON.parse(r.text), toVoice: r.outbound.filter((o) => o.url.includes("elevenlabs.io")) };
+  return { status: r.response.status, body: JSON.parse(r.text), toVoice: r.outbound.filter((o) => new URL(o.url).hostname === "api.elevenlabs.io") };
 };
 const signedIn = { Authorization: `Bearer ${USER_TOKEN}` };
 
