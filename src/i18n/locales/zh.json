@@ -570,11 +570,17 @@
       "freshDesc": "您将留在本次会话中，开始一段全新的实时冒险。",
       "closeLabel": "留在这里"
     },
-    "confirm": {
-      "title": "创建结尾页面？",
-      "desc": "我们会为本故事添加最后一页来收尾。您可以保存，也可以按“下一页”开始续集。不会结束本次会话。",
-      "continue": "创建我的结尾",
-      "cancel": "继续阅读"
+    "choose": {
+      "title": "故事要怎么结束？",
+      "line": "点一张图片。",
+      "home": "温暖回家",
+      "cheer": "大家欢呼",
+      "find": "发现新东西",
+      "surprise": "给我惊喜",
+      "keepReading": "继续阅读",
+      "writing": "正在写结局...",
+      "stillWriting": "还在写...",
+      "hear": "听一听：{{label}}"
     }
   },
   "nav": {

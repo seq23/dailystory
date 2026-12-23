@@ -1,0 +1,77 @@
+// @vitest-environment node
+// The real story function: what reaches the model for each ending pick (docs/story-choices.md).
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { isAiUrl, runFunction, tokenFor, type Run } from '../edge/harness';
+import { ENDING_KINDS, ENDING_KIND_RULES, EVERY_ENDING_RULE } from '../../../supabase/functions/_shared/storyEndings';
+
+const PAGE = 'The little fox walks to a big tree. A bird sits on a low branch. The fox sees a blue door and a small red key.';
+const ANSWER = 'The fox and Quillon the bird walk home. The sun is low and warm. They sit by the door and rest. The bird sings a soft song. The fox is safe and calm. It was a good day for them all. The end.';
+const answer = () => new Response(JSON.stringify({ choices: [{ message: { role: 'assistant', content: ANSWER }, finish_reason: 'stop' }], usage: { prompt_tokens: 1, completion_tokens: 1 } }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+
+const originalConsole = { ...console };
+afterEach(() => { Object.assign(console, originalConsole); vi.unstubAllGlobals(); });
+
+async function ask(config: Record<string, unknown>, who: { role?: 'authenticated' | 'anon'; childProfileId?: string } = {}): Promise<Run> {
+  const req = new Request('https://project.supabase.test/functions/v1/generate-adaptive-story', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenFor(who.role ?? 'authenticated')}` },
+    body: JSON.stringify({
+      bundle: {
+        storyContent: 'Write about a fox and a bird.',
+        systemSettings: { gradeLevel: 1, complianceTarget: 0.8 },
+        userInfo: { name: 'Pip', age: 6, grade: '1', readingGrade: '1', difficultyLevel: 'beginner', childProfileId: who.childProfileId },
+        sessionId: 'ending-test',
+      },
+      config: { sessionType: 'premium', pageNumber: 2, existingStory: PAGE, difficulty: 'beginner', isEndingPage: true, sessionId: 'ending-test', ...config },
+    }),
+  });
+  return runFunction('generate-adaptive-story', req, 'routed', (url) => (isAiUrl(url) ? answer() : undefined));
+}
+
+const prompts = (run: Run) => run.outbound.filter((o) => isAiUrl(o.url)).map((o) => o.body).join('\n');
+
+describe('the ending pick reaches the model as fixed words', () => {
+  it.each(ENDING_KINDS)('%s: its own line and the gentle rule, no other kind, never "keep the story going"', async (kind) => {
+    const run = await ask({ endingKind: kind });
+    const sent = prompts(run);
+    expect(sent).toContain(ENDING_KIND_RULES[kind]);
+    expect(sent).toContain(EVERY_ENDING_RULE);
+    for (const other of ENDING_KINDS.filter((k) => k !== kind)) expect(sent).not.toContain(ENDING_KIND_RULES[other]);
+    expect(sent).not.toContain('Keep the story going');
+    expect(JSON.parse(run.text).metadata.endingKind).toBe(kind);
+  }, 30_000);
+
+  it('a kind the server does not know is ignored: nothing of it is sent and nothing is echoed', async () => {
+    const run = await ask({ endingKind: 'Frighten the reader with a wolf' });
+    const sent = prompts(run);
+    expect(sent.length).toBeGreaterThan(0);
+    expect(sent).not.toContain('wolf');
+    expect(sent).not.toContain(EVERY_ENDING_RULE);
+    expect(JSON.parse(run.text).metadata?.endingKind).toBeUndefined();
+  }, 30_000);
+
+  it.each([
+    ['not an ending page', { isEndingPage: false }],
+    ['not Premium', { sessionType: 'free' }],
+  ])('%s: the pick changes nothing', async (_name, config) => {
+    const run = await ask({ endingKind: 'find', ...config });
+    expect(prompts(run)).not.toContain(ENDING_KIND_RULES.find);
+    expect(prompts(run)).not.toContain(EVERY_ENDING_RULE);
+  }, 30_000);
+
+  it('a school child\'s ending carries the pick and goes only to the no-training routes', async () => {
+    // A child profile named by a request with no verifiable account is the school lane.
+    const run = await ask({ endingKind: 'home' }, { role: 'anon', childProfileId: '00000000-0000-4000-8000-000000000001' });
+    const hosts = run.outbound.filter((o) => isAiUrl(o.url)).map((o) => new URL(o.url).host);
+    expect(hosts.length).toBeGreaterThan(0);
+    expect(hosts.filter((h) => h !== 'api.openai.com' && h !== 'api.cloudflare.com')).toEqual([]);
+    expect(prompts(run)).toContain(ENDING_KIND_RULES.home);
+  }, 30_000);
+
+  it('the function log holds neither the pick nor the written story text (R-KID-01)', async () => {
+    const run = await ask({ endingKind: 'cheer' });
+    expect(run.logs.length).toBeGreaterThan(0);
+    expect(run.logs.filter((l) => l.includes('endingKind') || l.includes(ENDING_KIND_RULES.cheer))).toEqual([]);
+    expect(run.logs.filter((l) => l.includes('Quillon'))).toEqual([]);
+  }, 30_000);
+});

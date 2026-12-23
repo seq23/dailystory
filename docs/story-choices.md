@@ -3,7 +3,7 @@
 An ongoing Premium story shows three choices below its newest page. Each button
 is at least 56px tall, wraps its text, and stacks on a phone. A tap writes the
 next page along that action. Previous pages can be reread without generating a
-new branch. Finish Story keeps its existing confirmation and AI ending.
+new branch. Finish Story asks how the story should end (below).
 
 The page model appends `<choices>["action", "action", "action"]</choices>` to
 the same answer. The handler removes this metadata before validating, rewriting,
@@ -26,3 +26,25 @@ free text remains unchanged.
 Coverage: `src/test/guards/story-choices.test.tsx` and the fully mocked phone
 journey in `e2e/story-choices.spec.ts`. Parsing, forwarding and button-submission
 regressions were each deliberately introduced, observed failing, and restored.
+
+## How it ends
+
+Finish Story (Premium, the same people who had it before) opens one full screen:
+Home and cozy, Everyone cheers, Find something new, Surprise me and Keep
+reading. A tap writes the ending at once; Surprise me picks one of the three at
+random. Speakers read a label only when the screen language is English, and
+nothing plays unasked.
+
+The app sends `config.endingKind` (`home`, `cheer` or `find`). The server keeps
+its own list: any other value, a free session or an ongoing page is ignored. A
+known kind adds that kind's fixed line and one gentle-ending rule to the system
+prompt, and the response echoes `metadata.endingKind`. If no written ending
+arrives in 35 seconds, or the answer is an error, a backup page or has no
+matching echo, the reader shows the ready-made ending of the same kind from
+`supabase/functions/_shared/storyEndings.ts`. The pick is not stored, logged or
+sent to analytics. Until the story function is deployed, every ending is the
+ready-made one.
+
+Coverage: `src/test/guards/story-endings.test.tsx`,
+`src/test/guards/story-endings-server.test.ts` and `e2e/story-endings.spec.ts`.
+

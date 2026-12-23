@@ -49,6 +49,8 @@ export interface StoryGenerationResult {
     vocabCompliance: number;
     processingTime: number;
     authorVoice: string;
+    /** The ending pick the server says it wrote to. */
+    endingKind?: string;
   };
 }
 
@@ -76,6 +78,7 @@ export class StoryGenerationService {
       sessionId?: string;
       isEndingPage?: boolean;
       selectedChoice?: string;
+      endingKind?: string;
     }
   ): Promise<StoryGenerationResult> {
     try {
@@ -435,6 +438,7 @@ ${culturalContext ? `${culturalContext} ` : ''}Character Info: ${JSON.stringify(
             difficulty: config.difficulty,
             isEndingPage: config.isEndingPage,
             selectedChoice: config.selectedChoice,
+            endingKind: config.endingKind,
             // One story = one sessionId, so the server counts a free story once, not per retry
             sessionId: config.sessionId
           }
@@ -495,7 +499,8 @@ ${culturalContext ? `${culturalContext} ` : ''}Character Info: ${JSON.stringify(
         metadata: {
           vocabCompliance: data.vocabCompliance || 0,
           processingTime,
-          authorVoice: 'AI-Selected'
+          authorVoice: 'AI-Selected',
+          endingKind: data.metadata?.endingKind
         }
       };
 

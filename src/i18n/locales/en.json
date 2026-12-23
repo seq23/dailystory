@@ -826,11 +826,17 @@
       "freshDesc": "You’ll remain in this session and start a brand‑new live adventure.",
       "closeLabel": "Stay here"
     },
-    "confirm": {
-      "title": "Are you sure?",
-      "desc": "This will create a last page to this story. You can then save it in your library but it won't end your session (End session using the red button in the header).",
-      "continue": "Yes, I’m ready for the last page!",
-      "cancel": "No — I’ll keep going"
+    "choose": {
+      "title": "How should it end?",
+      "line": "Tap a picture.",
+      "home": "Home and cozy",
+      "cheer": "Everyone cheers",
+      "find": "Find something new",
+      "surprise": "Surprise me",
+      "keepReading": "Keep reading",
+      "writing": "Writing your ending...",
+      "stillWriting": "Still writing...",
+      "hear": "Hear: {{label}}"
     }
   },
   "nav": {

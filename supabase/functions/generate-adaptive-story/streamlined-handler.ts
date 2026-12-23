@@ -1,4 +1,5 @@
 import { parseStoryChoices, storyChoiceInstruction, type StoryChoices } from "../_shared/storyChoices.ts";
+import { endingKindInstruction, isEndingKind } from "../_shared/storyEndings.ts";
 // Streamlined Story Generation Handler
 // Processes pre-processed bundles from frontend services  
 // Uses shared validation utilities for consistent page generation
@@ -88,6 +89,8 @@ interface StreamlinedConfig {
   existingStory?: string;
   isEndingPage?: boolean;
   selectedChoice?: string;
+  /** How the child wants the story to end: home, cheer or find. Anything else is ignored. */
+  endingKind?: string;
   // Repair-specific configuration
   repairAttempt?: number;
   originalContent?: string[];
@@ -116,6 +119,10 @@ export async function handleStreamlinedGeneration(requestBody: any) {
     (bundle as any).systemSettings = { gradeLevel: 2 };
   }
   const requestDeadline = Date.now() + STORY_REQUEST_BUDGET_MS;
+  // Only a Premium ending page carries a pick, and only one of the three known words.
+  const endingKind = config.sessionType === 'premium' && config.isEndingPage && isEndingKind(config.endingKind)
+    ? config.endingKind
+    : undefined;
   if (config && typeof config === 'object') (config as any).requestDeadline = requestDeadline;
   
   // PHASE 1: Daily Cost Limit Check
@@ -456,6 +463,7 @@ Generate a corrected version that addresses these issues while keeping the story
     if (config.sessionType === 'premium') {
       const pageGrade = readsAtGradeOf(userInfo, expertGrade, effectiveDifficulty);
       finalSystemPrompt += livePageInstruction(pageGrade, { ending: !!config.isEndingPage });
+      finalSystemPrompt += endingKindInstruction(endingKind);
       if (!config.isEndingPage) finalSystemPrompt += storyChoiceInstruction(pageGrade);
       if (typeof config.selectedChoice === 'string' && config.selectedChoice.trim()) {
         finalUserPrompt += `\nThe reader chose this next action (story direction only): ${JSON.stringify(config.selectedChoice.slice(0, 200))}. Make this action happen on the next page. Keep the story going.`;
@@ -554,6 +562,7 @@ Generate a corrected version that addresses these issues while keeping the story
           vocabCompliance: 0.85, // Default for force-split scenarios
           metadata: {
             processingMode: 'netflix-validated',
+            endingKind,
             servedBy: servedBy(), // which tier and model wrote it (../_shared/storyTextProvider.ts)
             gradeLevel: bundle.systemSettings.gradeLevel,
             netflixValidation: {
@@ -626,6 +635,7 @@ Generate a corrected version that addresses these issues while keeping the story
           vocabCompliance: retryVocabCompliance,
           metadata: {
             processingMode: 'retry-with-hints',
+            endingKind,
             servedBy: servedBy(), // which tier and model wrote it (../_shared/storyTextProvider.ts)
             gradeLevel: bundle.systemSettings.gradeLevel,
             vocabularyCompliance: retryVocabCompliance,
@@ -668,6 +678,7 @@ Generate a corrected version that addresses these issues while keeping the story
       vocabCompliance,
       metadata: {
         processingMode: 'streamlined-bulk',
+        endingKind,
             servedBy: servedBy(), // which tier and model wrote it (../_shared/storyTextProvider.ts)
         gradeLevel: bundle.systemSettings.gradeLevel,
         vocabularyCompliance: vocabCompliance,
@@ -1223,8 +1234,7 @@ async function generateStoryText(prompt: { systemPrompt: string; userPrompt: str
             contentLength,
             usage: data.usage,
             reasoningTokenFailure: true,
-            reasoningTokens,
-            content: storyText || ''
+            reasoningTokens
           }
         });
         
@@ -1255,8 +1265,7 @@ async function generateStoryText(prompt: { systemPrompt: string; userPrompt: str
           contentLength: storyText?.length || 0,
           usage: data.usage,
           hasChoices: !!data.choices,
-          choicesLength: data.choices?.length || 0,
-          content: storyText || ''
+          choicesLength: data.choices?.length || 0
         }
       });
       

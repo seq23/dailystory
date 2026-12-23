@@ -225,11 +225,17 @@
       "freshDesc": "Você permanecerá nesta sessão e começará uma aventura totalmente nova.",
       "closeLabel": "Ficar aqui"
     },
-    "confirm": {
-      "title": "Tem certeza?",
-      "desc": "Isso cria a última página da história. Depois, você pode salvá-la na biblioteca, mas a sessão continua. Encerre-a pelo botão vermelho no cabeçalho.",
-      "continue": "Sim, quero a última página!",
-      "cancel": "Não, vou continuar"
+    "choose": {
+      "title": "Como deve terminar?",
+      "line": "Toque em um desenho.",
+      "home": "Em casa, no aconchego",
+      "cheer": "Todos comemoram",
+      "find": "Descobrir algo novo",
+      "surprise": "Surpreenda-me",
+      "keepReading": "Continuar lendo",
+      "writing": "Escrevendo o seu final...",
+      "stillWriting": "Ainda escrevendo...",
+      "hear": "Ouvir: {{label}}"
     }
   },
   "nav": {
