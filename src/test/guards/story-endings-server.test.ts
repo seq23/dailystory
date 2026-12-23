@@ -1,6 +1,7 @@
 // The real story function: what reaches the model for each ending pick (docs/story-choices.md).
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { isAiUrl, runFunction, tokenFor, type Run } from '../edge/harness';
+import { edgeState } from '../edge/state';
 import { ENDING_KINDS, ENDING_KIND_RULES, EVERY_ENDING_RULE } from '../../../supabase/functions/_shared/storyEndings';
 
 const PAGE = 'The little fox walks to a big tree. A bird sits on a low branch. The fox sees a blue door and a small red key.';
@@ -11,6 +12,8 @@ const originalConsole = { ...console };
 afterEach(() => { Object.assign(console, originalConsole); vi.unstubAllGlobals(); });
 
 async function ask(config: Record<string, unknown>, who: { role?: 'authenticated' | 'anon'; childProfileId?: string } = {}): Promise<Run> {
+  // Signed in, or the function answers 401 and no model is ever asked.
+  edgeState().userIdFor = (t) => (t === tokenFor('authenticated') ? 'user-1' : null);
   const req = new Request('https://project.supabase.test/functions/v1/generate-adaptive-story', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenFor(who.role ?? 'authenticated')}` },
@@ -54,6 +57,7 @@ describe('the ending pick reaches the model as fixed words', () => {
     ['not Premium', { sessionType: 'free' }],
   ])('%s: the pick changes nothing', async (_name, config) => {
     const run = await ask({ endingKind: 'find', ...config });
+    expect(prompts(run).length).toBeGreaterThan(0);
     expect(prompts(run)).not.toContain(ENDING_KIND_RULES.find);
     expect(prompts(run)).not.toContain(EVERY_ENDING_RULE);
   }, 30_000);
@@ -69,6 +73,7 @@ describe('the ending pick reaches the model as fixed words', () => {
 
   it('the function log holds neither the pick nor the written story text (R-KID-01)', async () => {
     const run = await ask({ endingKind: 'cheer' });
+    expect(prompts(run)).toContain(ENDING_KIND_RULES.cheer);
     expect(run.logs.length).toBeGreaterThan(0);
     expect(run.logs.filter((l) => l.includes('endingKind') || l.includes(ENDING_KIND_RULES.cheer))).toEqual([]);
     expect(run.logs.filter((l) => l.includes('Quillon'))).toEqual([]);

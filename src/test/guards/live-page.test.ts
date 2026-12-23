@@ -142,7 +142,7 @@ describe("Backup Mode meets the floor and never shows the same page twice", () =
     // The ending's backup is the hand-written ending of the picked sort, at the reader's grade.
     expect(s).toMatch(/content: readyEnding\(endingKind, grade, context\.userInfo\.name\), isComplete: true, isBackup: true/);
     expect(s).toMatch(/backupPageFrom\(data\.pages, pageNumber, minWords, alreadyRead\)/);
-    expect(s).toMatch(/isEndingPage: true,\s*\/\/[^\n]*\n\s*difficulty: DifficultyLevelMapper\.toBackend\(context\.difficulty\)/);
+    expect(s).toMatch(/isEndingPage: true,\s*endingKind,\s*\/\/[^\n]*\n\s*difficulty: DifficultyLevelMapper\.toBackend\(context\.difficulty\)/);
   });
 });
 
