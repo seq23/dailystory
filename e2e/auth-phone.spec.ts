@@ -33,5 +33,7 @@ for (const { width, height, clear } of SIZES) {
       return Math.round(field.y + field.height - top);
     }, { message: `${clear} ends above the cookie bar` }).toBeLessThanOrEqual(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), 'nothing runs off the side').toBeLessThanOrEqual(width);
+    await bar.getByRole('button', { name: 'Only needed', exact: true }).click();
+    await expect(bar).toBeHidden();
   });
 }
