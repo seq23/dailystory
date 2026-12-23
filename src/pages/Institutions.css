@@ -170,7 +170,7 @@
   body:has(.sample-class) .fixed { display: none !important; }
   .school-workspace.sample-class { display: table; width: 100%; max-width: none; padding: 0; }
   .school-workspace .sample-banner {
-    display: block;
+    display: table-header-group;
     position: static;
     background: none;
     color: #000;
@@ -181,4 +181,3 @@
   .sample-class tr, .sample-class li { break-inside: avoid; }
   .sample-ways, .sample-screen-only { display: none; }
 }
-@media (max-width: 340px) { .school-front header { padding-bottom: 40rem; } }
