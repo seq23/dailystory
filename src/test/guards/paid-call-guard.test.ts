@@ -363,7 +363,7 @@ describe("request size: the real bytes, never the Content-Length the client clai
 describe("every paid function is wired to the guard", () => {
   const guestFns = [...GUEST_PAID_FUNCTIONS];
   const adminFns = ["elevenlabs-dictionary-manager", "generate-fallback-images", "unified-debug-service", "system-diagnostics"];
-  const signedInFns = ["voice-to-text"];
+  const signedInFns = ["voice-to-text", "elevenlabs-agent-signed-url"];
 
   it("guards before the paid API, and lets the guest pass header through CORS", () => {
     expect(guestFns.length).toBeGreaterThan(0);

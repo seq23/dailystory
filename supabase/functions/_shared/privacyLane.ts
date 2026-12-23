@@ -69,6 +69,9 @@ export interface LaneDeps {
   laneOf: (userId: string, childProfileId: string | null) => Promise<string>;
 }
 
+/** A lane as it was read: "unknown" when the account or its school status could not be read. */
+export type ReadLane = PrivacyLane | "unknown";
+
 /**
  * The privacy lane for one request. No token, or the project's anon key (a guest), is
  * the family lane: a guest has no school record. A signed-in token is verified and
@@ -79,6 +82,15 @@ export async function resolvePrivacyLane(
   childProfileId: string | null,
   deps: LaneDeps,
 ): Promise<PrivacyLane> {
+  const lane = await readLane(authorization, childProfileId, deps);
+  return lane === "unknown" ? "school" : lane;
+}
+
+async function readLane(
+  authorization: string | null | undefined,
+  childProfileId: string | null,
+  deps: LaneDeps,
+): Promise<ReadLane> {
   const token = (authorization ?? "").replace(/^Bearer\s+/i, "").trim();
   if (!token) return childProfileId ? "school" : "family";
   const role = jwtRole(token);
@@ -86,10 +98,10 @@ export async function resolvePrivacyLane(
   try {
     const userId = await deps.verifyUser(token);
     const lane = await deps.laneOf(userId, childProfileId);
-    return lane === "family" ? "family" : "school";
+    return lane === "family" || lane === "school" ? lane : "unknown";
   } catch (e) {
     console.warn("privacy lane: could not confirm the account, using the school lane", e instanceof Error ? e.message : String(e));
-    return "school";
+    return "unknown";
   }
 }
 
@@ -117,6 +129,12 @@ export async function supabaseLaneDeps(): Promise<LaneDeps> {
 
 /** The lane for an incoming edge request (production wiring; fails closed). */
 export async function privacyLaneForRequest(req: Request, body: unknown): Promise<PrivacyLane> {
+  const lane = await readPrivacyLaneForRequest(req, body);
+  return lane === "unknown" ? "school" : lane;
+}
+
+/** The same lookup, saying so when the lane could not be read, for a caller that must then refuse. */
+export async function readPrivacyLaneForRequest(req: Request, body: unknown): Promise<ReadLane> {
   const child = childProfileIdOf(body);
   const auth = req.headers.get("Authorization");
   let deps: LaneDeps;
@@ -127,7 +145,7 @@ export async function privacyLaneForRequest(req: Request, body: unknown): Promis
     const token = (auth ?? "").replace(/^Bearer\s+/i, "").trim();
     if (!child && (!token || jwtRole(token) === "anon")) return "family";
     console.warn("privacy lane: no database client, using the school lane", e instanceof Error ? e.message : String(e));
-    return "school";
+    return "unknown";
   }
-  return resolvePrivacyLane(auth, child, deps);
+  return readLane(auth, child, deps);
 }
