@@ -1,6 +1,6 @@
-// Read-aloud route door (her pick 5 Dec 2026, "Cora works"): linked and school accounts are read
-// by Workers AI (Deepgram Aura-2 English, voice Cora) called directly; ElevenLabs is refused
-// for them before any request exists. Home accounts keep ElevenLabs.
+// Read-aloud route door (her pick 5 Dec 2026, "Cora works"; home accounts moved 23 Dec 2026):
+// every account is read by Workers AI (Deepgram Aura-2 English, voice Cora) called directly;
+// ElevenLabs is refused before any request exists.
 // Module: supabase/functions/_shared/readAloudVoice.ts. Real path: src/test/edge/school-read-aloud.test.ts.
 // Policy record: config/product_inference.json voice_chain.
 import { describe, it, expect, vi } from "vitest";
@@ -27,9 +27,10 @@ const KEYS = { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_WORKERS_AI_TOKEN: "cf-te
 const mp3 = (bytes = [1, 2, 3, 4]) => new Response(new Uint8Array(bytes), { status: 200, headers: { "Content-Type": "audio/mpeg" } });
 
 describe("the route door", () => {
-  it("school (and an unknown lane) may reach only Workers AI Aura-2 English, called directly", () => {
+  it("every lane (school, home, unknown) may reach only Workers AI Aura-2 English, called directly", () => {
     expect(() => assertVoiceRoute("school", CORA)).not.toThrow();
-    for (const lane of ["school", undefined] as const) {
+    expect(() => assertVoiceRoute("family", CORA)).not.toThrow();
+    for (const lane of ["school", "family", undefined] as const) {
       for (const url of [
         EL,
         "https://api.elevenlabs.io/v1/convai/conversation/get_signed_url",
@@ -44,20 +45,15 @@ describe("the route door", () => {
     }
   });
 
-  it("a home account may reach ElevenLabs, and nothing else but Cora", () => {
-    expect(() => assertVoiceRoute("family", EL)).not.toThrow();
-    expect(() => assertVoiceRoute("family", CORA)).not.toThrow();
-    expect(() => assertVoiceRoute("family", "https://api.openai.com/v1/audio/speech")).toThrow(VoiceRouteRefused);
-  });
-
   it("a refused request is never sent", async () => {
     const f = vi.fn(async () => mp3());
     await expect(voiceFetch("school", EL, { method: "POST" }, f)).rejects.toThrow(VoiceRouteRefused);
+    await expect(voiceFetch("family", EL, { method: "POST" }, f)).rejects.toThrow(VoiceRouteRefused);
     expect(f).not.toHaveBeenCalled();
   });
 
-  it("the lanes map as decided: school to Workers AI, home to ElevenLabs", () => {
-    expect(VOICE_ROUTE).toEqual({ school: "workers-ai", family: "elevenlabs" });
+  it("the lanes map as decided: school and home both to Workers AI", () => {
+    expect(VOICE_ROUTE).toEqual({ school: "workers-ai", family: "workers-ai" });
     expect(SCHOOL_VOICE).toEqual({ model: "@cf/deepgram/aura-2-en", speaker: "cora" });
   });
 });

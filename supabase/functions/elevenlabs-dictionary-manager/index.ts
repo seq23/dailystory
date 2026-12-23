@@ -26,7 +26,10 @@ serve(async (req) => {
       throw new Error('ElevenLabs API key not configured');
     }
 
-    const { action, dictionaryName = 'charlotte-learning-lexicon' } = await req.json();
+    // The upload is the fixed lexicon below. Its name is fixed too: nothing a browser types
+    // (a child's name or words) can reach ElevenLabs through this tool.
+    const { action } = await req.json();
+    const dictionaryName = 'charlotte-learning-lexicon';
     
     console.log(`Dictionary manager action: ${action}`);
 

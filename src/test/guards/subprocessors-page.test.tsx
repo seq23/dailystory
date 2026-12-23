@@ -328,23 +328,28 @@ describe("/subprocessors", () => {
     expect(screen.getByTestId("latest-change").textContent).toMatch(/Lovable AI Gateway removed/);
   });
 
-  // Her pick, 5 Dec 2026 ("Cora works"): linked and school accounts are read aloud by Cloudflare
-  // Workers AI, never ElevenLabs (supabase/functions/_shared/readAloudVoice.ts VOICE_ROUTE). Any
-  // line in the page data, the compliance, sales or privacy docs or the README that has ElevenLabs
-  // reading aloud must say it is home accounts only; Workers AI must say it reads to schools.
-  it("the page and the docs say who reads aloud on each kind of account, as the code routes it", () => {
-    expect(VOICE_ROUTE).toEqual({ school: "workers-ai", family: "elevenlabs" });
+  // Her pick, 5 Dec 2026 ("Cora works"): schools are read aloud by Cloudflare Workers AI. Since
+  // 23 Dec 2026 home accounts are too, and no reader feature calls ElevenLabs
+  // (supabase/functions/_shared/readAloudVoice.ts VOICE_ROUTE). Any line in the page data, the
+  // compliance, sales or privacy docs or the README that has ElevenLabs reading aloud must say it
+  // no longer does, or is about the time before.
+  it("the page and the docs say who reads aloud, as the code routes it", () => {
+    expect(VOICE_ROUTE).toEqual({ school: "workers-ai", family: "workers-ai" });
     const wai = subprocessors.find((v) => v.name === "Cloudflare Workers AI")!;
     const el = subprocessors.find((v) => v.name === "ElevenLabs")!;
-    expect(wai.role).toMatch(/reads stories aloud for linked and school accounts/);
-    expect(wai.dataProcessed).toMatch(/For linked and school accounts it also reads aloud: the finished story, including the reader’s first name when the story uses it/);
+    expect(wai.role).toMatch(/reads stories and tapped words aloud/);
+    expect(wai.role).not.toMatch(/linked and school/);
+    expect(wai.dataProcessed).toMatch(/It also reads aloud: the finished story, including the reader’s first name when the story uses it/);
     expect(wai.dataProcessed).toMatch(/if it fails, the device’s own voice reads instead, never ElevenLabs/);
-    expect(el.role).toMatch(/reads stories aloud on home accounts/);
-    expect(el.dataProcessed).toMatch(/^Home accounts: story text/);
-    expect(el.dataProcessed).toMatch(/Linked and school accounts: nothing for reading aloud/);
+    expect(el.role).toMatch(/no longer receives anything from readers/);
+    expect(el.dataProcessed).toMatch(/^Nothing new from any reader/);
+    // What it was sent before stays on the page: it still holds it.
+    expect(el.dataProcessed).toMatch(/for home accounts \(until December 23, 2026\) and for linked and school accounts \(until December 5, 2026\), story text \(including the child’s first name/);
+    expect(el.dataProcessed).toMatch(/signed-in accounts that used voice mode \(until December 23, 2026\), what the reader said/);
+    expect(el.dataProcessed).toMatch(/Anthropic’s Claude through ElevenLabs, with backups from Google, Anthropic or OpenAI/);
+    expect(el.dataProcessed).toMatch(/keeps a text record of each of those voice conversations with no end date set/);
     const READS_ALOUD = /aloud|text-to-speech|\bTTS\b|narrat|story text|tapped words|words a reader taps/i;
-    // Qualified: it says home accounts, or it says ElevenLabs is not used to read to schools.
-    const QUALIFIED = /home accounts?|never called to read aloud|instead of ElevenLabs|from ElevenLabs to/i;
+    const QUALIFIED = /until December (5|23), 2026|moved from ElevenLabs|instead of ElevenLabs|from ElevenLabs to|never ElevenLabs|never called to read aloud|no longer/i;
     const sales = readdirSync(join(root, "docs/sales")).filter((f) => f.endsWith(".md")).map((f) => `docs/sales/${f}`);
     const files = [...complianceDocs().map((d) => d.path), ...sales, "README.md", "docs/privacy/data-inventory.md", "docs/privacy/coppa-ferpa-readiness.md", "src/data/subprocessors.ts"];
     const stale: string[] = [];
@@ -358,7 +363,14 @@ describe("/subprocessors", () => {
       }
     }
     expect(stale).toEqual([]);
+    // Home accounts and voice mode reached ElevenLabs until 23 Dec, linked and school read-aloud
+    // until 5 Dec: no paper may date it all "before December 2026", and each vendor table says it in the page’s words.
+    expect(files.filter((f) => /before December 2026/.test(readFileSync(join(root, f), "utf8")))).toEqual([]);
+    for (const name of ["CUSTOMER_TRUST_PACKAGE", "ENTERPRISE_COMPLIANCE_CHECKLIST", "SECURITY_OVERVIEW", "VENDOR_DPA_TRACKER"]) {
+      expect(readFileSync(join(root, `docs/compliance/${name}.md`), "utf8"), name).toContain(el.dataProcessed);
+    }
     page();
     expect(screen.getByTestId("previous-change").textContent).toMatch(/Reading aloud for linked and school accounts moved from ElevenLabs to Cloudflare Workers AI/);
+    expect(screen.getByTestId("latest-change").textContent).toMatch(/Reading aloud for home accounts also moved from ElevenLabs to Cloudflare Workers AI, and the talking voice helper was switched off/);
   });
 });

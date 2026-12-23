@@ -163,8 +163,8 @@ async function handle(req: Request): Promise<Response> {
 
     if (!text) throw new Error('Text is required');
 
-    // Linked and school accounts hear Cora on Workers AI; ElevenLabs is never called for them
-    // (../_shared/readAloudVoice.ts). Decided by the database, failing closed to school; a
+    // Every account hears Cora on Workers AI (../_shared/readAloudVoice.ts): VOICE_ROUTE says
+    // workers-ai for both lanes, so the ElevenLabs code below is retired and unreachable. A
     // voice, model or language the browser sends cannot change that.
     const lane = await privacyLaneForRequest(req, body);
     const school = VOICE_ROUTE[lane] === 'workers-ai';
@@ -181,7 +181,7 @@ async function handle(req: Request): Promise<Response> {
     if (school) {
       effectiveVoice = SCHOOL_VOICE.speaker;
       effectiveModel = SCHOOL_VOICE.model;
-      voiceSource = 'school_lane';
+      voiceSource = 'workers_ai_cora';
     } else if (voice && String(voice).trim().length > 0) {
       effectiveVoice = String(voice);
       effectiveModel = (model && String(model).trim().length > 0) ? String(model) : DEFAULT_ELEVENLABS_MODEL;
@@ -212,7 +212,7 @@ async function handle(req: Request): Promise<Response> {
       }), { headers: { 'Content-Type': 'application/json' } });
     }
     
-    console.log(`🔄 Cache MISS — generating via ${school ? 'Workers AI (school lane)' : 'ElevenLabs Flash v2.5'}`);
+    console.log(`🔄 Cache MISS — generating via ${school ? 'Workers AI (Cora)' : 'ElevenLabs Flash v2.5'}`);
 
     // Only a cache miss spends money, so only a miss is charged to the caller's limit.
     const limited = await chargeCall(caller, 'elevenlabs-tts');
