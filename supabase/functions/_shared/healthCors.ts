@@ -1,3 +1,4 @@
+import { errorResponse } from "./sanitizeError.ts";
 /**
  * CORS helpers: header mirroring and health replies (the origin is set by ./serve.ts)
  * Fixes Charlotte speech preflight failures
@@ -70,17 +71,13 @@ export function withCors(
       const merged = new Headers(res.headers);
       cors.forEach((v, k) => merged.set(k, v));
       return new Response(res.body, { status: res.status, headers: merged });
-    } catch (err: any) {
-      // Ensure errors still have CORS headers
+    } catch (err: unknown) {
+      // Ensure errors still have CORS headers; the detail goes to the log only.
       const cors = buildCorsHeaders(req, opts);
-      cors.set("Content-Type", "application/json");
-      return new Response(JSON.stringify({ 
-        success: false, 
-        error: "internal_error", 
-        detail: String(err?.message ?? err) 
-      }), {
-        status: 500,
-        headers: cors
+      return errorResponse("handler", err, {
+        headers: Object.fromEntries(cors.entries()),
+        fallback: "internal_error",
+        body: { success: false },
       });
     }
   };

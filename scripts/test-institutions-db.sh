@@ -153,3 +153,22 @@ psql_in < "$discount_migration"
 after=$(docker exec "$container" psql -d institutions_test -U supabase_admin -At -c "select count(*) from public.discount_code_redemptions")
 if [ "$before" -lt 6 ] || [ "$before" != "$after" ]; then echo "discount redemptions before=$before after=$after on reapply"; exit 1; fi
 echo 'Discount codes: once per account, max_uses held under 20 parallel redemptions, service role only, reapplication kept rows.'
+
+# Parental consent rows: readable by the server functions only. Its own database, so the auth
+# helpers here never change the ones the checks above rely on.
+consent_migration="${CONSENT_MIGRATION:-supabase/migrations/20261222120000_parental_consent_token_server_only.sql}"
+docker exec "$container" createdb -U supabase_admin consent_test
+consent_psql() { docker exec -i "$container" psql -d consent_test -U supabase_admin -v ON_ERROR_STOP=1 -q "$@"; }
+consent_psql < supabase/tests/parental_consents/fixture.sql
+consent_psql < supabase/migrations/20260122005553_a30ecbe7-4178-4a2b-b013-6e1ef936d528.sql
+consent_psql < supabase/migrations/20260410121051_5d607f2f-8453-45e1-b55f-79d5422f5634.sql
+consent_psql < supabase/tests/parental_consents/seed.sql > /dev/null
+# The June lockdown is live, so it is replayed here: the starting state is production's.
+consent_psql < supabase/migrations/20260605140544_5bee91b1-04dd-433f-9309-9f0ffe9e2f5d.sql
+consent_psql < supabase/tests/parental_consents/access.sql > /dev/null
+# Neither the migration nor a second run of it may hand any of that back.
+consent_psql < "$consent_migration"
+consent_psql < supabase/tests/parental_consents/access.sql > /dev/null
+consent_psql < "$consent_migration"
+consent_psql < supabase/tests/parental_consents/access.sql > /dev/null
+echo 'Parental consent access and reapplication checks passed.'

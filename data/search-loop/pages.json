@@ -31,7 +31,7 @@
       "url": "https://guides.time-2-read.com/questions/time-2-read-g01-workbook-set-of-3/",
       "published_at": "2026-11-06",
       "status": "live",
-      "hash": "26ad4763ad968a64e76ea615c7e51425b773cb2fb15e3d7c64f8ccc2846dca12",
+      "hash": "2f97d21b5311f473c6520a5f572da8fde5de46b08d3a83fa9d2c3c039175aa3e",
       "model": "free-route",
       "facts": [
         "https://www.nichd.nih.gov/research/supported/Pages/nrp.aspx",
@@ -71,7 +71,16 @@
         "b5 FAQ answer is 30 words (aim 40-60): \"Are the stories printed in color or black and whit\"",
         "b5 FAQ answer is 37 words (aim 40-60): \"How long does the full set take to complete?\""
       ],
-      "indexnow_at": "2026-11-07"
+      "indexnow_at": "2026-11-07",
+      "modified_at": "2026-12-06",
+      "refreshed": {
+        "at": "2026-12-06",
+        "changes": [
+          "gone source removed: https://ies.ed.gov/ncee/wwc/Docs/PracticeGuide/wwc_found_reading_040717.pdf"
+        ],
+        "before_hash": "83a7fa35deae5966e443826dc36a526af821fac2be2095723c9040579ef485d3",
+        "after_hash": "2f97d21b5311f473c6520a5f572da8fde5de46b08d3a83fa9d2c3c039175aa3e"
+      }
     },
     {
       "slug": "time-read",
@@ -98,7 +107,7 @@
       "url": "https://guides.time-2-read.com/questions/time-read/",
       "published_at": "2026-11-06",
       "status": "live",
-      "hash": "aa75153cbb06ebbed0c16d37f18375ca3d6e854bad3b4027fce6415a5b47e86c",
+      "hash": "40525c19eb1e6f1ad9b3886b6113e78020573e8f4e8682f73ffa2fb4a6ba036d",
       "model": "free-route",
       "facts": [
         "https://www.aap.org/en/patient-care/early-literacy/",
@@ -138,7 +147,16 @@
         "b5 FAQ answer is 35 words (aim 40-60): \"What if we miss a day?\"",
         "b5 FAQ answer is 35 words (aim 40-60): \"Should I correct mistakes during time read?\""
       ],
-      "indexnow_at": "2026-11-07"
+      "indexnow_at": "2026-11-07",
+      "modified_at": "2026-12-07",
+      "refreshed": {
+        "at": "2026-12-07",
+        "changes": [
+          "gone source removed: https://www.nationsreportcard.gov/reading/national/achievement/"
+        ],
+        "before_hash": "5cac94cdeaec32bad79ca8f3176ef8b497b73b1272329561fa18ecec9c310be2",
+        "after_hash": "40525c19eb1e6f1ad9b3886b6113e78020573e8f4e8682f73ffa2fb4a6ba036d"
+      }
     },
     {
       "slug": "time2read-grade-3",
@@ -163,7 +181,7 @@
       "url": "https://guides.time-2-read.com/questions/time2read-grade-3/",
       "published_at": "2026-11-06",
       "status": "live",
-      "hash": "c3ec0ccc74cc041134e5e7b7089baab6e302cf973ec98b613182facad26a5aa8",
+      "hash": "be00f566399cfde3dd50a1950b61bad492089bf3f88efc50a1ea1d3dbed25d9a",
       "model": "free-route",
       "facts": [
         "https://www.nationsreportcard.gov/reading/",
@@ -206,7 +224,16 @@
       "extra_queries": [
         "reading time grade 2"
       ],
-      "indexnow_at": "2026-11-07"
+      "indexnow_at": "2026-11-07",
+      "modified_at": "2026-12-08",
+      "refreshed": {
+        "at": "2026-12-08",
+        "changes": [
+          "gone source removed: https://www.corestandards.org/ELA-Literacy/RF/3/"
+        ],
+        "before_hash": "c3ec0ccc74cc041134e5e7b7089baab6e302cf973ec98b613182facad26a5aa8",
+        "after_hash": "be00f566399cfde3dd50a1950b61bad492089bf3f88efc50a1ea1d3dbed25d9a"
+      }
     },
     {
       "slug": "how-many-minutes-should-a-4th-grader-read-per-day",
@@ -240,7 +267,7 @@
       "url": "https://guides.time-2-read.com/questions/how-many-minutes-should-a-4th-grader-read-per-day/",
       "published_at": "2026-11-07",
       "status": "live",
-      "hash": "5af9b1055fa954d216aa62804b9eca2980e46a9eab7fec090b5a3b782a7885dd",
+      "hash": "c488765a90d32fb0145224a00a491c35917db2b972aaa676dcc59e67986d11d8",
       "model": "free-route",
       "facts": [
         "https://www.aap.org/en/patient-care/literacy-promotion/",
@@ -259,6 +286,18 @@
           "checkpoint": "w2",
           "lane": "can_be_one",
           "top3": false
+        },
+        "w4": {
+          "at": "2026-12-05",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": null,
+          "checkpoint": "w4",
+          "lane": "can_be_one",
+          "top3": false
         }
       },
       "gate_notes": [
@@ -271,7 +310,16 @@
       "indexnow_at": "2026-11-08",
       "extra_queries": [
         "how many minutes should you read a day"
-      ]
+      ],
+      "modified_at": "2026-12-09",
+      "refreshed": {
+        "at": "2026-12-09",
+        "changes": [
+          "gone source removed: https://www.nationsreportcard.gov/reading/national/achievement/"
+        ],
+        "before_hash": "66b09941b8ba9855f649fd0c88d0c715b5be7730449b78a45eabf3b498ccf008",
+        "after_hash": "c488765a90d32fb0145224a00a491c35917db2b972aaa676dcc59e67986d11d8"
+      }
     },
     {
       "slug": "time-2-read-books",
@@ -303,7 +351,7 @@
       "url": "https://guides.time-2-read.com/questions/time-2-read-books/",
       "published_at": "2026-11-07",
       "status": "live",
-      "hash": "9ddaa6667adc4daac989ec02743310581f07629d430ae7550c14e9bc73e2a307",
+      "hash": "669c2ae1042b12bb0a220495024b744b99ca5884c5869be422f4c49252ce4b78",
       "model": "free-route",
       "facts": [
         "https://en.wikipedia.org/wiki/Decodable_text",
@@ -335,6 +383,18 @@
           "checkpoint": "w2",
           "lane": "can_be_one",
           "top3": false
+        },
+        "w4": {
+          "at": "2026-12-05",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": null,
+          "checkpoint": "w4",
+          "lane": "can_be_one",
+          "top3": false
         }
       },
       "gate_notes": [
@@ -350,7 +410,16 @@
         "how to read 2 books",
         "how to read 2 3"
       ],
-      "indexnow_at": "2026-11-08"
+      "indexnow_at": "2026-11-08",
+      "modified_at": "2026-12-10",
+      "refreshed": {
+        "at": "2026-12-10",
+        "changes": [
+          "gone source removed: https://www.readingrockets.org/topics/phonics/articles/phonics-instruction"
+        ],
+        "before_hash": "9ddaa6667adc4daac989ec02743310581f07629d430ae7550c14e9bc73e2a307",
+        "after_hash": "669c2ae1042b12bb0a220495024b744b99ca5884c5869be422f4c49252ce4b78"
+      }
     },
     {
       "slug": "kids-reading-timer",
@@ -1142,7 +1211,20 @@
         "https://en.wikipedia.org/wiki/International_Children%27s_Digital_Library"
       ],
       "linked_from": [],
-      "checks": {},
+      "checks": {
+        "w2": {
+          "at": "2026-12-05",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": null,
+          "checkpoint": "w2",
+          "lane": "can_be_one",
+          "top3": false
+        }
+      },
       "gate_notes": [
         "b4 direct answer under the H1 is 32 words (aim 40-60)"
       ],
@@ -1194,7 +1276,20 @@
           "after_hash": "e7140bd54f1ca960d401803ba34ee72ebf53642d61eea8bffb78f6ac7c029798"
         }
       ],
-      "checks": {},
+      "checks": {
+        "w2": {
+          "at": "2026-12-06",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": null,
+          "checkpoint": "w2",
+          "lane": "striking",
+          "top3": false
+        }
+      },
       "gate_notes": [
         "b5 FAQ answer is 38 words (aim 40-60): \"Does reading aloud to my child count toward their \"",
         "b5 FAQ answer is 35 words (aim 40-60): \"How do I handle days when homework runs late?\""
@@ -1254,7 +1349,20 @@
           "after_hash": "5cac94cdeaec32bad79ca8f3176ef8b497b73b1272329561fa18ecec9c310be2"
         }
       ],
-      "checks": {},
+      "checks": {
+        "w2": {
+          "at": "2026-12-06",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": null,
+          "checkpoint": "w2",
+          "lane": "can_be_one",
+          "top3": false
+        }
+      },
       "gate_notes": [
         "b2 meta description is 114 chars (aim 120-160)",
         "b4 direct answer under the H1 is 31 words (aim 40-60)",
@@ -1314,7 +1422,20 @@
           "after_hash": "499c61e422859186e95b9ca2b848e7b5f6fcbfe25a7e51e2f447ef1583a9ed8e"
         }
       ],
-      "checks": {},
+      "checks": {
+        "w2": {
+          "at": "2026-12-06",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": null,
+          "checkpoint": "w2",
+          "lane": "can_be_one",
+          "top3": false
+        }
+      },
       "gate_notes": [
         "b1 title does not put the search first",
         "b4 direct answer under the H1 is 30 words (aim 40-60)",
@@ -1418,7 +1539,20 @@
         "https://hub.lexile.com/find-a-book/search"
       ],
       "linked_from": [],
-      "checks": {},
+      "checks": {
+        "w2": {
+          "at": "2026-12-07",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": null,
+          "checkpoint": "w2",
+          "lane": "can_be_one",
+          "top3": false
+        }
+      },
       "gate_notes": [
         "b4 direct answer under the H1 is 38 words (aim 40-60)",
         "b5 FAQ answer is 39 words (aim 40-60): \"Do graphic novels count as real reading?\""
@@ -1564,7 +1698,20 @@
           "after_hash": "d139f3a798a6370e7c132e51deaa86e1a1052c7ed789e232c1ec0e9d89905b55"
         }
       ],
-      "checks": {},
+      "checks": {
+        "w2": {
+          "at": "2026-12-10",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": null,
+          "checkpoint": "w2",
+          "lane": "striking",
+          "top3": false
+        }
+      },
       "gate_notes": [
         "b4 direct answer under the H1 is 39 words (aim 40-60)",
         "b5 FAQ answer is 34 words (aim 40-60): \"Can I use AI stories for school reading logs?\"",

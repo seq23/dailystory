@@ -1,6 +1,7 @@
 // Clean Deploy: 2025-01-30T12:00:00Z - Force GitHub refresh
 // Shared error handling utilities for all edge functions
 import { createDynamicCorsResponse, createDynamicCorsErrorResponse } from "./corsAdvanced.js";
+import { GENERIC_ERROR, logError } from "./sanitizeError.ts";
 
 export enum EdgeErrorType {
   VALIDATION = 'validation',
@@ -60,8 +61,8 @@ export class EdgeErrorHandler {
       sessionId: context?.sessionId
     };
 
-    // Log the error
-    console.error(`❌ ${functionName} Error:`, edgeError);
+    // Log the error: its name, masked message and frames only (never userInfo or details).
+    logError(functionName, error);
 
     // Track error frequency
     const errorKey = `${functionName}_${edgeError.type}`;
@@ -74,7 +75,7 @@ export class EdgeErrorHandler {
     }
 
     return createDynamicCorsErrorResponse(
-      `${functionName}: ${edgeError.message}`,
+      GENERIC_ERROR,
       undefined,
       this.getHttpStatusCode(edgeError.type)
     );

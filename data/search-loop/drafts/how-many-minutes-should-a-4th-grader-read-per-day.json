@@ -90,13 +90,6 @@
   ],
   "facts": [
     {
-      "claim": "The National Assessment of Educational Progress reports that students who read for fun almost every day score higher on reading assessments.",
-      "source_url": "https://www.nationsreportcard.gov/reading/national/achievement/",
-      "source_name": "National Center for Education Statistics",
-      "verified": false,
-      "checked_status": 404
-    },
-    {
       "claim": "The American Academy of Pediatrics recommends daily reading aloud to children through elementary school to support language development.",
       "source_url": "https://www.aap.org/en/patient-care/literacy-promotion/",
       "source_name": "American Academy of Pediatrics",

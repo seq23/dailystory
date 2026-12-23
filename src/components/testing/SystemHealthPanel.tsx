@@ -62,12 +62,12 @@ export const SystemHealthPanel: React.FC = () => {
       const keysOk = !!data?.hasRunwareApiKey;
       push({
         name: 'Image service (runware-generate-image)',
-        contract: 'GET → { status, model, hasRunwareApiKey, hasLovableApiKey, hasServiceRoleKey }',
+        contract: 'GET → { status, success, provider, model, hasRunwareApiKey, hasSceneWriterKey, hasServiceRoleKey }',
         billable: false,
-        status: err ? 'fail' : keysOk ? 'pass' : 'warn',
+        status: err || data?.success === false ? 'fail' : keysOk && data?.provider === 'ok' ? 'pass' : 'warn',
         message: err
           ? err
-          : `${data?.status} · model ${data?.model} · Runware key ${data?.hasRunwareApiKey ? '✓' : '✗'} · Lovable AI key ${data?.hasLovableApiKey ? '✓' : '✗'} · service role ${data?.hasServiceRoleKey ? '✓' : '✗'}`,
+          : `${data?.status} · Runware ${data?.provider ?? 'not asked'} · model ${data?.model} · Runware key ${data?.hasRunwareApiKey ? '✓' : '✗'} · scene writer key ${data?.hasSceneWriterKey ? '✓' : '✗'} · service role ${data?.hasServiceRoleKey ? '✓' : '✗'}`,
         ms,
         details: data,
       });

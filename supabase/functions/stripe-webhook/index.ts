@@ -11,6 +11,7 @@ import { verifyStripeEvent } from "../_shared/verifyStripeEvent.ts";
 import { recordCheckoutLifecycle, recordSubscriptionLifecycle } from "../_shared/lifecycleEmail/stripeState.ts";
 import { sendLifecycleEmail } from "../_shared/lifecycleEmail/core.ts";
 import { lifecycleDeps } from "../_shared/lifecycleEmail/deps.ts";
+import { errorResponse } from "../_shared/sanitizeError.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, stripe-signature",
@@ -172,11 +173,7 @@ serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error) {
-    const msg = error instanceof Error ? error.message : String(error);
-    log("ERROR", { message: msg });
-    return new Response(JSON.stringify({ error: msg }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    // 500 so Stripe retries; the detail goes to the log only.
+    return errorResponse("stripe-webhook", error, { headers: corsHeaders });
   }
 });

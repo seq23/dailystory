@@ -5,6 +5,7 @@ import { handleHealthAndCors } from "../_shared/healthCors.ts";
 import { logCost, estimateTextCost } from "../_shared/costLogger.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { chatCompletionWithFallback, modelOf } from "../_shared/storyTextProvider.ts";
+import { privacyLaneForRequest } from "../_shared/privacyLane.ts";
 import { paidCallRefusal, adminUserIds, identifyCaller, chargeCall } from "../_shared/paidCallGuardDeno.ts";
 import { parseModelJson, freeDictionaryLookup, builtInWordEntry } from "../_shared/wordFallback.ts";
 import { jsonAnswerProblem } from "../_shared/storyOutputCheck.ts";
@@ -347,7 +348,6 @@ IMPORTANT: The definition and sampleSentence must be in ${targetLanguage}, but t
     if (await chargeCall(caller, 'word-dictionary')) throw new Error('paid call limit reached');
 
     const { response, provider } = await chatCompletionWithFallback({
-        model: 'gpt-4o-mini',
         messages: [
           {
             role: 'system',
@@ -360,7 +360,7 @@ IMPORTANT: The definition and sampleSentence must be in ${targetLanguage}, but t
         ],
         temperature: 0.3,
         max_tokens: 300,
-    }, { accept: jsonAnswerProblem('definition') });
+    }, { accept: jsonAnswerProblem('definition'), lane: await privacyLaneForRequest(req, reqBody) });
 
     if (!response.ok) {
       console.error('Text chain error:', response.status);

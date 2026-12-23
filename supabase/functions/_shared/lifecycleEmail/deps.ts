@@ -57,21 +57,22 @@ export function lifecycleDeps(db: Client, env: { get(name: string): string | und
         .select("user_id, subscribed, subscription_tier, subscription_end, trial_start, trial_end, cancel_at_period_end, cancelled_at, override_premium, override_end, stripe_livemode")
         .eq("user_id", userId).maybeSingle(), "subscriber");
     },
-    async alreadySent(userId, kind: EmailKind) {
-      const row = must(await db.from("lifecycle_email_log").select("user_id").eq("user_id", userId).eq("email_kind", kind).maybeSingle(), "log");
+    // period_key: "" for the once-ever kinds; the renewal date for annual_renewal (migration 20261212210000).
+    async alreadySent(userId, kind: EmailKind, period = "") {
+      const row = must(await db.from("lifecycle_email_log").select("user_id").eq("user_id", userId).eq("email_kind", kind).eq("period_key", period).maybeSingle(), "log");
       return !!row;
     },
-    async claim(userId, kind) {
-      const { error } = await db.from("lifecycle_email_log").insert({ user_id: userId, email_kind: kind });
+    async claim(userId, kind, period = "") {
+      const { error } = await db.from("lifecycle_email_log").insert({ user_id: userId, email_kind: kind, period_key: period });
       if (!error) return true;
       if (error.code === "23505") return false;
       throw new Error(`log claim: ${error.message}`);
     },
-    async release(userId, kind) {
-      await db.from("lifecycle_email_log").delete().eq("user_id", userId).eq("email_kind", kind);
+    async release(userId, kind, period = "") {
+      await db.from("lifecycle_email_log").delete().eq("user_id", userId).eq("email_kind", kind).eq("period_key", period);
     },
-    async recordProviderId(userId, kind, id) {
-      await db.from("lifecycle_email_log").update({ provider_id: id }).eq("user_id", userId).eq("email_kind", kind);
+    async recordProviderId(userId, kind, id, period = "") {
+      await db.from("lifecycle_email_log").update({ provider_id: id }).eq("user_id", userId).eq("email_kind", kind).eq("period_key", period);
     },
     async children(userId) {
       const rows = must(await db.from("child_profiles").select("id, display_name, created_at").eq("parent_user_id", userId).order("created_at"), "children") ?? [];
@@ -91,9 +92,12 @@ export function lifecycleDeps(db: Client, env: { get(name: string): string | und
     async subscribersForSweep() {
       const trialFrom = new Date(now.getTime() - 3 * 86_400_000).toISOString();
       const cancelFrom = new Date(now.getTime() - 22 * 86_400_000).toISOString();
+      const renewFrom = new Date(now.getTime() + 14 * 86_400_000).toISOString();
+      const renewTo = new Date(now.getTime() + 46 * 86_400_000).toISOString();
       return must(await db.from("subscribers")
-        .select("user_id, subscribed, subscription_tier, subscription_end, trial_start, trial_end, cancel_at_period_end, cancelled_at")
-        .or(`trial_end.gte.${trialFrom},cancelled_at.gte.${cancelFrom}`).limit(1000), "sweep subscribers") ?? [];
+        .select("user_id, subscribed, subscription_tier, subscription_end, trial_start, trial_end, cancel_at_period_end, cancelled_at, override_premium")
+        // The webhook writes "annual"; sign-in sync writes the display label "Annual Premium".
+        .or(`trial_end.gte.${trialFrom},cancelled_at.gte.${cancelFrom},and(subscription_tier.in.(annual,"Annual Premium"),subscription_end.gte.${renewFrom},subscription_end.lte.${renewTo})`).limit(1000), "sweep subscribers") ?? [];
     },
     async recentFreeCompleters(since) {
       const rows = must(await db.from("reading_sessions").select("user_id").gte("completed_at", since.toISOString()).limit(5000), "recent completions") ?? [];

@@ -95,7 +95,7 @@ export async function handlePromptStudio(req: Request, deps: PromptStudioDeps, c
   const refused = await promptStudioRefusal(req, deps, cors);
   if (refused) return refused;
   if (!deps.paidConfigured) {
-    const stop = "NAMED STOP RUNWARE_API_KEY: not set on the project; nothing is generated.";
+    const stop = "NAMED STOP RUNWARE_API_KEY or STORY_PICTURES: pictures are off; nothing is generated.";
     console.error(`[prompt-studio] ${stop}`);
     return json(503, { error: "not configured", stop }, cors);
   }

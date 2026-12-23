@@ -1,12 +1,14 @@
 // Clean Deploy: 2025-01-30T12:00:00Z - Force GitHub refresh
 
 import { chatCompletionWithFallback, modelOf } from "../_shared/storyTextProvider.ts";
+import { privacyLaneForRequest, withPrivacyLane } from "../_shared/privacyLane.ts";
 import { plainAnswerProblem } from "../_shared/storyOutputCheck.ts";
 import { handleHealthAndCors } from "../_shared/healthCors.ts";
-import { paidCallRefusal, adminUserIds } from "../_shared/paidCallGuardDeno.ts";
+import { paidCallRefusal, adminUserIds, readJsonBeforeGuard } from "../_shared/paidCallGuardDeno.ts";
 import { logCost, estimateTextCost } from "../_shared/costLogger.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { serve } from "../_shared/serve.ts";
+import { publicErrorMessage } from "../_shared/sanitizeError.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-t2r-guest',
@@ -58,7 +60,6 @@ const handleRequest = async (req: Request): Promise<Response> => {
     prompt += `\n\nText to correct: "${text}"\n\nCorrected text:`;
 
     const { response: openAiResponse, provider } = await chatCompletionWithFallback({
-        model: 'gpt-4o-mini',
         messages: [
           {
             role: 'system',
@@ -130,12 +131,9 @@ const handleRequest = async (req: Request): Promise<Response> => {
     );
 
   } catch (error) {
-    console.error('Spelling correction error:', error);
-    const errorMessage = error instanceof Error ? error.message : String(error);
     return new Response(
       JSON.stringify({ 
-        error: 'Spelling correction failed',
-        details: errorMessage
+        error: publicErrorMessage('correct-spelling', error, 'Spelling correction failed'),
       }),
       { 
         status: 500,
@@ -148,4 +146,13 @@ const handleRequest = async (req: Request): Promise<Response> => {
   }
 };
 
-serve(handleRequest);
+// School children's text only on no-training/no-retention routes (../_shared/privacyLane.ts):
+// every model call in the handler inherits the lane decided here from the signed-in account.
+serve(async (req: Request) => {
+  if (req.method !== "POST") return handleRequest(req);
+  // Read under the paid-call byte cap (../_shared/paidCallGuard.ts); not JSON → null, and the handler answers it.
+  const { body: laneBody, refused } = await readJsonBeforeGuard(req, corsHeaders);
+  if (refused) return refused;
+  const lane = await privacyLaneForRequest(req, laneBody);
+  return withPrivacyLane(lane, () => handleRequest(req));
+});

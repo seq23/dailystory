@@ -52,7 +52,7 @@ export class SynchronizedElevenLabsTTS {
           voice_id: voiceId,
           context,
           useTimestamps: true,
-          session_id: `sync-tts-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`
+          session_id: `sync-tts-${crypto.randomUUID()}`
         }
       });
 

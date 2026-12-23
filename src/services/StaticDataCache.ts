@@ -231,30 +231,6 @@ Continue in this exact format, using *** to separate each story page.
   return settings;
 };
 
-// Ultra-Cheap Model Chain Configuration (90% cost reduction)
-export const getModelChainOptimized = (isExpertLevel: boolean = false) => {
-  const cacheKey = `model_chain_${isExpertLevel ? 'expert' : 'regular'}`;
-  
-  let chain = staticCache.get<any[]>(cacheKey);
-  if (!chain) {
-    if (isExpertLevel) {
-      // Expert: Only gpt-4o-mini → gpt-4o (remove 4 expensive models)
-      chain = [
-        { name: 'gpt-4o-mini', model: 'gpt-4o-mini', description: 'ultra-cheap primary', paramName: 'max_tokens', supportsTemperature: true },
-        { name: 'gpt-4o', model: 'gpt-4o', description: 'cost-optimized fallback', paramName: 'max_tokens', supportsTemperature: true }
-      ];
-    } else {
-      // Regular: Only gpt-4o-mini (remove 3 fallback models)
-      chain = [
-        { name: 'gpt-4o-mini', model: 'gpt-4o-mini', description: 'ultra-cheap only', paramName: 'max_tokens', supportsTemperature: true }
-      ];
-    }
-    staticCache.set(cacheKey, chain);
-  }
-  
-  return chain;
-};
-
 // Cultural Context Embedded Data (Phase 2: 24h cache, no external files)
 export const getCulturalContextArrays = () => {
   const cacheKey = 'cultural_context_arrays';

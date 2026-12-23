@@ -34,6 +34,7 @@ interface ProcessResponse {
 
 // Use shared pronoun derivation from placeholderResolver
 import { derivePronoun } from '../_shared/placeholderResolver.ts';
+import { publicErrorMessage } from "../_shared/sanitizeError.ts";
 
 serve(async (req) => {
   // Handle CORS preflight requests
@@ -169,7 +170,7 @@ serve(async (req) => {
         grammarEnhancementErrors: 0,
         source: 'unified-processor' as const
       },
-      error: error instanceof Error ? error.message : String(error)
+      error: publicErrorMessage('process-story-content', error, 'Story processing failed')
     };
 
     return new Response(JSON.stringify(errorResponse), {

@@ -3,7 +3,8 @@
 // function wires the real database and Resend. Guard: src/test/guards/lifecycle-emails.test.ts.
 import {
   type EmailKind, type SkipReason, type SubscriberRow, LIFECYCLE_FROM, LIFECYCLE_REPLY_TO, SITE_URL,
-  dueComeBack, dueFreeStoriesUsed, dueTrialEnding, dueWelcome, gate, parentFirstName,
+  REQUIRED_KINDS, dueAnnualRenewal, dueComeBack, dueFreeStoriesUsed, dueTrialEnding, dueWelcome, gate, isAnnualSubscriptionTier, parentFirstName,
+  renewalPeriod,
 } from "./rules.ts";
 import { type ChildStats, type RenderInput, renderLifecycleEmail } from "./templates.ts";
 
@@ -31,11 +32,12 @@ export interface LifecycleDeps {
   /** Creates the prefs row when missing. */
   prefs(userId: string): Promise<{ token: string; optedOut: boolean; isTest: boolean }>;
   subscriber(userId: string): Promise<(SubscriberRow & { stripe_livemode?: boolean | null }) | null>;
-  alreadySent(userId: string, kind: EmailKind): Promise<boolean>;
+  /** `period` keys a repeating email (annual_renewal: the renewal date); "" for the once-ever kinds. */
+  alreadySent(userId: string, kind: EmailKind, period?: string): Promise<boolean>;
   /** Insert the log row; false when it already exists (another sender won the race). */
-  claim(userId: string, kind: EmailKind): Promise<boolean>;
-  release(userId: string, kind: EmailKind): Promise<void>;
-  recordProviderId(userId: string, kind: EmailKind, id: string | null): Promise<void>;
+  claim(userId: string, kind: EmailKind, period?: string): Promise<boolean>;
+  release(userId: string, kind: EmailKind, period?: string): Promise<void>;
+  recordProviderId(userId: string, kind: EmailKind, id: string | null, period?: string): Promise<void>;
   children(userId: string): Promise<{ id: string; name: string }[]>;
   readings(userId: string, since: Date | null): Promise<ReadingRow[]>;
   quizzes(userId: string, since: Date | null): Promise<{ child_profile_id: string | null }[]>;
@@ -90,8 +92,10 @@ export async function sendLifecycleEmail(kind: EmailKind, userId: string, deps: 
   if (!deps.mailingAddress || deps.mailingAddress.trim().length < 10) {
     return { status: "stopped", kind, userId, stop: "LIFECYCLE_MAILING_ADDRESS", detail: NAMED_STOPS.no_mailing_address };
   }
-  const [paused, account, sub, sent] = await Promise.all([
-    deps.paused(), deps.account(userId), deps.subscriber(userId), deps.alreadySent(userId, kind),
+  const sub = await deps.subscriber(userId);
+  const period = kind === "annual_renewal" ? renewalPeriod(sub) : "";
+  const [paused, account, sent] = await Promise.all([
+    deps.paused(), deps.account(userId), deps.alreadySent(userId, kind, period),
   ]);
   let lane: "school" | "family" | null = null;
   try {
@@ -102,7 +106,7 @@ export async function sendLifecycleEmail(kind: EmailKind, userId: string, deps: 
   const g = gate({
     paused, mailingAddress: deps.mailingAddress, email: account?.email ?? null, lane,
     isTestFlag: prefs.isTest, stripeLivemode: sub?.stripe_livemode ?? null, optedOut: prefs.optedOut,
-    alreadySent: sent, localRecipientOnly: deps.localRecipientOnly ?? null,
+    alreadySent: sent, localRecipientOnly: deps.localRecipientOnly ?? null, required: REQUIRED_KINDS.includes(kind),
   });
   if (g.send === false) return skip((g as { send: false; reason: SkipReason }).reason);
 
@@ -116,12 +120,15 @@ export async function sendLifecycleEmail(kind: EmailKind, userId: string, deps: 
   if (kind === "welcome" || kind === "trial_ending") {
     if (!sub) return skip("not_due");
     if (kind === "welcome" ? !dueWelcome(sub, now) : !dueTrialEnding(sub, now)) return skip("not_due");
-    input = { ...base, kind, trialEnd: new Date(sub.trial_end!), plan: sub.subscription_tier === "annual" ? "annual" : "monthly" };
+    input = { ...base, kind, trialEnd: new Date(sub.trial_end!), plan: isAnnualSubscriptionTier(sub.subscription_tier) ? "annual" : "monthly" };
     if (kind === "trial_ending") {
       const since = sub.trial_start ? new Date(sub.trial_start) : null;
       const [kids, reads, quizzes] = await Promise.all([deps.children(userId), deps.readings(userId, since), deps.quizzes(userId, since)]);
       input.children = childStats(kids, reads, quizzes);
     }
+  } else if (kind === "annual_renewal") {
+    if (!sub || !dueAnnualRenewal(sub, now)) return skip("not_due");
+    input = { ...base, kind, renewsOn: new Date(sub.subscription_end!) };
   } else if (kind === "free_stories_used") {
     const [kids, reads] = await Promise.all([deps.children(userId), deps.readings(userId, null)]);
     const done = reads.filter((r) => r.completed_at).sort((a, b) => Date.parse(a.completed_at!) - Date.parse(b.completed_at!));
@@ -141,7 +148,7 @@ export async function sendLifecycleEmail(kind: EmailKind, userId: string, deps: 
   }
 
   const r = renderLifecycleEmail(input);
-  if (!(await deps.claim(userId, kind))) return skip("already_sent");
+  if (!(await deps.claim(userId, kind, period))) return skip("already_sent");
   const oneClick = `${deps.unsubscribeEndpoint}?t=${encodeURIComponent(prefs.token)}`;
   const result = await deps.send({
     from: LIFECYCLE_FROM, to: account!.email!, reply_to: LIFECYCLE_REPLY_TO, subject: r.subject, html: r.html, text: r.text,
@@ -152,7 +159,7 @@ export async function sendLifecycleEmail(kind: EmailKind, userId: string, deps: 
   });
   if (result.ok === false) {
     const failed = result as { ok: false; status: number; error: string };
-    await deps.release(userId, kind); // not sent: the next sweep may try again
+    await deps.release(userId, kind, period); // not sent: the next sweep may try again
     const unverified = failed.status === 403 && /domain|verif/i.test(failed.error);
     return {
       status: "stopped", kind, userId,
@@ -161,7 +168,7 @@ export async function sendLifecycleEmail(kind: EmailKind, userId: string, deps: 
     };
   }
   const id = (result as { ok: true; id: string | null }).id;
-  await deps.recordProviderId(userId, kind, id);
+  await deps.recordProviderId(userId, kind, id, period);
   return { status: "sent", kind, userId, id };
 }
 
@@ -178,6 +185,7 @@ export async function runLifecycleSweep(deps: LifecycleDeps): Promise<{ outcomes
     if (dueWelcome(s, now)) jobs.push(["welcome", s.user_id]);
     if (dueTrialEnding(s, now)) jobs.push(["trial_ending", s.user_id]);
     if (dueComeBack(s, now)) jobs.push(["come_back", s.user_id]);
+    if (dueAnnualRenewal(s, now)) jobs.push(["annual_renewal", s.user_id]);
   }
   for (const u of await deps.recentFreeCompleters(new Date(now.getTime() - 3 * 86_400_000))) jobs.push(["free_stories_used", u]);
   for (const [kind, userId] of jobs) {
@@ -188,4 +196,16 @@ export async function runLifecycleSweep(deps: LifecycleDeps): Promise<{ outcomes
     }
   }
   return { outcomes, stop: null };
+}
+
+/** The sweep's renewal line: how many yearly-renewal notices went out, and, when none did, why
+ *  (a NAMED STOP, never a silent zero). */
+export function renewalOutputLine(outcomes: Outcome[]): string {
+  const mine = outcomes.filter((o) => o.kind === "annual_renewal");
+  const sent = mine.filter((o) => o.status === "sent").length;
+  if (sent > 0) return `OUTPUT ${sent} annual_renewal_sent`;
+  if (mine.length === 0) return "OUTPUT 0 annual_renewal_sent NAMED STOP RENEWAL_NONE_DUE: no yearly plan renews 15-45 days from now";
+  const why: Record<string, number> = {};
+  for (const o of mine) { const k = o.status === "skipped" ? o.reason : o.status === "stopped" ? o.stop : "sent"; why[k] = (why[k] ?? 0) + 1; }
+  return `OUTPUT 0 annual_renewal_sent NAMED STOP RENEWAL_NOT_SENT: ${mine.length} due, none sent (${Object.entries(why).map(([k, n]) => `${k} ${n}`).join(", ")})`;
 }

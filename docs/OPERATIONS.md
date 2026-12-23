@@ -15,7 +15,7 @@ guide is [`OPERATIONS_GUIDE.md`](OPERATIONS_GUIDE.md).
   measurement (see CLAUDE.md "Search Console is the truth"); do not add or propose another tracker.
 
 ## Parent lifecycle emails
-Four emails to the account holder, approved by Sequoia on 1 Nov 2026 (copy word for word in
+Five emails to the account holder, approved by Sequoia on 1 Nov 2026 (copy word for word in
 `supabase/functions/_shared/lifecycleEmail/templates.ts`):
 
 | Email | When | Sent by |
@@ -24,10 +24,15 @@ Four emails to the account holder, approved by Sequoia on 1 Nov 2026 (copy word 
 | Trial ending | 12–48 h before the trial ends, unless a cancel is scheduled | hourly sweep |
 | 3 free stories used | A free account's 3rd finished story (within 3 days) | hourly sweep |
 | Come back | 14–21 days after a subscription ends | hourly sweep |
+| Annual renewal | 15–45 days before a yearly plan renews, unless a cancel is scheduled | hourly sweep |
 
 - **Never sent to** a school account or anyone linked to a school child (`institution_ai_lane`,
-  fail closed), a test account (flag, reserved domain, `+test`, Stripe test mode), an account that
-  unsubscribed, or twice to one account (`lifecycle_email_log`, key `(user_id, email_kind)`).
+  fail closed), a test account (flag, reserved domain, `+test`, Stripe test mode), or twice for the
+  same event (`lifecycle_email_log`; annual renewals are keyed by renewal date). Unsubscribing stops
+  the other four emails; the annual-renewal notice is required and still goes out.
+- **Yearly plan labels:** the Stripe webhook stores `annual`, while sign-in sync stores
+  `Annual Premium`. Lifecycle selection, renewal eligibility, and trial-ending plan copy accept both;
+  do not narrow these checks back to one spelling.
 - **Sweep:** `.github/workflows/lifecycle-emails.yml`, hourly at :23, calls the `lifecycle-emails`
   function with the `LIFECYCLE_CRON_SECRET` header.
 - **Kill switch:** `gh workflow run lifecycle-emails.yml -R seq23/dailystory -f action=pause`
@@ -105,3 +110,38 @@ curl -sS -X POST "https://<project>.supabase.co/functions/v1/notify-data-breach"
 
 ## Schedule
 - Every scheduled job, in Central time, is listed in `docs/SCHEDULE.md` (rebalanced 1 Nov 2026).
+
+## Story pictures
+
+Her words, 22 Dec 2026, kept true by every change here, a safety fix included:
+
+> "the whole point of t2r is the child sees themselves in thep ic and their first name is in the story!!!"
+
+- The story page the child reads keeps their first name.
+- The picture's main character is the child. The character sheet, the seed and the family's
+  background details come from our own settings and are never filtered.
+- A page gets a picture when the scene writer answers. The one-sentence scene is checked against the word list in
+  `supabase/functions/_shared/sceneWords.ts`; the writer is asked twice. Only if both answers
+  fail is the scene built from what the page names (the action, an animal, a thing, the place),
+  with nothing about how anyone feels. A listed word that is also somebody's name (for example
+  "rose" or "star") can only leave in lower case, as the word.
+- The word list is generated: `node scripts/generate_scene_words.mjs <folder>` (the sources and
+  their licences are named at the top of the script): everyday words from SCOWL, minus first
+  names and adult words, plus everyday things that are also names. Change the script, not the list.
+- The scene writer runs on Cloudflare Workers AI only (since 23 Dec 2026). If it fails, there is no
+  picture (the app shows its own drawing) and no other company is asked. No new name
+  stand-ins (her ruling, 22 Nov 2026): only the reader's own name is swapped, as before.
+- Pictures are made only when the key is present and `STORY_PICTURES` is exactly `on`; anything
+  else is off and nothing is sent to any model. Switch with
+  `gh workflow run sync-edge-secrets.yml -R seq23/dailystory -f story_pictures=off` (or `on`),
+  which records `STORY_PICTURES` on the project. The daily check reports `off` when pictures are
+  off, and is red when the switch says `on` and the key is missing.
+- The daily check reports how often the fixed scene was used. It is red only when more than half
+  of the newest pictures (ten or more) used it: normal use is under 1 in 10, so half means the
+  writer is failing, not chance.
+
+## Usage limits and free stories
+
+- **When the usage counter is unavailable**, paid requests are refused with a "try again" answer. Reading aloud keeps a small allowance so a child mid-story is not cut off (`OUTAGE_ALLOWANCE` in `supabase/functions/_shared/paidCallGuard.ts`). Signed-in admins of admin-only functions are not held up.
+- **Free stories** are counted by the server in the account's `app_metadata`. A story asked for again is not counted twice, up to `FREE_STORY_TRIES` times. A free account is refused when the count cannot be read or recorded, and has a daily cap (`FREE_ACCOUNT_CALLS_PER_DAY`). An account that pays, or whose plan cannot be read, is not turned away.
+

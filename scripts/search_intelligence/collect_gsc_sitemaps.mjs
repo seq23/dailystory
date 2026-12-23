@@ -40,7 +40,7 @@ async function main() {
     }
   } catch (err) {
     if (!(err instanceof GscError) || !err.hold) throw err;
-    const stop = `NAMED STOP gsc-sitemaps: Search Console ${err.hold} (${err.message.slice(0, 160)}). ${err.hold === 'HELD_CREDENTIAL' ? ownerStep(sa) : 'Quota resets daily.'}`;
+    const stop = `NAMED STOP gsc-sitemaps: Search Console ${err.hold} (${err.message.slice(0, 160)}). ${err.hold === 'HELD_CREDENTIAL' ? ownerStep() : 'Quota resets daily.'}`;
     console.log(stop);
     writeJson(OUT, { ...base, state: 'NAMED_STOP', named_stop: stop });
     return 0;

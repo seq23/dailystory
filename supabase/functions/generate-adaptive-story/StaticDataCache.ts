@@ -351,6 +351,10 @@ const seededIndex = (sessionId: string, arrayLength: number): number => {
   return seed % arrayLength;
 };
 
+// No session to seed from: seed the same pick from a fresh crypto UUID, never Math.random (CodeQL
+// js/insecure-randomness #36: the pick flows into RequestDeduplicator's key).
+const randomIndex = (arrayLength: number): number => seededIndex(crypto.randomUUID(), arrayLength);
+
 // Cultural profile detection for enhanced representation
 export const detectCulturalProfile = (userInfo: any): string => {
   const nativeLanguage = userInfo?.nativeLanguage || 'en';
@@ -413,7 +417,7 @@ export const processAvatarIdentityFromCache = (userInfo: any, sessionId?: string
   const skinToneVariations = (CULTURAL_SKIN_TONE_VARIATIONS as any)[skinTone] || CULTURAL_SKIN_TONE_VARIATIONS['medium'];
   const skinToneVariation = sessionId
     ? skinToneVariations[seededIndex(sessionId, skinToneVariations.length)]
-    : skinToneVariations[Math.floor(Math.random() * skinToneVariations.length)];
+    : skinToneVariations[randomIndex(skinToneVariations.length)];
   
   // Step 5: Hair color processing with cultural awareness
   const hairOptions = hairMapping[skinTone] || hairMapping['medium'];
@@ -426,7 +430,7 @@ export const processAvatarIdentityFromCache = (userInfo: any, sessionId?: string
   
   const hairColor = sessionId
     ? filteredHairOptions[seededIndex(sessionId, filteredHairOptions.length)]
-    : filteredHairOptions[Math.floor(Math.random() * filteredHairOptions.length)];
+    : filteredHairOptions[randomIndex(filteredHairOptions.length)];
   
   // Step 6: Gender/pronoun processing
   const pronoun = genderMapping.pronouns[avatarType] || 'they';

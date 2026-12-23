@@ -33,5 +33,7 @@ jobs:
           page="$(curl -fsS https://time-2-read.com/my-child-hates-reading)"
           echo "$page" | grep -q 'data-prerendered="/my-child-hates-reading"' || { echo "::error::PRERENDER_NOT_SERVED /my-child-hates-reading served the SPA shell, not dist/my-child-hates-reading/index.html"; exit 1; }
           echo "live: homepage and guide page serve prerendered HTML"
+      # check-live-readiness.mjs reads each live title with jsdom (scripts/lib/html.mjs).
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Live search readiness (b10 titles, banned hosts)
         run: node scripts/check-live-readiness.mjs

@@ -9,6 +9,7 @@
 // Guard: src/test/guards/story-quiz.test.ts.
 import { serve } from "../_shared/serve.ts";
 import { chatCompletionWithFallback, STORY_TEXT_MODEL } from "../_shared/storyTextProvider.ts";
+import { privacyLaneForRequest } from "../_shared/privacyLane.ts";
 import { paidCallRefusal, adminUserIds } from "../_shared/paidCallGuardDeno.ts";
 import {
   buildQuizMessages,
@@ -51,7 +52,8 @@ serve(async (req) => {
     .filter((n): n is string => typeof n === "string" && n.trim().length >= 2)
     .slice(0, 4);
 
-  // Every account: no-training routes only (../_shared/storyTextProvider.ts); none answering → the story-text quiz.
+  // School children: no-training/no-retention routes only; none answering → the story-text quiz.
+  const lane = await privacyLaneForRequest(req, body);
   let raw: unknown = null;
   let provider = "none";
   try {
@@ -63,7 +65,7 @@ serve(async (req) => {
         temperature: 0.4,
       },
       // Output check: planning, cut-off or non-quiz JSON → one more try, then the story-text quiz (../_shared/quiz.ts).
-      { privateNames, accept: (content, finishReason) => quizAnswerProblem(content, finishReason) },
+      { privateNames, lane, accept: (content, finishReason) => quizAnswerProblem(content, finishReason) },
     );
     console.log("generate-quiz provider", { provider: p, attempts: attempts.map((a) => `${a.provider} ${a.model ?? ""} ${a.status ?? "-"}`) });
     if (response.ok) {

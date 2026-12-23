@@ -681,18 +681,13 @@ export const InteractiveWord = ({
         }
 
       } else {
-        toast({
-          title: "❌ Translation Failed",
-          description: error?.message || "Could not translate word",
-          duration: 3000,
-        });
+        // A child reads this: never the server's or the network's error text.
+        DebugLogger.warn('network', 'Word translation unavailable', error);
+        toast({ title: uiText("Try again soon"), description: uiText("I can't translate that word right now."), duration: 3000 });
       }
     } catch (error) {
-      toast({
-        title: "❌ Error",
-        description: "Translation service unavailable",
-        duration: 3000,
-      });
+      DebugLogger.warn('network', 'Word translation failed', error);
+      toast({ title: uiText("Try again soon"), description: uiText("I can't translate that word right now."), duration: 3000 });
     } finally {
       setIsLoadingWordData(false);
       setIsPlaying(false);

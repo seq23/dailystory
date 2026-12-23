@@ -1,3 +1,4 @@
+import { publicErrorMessage } from './sanitizeError.ts';
 // Clean Deploy: 2025-01-30T12:00:00Z - Force GitHub refresh
 // ============================================================================
 // BULLETPROOF DYNAMIC CORS SYSTEM - JavaScript Version for Edge Functions
@@ -155,8 +156,9 @@ export function createDynamicCorsResponse(data, request, status = 200, config) {
  * ENHANCED ERROR RESPONSE WITH DYNAMIC CORS
  */
 export function createDynamicCorsErrorResponse(error, request = null, status = 500, config) {
-  const errorMessage = error instanceof Error ? error.message : error;
-  console.error('Edge function error with dynamic CORS:', errorMessage);
+  // Only a PublicError's own text reaches the caller; anything else (a caught value, even a string) is logged and
+  // answered with the fixed message (CodeQL js/stack-trace-exposure, alerts 71 and 72, 10 Dec 2026).
+  const errorMessage = publicErrorMessage('cors', error);
   
   // Inline fallback CORS for emergency cases
   if (!request) {

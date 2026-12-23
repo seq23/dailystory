@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { firstText } from '../lib/html.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -22,7 +23,7 @@ export function collectPages(root, cfg) {
     const file = path.join(dir, slug, 'index.html');
     if (!fs.existsSync(file)) continue;
     const html = fs.readFileSync(file, 'utf8');
-    const h1 = ((html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || slug).replace(/<[^>]+>/g, '').trim();
+    const h1 = firstText(html, 'h1') || slug;
     const row = published.get(slug);
     out.push({ slug, h1, url: `${cfg.base_url}${cfg.output.url_prefix}${slug}/`, lastmod: [row?.published_at, row?.modified_at, row?.strengthen?.at].filter(Boolean).sort().at(-1) || null });
     // ^ the day the words last changed: search-loop v1.10.0 sets modified_at on every rewrite, refresh

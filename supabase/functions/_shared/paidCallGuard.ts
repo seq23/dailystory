@@ -77,6 +77,25 @@ export const FUNCTION_LIMITS: Record<string, FunctionLimits> = {
   },
 };
 
+// When the counter cannot be reached, paid calls are refused. Reading aloud keeps a
+// small allowance so a child mid-story is not cut off: counted in this running copy of
+// the function (the shared counter is the thing that is down), per reader and in total.
+export const OUTAGE_ALLOWANCE = { window: TEN_MIN, perCaller: 30, total: 150 } as const;
+const READ_ALOUD_FUNCTIONS = new Set(["elevenlabs-tts", "elevenlabs-tts-smart", "voice-to-text"]);
+const outage = { window: -1, hits: new Map<string, number>() };
+
+function takeOutageAllowance(keys: string[], nowSeconds: number): boolean {
+  const window = Math.floor(nowSeconds / OUTAGE_ALLOWANCE.window);
+  if (outage.window !== window) {
+    outage.window = window;
+    outage.hits.clear();
+  }
+  const used = (k: string) => outage.hits.get(k) ?? 0;
+  if (used("total") >= OUTAGE_ALLOWANCE.total || keys.some((k) => used(k) >= OUTAGE_ALLOWANCE.perCaller)) return false;
+  for (const k of ["total", ...keys]) outage.hits.set(k, used(k) + 1);
+  return true;
+}
+
 export function limitsFor(fn: string): FunctionLimits {
   return FUNCTION_LIMITS[fn] ?? PAID_CALL_LIMITS;
 }
@@ -193,8 +212,6 @@ export interface IdentifyOptions {
   maxBodyBytes?: number;
   /** What the sign-in is for, finishing "Please sign in …", e.g. "to make a new story". */
   signInFor?: string;
-  /** When the counter cannot be reached: refuse (503) instead of letting the call through. */
-  failClosed?: boolean;
 }
 
 /** A page of text is a few KB; 64 KiB leaves room and stops a pasted book. */
@@ -312,7 +329,8 @@ export async function chargePaidCall(
   fn: string,
   deps: PaidCallDeps,
   extra: Record<string, unknown> = {},
-  failClosed = false,
+  /** A verified admin of an admin-only function: not held up by a counter outage. */
+  admin = false,
 ): Promise<Response | null> {
   if (caller.kind === "service") return null;
   const L = limitsFor(fn);
@@ -337,13 +355,12 @@ export async function chargePaidCall(
   try {
     over = await deps.hit(buckets, windows, limits);
   } catch (e) {
-    // The caller is already a real user or guest; a counter outage must not silence
-    // a child's reading voice. Named in the logs so it is seen.
     console.error(`[paid-call-guard] RATE_CHECK_UNAVAILABLE ${fn}: ${e instanceof Error ? e.message : e}`);
-    if (failClosed) {
-      return json(503, { success: false, error: RATE_LIMITED_MESSAGE, code: "RATE_CHECK_UNAVAILABLE", retry_after: 60, ...extra }, { "Retry-After": "60" });
-    }
-    return null;
+    // A guest is held by address too: a new guest pass does not start a new allowance.
+    const who = caller.kind === "guest" ? [`guest:${caller.id}`, `ip:${caller.ip}`] : [`user:${caller.id}`];
+    const now = deps.nowSeconds?.() ?? Math.floor(Date.now() / 1000);
+    if (admin || (READ_ALOUD_FUNCTIONS.has(fn) && takeOutageAllowance(who, now))) return null;
+    return json(503, { success: false, error: RATE_LIMITED_MESSAGE, code: "RATE_CHECK_UNAVAILABLE", retry_after: 60, ...extra }, { "Retry-After": "60" });
   }
   if (!over) return null;
   const windowSec = Number(over.split("|").pop()) || TEN_MIN;
@@ -365,6 +382,6 @@ export async function guardPaidCall(
 ): Promise<{ caller: PaidCaller; refusal: null } | { caller: null; refusal: Response }> {
   const caller = await identifyPaidCaller(req, deps, opts);
   if (caller instanceof Response) return { caller: null, refusal: caller };
-  const refusal = await chargePaidCall(caller, fn, deps, {}, opts.failClosed === true);
+  const refusal = await chargePaidCall(caller, fn, deps, {}, opts.adminUserIds !== undefined);
   return refusal ? { caller: null, refusal } : { caller, refusal: null };
 }

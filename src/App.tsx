@@ -117,6 +117,8 @@ const App = () => {
               <Route path="/gdpr" element={<GDPR />} />
               <Route path="/ferpa" element={<FERPA />} />
               <Route path="/verify-consent" element={<VerifyConsent />} />
+              {/* Same page: where confirm-parental-consent sends a reader who opens it directly. */}
+              <Route path="/confirm-consent" element={<VerifyConsent />} />
               <Route path="/data-transfers" element={<DataTransfers />} />
               <Route path="/subprocessors" element={<Subprocessors />} />
               <Route path="/about" element={<About />} />

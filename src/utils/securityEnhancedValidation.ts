@@ -4,6 +4,7 @@
  */
 
 import { supabase } from "@/integrations/supabase/client";
+import { activeMarkupIn } from "@/utils/inputSanitizer";
 
 export interface SecurityValidationResult {
   isValid: boolean;
@@ -45,25 +46,19 @@ export class EnhancedSecurityValidator {
       }
     }
 
-    // XSS patterns (enhanced)
+    // XSS: script-capable elements are found by a real HTML parse (activeMarkupIn), never a tag regex;
+    // the patterns below are the ones that are not tags.
     const xssPatterns = [
-      /<script[^>]*>.*?<\/script>/gi,
       /javascript:/gi,
       /on\w+\s*=/gi,
-      /<iframe[^>]*>/gi,
-      /<object[^>]*>/gi,
-      /<embed[^>]*>/gi,
       /expression\s*\(/gi,
       /vbscript:/gi,
       /data:text\/html/gi
     ];
 
-    for (const pattern of xssPatterns) {
-      if (pattern.test(input)) {
-        errors.push('Potential XSS attack detected');
-        riskLevel = 'critical';
-        break;
-      }
+    if (activeMarkupIn(input).length > 0 || xssPatterns.some((pattern) => pattern.test(input))) {
+      errors.push('Potential XSS attack detected');
+      riskLevel = 'critical';
     }
 
     // Path traversal patterns

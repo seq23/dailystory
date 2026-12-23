@@ -47,8 +47,8 @@ describe("free-story limit", () => {
   it("generate-adaptive-story checks the allowance before generating", () => {
     const src = read("supabase/functions/generate-adaptive-story/index.ts");
     const check = src.indexOf("await checkFreeStoryAllowance(req, requestBody)");
-    // The only generation call, after the check (one app for every account since 5 Dec 2026: no lane wrapper).
-    const generate = src.indexOf("return await handleStreamlinedGeneration(requestBody)");
+    // Generation runs inside the request's privacy lane (31 Oct 2026); still the only call, still after the check.
+    const generate = src.indexOf("return await withPrivacyLane(lane, () => handleStreamlinedGeneration(requestBody))");
     expect(src.match(/handleStreamlinedGeneration\(/g)?.length).toBe(1);
     expect(check).toBeGreaterThan(0);
     expect(generate).toBeGreaterThan(check);
@@ -59,7 +59,7 @@ describe("free-story limit", () => {
     const src = read("supabase/functions/_shared/freeStoryAllowance.ts");
     expect(src).toMatch(/auth\.admin\.updateUserById\(/);
     expect(src).toMatch(/app_metadata:\s*\{\s*\.\.\.meta,\s*free_story_keys/);
-    expect(src).toMatch(/status:\s*402/);
+    expect(src).toMatch(/limit: \[402, FREE_LIMIT_CODE/);
   });
 
   it("the client sends the story's sessionId and never serves templates for a refused story", () => {
@@ -154,6 +154,6 @@ describe("marketing copy", () => {
     const src = read("src/components/PricingSection.tsx");
     expect(src).toMatch(/HEYGETONMYLEVEL_URL/);
     expect(src).toMatch(/reading practice free/);
-    expect(read("src/lib/freeStoryAllowance.ts")).toMatch(/"https:\/\/heygetonmylevel\.com"/);
+    expect(read("src/lib/freeStoryAllowance.ts")).toMatch(/"https:\/\/levels\.time-2-read\.com"/);
   });
 });

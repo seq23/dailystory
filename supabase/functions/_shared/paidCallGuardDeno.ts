@@ -5,6 +5,7 @@ import {
   chargePaidCall,
   guardPaidCall,
   identifyPaidCaller,
+  readJsonCapped,
   type IdentifyOptions,
   type PaidCallDeps,
   type PaidCaller,
@@ -42,8 +43,8 @@ export function adminUserIds(): string[] {
 }
 
 export const identifyCaller = (req: Request, opts?: IdentifyOptions) => identifyPaidCaller(req, paidCallDeps(), opts);
-export const chargeCall = (caller: PaidCaller, fn: string, extra?: Record<string, unknown>, failClosed = false) =>
-  chargePaidCall(caller, fn, paidCallDeps(), extra, failClosed);
+export const chargeCall = (caller: PaidCaller, fn: string, extra?: Record<string, unknown>) =>
+  chargePaidCall(caller, fn, paidCallDeps(), extra);
 export const guardCall = (req: Request, fn: string, opts?: IdentifyOptions) => guardPaidCall(req, fn, paidCallDeps(), opts);
 
 /** For functions with no free cache path: the 401/403/429 to return (with CORS), or null to go ahead. */
@@ -72,4 +73,13 @@ function withCors(res: Response, cors: Record<string, string>): Response {
   const headers = new Headers(res.headers);
   for (const [k, v] of Object.entries(cors)) if (!headers.has(k)) headers.set(k, v);
   return new Response(res.body, { status: res.status, headers });
+}
+
+/** readJsonCapped (./paidCallGuard.ts) with CORS on its 413/400, for the privacy-lane wrappers. */
+export async function readJsonBeforeGuard(
+  req: Request,
+  cors: Record<string, string>,
+): Promise<{ body: unknown; refused: null } | { body: null; refused: Response }> {
+  const read = await readJsonCapped(req);
+  return read instanceof Response ? { body: null, refused: withCors(read, cors) } : { body: read.body, refused: null };
 }

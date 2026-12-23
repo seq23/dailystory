@@ -111,7 +111,7 @@
     "https://guides.time-2-read.com",
     "https://time-2-read.com"
   ],
-  "mode": "normal",
+  "mode": "off",
   "pace": {
     "start_per_day": 10,
     "step_per_week": 5,
@@ -158,9 +158,6 @@
   "gsc": {
     "site_url": "https://time-2-read.com/"
   },
-  "llm": {
-    "routing_file": ".search-loop-routing.json"
-  },
   "indexnow": {
     "key": "0d5e9f65e7181755294d3a96b70860fc",
     "key_location": "https://guides.time-2-read.com/0d5e9f65e7181755294d3a96b70860fc.txt"
@@ -174,7 +171,7 @@
   },
   "shares_audience_with": [
     {
-      "site": "heygetonmylevel.com",
+      "site": "levels.time-2-read.com",
       "ledger_url": "https://raw.githubusercontent.com/seq23/heygetonmylevel/main/data/search-loop"
     }
   ],

@@ -49,7 +49,7 @@ export class SmartElevenLabsTTS {
             text,
             voice_id: voiceId,
             context,
-            session_id: `tts-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`
+            session_id: `tts-${crypto.randomUUID()}`
           }
         }),
         timeoutPromise
@@ -69,7 +69,7 @@ export class SmartElevenLabsTTS {
                   text,
                   voice_id: voiceId,
                   context: 'conversation',
-                  session_id: `tts-retry-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`
+                  session_id: `tts-retry-${crypto.randomUUID()}`
                 }
               }),
               timeoutPromise

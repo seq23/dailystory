@@ -71,9 +71,9 @@
 | **Categories of Personal Data** | Reading preferences, grade level, interests, and the reader’s typed request; story and quiz prompts have the reader’s name replaced by a stand-in (other names typed into a request are sent as written); text a reader asks to spell, translate or define is sent as written to routes that do not train on it |
 | **Legal Basis** | Contract (Art. 6(1)(b)) - service delivery |
 | **Source of Data** | User preferences and profile |
-| **Recipients** | Cloudflare Workers AI (story text, quizzes and word help), OpenAI through its paid API (the same text, only when Workers AI fails or gives an unusable answer) and the Lovable AI Gateway (a story page’s text, to describe its picture) (processors; text with the reader’s name replaced by a stand-in; text a reader asks to spell, translate or define, as written, to Workers AI or OpenAI only). OpenRouter is no longer called (5 Dec 2026); Anthropic is no longer called (22 Nov 2026). Full list: /subprocessors |
+| **Recipients** | Cloudflare Workers AI (story text, quizzes, word help, and a story page’s text to describe its picture), OpenAI through its paid API (the same text except the picture step, only when Workers AI fails or gives an unusable answer) (processors; text with the reader’s name replaced by a stand-in; text a reader asks to spell, translate or define, as written, to Workers AI or OpenAI only). OpenRouter is no longer called (5 Dec 2026); Anthropic is no longer called (22 Nov 2026); the Lovable AI Gateway is no longer called (23 Dec 2026). Full list: /subprocessors |
 | **Transfers to Third Countries** | USA |
-| **Transfer Safeguards** | The DPA each processor signed or accepted, as shown on /subprocessors (Lovable AI Gateway: in progress) |
+| **Transfer Safeguards** | The DPA each processor signed or accepted, as shown on /subprocessors |
 | **Retention Period** | Prompts: Cloudflare Workers AI keeps no inputs or outputs after the request; OpenAI (only when Workers AI fails or gives an unusable answer) keeps API inputs and outputs up to 30 days for abuse monitoring, storage off, no zero data retention; Generated stories: until session ends or saved |
 | **Technical Measures** | Story and quiz prompts have the reader’s name replaced by a stand-in; children’s text goes to Workers AI called directly (never through a logging gateway), and, only when it fails or gives an unusable answer, to OpenAI’s paid API called directly with storage off; function logs record lengths, not the text; session isolation |
 
@@ -96,13 +96,13 @@
 | Field | Description |
 |-------|-------------|
 | **Purpose** | Read stories aloud to users |
-| **Categories of Personal Data** | Story text, which includes the child’s first name when the story uses it; words a reader taps to hear; what the reader says in voice mode |
+| **Categories of Personal Data** | Story text, which includes the child’s first name when the story uses it; words a reader taps to hear; in voice mode, what the reader says and the words the reader asks about. The app does not send the story’s title, the story’s text or the reader’s saved name to the voice helper; “that word” is sent in place of a word that matches the saved name. A name said aloud near the microphone, a nickname or another form of the name can still reach the voice helper |
 | **Legal Basis** | Contract (Art. 6(1)(b)) |
 | **Source of Data** | Generated story content |
-| **Recipients** | ElevenLabs (processor) |
+| **Recipients** | ElevenLabs (processor) for home accounts and voice mode, where its voice helper runs on Anthropic’s Claude (backups: Google, Anthropic, OpenAI); Cloudflare Workers AI (processor) reads aloud for linked and school accounts |
 | **Transfers to Third Countries** | USA/EU |
 | **Transfer Safeguards** | Standard API Terms (DPA in progress) |
-| **Retention Period** | Audio: transient only |
+| **Retention Period** | Time-2-Read stores no voice clips; the ElevenLabs voice agent is set not to record audio (read 23 Dec 2026), and otherwise each vendor keeps what it receives as its own terms say (no zero retention is asked for); voice-mode text records: kept by ElevenLabs with no end date set |
 | **Technical Measures** | Encrypted in transit (TLS) |
 
 ### 3.6 Payment Processing
@@ -170,9 +170,9 @@
 | Stripe | USA/EU | Standard Contractual Clauses | PCI DSS, SOC 2 |
 | OpenAI | USA | OpenAI DPA (SCCs where it provides them) | DPA signed |
 | Resend | USA | Standard Contractual Clauses | DPA |
-| ElevenLabs | USA/EU | Standard API Terms | DPA accepted with its Terms of Service (5 Dec 2026) |
+| ElevenLabs (home accounts and voice mode) | USA/EU | Standard API Terms | DPA in progress |
 | Runware | EU/USA | Standard API Terms | DPA in progress |
-| Anthropic | USA | None needed: no longer called (22 Nov 2026) | DPA in progress |
+| Anthropic | USA | No direct call since 22 Nov 2026; receives voice-mode text through ElevenLabs, as its voice helper’s model | DPA in progress |
 
 ---
 
@@ -235,6 +235,7 @@
 |---------|------|--------|---------|
 | 1.0 | 2026-01-22 | Compliance | Initial creation |
 | 1.1 | 2026-12-05 | Compliance | Story generation: Cloudflare Workers AI first, OpenAI paid API only when Workers AI fails or gives an unusable answer; OpenRouter removed |
+| 1.2 | 2026-12-05 | Compliance | Reading aloud for linked and school accounts: Cloudflare Workers AI (Deepgram Aura-2, voice Cora) instead of ElevenLabs; home accounts unchanged |
 
 ---
 

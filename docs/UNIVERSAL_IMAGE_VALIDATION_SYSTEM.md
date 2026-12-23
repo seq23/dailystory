@@ -346,7 +346,7 @@ All 11 image generation functions now use consistent response formats:
 
 ### 4. Utility & Validation Services (Complete)
 
-**`src/utils/securityValidation.ts`**
+**`src/utils/securityValidation.ts`** (removed 10 Dec 2026: nothing ran it; CodeQL root 4)
 - **Lines 1-3**: Added universal validation imports
 - **Lines 110-130**: Completely refactored `validateImageResponse()` to use `extractImageUrl()` and `extractSuccessValue()`
 - **Status**: ✅ Complete
@@ -367,7 +367,7 @@ All 11 image generation functions now use consistent response formats:
 4. ✅ `src/components/PromptStudio.tsx` - Studio component
 5. ✅ `src/components/ApiKeyDiagnostic.tsx` - Diagnostic tool
 6. ✅ `src/components/BackendTierChecker.tsx` - Backend checker
-7. ✅ `src/utils/securityValidation.ts` - Security validation
+7. ✅ `src/utils/securityValidation.ts` - Security validation (removed 10 Dec 2026: nothing ran it; CodeQL root 4)
 8. ✅ `src/utils/debugCommands.ts` - Debug utilities
 9. ✅ `src/utils/typeGuards.ts` - Universal validators (already complete)
 10. ✅ `src/utils/apiValidation.ts` - API validators (already complete)

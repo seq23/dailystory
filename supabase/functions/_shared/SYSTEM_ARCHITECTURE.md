@@ -58,7 +58,7 @@ Unified 4-tier story generation system with 2-attempt AI generation, vocabulary 
 
 ### 4. Support Services
 
-#### Security & Monitoring (`_shared/SecurityValidator.js`, `_shared/MetricsCollector.js`)
+#### Security & Monitoring (`_shared/SecurityValidator.js`, `_shared/MetricsCollector.js`) (removed 10 Dec 2026: nothing ran it; CodeQL root 4)
 - **Request validation**: Rate limiting, content security, malicious pattern detection
 - **Performance tracking**: Success rates, tier fallback patterns, system health monitoring
 - **Analytics collection**: Comprehensive metrics for system optimization

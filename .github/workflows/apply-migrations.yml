@@ -22,6 +22,9 @@ concurrency:
   group: apply-migrations
   cancel-in-progress: false
 
+permissions:
+  contents: read  # checkout only; migrations go to Supabase with its own token
+
 jobs:
   apply:
     runs-on: ubuntu-latest

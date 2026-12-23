@@ -70,7 +70,7 @@ export const useProductionAnalytics = () => {
 
   const startSession = useCallback(async (userInfo?: UserInfo, isPremium: boolean = false) => {
     const newSession: AnalyticsSession = {
-      sessionId: `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+      sessionId: `session_${crypto.randomUUID()}`,
       isActive: true,
       startTime: Date.now()
     };

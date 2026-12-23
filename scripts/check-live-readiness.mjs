@@ -17,6 +17,7 @@
 // therefore one action: publish, or fix the regression at source.
 import { readFileSync } from "node:fs";
 import { BANNED_HOSTS, bannedHostsIn, bannedRuleBroken } from "./banned-hosts.mjs";
+import { pageHead } from "./lib/html.mjs";
 
 // Overridable so the same assertions can be proved green against a local build
 // of dist before the guard is trusted against production.
@@ -66,8 +67,7 @@ for (const loc of locs) {
     continue;
   }
   checked++;
-  const title = (html.match(/<title>([^<]*)<\/title>/)?.[1] ?? "")
-    .replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'");
+  const title = pageHead(html).title;
   if (!title.includes(BRAND)) fails.push(`TITLE_NOT_LIVE ${path}: live title does not name ${BRAND}: "${title}"`);
   const named = bannedHostsIn(html);
   if (named.length) fails.push(`BANNED_HOST_LIVE ${path}: live page names ${named.join(", ")}`);

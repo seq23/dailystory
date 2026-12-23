@@ -111,6 +111,8 @@ export function sitemapUrls() {
   return [...new Set([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim()))];
 }
 
-export function ownerStep(sa) {
-  return `Owner step: Search Console > ${PROPERTY} > Settings > Users and permissions > add ${sa?.email || 'the service account'} (Full permission is needed for sitemap submission; Restricted is enough for query and coverage data). Nothing else is missing.`;
+// Names where the address is, never the address: this line is printed and written into committed
+// JSON, and the address comes out of the credential (CodeQL js/clear-text-logging #8-10).
+export function ownerStep() {
+  return `Owner step: Search Console > ${PROPERTY} > Settings > Users and permissions > add the service account (the client_email inside the GSC_SERVICE_ACCOUNT_JSON secret) (Full permission is needed for sitemap submission; Restricted is enough for query and coverage data). Nothing else is missing.`;
 }

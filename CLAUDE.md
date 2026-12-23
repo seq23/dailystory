@@ -4,6 +4,7 @@ The subscription reading product at **https://time-2-read.com/**. Identity, host
 limits and the Search Console property are in `REPO_IDENTITY.md`; the agent
 bootstrap and the Repo Operator laws are in `AGENTS.md`, which this file does not
 repeat. Email and analytics settlements are in [`docs/OPERATIONS.md`](docs/OPERATIONS.md).
+Read [DESIGN.md](DESIGN.md) before changing the app or site UI for Time2Read’s tokens, components, and voice.
 
 ## Company brain
 
@@ -12,9 +13,13 @@ Read `~/Brains/time-2-read.md` before any work (business facts, priorities, voic
 ## Nothing paid
 
 **Nothing paid** in this repo's own automation. No script and no workflow here
-may name its own model: `config/llm_routing.json` is the policy
-(`max_cost_usd: 0`, every model id `:free`) and `scripts/llm/free_router.mjs` is
-the only door. If no free model answers, nothing is generated — the router
+may name its own model: the models come from the one model plan (boss-os
+`src/shared/models/chains.json`, kind 4, $0 lanes only), `config/llm_routing.json`
+is the policy (`max_cost_usd: 0`, no paid fallback, no model list) and
+`scripts/llm/free_router.mjs` is the only door. `npm run model-plan:check`
+(search-loop's model-call-check, in CI) fails on any model id or provider call
+outside the plan that `model-plan.allow.json` does not list with its group and
+reason. If no free model answers, nothing is generated — the router
 returns a named stop rather than reaching for a model that costs money.
 
 The product's own inference in `supabase/functions` (story generation, narration,
