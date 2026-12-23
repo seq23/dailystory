@@ -24,7 +24,8 @@ describe('the story page understands what a child says', () => {
   it.each([
     ['Next page.', 'next'], ['next', 'next'], ['Go back!', 'back'], ['Read to me', 'read'],
     ['Stop.', 'stop'], ['stop reading', 'stop'], ['Página siguiente', 'next'], ['Léeme', 'read'],
-    ['Lis-moi', 'read'], ['下一页。', 'next'], ['اقرأ لي', 'read'], ['अगला पेज', 'next'],
+    ['Lis-moi', 'read'], ['下一页。', 'next'], ['اقرأ لي', 'read'], ['अगला पेज', 'next'], ['اگلے صفحہ۔', 'next'], ['اگلے صفحے', 'next'],
+    ['پچھلے صفحہ', 'back'], ['پچھلے صفحے', 'back'],
   ])('%s → %s', (said, command) => expect(parseStoryVoiceCommand(said)).toBe(command));
 
   it.each(['', 'Once upon a time there was a dragon who wanted to read every book', 'thank you', 'banana'])(

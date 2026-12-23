@@ -38,7 +38,7 @@ const PHRASES: Array<[StoryVoiceCommand, string[]]> = [
     '上一页', '返回', '后退', // zh
     'पीछे', 'पिछला', 'पिछला पेज', 'वापस', // hi
     'رجوع', 'السابق', 'الصفحة السابقة', 'ارجع', // ar
-    'پیچھے', 'پچھلا', 'پچھلا صفحہ', 'واپس', // ur
+    'پیچھے', 'پچھلا', 'پچھلا صفحہ', 'واپس', 'پچھلے صفحہ', 'پچھلے صفحے', // ur (also the -e form speech-to-text writes)
   ]],
   ['next', [
     'next', 'next page', 'turn the page', 'forward', 'go on',
@@ -48,7 +48,7 @@ const PHRASES: Array<[StoryVoiceCommand, string[]]> = [
     '下一页', '下一个', '翻页', // zh
     'अगला', 'अगला पेज', 'आगे', // hi
     'التالي', 'الصفحة التالية', 'التالية', // ar
-    'اگلا', 'اگلا صفحہ', 'آگے', // ur
+    'اگلا', 'اگلا صفحہ', 'آگے', 'اگلے صفحہ', 'اگلے صفحے', // ur (also the -e form speech-to-text writes)
   ]],
   ['read', [
     'read', 'read to me', 'read it', 'read this', 'read the page', 'read again',
