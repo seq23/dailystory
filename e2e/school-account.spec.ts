@@ -55,7 +55,9 @@ for (const width of [390, 1280] as const) {
     const dialog = page.getByTestId('new-story-dialog');
     await dialog.getByRole('button', { name: /\+ space/i }).click();
     await dialog.getByTestId('write-story').click();
-    await expect(page.getByText(/The little fox/).first()).toBeVisible({ timeout: 20_000 });
+    // Phone and desktop lay the story out separately; only one of the two is on screen.
+    const story = page.getByTestId(width < 768 ? 'story-text-scroll-mobile' : 'story-text-scroll').filter({ visible: true });
+    await expect(story).toContainText('The little fox', { timeout: 20_000 });
     // The picture was asked for, refused, and the page shows the stand-in, not a picture from anywhere else.
     await expect(page.locator('img[src*="story-picture-placeholder"]').first()).toBeVisible({ timeout: 20_000 });
     expect(asked.some((u) => u.endsWith('/functions/v1/runware-generate-image'))).toBe(true);
