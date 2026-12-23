@@ -110,3 +110,31 @@ curl -sS -X POST "https://<project>.supabase.co/functions/v1/notify-data-breach"
 
 ## Schedule
 - Every scheduled job, in Central time, is listed in `docs/SCHEDULE.md` (rebalanced 1 Nov 2026).
+
+## Story pictures
+
+Her words, 22 Dec 2026, kept true by every change here, a safety fix included:
+
+> "the whole point of t2r is the child sees themselves in thep ic and their first name is in the story!!!"
+
+- The story page the child reads keeps their first name.
+- The picture's main character is the child. The character sheet, the seed and the family's
+  background details come from our own settings and are never filtered.
+- Every page gets a picture. The one-sentence scene is checked against the word list in
+  `supabase/functions/_shared/sceneWords.ts`; the writer is asked twice. Only if both answers
+  fail is the scene built from what the page names (the action, an animal, a thing, the place),
+  with nothing about how anyone feels. A listed word that is also somebody's name (for example
+  "rose" or "star") can only leave in lower case, as the word.
+- The word list is generated: `node scripts/generate_scene_words.mjs <folder>` (the sources and
+  their licences are named at the top of the script): everyday words from SCOWL, minus first
+  names and adult words, plus everyday things that are also names. Change the script, not the list.
+- The scene writer runs on the Lovable gateway (her ruling, 8 Nov 2026). No new name
+  stand-ins (her ruling, 22 Nov 2026): only the reader's own name is swapped, as before.
+- Pictures are made only when the key is present and `STORY_PICTURES` is exactly `on`; anything
+  else is off and nothing is sent to any model. Switch with
+  `gh workflow run sync-edge-secrets.yml -R seq23/dailystory -f story_pictures=off` (or `on`),
+  which records `STORY_PICTURES` on the project. The daily check reports `off` when pictures are
+  off, and is red when the switch says `on` and the key is missing.
+- The daily check reports how often the fixed scene was used. It is red only when more than half
+  of the newest pictures (ten or more) used it: normal use is under 1 in 10, so half means the
+  writer is failing, not chance.

@@ -27,7 +27,7 @@ export function genderOf(hint: unknown): NameGender {
 }
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const wordRe = (w: string) => new RegExp(`(?<![\\p{L}\\p{N}])${escape(w)}(?![\\p{L}\\p{N}])`, "giu");
+export const wordRe = (w: string) => new RegExp(`(?<![\\p{L}\\p{N}])${escape(w)}(?![\\p{L}\\p{N}])`, "giu");
 
 /** Names from a story prompt's `Character Info: {...}` JSON, the child's with their gender. */
 export function namesFromCharacterInfo(text: string): PrivateName[] {

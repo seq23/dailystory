@@ -16,9 +16,19 @@
 #    silently skipped on most days. The deploy check now asks the workflow's own
 #    runs endpoint.
 #
+#  - HTTP 200 and "healthy" is not enough (22 Dec 2026): story pictures were refused by
+#    Runware while this stayed green. The function now asks Runware and names what is
+#    wrong in `provider`; a body with success:false is red whatever else it says.
+#    `provider: "off"` is not a failure: the key is out on purpose, and the run says so.
+#
+# REQUIRE_PROVIDER=1: a healthy answer must also carry `provider`, so a deployed copy
+# that never asks its provider cannot pass.
+#
 # Exit codes:
 #   0  every function healthy, or a NAMED STOP (deploy in progress) was printed
-#   1  at least one function unhealthy; failed=a,b goes to $GITHUB_OUTPUT
+#   1  at least one function unhealthy. To $GITHUB_OUTPUT: failed=a,b (all of them),
+#      reasons=a:why,b:why, and redeploy=a (only those a new deploy could fix; a bad
+#      key or an empty account is not one of them)
 #   2  no functions given: checking nothing is not a pass
 set -uo pipefail
 
@@ -46,29 +56,59 @@ if [ -n "${GITHUB_REPOSITORY:-}" ]; then
   fi
 fi
 
+# Why one reply is not healthy, or nothing when it is.
+# Args: curl exit code, HTTP code, body file.
+diagnose() {
+  local rc="$1" code="$2" body="$3" provider
+  [ "$rc" = "28" ] && { echo function-slow; return; }
+  [ "$rc" = "0" ] || { echo function-unreachable; return; }
+  [ "$code" = "200" ] || { echo "function-http-$code"; return; }
+  [ -s "$body" ] || { echo function-empty-body; return; }
+  jq -e 'type == "object"' "$body" >/dev/null 2>&1 || { echo function-bad-body; return; }
+  provider=$(jq -r '.provider // empty' "$body" | tr -cd 'a-z-')
+  if [ -n "$provider" ] && [ "$provider" != "ok" ] && [ "$provider" != "off" ]; then echo "$provider"; return; fi
+  jq -e '.success != false and .status == "healthy"' "$body" >/dev/null || { echo function-unhealthy; return; }
+  if [ -n "${REQUIRE_PROVIDER:-}" ] && [ -z "$provider" ]; then echo provider-unchecked; fi
+}
+
 checked=0
 failed=()
+reasons=()
+redeploy=()
 for fn in "$@"; do
   checked=$((checked + 1))
-  ok=false
+  why=unchecked
   for attempt in $(seq 1 "$MAX_ATTEMPTS"); do
     body_file=$(mktemp)
-    code=$(curl -s -o "$body_file" -w '%{http_code}' --max-time 15 "$BASE_URL/$fn/health")
-    [ -n "$code" ] || code=000
-    status=$(jq -r '.status // empty' "$body_file" 2>/dev/null)
+    code=$(curl -s -o "$body_file" -w '%{http_code}' --max-time "${CURL_MAX_TIME:-15}" "$BASE_URL/$fn/health")
+    rc=$?
+    why=$(diagnose "$rc" "${code:-000}" "$body_file")
+    off=$(jq -r 'select(.provider == "off") | "yes"' "$body_file" 2>/dev/null)
+    fixed=$(jq -r '.fixedScenes // empty' "$body_file" 2>/dev/null | tr -cd '0-9a-z ')
     rm -f "$body_file"
-    if [ "$code" = "200" ] && [ "$status" = "healthy" ]; then
-      echo "  ✅ $fn healthy (GET /health 200)"
-      ok=true
+    if [ -z "$why" ]; then
+      if [ -n "$off" ]; then echo "  ⏸ $fn is off on purpose: no provider key, and the picture switch says off"
+      else echo "  ✅ $fn healthy (GET /health 200)"; fi
+      [ -n "$fixed" ] && echo "  $fn: the fixed scene was used on $fixed newest pictures"
       break
     fi
-    echo "  ⚠️  $fn attempt $attempt/$MAX_ATTEMPTS: HTTP $code, status '${status:-none}'"
+    echo "  ⚠️  $fn attempt $attempt/$MAX_ATTEMPTS: $why"
     [ "$attempt" -lt "$MAX_ATTEMPTS" ] && sleep "$RETRY_SLEEP"
   done
-  $ok || failed+=("$fn")
+  [ -z "$why" ] && continue
+  failed+=("$fn")
+  reasons+=("$fn:$why")
+  case "$why" in function-*|provider-unchecked) redeploy+=("$fn") ;; esac
 done
 
 list=$(IFS=,; echo "${failed[*]:-}")
-[ -n "${GITHUB_OUTPUT:-}" ] && echo "failed=$list" >> "$GITHUB_OUTPUT"
-echo "MONITOR_RESULT: checked $checked, healthy $((checked - ${#failed[@]})), failed: ${list:-none}"
+why_list=$(IFS=,; echo "${reasons[*]:-}")
+if [ -n "${GITHUB_OUTPUT:-}" ]; then
+  {
+    echo "failed=$list"
+    echo "reasons=$why_list"
+    echo "redeploy=$(IFS=,; echo "${redeploy[*]:-}")"
+  } >> "$GITHUB_OUTPUT"
+fi
+echo "MONITOR_RESULT: checked $checked, healthy $((checked - ${#failed[@]})), failed: ${why_list:-none}"
 [ "${#failed[@]}" -eq 0 ]

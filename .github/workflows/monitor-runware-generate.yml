@@ -29,32 +29,58 @@ jobs:
         id: health
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # The reply must say Runware was asked: a copy that never asks cannot pass.
+          REQUIRE_PROVIDER: '1'
         run: bash scripts/monitor/function-health.sh runware-generate-image
 
+      # Only for faults a new copy of the function can fix. A refused key or an empty
+      # Runware account is named in the issue instead.
       - name: Trigger targeted redeploy (on failure)
-        if: failure() && steps.health.outputs.failed != ''
+        if: failure() && steps.health.outputs.redeploy != ''
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          FAILED: ${{ steps.health.outputs.failed }}
+          REDEPLOY: ${{ steps.health.outputs.redeploy }}
         run: |
-          curl -s -X POST \
+          curl -s --fail-with-body -X POST \
             -H "Accept: application/vnd.github+json" \
             -H "Authorization: Bearer $GITHUB_TOKEN" \
             "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/deploy-functions.yml/dispatches" \
-            -d "{\"ref\":\"main\",\"inputs\":{\"priority_functions\":\"$FAILED\"}}"
-          echo "Targeted redeploy dispatched for $FAILED"
+            -d "{\"ref\":\"main\",\"inputs\":{\"priority_functions\":\"$REDEPLOY\"}}"
+          echo "Targeted redeploy dispatched for $REDEPLOY"
 
       - name: Create alert issue (on failure)
         if: failure()
+        env:
+          REASONS: ${{ steps.health.outputs.reasons }}
+          REDEPLOY: ${{ steps.health.outputs.redeploy }}
         run: |
-          echo "📝 Creating GitHub issue for runware-generate-image failure..."
-          
-          curl -X POST \
-            -H "Accept: application/vnd.github.v3+json" \
-            -H "Authorization: token $GITHUB_TOKEN" \
-            https://api.github.com/repos/$GITHUB_REPOSITORY/issues \
-            -d '{
-              "title": "🚨 runware-generate-image Health Alert - '"$(date '+%Y-%m-%d %H:%M UTC')"'",
-              "body": "## Function Health Alert\n\n**Time:** '"$(date '+%Y-%m-%d %H:%M UTC')"'\n**Function:** runware-generate-image\n\n**Issue:** Function experiencing persistent failures after 2 consecutive health checks.\n\n**Actions Taken:**\n- Automatic health check failed\n- Targeted redeploy triggered\n\n**Next Steps:**\n1. Check function logs in Supabase dashboard\n2. Verify RUNWARE_API_KEY and OPENAI_API_KEY secrets\n3. Test function manually if needed\n\n**Monitoring:** This issue was created automatically by the staggered health monitoring system.",
-              "labels": ["bug", "edge-functions", "runware-generate-image", "automated-alert"]
-            }'
+          now="$(date -u '+%Y-%m-%d %H:%M UTC')"
+          reasons="${REASONS:-the health step did not finish, so no reason was recorded}"
+          if [ -n "$REDEPLOY" ]; then action="A redeploy of $REDEPLOY was requested."; else action="No redeploy: it would not fix this."; fi
+          jq -n --arg now "$now" --arg reasons "$reasons" --arg action "$action" \
+            --arg run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" '{
+              title: "Story pictures check failed: \($reasons) (\($now))",
+              body: ([
+                "Time: \($now)",
+                "What failed: \($reasons)",
+                $action,
+                "Run: \($run)",
+                "",
+                "- bad-key: Runware refuses the RUNWARE_API_KEY function secret. no-key: it is gone and nothing says that is on purpose (the picture switch, sync-edge-secrets story_pictures, was not last set to off).",
+                "- out-of-credit: the Runware account needs credit (an owner decision).",
+                "- provider-down, provider-slow, provider-empty, provider-error, rate-limited: Runware did not answer properly.",
+                "- no-scene-writer-key or recent-pictures-failed: Runware is fine, but pictures are not being made. The reasons are in image_generation_debug.failure_reason.",
+                "- scene-writer-failing: more than half of the newest pictures (ten or more) used the fixed scene instead of the sentence from the writer. The reason is in image_generation_debug.context.sceneFault (scene-writer-down, scene-writer-bad-reply, scene-words-refused).",
+                "- no-picture-records: stories were made in the last 3 days but no picture was even tried.",
+                "- counter-down: the usage counter does not answer, so every picture request is refused.",
+                "- records-not-written or records-unreadable: the picture records could not be written or read, so the check cannot say.",
+                "- function-*: our function did not answer the health check.",
+                "- provider-unchecked: the deployed function is an old copy that does not ask Runware."
+              ] | join("\n")),
+              labels: ["bug", "edge-functions", "runware-generate-image", "automated-alert"]
+            }' |
+            curl -sS --fail-with-body -X POST \
+              -H "Accept: application/vnd.github+json" \
+              -H "Authorization: Bearer $GITHUB_TOKEN" \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/issues" \
+              -d @-
