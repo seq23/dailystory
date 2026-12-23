@@ -412,18 +412,18 @@ export const LoginScreen = ({ userInfo, onBack }: LoginScreenProps = {}) => {
       
       <Card className="w-full max-w-2xl mx-auto bg-white/95 backdrop-blur-sm border-white/20 shadow-2xl">
         <h1 className="sr-only">{uiText("Sign in or sign up for Time-2-Read")}</h1>
-        <CardHeader className="text-center">
-          <img src="/icon-192.png" alt={uiText("Time-2-Read logo")} className="mx-auto h-14 w-14" />
+        <CardHeader className="text-center max-sm:p-2">
+          <img src="/icon-192.png" alt={uiText("Time-2-Read logo")} className="mx-auto h-10 w-10 sm:h-14 sm:w-14 [@media(max-width:639px)_and_(max-height:700px)]:hidden" />
           <CardTitle className="text-2xl sm:text-3xl font-bold text-gray-900">
             {userInfo ? uiText("Keep reading with Time-2-Read") : uiText("Join Time-2-Read")}
           </CardTitle>
-          <CardDescription className="text-lg">
+          <CardDescription className="text-sm sm:text-lg">
             {userInfo 
               ? t("loginScreen.subtitle.upgrade")
               : t("loginScreen.subtitle.join")
             }
           </CardDescription>
-          <div className="mt-2">
+          <div className="sm:mt-2">
             <a
               href="/pricing#premium-features"
               target="_blank"
@@ -442,14 +442,14 @@ export const LoginScreen = ({ userInfo, onBack }: LoginScreenProps = {}) => {
           )}
         </CardHeader>
         
-        <CardContent>
-          <Tabs defaultValue="signup" className="space-y-6">
+        <CardContent className="max-sm:px-4 max-sm:pb-4">
+          <Tabs defaultValue="signup" className="space-y-3 sm:space-y-6">
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="signup">{t("loginScreen.tabs.createAccount")}</TabsTrigger>
               <TabsTrigger value="signin">{t("loginScreen.tabs.signIn")}</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="signup" className="space-y-6">
+            <TabsContent value="signup" className="space-y-3 sm:space-y-6">
               {/* Step progress indicator */}
               <div className="flex items-center justify-center gap-3 text-sm font-medium">
                 <span className={signupStep === 1 ? "text-primary" : "text-muted-foreground"}>
@@ -463,11 +463,11 @@ export const LoginScreen = ({ userInfo, onBack }: LoginScreenProps = {}) => {
 
               {/* STEP 1 — Your details */}
               {signupStep === 1 && (
-                <div className="space-y-4">
-                  <h2 className="text-xl font-semibold text-center">
+                <div className="space-y-3 sm:space-y-4">
+                  <h2 className="max-sm:sr-only text-xl font-semibold text-center">
                     {t("loginScreen.steps.detailsTitle", "Create your account")}
                   </h2>
-                  <p className="text-sm text-muted-foreground text-center">
+                  <p className="max-sm:sr-only text-sm text-muted-foreground text-center">
                     {t("loginScreen.steps.detailsSubtitle", "Enter your details to get started.")}
                   </p>
 
