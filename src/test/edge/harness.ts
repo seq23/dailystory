@@ -4,7 +4,7 @@
 import { vi } from "vitest";
 import { edgeState } from "./state";
 
-export interface Outbound { url: string; body: string }
+export interface Outbound { url: string; body: string; method?: string }
 /**
  * fail: every model is down; echo: every model echoes; workers-ai-down: Workers AI is down and
  * every other model echoes; live: model calls go out for real (measurement only, by hand);
@@ -77,13 +77,14 @@ export async function runFunction(name: string, req: Request, mode: AiMode, rout
   vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
     const body = typeof init?.body === "string" ? init.body : init?.body ? "[non-string body]" : "";
-    outbound.push({ url, body });
+    const method = init?.method ?? "GET";
+    outbound.push({ url, body, method });
     if (isAiUrl(url) && mode !== "routed") {
       if (mode === "fail" || (mode === "workers-ai-down" && new URL(url).host === "api.cloudflare.com")) return new Response("upstream down", { status: 503 });
       if (mode === "audio") return new Response(FAKE_MP3.slice(), { status: 200, headers: { "Content-Type": "audio/mpeg" } });
       if (mode === "live") {
         const sent = rewrite ? rewrite(url, body) : body;
-        outbound[outbound.length - 1] = { url, body: sent };
+        outbound[outbound.length - 1] = { url, body: sent, method };
         return realFetch(url, { ...init, body: sent });
       }
       const content = lastUserText(body) || "ok";

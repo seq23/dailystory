@@ -11,7 +11,7 @@ describe("image prompt: the child's name never leaves for the Lovable gateway", 
     const bodies: string[] = [];
     vi.stubGlobal("fetch", vi.fn(async (_url: string, init: RequestInit) => {
       bodies.push(String(init.body));
-      return new Response(JSON.stringify({ choices: [{ message: { content: "A small dog runs across a sunny park.\nNAMES: none" } }] }), { status: 200 });
+      return new Response(JSON.stringify({ choices: [{ message: { content: "A small dog runs across a sunny park." } }] }), { status: 200 });
     }));
     const built = await buildImagePrompt({
       pageText: "Aiden Brooks ran to the park, and Aiden laughed as the dog chased the ball.",
@@ -33,7 +33,7 @@ describe("image prompt: the child's name never leaves for the Lovable gateway", 
       pageText: "Mia climbed the tall hill and Mia waved at the red kite in the sky.",
       user: { name: "Mia", age: 6, avatar: { type: "girl" } },
       sessionId: "s2",
-    })).rejects.toThrow("names-unchecked");
+    })).rejects.toThrow("no-scene-writer-key");
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 });

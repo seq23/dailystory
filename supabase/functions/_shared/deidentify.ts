@@ -18,6 +18,11 @@ const PLACEHOLDERS = {
 export type NameGender = keyof typeof PLACEHOLDERS;
 export interface PrivateName { name: string; gender?: NameGender }
 
+/** A stand-in name the text does not already use. `taken` holds lower-cased words. */
+export function standInFor(gender: NameGender, taken: Set<string>): string {
+  return [...PLACEHOLDERS[gender], ...PLACEHOLDERS.neutral].find((p) => !taken.has(p.toLowerCase())) ?? "Kid";
+}
+
 /** "boy"/"male"/"he" → boy, "girl"/"female"/"she" → girl, anything else → neutral. */
 export function genderOf(hint: unknown): NameGender {
   const h = String(hint ?? "").toLowerCase();

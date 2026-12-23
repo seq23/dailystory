@@ -17,11 +17,11 @@
 
 import {
   buildImagePrompt,
-  PictureNamesUnchecked,
+  NoScene,
   type ImageUserInfo,
 } from '../_shared/imagePrompt.ts';
 import { privacyLaneForRequest } from '../_shared/privacyLane.ts';
-import { guardCallWithCors, adminUserIds, identifyCaller, chargeCall } from "../_shared/paidCallGuardDeno.ts";
+import { paidCallDeps, guardCallWithCors, adminUserIds, identifyCaller, chargeCall } from "../_shared/paidCallGuardDeno.ts";
 import { serve } from "../_shared/serve.ts";
 import {
   RUNWARE_ENDPOINT,
@@ -49,23 +49,61 @@ const COST_PER_IMAGE_USD = 0.0013;
 type PictureHealth = { ok: true } | { ok: false; reason: string };
 let lastCheck: { at: number; health: PictureHealth } | null = null;
 
+/** A page that fell back by design says nothing about whether pictures work. */
+const EXPECTED_FALLBACKS = ['names-in-scene', 'page-too-short'];
+
 /**
- * A good key is not enough: pictures also need the scene writer, and the last ones tried must
- * not all have failed. Reading our own records costs nothing; unreadable is not healthy.
+ * A good key is not enough: pictures also need the scene writer, the counter and our records.
+ * Nothing here is paid for; anything that cannot be read is not healthy.
  */
 async function pictureFault(): Promise<string | null> {
   if (!Deno.env.get('LOVABLE_API_KEY')) return 'no-scene-writer-key';
   try {
+    await paidCallDeps().hit(['health:pictures'], [60], [1000]);
+  } catch {
+    return 'counter-down';
+  }
+  try {
     const client = await getServiceClient();
     if (!client) return 'records-unreadable';
-    const { data, error } = await client
+
+    // A refused insert would make the tries below look quiet, so write a row and take it away.
+    const probe = await client
       .from('image_generation_debug')
-      .select('status')
-      .gte('created_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
+      .insert({ session_id: 'health-check', page_number: 0, tier: 'health', status: 'health', edge_function: 'runware-generate-image' })
+      .select('id');
+    const probeId = probe.data?.[0]?.id;
+    if (probe.error || !probeId) return 'records-not-written';
+    await client.from('image_generation_debug').delete().eq('id', probeId);
+
+    const daysAgo = (days: number) => Date.now() - days * 24 * 60 * 60 * 1000;
+    const tries = await client
+      .from('image_generation_debug')
+      .select('status, failure_reason, created_at')
+      .neq('tier', 'health')
+      .gte('created_at', new Date(daysAgo(14)).toISOString())
       .order('created_at', { ascending: false })
-      .limit(5);
-    if (error || !Array.isArray(data)) return 'records-unreadable';
-    const allFailed = data.length >= 3 && data.every((row: { status?: string }) => row.status === 'failure');
+      .limit(50);
+    const stories = await client
+      .from('cost_tracking')
+      .select('id')
+      .eq('operation_type', 'story_generation')
+      .gte('created_at', new Date(daysAgo(3)).toISOString())
+      .limit(1);
+    if (tries.error || stories.error || !Array.isArray(tries.data) || !Array.isArray(stories.data)) {
+      return 'records-unreadable';
+    }
+
+    type Try = { status?: string; failure_reason?: string | null; created_at: string };
+    const all = tries.data as Try[];
+    const since = (days: number) => (row: Try) => Date.parse(row.created_at) >= daysAgo(days);
+    if (stories.data.length > 0 && !all.some(since(3))) return 'no-picture-records';
+
+    const judged = all.filter((row) => !EXPECTED_FALLBACKS.includes(row.failure_reason ?? ''));
+    const failed = (row: Try) => row.status === 'failure';
+    const today = judged.filter(since(1));
+    const lastFive = judged.slice(0, 5);
+    const allFailed = (today.length > 0 && today.every(failed)) || (lastFive.length >= 3 && lastFive.every(failed));
     return allFailed ? 'recent-pictures-failed' : null;
   } catch {
     return 'records-unreadable';
@@ -198,12 +236,11 @@ async function logAttempt(entry: {
     const client = await getServiceClient();
     if (!client) return;
 
-    // The picture record holds no child data for anyone: no raw session ID, prompt or picture.
+    // Neither row holds child data: a session ID can carry a name, so only its hash is kept.
+    // The picture record holds no account either, since account deletion does not reach it.
+    const sessionId = await anonymousSessionId(entry.sessionId);
     const debug = await client.from('image_generation_debug').insert({
-      session_id: await anonymousSessionId(entry.sessionId),
-      // Left out for a guest: the column is NOT NULL with a default, and an explicit null
-      // was refused on every guest picture.
-      ...(entry.userId ? { user_id: entry.userId } : {}),
+      session_id: sessionId,
       page_number: entry.pageNumber,
       tier: 'single',
       status: entry.success ? 'success' : 'failure',
@@ -217,7 +254,7 @@ async function logAttempt(entry: {
 
     if (entry.success) {
       const cost = await client.from('cost_tracking').insert({
-        session_id: entry.sessionId,
+        session_id: sessionId,
         user_id: entry.userId,
         input_tokens: 0,
         output_tokens: 0,
@@ -344,7 +381,7 @@ serve(async (req) => {
     });
   } catch (error) {
     // Fixed reason codes only: a raw message can quote the page text.
-    const reason = error instanceof RunwareFailure || error instanceof PictureNamesUnchecked
+    const reason = error instanceof RunwareFailure || error instanceof NoScene
       ? error.message
       : 'prompt-build-failed';
     console.error(`[image] generation failed: ${reason}`);
