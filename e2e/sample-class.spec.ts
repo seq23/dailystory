@@ -24,7 +24,9 @@ async function fits(page: Page, where: string) {
     if (root.scrollWidth > root.clientWidth) out.push(`page scrolls sideways by ${root.scrollWidth - root.clientWidth}`);
     for (const el of document.querySelectorAll<HTMLElement>('main th, main td, main h1, main p, main a')) {
       const box = el.getBoundingClientRect();
-      if (!box.width) continue;
+      // On a phone a stacked table hides its header row on purpose (index.css .stack-on-phone).
+      const head = el.closest('thead');
+      if (!box.width || (head && head.getBoundingClientRect().width <= 1)) continue;
       if (box.right > root.clientWidth + 1 || el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline') {
         out.push(`${el.tagName} "${el.textContent?.slice(0, 40)}"`);
       }
