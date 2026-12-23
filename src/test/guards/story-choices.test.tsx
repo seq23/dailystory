@@ -117,8 +117,8 @@ describe('live continuation, backups and Finish Story', () => {
 
   it('Finish Story still requests an AI conclusion with context and level and returns no continuation or choices', async () => {
     const ending = 'The fox waves to the bird and walks home. The end.';
-    generateStory.mockResolvedValue({ success: true, pages: [ending] });
-    const result = await LiveGenerationService.generateEndingPage(context());
+    generateStory.mockResolvedValue({ success: true, pages: [ending], metadata: { endingKind: 'home' } });
+    const result = await LiveGenerationService.generateEndingPage(context(), 'home', 'K');
     expect(generateStory).toHaveBeenCalledTimes(1);
     expect(generateStory.mock.calls[0][1]).toMatchObject({ sessionType: 'premium', isEndingPage: true, existingStory: PAGE, difficulty: 'beginner' });
     expect(result).toMatchObject({ content: ending, isComplete: true });
@@ -166,6 +166,6 @@ describe('tap targets and unchanged guest boundary', () => {
     expect(display).toContain('Get the next story!');
     expect(display).toMatch(/onChoose=\{handleGenerateNextPageAndAdvance\}/);
     expect(display).toMatch(/generateNextPage\(contextAtLevel, vocabularyData, false, sessionId, selectedChoice\)/);
-    expect(display).toContain('LiveGenerationService.generateEndingPage(liveContext)');
+    expect(display).toContain('LiveGenerationService.generateEndingPage(liveContext, endingKind, levelRef.current.grade)');
   });
 });
