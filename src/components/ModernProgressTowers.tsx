@@ -319,7 +319,7 @@ export const ModernProgressTowers: React.FC<ModernProgressTowersProps> = ({
           // Last, so it beats the floating classes above and the caller's "fixed". z-0 keeps it
           // under the bottom dock; the margins reuse the page's dock padding and clear the dock.
           isDocked && "relative z-0 top-auto right-auto translate-y-0 ml-auto mr-2 w-fit max-w-[calc(100%-1rem)]",
-          isDocked && "-mt-[calc(env(safe-area-inset-bottom)+88px)] md:-mt-8 mb-[calc(env(safe-area-inset-bottom)+88px)]"
+          isDocked && "-mt-[calc(env(safe-area-inset-bottom)+80px)] md:-mt-6 mb-[calc(env(safe-area-inset-bottom)+88px)]"
         )}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
@@ -345,6 +345,7 @@ export const ModernProgressTowers: React.FC<ModernProgressTowersProps> = ({
                 "group relative overflow-hidden",
                 "bottom-4 left-1/2 -translate-x-1/2",
                 isMobile && "w-9 h-9",
+                isDocked && "bottom-0 left-0 translate-x-0 bg-none bg-white",
                 sparkleMode && "animate-pulse shadow-primary/20",
                 shakeMode && "animate-achievement-shake",
                 celebrationMode && "ring-2 ring-primary/30 shadow-xl shadow-primary/10"
