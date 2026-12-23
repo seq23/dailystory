@@ -81,7 +81,8 @@ describe("sample class", () => {
       show(path);
       expect(screen.getByText(words.banner)).toHaveClass("sample-banner");
       expect(screen.getByText(words.label)).toBeInTheDocument();
-      expect(screen.getByText(words.notYours)).toBeInTheDocument();
+      // Nobody can start a class yet, so the page says nothing about one.
+      expect(page().textContent).not.toMatch(/classes you start/i);
       expect(page().textContent).not.toMatch(
         /growth|improv|gain|since the start|levels? up|compliant|certified|approved/i,
       );

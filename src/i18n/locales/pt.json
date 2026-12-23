@@ -16,7 +16,6 @@
     "leave": "Sair do exemplo",
     "toClass": "Voltar à turma",
     "intro": "Oito crianças inventadas com registros inventados.",
-    "notYours": "As turmas que você mesmo iniciar não mostrarão o registro de cada criança.",
     "sources": "Duas fontes, sempre identificadas e nunca somadas: o que o professor registra e a leitura no aplicativo de um perfil infantil vinculado a uma criança da lista.",
     "teacherTotals": "Registrado pelo professor · histórias concluídas: {{stories}} · minutos: {{minutes}}",
     "appTotals": "Do aplicativo · histórias concluídas: {{stories}} · minutos: {{minutes}}",

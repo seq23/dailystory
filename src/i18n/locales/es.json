@@ -16,7 +16,6 @@
     "leave": "Salir del ejemplo",
     "toClass": "Volver a la clase",
     "intro": "Ocho niños inventados con registros inventados.",
-    "notYours": "Las clases que inicie usted mismo no mostrarán el registro de cada niño.",
     "sources": "Dos fuentes, siempre identificadas y nunca sumadas: lo que registra el docente y la lectura en la aplicación de un perfil infantil vinculado a un niño de la lista.",
     "teacherTotals": "Registrado por el docente · cuentos terminados: {{stories}} · minutos: {{minutes}}",
     "appTotals": "Desde la aplicación · cuentos terminados: {{stories}} · minutos: {{minutes}}",

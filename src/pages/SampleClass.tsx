@@ -122,7 +122,6 @@ export default function SampleClass() {
           ) : (
             <p>{t("sampleClass.intro")}</p>
           )}
-          <p>{t("sampleClass.notYours")}</p>
         </header>
 
         <p>{t("sampleClass.sources")}</p>

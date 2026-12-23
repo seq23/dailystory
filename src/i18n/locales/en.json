@@ -16,7 +16,6 @@
     "leave": "Leave the sample",
     "toClass": "Back to the class",
     "intro": "Eight invented children with invented records.",
-    "notYours": "Classes you start yourself will not show each child's record.",
     "sources": "Two sources, always labelled and never added together: what a teacher records, and reading in the app by a child profile linked to a child on the class list.",
     "teacherTotals": "Teacher recorded · stories completed: {{stories}} · minutes: {{minutes}}",
     "appTotals": "From the app · stories completed: {{stories}} · minutes: {{minutes}}",

@@ -16,7 +16,6 @@
     "leave": "Quitter l’exemple",
     "toClass": "Retour à la classe",
     "intro": "Huit enfants inventés avec des relevés inventés.",
-    "notYours": "Les classes que vous créerez vous-même n’afficheront pas le relevé de chaque enfant.",
     "sources": "Deux sources, toujours indiquées et jamais additionnées : ce que note l’enseignant, et la lecture dans l’application par un profil d’enfant lié à un élève de la liste.",
     "teacherTotals": "Noté par l’enseignant · histoires terminées : {{stories}} · minutes : {{minutes}}",
     "appTotals": "Depuis l’application · histoires terminées : {{stories}} · minutes : {{minutes}}",
