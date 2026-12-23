@@ -43,7 +43,7 @@ async function schoolAccount(page: Page) {
   return asked;
 }
 
-for (const width of [390, 1280] as const) {
+for (const width of [320, 390, 1280] as const) {
   test(`an invented school account reads a story and opens its school page at ${width} px`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });
     const broke: string[] = [];
