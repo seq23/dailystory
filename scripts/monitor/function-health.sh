@@ -87,7 +87,7 @@ for fn in "$@"; do
     fixed=$(jq -r '.fixedScenes // empty' "$body_file" 2>/dev/null | tr -cd '0-9a-z ')
     rm -f "$body_file"
     if [ -z "$why" ]; then
-      if [ -n "$off" ]; then echo "  ⏸ $fn is off on purpose: no provider key, and no picture since it was switched off"
+      if [ -n "$off" ]; then echo "  ⏸ $fn is off on purpose: no provider key, and the picture switch says off"
       else echo "  ✅ $fn healthy (GET /health 200)"; fi
       [ -n "$fixed" ] && echo "  $fn: the fixed scene was used on $fixed newest pictures"
       break

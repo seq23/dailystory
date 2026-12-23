@@ -66,7 +66,7 @@ jobs:
                 $action,
                 "Run: \($run)",
                 "",
-                "- bad-key: Runware refuses the RUNWARE_API_KEY function secret. no-key: it is gone and nothing says that is on purpose (PICTURES_OFF_SINCE in runware-generate-image is empty, or a picture was paid for after it).",
+                "- bad-key: Runware refuses the RUNWARE_API_KEY function secret. no-key: it is gone and nothing says that is on purpose (the picture switch, sync-edge-secrets story_pictures, was not last set to off).",
                 "- out-of-credit: the Runware account needs credit (an owner decision).",
                 "- provider-down, provider-slow, provider-empty, provider-error, rate-limited: Runware did not answer properly.",
                 "- no-scene-writer-key or recent-pictures-failed: Runware is fine, but pictures are not being made. The reasons are in image_generation_debug.failure_reason.",

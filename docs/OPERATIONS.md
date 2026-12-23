@@ -130,10 +130,11 @@ Her words, 22 Dec 2026, kept true by every change here, a safety fix included:
   names and adult words, plus everyday things that are also names. Change the script, not the list.
 - The scene writer runs on the Lovable gateway (her ruling, 8 Nov 2026). No new name
   stand-ins (her ruling, 22 Nov 2026): only the reader's own name is swapped, as before.
-- No picture key: nothing is sent to any model. The daily check reports `off` without an alarm
-  only while `PICTURES_OFF_SINCE` in `runware-generate-image` says pictures were switched off and
-  no picture has been paid for since. Otherwise the missing key is red. Set it to null in the
-  change that turns pictures back on; set it again if they are switched off on purpose.
+- No picture key: nothing is sent to any model. Pictures are switched with
+  `gh workflow run sync-edge-secrets.yml -R seq23/dailystory -f story_pictures=off` (or `on`),
+  which also records `STORY_PICTURES` on the project. The daily check reports `off` without an
+  alarm only when that says `off`; a key that is missing otherwise is red. After this change
+  first ships, run `off` once if pictures are still off, so the choice is on record.
 - The daily check reports how often the fixed scene was used. It is red only when more than half
   of the newest pictures (ten or more) used it: normal use is under 1 in 10, so half means the
   writer is failing, not chance.

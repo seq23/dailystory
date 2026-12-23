@@ -34,8 +34,6 @@ interface World {
   recent?: Array<{ status: string; failure_reason?: string; created_at?: string; context?: { sceneSource?: string } }> | Error;
   /** Story cost rows the "were stories made?" read answers with; an Error = the read fails. */
   stories?: Array<{ id: string }> | Error;
-  /** Picture cost rows the "was one paid for since the switch-off?" read answers with. */
-  paid?: Array<{ id: string }> | Error;
   insert?: () => Response;
 }
 const host = (url: string) => new URL(url).hostname;
@@ -64,7 +62,7 @@ const route = (w: World): Route => {
     return read(w.recent instanceof Error ? w.recent : (w.recent ?? []).map((r) => ({ created_at: now, ...r })));
   }
   if (url.includes("/rest/v1/cost_tracking") && method === "GET") {
-    return read((url.includes("eq.image_generation") ? w.paid : w.stories) ?? []);
+    return read(w.stories ?? []);
   }
   if (url.includes("/rest/v1/") && method === "DELETE") return new Response(null, { status: 204 });
   if (url.includes("/rest/v1/") && method === "POST") return w.insert?.() ?? json([{ id: "row-1" }], 201);
@@ -301,24 +299,19 @@ describe("the daily check's answer", () => {
     expect((await health({ runware: good, recent })).body).toMatchObject({ success: true, provider: "ok", fixedScenes });
   });
 
-  it("with no key, switched off and nothing paid for since, pictures are off on purpose", async () => {
+  it("with no key and the switch last set to off, pictures are off on purpose", async () => {
     // Pictures made before the switch-off are still in the log; they do not make it a lost key.
-    const { r, body } = await health({ recent: rowsOf("success") }, { RUNWARE_API_KEY: "" });
+    const { r, body } = await health({ recent: rowsOf("success") }, { RUNWARE_API_KEY: "", STORY_PICTURES: "off" });
     expect(body).toMatchObject({ success: true, status: "healthy", provider: "off" });
     expect(runwareCalls(r)).toEqual([]);
-    const read = decodeURIComponent(r.outbound.find((o) => o.url.includes("cost_tracking"))!.url);
-    expect(read).toContain("operation_type=eq.image_generation");
-    expect(read).toContain("created_at=gte.2026-12-23T02:57:37Z");
   });
 
-  it("with no key but a picture paid for since the switch-off, the key is missing", async () => {
-    const { body } = await health({ paid: [{ id: "cost-1" }] }, { RUNWARE_API_KEY: "" });
+  it.each([
+    ["never used", ""],
+    ["last set to on", "on"],
+  ])("with no key and the switch %s, the key is missing", async (_l, STORY_PICTURES) => {
+    const { body } = await health({}, { RUNWARE_API_KEY: "", STORY_PICTURES });
     expect(body).toMatchObject({ success: false, provider: "no-key" });
-  });
-
-  it("with no key and unreadable records it is never called off", async () => {
-    const { body } = await health({ paid: new Error("statement timeout") }, { RUNWARE_API_KEY: "" });
-    expect(body).toMatchObject({ success: false, provider: "records-unreadable" });
   });
 
   it("goes red when the counter that limits pictures is down", async () => {

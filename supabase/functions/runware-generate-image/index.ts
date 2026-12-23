@@ -48,12 +48,6 @@ const COST_PER_IMAGE_USD = 0.0013;
 type PictureHealth = ({ ok: true; off?: boolean } | { ok: false; reason: string }) & { fixedScenes?: string };
 let lastCheck: { at: number; health: PictureHealth } | null = null;
 
-/**
- * The signal that a missing picture key is on purpose: pictures were switched off then. Set to
- * null in the change that turns them back on. A picture paid for after this time overrules it.
- */
-const PICTURES_OFF_SINCE: string | null = '2026-12-23T02:57:37Z';
-
 /** A request turned away while pictures were off says nothing about whether they work. */
 const EXPECTED_FALLBACKS = ['pictures-off'];
 
@@ -127,26 +121,11 @@ async function pictureFault(): Promise<{ fault: string | null; fixedScenes?: str
 }
 
 /**
- * No picture key: off on purpose only while PICTURES_OFF_SINCE says so and no picture has been
- * paid for since (the cost record is kept; the picture log is pruned). Otherwise the key was
- * lost. Records that cannot be read are never "off".
+ * No picture key is on purpose only when the picture switch (sync-edge-secrets, story_pictures)
+ * last said off; it records STORY_PICTURES on every "on" and "off". Otherwise the key was lost.
  */
-async function offHealth(): Promise<PictureHealth> {
-  if (!PICTURES_OFF_SINCE) return { ok: false, reason: 'no-key' };
-  try {
-    const client = await getServiceClient();
-    if (!client) return { ok: false, reason: 'records-unreadable' };
-    const paid = await client
-      .from('cost_tracking')
-      .select('id')
-      .eq('operation_type', 'image_generation')
-      .gte('created_at', PICTURES_OFF_SINCE)
-      .limit(1);
-    if (paid.error || !Array.isArray(paid.data)) return { ok: false, reason: 'records-unreadable' };
-    return paid.data.length > 0 ? { ok: false, reason: 'no-key' } : { ok: true, off: true };
-  } catch {
-    return { ok: false, reason: 'records-unreadable' };
-  }
+function offHealth(): PictureHealth {
+  return Deno.env.get('STORY_PICTURES')?.trim() === 'off' ? { ok: true, off: true } : { ok: false, reason: 'no-key' };
 }
 
 async function providerHealth(): Promise<PictureHealth> {
@@ -154,7 +133,7 @@ async function providerHealth(): Promise<PictureHealth> {
     return lastCheck.health;
   }
   let health: PictureHealth = noPictureKey()
-    ? await offHealth()
+    ? offHealth()
     : await checkRunware(Deno.env.get('RUNWARE_API_KEY'), { minBalanceUsd: COST_PER_IMAGE_USD });
   if (health.ok && !health.off) {
     const { fault, fixedScenes } = await pictureFault();
