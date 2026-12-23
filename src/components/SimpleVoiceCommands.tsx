@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { DebugLogger } from '@/services/DebugLogger';
+import { voiceRefusalMessage } from '@/lib/voiceRefusal';
 
 export const SimpleVoiceCommands: React.FC = () => {
   const engine = charlotteVoiceService;
@@ -161,7 +162,7 @@ export const SimpleVoiceCommands: React.FC = () => {
         
         if (error) {
           DebugLogger.error('network', 'Supabase function error', error);
-          toast.error(`Voice connection failed: ${error.message}`);
+          toast.error((await voiceRefusalMessage(error)) ?? `Voice connection failed: ${error.message}`);
           return;
         }
         

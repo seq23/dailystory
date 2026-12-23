@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { useCharlotteAudioCoordination } from './useCharlotteAudioCoordination';
 import { DebugLogger } from '@/services/DebugLogger';
 import { wordForHelper } from '@/lib/voiceHelperText';
+import { voiceRefusalMessage } from '@/lib/voiceRefusal';
 
 /**
  * Hook to integrate the main UI voice buttons with the SimpleVoiceCommands system
@@ -311,7 +312,7 @@ export const useVoiceIntegration = () => {
         
         if (error) {
           DebugLogger.error('audio', 'Supabase function error:', error);
-          toast.error(`Voice connection failed: ${error.message}`);
+          toast.error((await voiceRefusalMessage(error)) ?? `Voice connection failed: ${error.message}`);
           // Conversation mode cleanup no longer needed
           window.dispatchEvent(new CustomEvent('voice:status', { 
             detail: { status: 'idle', system: 'elevenlabs' } 
