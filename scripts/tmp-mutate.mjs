@@ -17,6 +17,7 @@ let bad = 0;
 const check = (label, r, wantRed) => {
   const red = r.status !== 0;
   if (red !== wantRed) bad += 1;
+  if (red && !wantRed) console.log((r.stdout + r.stderr).replace(/\u001b\[[0-9;]*m/g, "").split("\n").filter((l) => /FAIL |Error/.test(l)).slice(0, 30).join("\n"));
   console.log(`MUTATION | ${label} | ${red ? "RED" : "green"} | ${tally(r)}`);
 };
 
