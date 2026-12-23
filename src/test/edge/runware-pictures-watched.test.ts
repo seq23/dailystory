@@ -34,12 +34,13 @@ interface World {
   recent?: Array<{ status: string; error_message?: string }> | Error;
   insert?: () => Response;
 }
+const host = (url: string) => new URL(url).hostname;
 const picture = () => json({ data: [{ taskType: "imageInference", imageURL: "https://im.runware.test/p.webp" }] });
 const account = (balance: number) => () => json({ data: [{ taskType: "accountManagement", balance, email: "acct@example.test" }] });
 
 const route = (w: World): Route => (url, init) => {
-  if (url.startsWith("https://api.runware.ai")) return (w.runware ?? picture)();
-  if (url.startsWith("https://ai.gateway.lovable.dev")) {
+  if (host(url) === "api.runware.ai") return (w.runware ?? picture)();
+  if (host(url) === "ai.gateway.lovable.dev") {
     return w.distiller === null || w.distiller === undefined
       ? new Response("down", { status: 503 })
       : json({ choices: [{ message: { content: w.distiller }, finish_reason: "stop" }] });
@@ -77,7 +78,7 @@ const post = async (over: Record<string, unknown> = {}, signedIn = false) => {
     }),
   });
 };
-const runwareCalls = (r: Run) => r.outbound.filter((o) => o.url.startsWith("https://api.runware.ai"));
+const runwareCalls = (r: Run) => r.outbound.filter((o) => host(o.url) === "api.runware.ai");
 const rows = (r: Run, table: string) =>
   r.outbound
     .filter((o) => o.url.includes(`/rest/v1/${table}`) && o.body)
@@ -169,7 +170,7 @@ describe("the daily check's answer", () => {
     const { r } = await health({ runware: good });
     const again = await edgeState().handler!(new Request(URL_));
     expect(await again.json()).toMatchObject({ success: true });
-    expect(vi.mocked(fetch).mock.calls.filter(([u]) => String(u).startsWith("https://api.runware.ai"))).toHaveLength(1);
+    expect(vi.mocked(fetch).mock.calls.filter(([u]) => host(String(u)) === "api.runware.ai")).toHaveLength(1);
     expect(runwareCalls(r)).toHaveLength(1);
   });
 });
