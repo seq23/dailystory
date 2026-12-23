@@ -133,3 +133,54 @@
 .school-workspace summary { min-height: 44px; line-height: 2.5; }
 @media (hover: hover) { .school-student:hover, .school-workspace summary:hover { color: hsl(var(--primary)); } }
 .school-workspace button:disabled { cursor: not-allowed; }
+
+/* The doors on /schools for anyone without a school, and the invented sample class. */
+.school-workspace a.school-door {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 32rem;
+  padding: 1.25rem;
+  border: 2px solid hsl(var(--primary));
+  border-radius: var(--radius);
+  color: hsl(var(--foreground));
+  text-decoration: none;
+}
+.school-door strong { color: hsl(var(--primary)); font-size: 1.35rem; }
+.school-front header a,
+.school-front > p a,
+.sample-ways a,
+.sample-screen-only a { display: inline-block; min-height: 44px; line-height: 44px; }
+/* On phones and tablets the app wrapper (index.css .mobile-wrapper) is a scroll box, which stops the
+   banner sticking. Clip sideways without making one. */
+.mobile-wrapper:has(.sample-class) { overflow: clip visible; }
+.school-workspace .sample-banner {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  margin: 0 -1rem 1rem;
+  padding: 0.6rem 1rem;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  font-weight: 700;
+  text-align: center;
+}
+.sample-history { list-style: disc; padding-inline-start: 1.25rem; }
+/* On paper the banner heads every page (a repeating table header), and nothing floats over the class. */
+@media print {
+  /* Only the sample goes on paper. Anything beside it, or empty room kept around it (screen-height
+     wrappers, the cookie banner's padding), comes out as a last sheet with no banner. */
+  body:has(.sample-class) :not(:has(.sample-class), .sample-class, .sample-class *) { display: none !important; }
+  :has(.sample-class) { min-height: 0 !important; height: auto !important; padding-block: 0 !important; margin-block: 0 !important; }
+  .school-workspace.sample-class { display: table; width: 100%; max-width: none; padding: 0; }
+  .school-workspace .sample-banner {
+    display: table-header-group;
+    position: static;
+    background: none;
+    color: #000;
+    break-inside: avoid;
+  }
+  .sample-banner::after { content: ""; display: block; height: 0.75rem; }
+  .sample-body { display: table-row-group; }
+  .sample-class tr, .sample-class li { break-inside: avoid; }
+  .sample-ways, .sample-screen-only { display: none; }
+}

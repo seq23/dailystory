@@ -1,6 +1,8 @@
 import { useEffect, useState, useRef, type FormEvent, type ChangeEvent } from "react";
 import { Link } from "react-router-dom";
 import { uiText, useUiLanguage } from "@/i18n/uiText";
+import { useTranslation } from "react-i18next";
+import { SchoolDoors } from "@/components/SchoolDoors";
 import { supabase } from "@/integrations/supabase/client";
 import {
   institutionDb,
@@ -200,7 +202,10 @@ function StudentDetail({
 
 export default function Institutions() {
   useUiLanguage();
+  const { t } = useTranslation();
   const principal = useRef<string | null>(null);
+  // The account whose school records the last read was for.
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
   const [workspace, setWorkspace] = useState<Workspace>(EMPTY_WORKSPACE);
   const [userId, setUserId] = useState<string | null>(null);
   const [authReady, setAuthReady] = useState(false);
@@ -237,6 +242,7 @@ export default function Institutions() {
         const next = session?.user.id ?? null;
         principal.current = next;
         if (previous !== next) {
+          setLoadedFor(null);
           setWorkspace(EMPTY_WORKSPACE);
           setSchoolId("");
           setClassId("");
@@ -278,7 +284,10 @@ export default function Institutions() {
         if (active) setError(e.message);
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (active) {
+          setLoading(false);
+          setLoadedFor(userId);
+        }
       });
     return () => {
       active = false;
@@ -376,6 +385,13 @@ export default function Institutions() {
   };
   const now = new Date();
   const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  // "No school records" is said only once a read for this very account came back empty:
+  // never while it is loading, retrying or failed.
+  const readOwnRecords = !!userId && loadedFor === userId;
+  const noRecords = readOwnRecords && !busy && !error && !workspace.schools.length;
+  // Until the session is known this stays a loading page, so a school account never sees the doors flash.
+  if ((authReady && !userId) || noRecords)
+    return <SchoolDoors signedOut={!userId} noRecords={noRecords} />;
   return (
     <main className="school-workspace">
       <header>
@@ -384,13 +400,8 @@ export default function Institutions() {
         <h1>School reading workspace</h1>
         <p>Classroom records, one reader at a time.</p>
       </header>
-      {loading ? (
+      {loading || !readOwnRecords ? (
         <p role="status">Loading school records…</p>
-      ) : !userId ? (
-        <p>
-          <Link to="/auth">{uiText("Sign in")}</Link> with your school-assigned adult
-          account.
-        </p>
       ) : (
         <>
           {error && (
@@ -407,9 +418,9 @@ export default function Institutions() {
           {busy && <p role="status">Saving school records…</p>}
       {message && <p role="status">{message}</p>}
           {!workspace.schools.length ? (
+            // Records could not be read (the alert above), or are being read again.
             <p>
-              No school access assigned. A school administrator must provision
-              your membership. No student account is needed.
+              <Link to="/schools/sample">{t("schoolDoors.sampleDoor")}</Link>
             </p>
           ) : (
             <>
