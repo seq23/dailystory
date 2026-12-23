@@ -3,7 +3,7 @@
 // app would make is seen. The sample must ask the database and the school functions for nothing,
 // and every screen and printed page of it must say the children are invented. Captures are kept.
 import { execFileSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { makeUser, mockSupabase, signInAs, SUPABASE_HOST } from './support/mockSupabase';
 
@@ -144,17 +144,16 @@ test('every printed page of the sample says the children are invented', async ({
   for (const [name, path] of [['class', '/schools/sample'], ['child', '/schools/sample?child=juniper']] as const) {
     await page.goto(path);
     await expect(page.getByText(BANNER)).toBeVisible();
-    // Small paper, so both views run past one sheet and the repeat is really tested.
-    const pdf = await page.pdf({ format: 'A6', printBackground: true });
-    const file = info.outputPath(`${name}.pdf`);
-    writeFileSync(file, pdf);
-    writeFileSync(`test-results/sample-print-${name}.pdf`, pdf);
-    // The sheet a school printer really gets, kept to be looked at.
-    writeFileSync(`test-results/sample-letter-${name}.pdf`, await page.pdf({ format: 'Letter', printBackground: true }));
-    const sheets = execFileSync('pdftotext', ['-layout', file, '-'], { encoding: 'utf8' })
-      .split('\f')
-      .filter((sheet) => sheet.trim());
-    expect(sheets.length, `${name} runs past one sheet`).toBeGreaterThan(1);
-    sheets.forEach((sheet, i) => expect(sheet.replace(/\s+/g, ' '), `${name} sheet ${i + 1}`).toContain(BANNER));
+    // Small paper, so both views run past one sheet and the repeat is really tested;
+    // Letter is the sheet a school printer really gets, where a blank last sheet would show.
+    for (const format of ['A6', 'Letter'] as const) {
+      const file = info.outputPath(`${name}-${format}.pdf`);
+      writeFileSync(file, await page.pdf({ format, printBackground: true }));
+      writeFileSync(`test-results/sample-${format.toLowerCase()}-${name}.pdf`, readFileSync(file));
+      // pdftotext ends every sheet with a form feed, so only the last piece is not a sheet.
+      const sheets = execFileSync('pdftotext', ['-layout', file, '-'], { encoding: 'utf8' }).split('\f').slice(0, -1);
+      expect(sheets.length, `${name} on ${format}`).toBeGreaterThan(format === 'A6' ? 1 : 0);
+      sheets.forEach((sheet, i) => expect(sheet.replace(/\s+/g, ' '), `${name} ${format} sheet ${i + 1}`).toContain(BANNER));
+    }
   }
 });
