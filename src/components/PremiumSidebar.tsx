@@ -239,7 +239,7 @@ export const PremiumSidebar = ({ currentView, onViewChange, userInfo, isPremium,
                           else if (state === "expanded") toggleSidebar();
                         }
                       }}
-                      className={`${getNavClasses(item)} ${effectiveCollapsed ? "justify-center gap-0 mx-auto h-10 w-10 rounded-md" : ""}`}
+                      className={`${getNavClasses(item)} ${effectiveCollapsed ? "justify-center gap-0 mx-auto h-10 w-10 rounded-md" : "h-auto py-1.5"}`}
                       disabled={item.premium && !isPremium}
                     >
                       <item.icon className={`w-5 h-5 flex-shrink-0 transition-colors ${isActive(item.url) ? "text-primary" : ""}`} />

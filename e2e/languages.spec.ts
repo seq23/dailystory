@@ -32,7 +32,7 @@ async function words(page: Page): Promise<string[]> {
 
 async function look(page: Page, info: TestInfo, lang: string, screen: string, problems: string[]) {
   await page.waitForLoadState('networkidle');
-  await page.screenshot({ path: info.outputPath(`lang-${lang}-${screen}-${page.viewportSize()!.width}.png`), fullPage: true });
+  await page.screenshot({ path: info.outputPath(`lang-${lang}-${screen}-${page.viewportSize()!.width}.png`), fullPage: true, animations: 'disabled' });
   const drawn = await words(page);
   if (drawn.join(' ').length < 40) problems.push(`${screen}: the screen is empty`);
   const local = new Set(flat(catalog(lang)));
