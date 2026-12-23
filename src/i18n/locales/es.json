@@ -2562,7 +2562,6 @@
     "nextGameComingUp": "Ya viene el siguiente juego...",
     "allGamesComplete": "¡Terminaste todos los juegos!",
     "goodTry": "¡Buen intento!",
-    "buddy": "Buddy",
     "whatItMeans": "Qué significa",
     "freeAccountOfFreeStories": "Cuenta gratuita: quedan {{used}} de {{limit}} cuentos gratis.",
     "writtenAndReviewedBy": "Escrito y revisado por",
@@ -2602,7 +2601,6 @@
     "readMoreStoriesToReach": "¡Lee más cuentos para llegar al siguiente nivel!",
     "youVeReachedTheHighest": "¡Llegaste al nivel más alto! 🎉",
     "pricing": "Precios",
-    "subprocessors": "Subencargados del tratamiento",
     "writeSStory": "Escribir el cuento de {{name}}",
     "usingPreWrittenContent": "⚠️ Usando contenido ya escrito",
     "aiIsTakingABreak": "La IA está descansando. ¡Estás leyendo buenos cuentos de reserva! Familias: es normal cuando hay mucha demanda.",
@@ -2656,7 +2654,6 @@
     "farm": "Granja",
     "space": "El espacio",
     "garden": "Jardín",
-    "school": "Escuela",
     "kindergartenSightWords": "Palabras frecuentes de preescolar",
     "feelings": "Sentimientos",
     "nature": "Naturaleza",
@@ -2735,6 +2732,8 @@
     "cacheHitRate": "Aciertos de caché",
     "templates": "Plantillas",
     "operations": "Operaciones",
-    "lastUpdated": "Última actualización"
+    "lastUpdated": "Última actualización",
+    "ourSubprocessors": "Nuestros subencargados",
+    "atSchool": "En la escuela"
   }
 }

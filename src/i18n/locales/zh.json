@@ -2576,7 +2576,6 @@
     "nextGameComingUp": "下一个游戏马上开始……",
     "allGamesComplete": "所有游戏已完成！",
     "goodTry": "不错的尝试！",
-    "buddy": "Buddy",
     "whatItMeans": "意思",
     "freeAccountOfFreeStories": "免费账户：{{limit}} 个免费故事还剩 {{used}} 个。",
     "writtenAndReviewedBy": "撰写与审核：",
@@ -2616,7 +2615,6 @@
     "readMoreStoriesToReach": "多读故事，升到下一级！",
     "youVeReachedTheHighest": "你已达到最高级别！🎉",
     "pricing": "价格",
-    "subprocessors": "子处理方",
     "writeSStory": "创作{{name}}的故事",
     "usingPreWrittenContent": "⚠️ 正在使用预先写好的内容",
     "aiIsTakingABreak": "AI 正在休息。你读的是优质备用故事！家长请注意：高峰时段这属正常现象。",
@@ -2670,7 +2668,6 @@
     "farm": "农场",
     "space": "太空",
     "garden": "花园",
-    "school": "学校",
     "kindergartenSightWords": "幼儿园常见词",
     "feelings": "情感",
     "nature": "大自然",
@@ -2749,6 +2746,8 @@
     "cacheHitRate": "缓存命中率",
     "templates": "模板",
     "operations": "操作",
-    "lastUpdated": "最后更新"
+    "lastUpdated": "最后更新",
+    "ourSubprocessors": "我们的子处理方",
+    "atSchool": "在学校"
   }
 }

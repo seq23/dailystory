@@ -2575,7 +2575,6 @@
     "nextGameComingUp": "اللعبة التالية قادمة...",
     "allGamesComplete": "اكتملت كل الألعاب!",
     "goodTry": "محاولة جيدة!",
-    "buddy": "Buddy",
     "whatItMeans": "ما معناها",
     "freeAccountOfFreeStories": "حساب مجاني: بقي لك {{used}} من أصل {{limit}} من القصص المجانية.",
     "writtenAndReviewedBy": "كتبه وراجعه",
@@ -2615,7 +2614,6 @@
     "readMoreStoriesToReach": "اقرأ المزيد من القصص لتصل إلى المستوى التالي!",
     "youVeReachedTheHighest": "وصلت إلى أعلى مستوى! 🎉",
     "pricing": "الأسعار",
-    "subprocessors": "المعالجون من الباطن",
     "writeSStory": "اكتب قصة {{name}}",
     "usingPreWrittenContent": "⚠️ نستخدم محتوى مكتوبًا مسبقًا",
     "aiIsTakingABreak": "الذكاء الاصطناعي في استراحة. أنت تقرأ قصصًا احتياطية جيدة! للأهل: هذا طبيعي عند كثرة الطلب.",
@@ -2669,7 +2667,6 @@
     "farm": "المزرعة",
     "space": "الفضاء",
     "garden": "البستان",
-    "school": "المدرسة",
     "kindergartenSightWords": "كلمات الروضة الشائعة",
     "feelings": "المشاعر",
     "nature": "الطبيعة",
@@ -2748,6 +2745,8 @@
     "cacheHitRate": "نسبة الإصابة في الذاكرة المؤقتة",
     "templates": "القوالب",
     "operations": "العمليات",
-    "lastUpdated": "آخر تحديث"
+    "lastUpdated": "آخر تحديث",
+    "ourSubprocessors": "معالجو البيانات الفرعيون لدينا",
+    "atSchool": "في المدرسة"
   }
 }

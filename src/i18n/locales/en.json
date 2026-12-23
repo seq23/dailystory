@@ -2473,7 +2473,6 @@
     "nextGameComingUp": "Next game coming up...",
     "allGamesComplete": "All games complete!",
     "goodTry": "Good try!",
-    "buddy": "Buddy",
     "whatItMeans": "What it means",
     "freeAccountOfFreeStories": "Free account: {{used}} of {{limit}} free stories left.",
     "writtenAndReviewedBy": "Written and reviewed by",
@@ -2513,7 +2512,6 @@
     "readMoreStoriesToReach": "Read more stories to reach the next level!",
     "youVeReachedTheHighest": "You've reached the highest level! 🎉",
     "pricing": "Pricing",
-    "subprocessors": "Subprocessors",
     "writeSStory": "Write {{name}}'s story",
     "usingPreWrittenContent": "⚠️ Using Pre-Written Content",
     "aiIsTakingABreak": "AI is taking a break. You're reading quality backup stories! Parents: This is normal during high demand.",
@@ -2567,7 +2565,6 @@
     "farm": "Farm",
     "space": "Space",
     "garden": "Garden",
-    "school": "School",
     "kindergartenSightWords": "Kindergarten Sight Words",
     "feelings": "Feelings",
     "nature": "Nature",
@@ -2646,6 +2643,8 @@
     "cacheHitRate": "Cache Hit Rate",
     "templates": "Templates",
     "operations": "Operations",
-    "lastUpdated": "Last updated"
+    "lastUpdated": "Last updated",
+    "ourSubprocessors": "Our subprocessors",
+    "atSchool": "At school"
   }
 }

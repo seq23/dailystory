@@ -2575,7 +2575,6 @@
     "nextGameComingUp": "اگلا کھیل آ رہا ہے...",
     "allGamesComplete": "تمام کھیل مکمل ہو گئے!",
     "goodTry": "اچھی کوشش!",
-    "buddy": "Buddy",
     "whatItMeans": "اس کا مطلب",
     "freeAccountOfFreeStories": "مفت اکاؤنٹ: {{limit}} میں سے {{used}} مفت کہانیاں باقی ہیں۔",
     "writtenAndReviewedBy": "تحریر اور نظرِ ثانی:",
@@ -2615,7 +2614,6 @@
     "readMoreStoriesToReach": "اگلی سطح تک پہنچنے کے لیے مزید کہانیاں پڑھیں!",
     "youVeReachedTheHighest": "آپ سب سے اونچی سطح پر پہنچ گئے! 🎉",
     "pricing": "قیمتیں",
-    "subprocessors": "ذیلی پروسیسرز",
     "writeSStory": "{{name}} کی کہانی لکھیں",
     "usingPreWrittenContent": "⚠️ پہلے سے لکھا ہوا مواد استعمال ہو رہا ہے",
     "aiIsTakingABreak": "AI ذرا آرام کر رہا ہے۔ آپ اچھی متبادل کہانیاں پڑھ رہے ہیں! والدین: زیادہ طلب کے وقت یہ معمول کی بات ہے۔",
@@ -2669,7 +2667,6 @@
     "farm": "فارم",
     "space": "خلا",
     "garden": "باغیچہ",
-    "school": "اسکول",
     "kindergartenSightWords": "کنڈرگارٹن کے عام الفاظ",
     "feelings": "احساسات",
     "nature": "فطرت",
@@ -2748,6 +2745,8 @@
     "cacheHitRate": "کیش ہٹ ریٹ",
     "templates": "سانچے",
     "operations": "کارروائیاں",
-    "lastUpdated": "آخری تازہ کاری"
+    "lastUpdated": "آخری تازہ کاری",
+    "ourSubprocessors": "ہمارے ذیلی پروسیسرز",
+    "atSchool": "اسکول میں"
   }
 }

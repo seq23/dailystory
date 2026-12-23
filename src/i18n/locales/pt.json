@@ -2692,7 +2692,6 @@
     "nextGameComingUp": "O próximo jogo já vem...",
     "allGamesComplete": "Todos os jogos concluídos!",
     "goodTry": "Boa tentativa!",
-    "buddy": "Buddy",
     "whatItMeans": "O que significa",
     "freeAccountOfFreeStories": "Conta gratuita: restam {{used}} de {{limit}} histórias grátis.",
     "writtenAndReviewedBy": "Escrito e revisado por",
@@ -2732,7 +2731,6 @@
     "readMoreStoriesToReach": "Leia mais histórias para chegar ao próximo nível!",
     "youVeReachedTheHighest": "Você chegou ao nível mais alto! 🎉",
     "pricing": "Preços",
-    "subprocessors": "Suboperadores",
     "writeSStory": "Escrever a história de {{name}}",
     "usingPreWrittenContent": "⚠️ Usando conteúdo pronto",
     "aiIsTakingABreak": "A IA está fazendo uma pausa. Você está lendo boas histórias reserva! Pais: isso é normal quando há muita procura.",
@@ -2786,7 +2784,6 @@
     "farm": "Fazenda",
     "space": "Espaço sideral",
     "garden": "Jardim",
-    "school": "Escola",
     "kindergartenSightWords": "Palavras frequentes da pré-escola",
     "feelings": "Sentimentos",
     "nature": "Natureza",
@@ -2796,7 +2793,7 @@
     "audioIsNowReadyTo": "O áudio está pronto para tocar com o conteúdo sincronizado.",
     "syncTimeout": "A sincronização demorou demais",
     "contentSynchronizationTookTooLong": "A sincronização demorou demais. Tente novamente.",
-    "quiz": "Quiz",
+    "quiz": "Questionário",
     "failedToLoadImageAfter": "Não foi possível carregar a imagem após várias tentativas",
     "readingSession": "Sessão de leitura",
     "completedInMinWordsRead": "Concluído em {{minutes}} min, palavras lidas: {{words}}",
@@ -2865,6 +2862,8 @@
     "cacheHitRate": "Taxa de acerto do cache",
     "templates": "Modelos",
     "operations": "Operações",
-    "lastUpdated": "Última atualização"
+    "lastUpdated": "Última atualização",
+    "ourSubprocessors": "Nossos suboperadores",
+    "atSchool": "Na escola"
   }
 }

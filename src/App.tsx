@@ -59,6 +59,9 @@ const queryClient = new QueryClient({
   },
 });
 
+// These pages are written in English only. Say so, or an Arabic or Urdu reader sees them laid out backwards.
+const English = ({ children }: { children: React.ReactNode }) => <div dir="ltr" lang="en">{children}</div>;
+
 const App = () => {
   useUiLanguage();
   // Initialize development tools conditionally for performance
@@ -107,21 +110,21 @@ const App = () => {
               <Route path="/auth" element={<Auth />} />
               <Route path="/schools" element={<Institutions />} />
               <Route path="/reset-password" element={<ResetPassword />} />
-              <Route path="/privacy" element={<Privacy />} />
-              <Route path="/terms" element={<Terms />} />
+              <Route path="/privacy" element={<English><Privacy /></English>} />
+              <Route path="/terms" element={<English><Terms /></English>} />
               <Route path="/prompt-testing" element={<AdminOnly><PromptTesting /></AdminOnly>} />
               <Route path="/template-testing" element={<AdminOnly><TemplateTestingPage /></AdminOnly>} />
               <Route path="/prompt-studio" element={<AdminOnly><PromptStudio /></AdminOnly>} />
-              <Route path="/ccpa" element={<CCPA />} />
-              <Route path="/accessibility" element={<Accessibility />} />
-              <Route path="/gdpr" element={<GDPR />} />
-              <Route path="/ferpa" element={<FERPA />} />
+              <Route path="/ccpa" element={<English><CCPA /></English>} />
+              <Route path="/accessibility" element={<English><Accessibility /></English>} />
+              <Route path="/gdpr" element={<English><GDPR /></English>} />
+              <Route path="/ferpa" element={<English><FERPA /></English>} />
               <Route path="/verify-consent" element={<VerifyConsent />} />
               {/* Same page: where confirm-parental-consent sends a reader who opens it directly. */}
               <Route path="/confirm-consent" element={<VerifyConsent />} />
-              <Route path="/data-transfers" element={<DataTransfers />} />
-              <Route path="/subprocessors" element={<Subprocessors />} />
-              <Route path="/about" element={<About />} />
+              <Route path="/data-transfers" element={<English><DataTransfers /></English>} />
+              <Route path="/subprocessors" element={<English><Subprocessors /></English>} />
+              <Route path="/about" element={<English><About /></English>} />
               <Route path="/success" element={<PaymentSuccess />} />
               <Route path="/cancel" element={<PaymentCancel />} />
               <Route path="/unsubscribe" element={<Unsubscribe />} />
