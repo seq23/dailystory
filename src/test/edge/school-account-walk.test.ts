@@ -95,6 +95,13 @@ describe.each([
     expect(run.outbound.filter(keptByOpenAi)).toEqual([]);
   }, 30000);
 
+  it("is read aloud by Cora on Workers AI, not dropped to the browser voice", async () => {
+    const run = await call("elevenlabs-tts-smart", APP_CALLS[5].body, "audio");
+    expect(hosts(run)).toContain("api.cloudflare.com");
+    expect(strangers(run)).toEqual([]);
+    expect(run.text.slice(0, 300)).not.toContain("useFallback");
+  });
+
   it("gets no picture: the picture service is never asked, and the answer says why", async () => {
     const run = await call("runware-generate-image", APP_CALLS[APP_CALLS.length - 1].body, "routed");
     expect(run.outbound.filter((o) => new URL(o.url).hostname === "api.runware.ai")).toEqual([]);
