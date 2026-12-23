@@ -294,4 +294,26 @@ describe("school workspace user journeys", () => {
     expect(VOICE_ROUTE.school).toBe("workers-ai");
     expect(said).not.toMatch(/ElevenLabs receives the finished story/);
   });
+  // One app for schools is built but switched off (src/config/schoolsOneApp.ts): the page says
+  // nothing about it until the build value is "on".
+  it("says nothing about one app for schools while the switch is off", async () => {
+    show();
+    await screen.findByRole("button", { name: "Reader A" });
+    expect(screen.queryByTestId("schools-one-app")).toBeNull();
+    expect(document.body.textContent).not.toMatch(/same Time-2-Read app/);
+  });
+  it("says it, as the first line of the school list, when the switch is on", async () => {
+    vi.stubEnv("VITE_SCHOOLS_ONE_APP", "on");
+    try {
+      show();
+      await screen.findByRole("button", { name: "Reader A" });
+      const list = screen.getByTestId("school-ai-text");
+      const said = list.querySelector("li")!.textContent!.replace(/\s+/g, " ").trim();
+      expect(said).toBe(
+        "School and linked accounts use the same Time-2-Read app that families use, with the same reading levels and quizzes. Their privacy rules are stricter, and story pictures are turned off.",
+      );
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });
