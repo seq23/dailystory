@@ -19,7 +19,7 @@ export class ImageFallbackService {
     text: '📖 Story Illustration'
   };
 
-  /** Shown to a school account when the school switch is on (../config/schoolsOneApp.ts). */
+  /** Shown when the server refuses pictures to a school or class-linked account. */
   static readonly PICTURES_OFF_FOR_SCHOOLS = "/story-picture-off.svg";
 
   // A calm "Picture coming soon" page (public/story-picture-placeholder.svg). The old

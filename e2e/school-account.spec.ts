@@ -2,7 +2,8 @@
 // whole network log is read the way a district technology director would read it. The server side
 // of the school lane is proved in src/test/edge/school-account-walk.test.ts; here the question is
 // what the browser itself asks for, and what the screen says. CI runs it twice: on the site as it
-// is built today (switch off), and on a site built with the school switch on.
+// is built today (switch off), and on a site built with the school switch on. The switch changes the
+// sentence on /schools only.
 // Every name and school here is invented test data. Nothing leaves the machine.
 import { expect, test, type Page, type Request } from '@playwright/test';
 import { makeUser, mockSupabase, signInAs, SUPABASE_HOST } from './support/mockSupabase';
@@ -15,7 +16,10 @@ const CLASS = 'aaaaaaaa-0000-4000-8000-0000000000e2';
 const PUPIL = { id: 'aaaaaaaa-0000-4000-8000-0000000000e3', school_id: SCHOOL, external_id: 'TEST-1', display_name: 'TEST Pupil', school_grade: '2', reading_grade: '2', created_at: '2026-09-01T12:00:00Z' };
 const PAGE_ONE = 'The little fox walks to a big tree. A bird sits on a low branch. The fox sees a blue door and a small red key.';
 
-async function schoolAccount(page: Page) {
+// What the picture function answers a school account (supabase/functions/runware-generate-image).
+const REFUSED = { success: false, skipped: 'school-privacy', error: 'Pictures are off for school accounts' };
+
+async function schoolAccount(page: Page, picture: object = REFUSED) {
   const asked: string[] = [];
   page.on('request', (r: Request) => { if (/^(https?|wss?):/.test(r.url())) asked.push(r.url()); });
   page.on('websocket', (ws) => asked.push(ws.url()));
@@ -34,14 +38,38 @@ async function schoolAccount(page: Page) {
       subscribers: [{ id: 'test-sub', user_id: TEACHER.id, email: TEACHER.email, subscribed: true, subscription_end: '2035-01-01T00:00:00Z', subscription_tier: 'monthly' }],
     },
   });
-  // What the picture function answers a school account (supabase/functions/runware-generate-image).
   await page.route(`${SUPABASE_HOST}/functions/v1/runware-generate-image`, (route) =>
     route.request().method() === 'OPTIONS'
       ? route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } })
-      : route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ success: false, skipped: 'school-privacy', error: 'Pictures are off for school accounts' }) }),
+      : route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(picture) }),
   );
   return asked;
 }
+
+// Phone and desktop lay the story out separately; only one of the two is on screen.
+async function writeStory(page: Page, width: number) {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Only needed', exact: true }).click();
+  await page.getByRole('button', { name: /create your first story/i }).click();
+  const dialog = page.getByTestId('new-story-dialog');
+  await dialog.getByRole('button', { name: /\+ space/i }).click();
+  await dialog.getByTestId('write-story').click();
+  const story = page.getByTestId(width < 768 ? 'story-text-scroll-mobile' : 'story-text-scroll').filter({ visible: true });
+  await expect(story).toContainText('The little fox', { timeout: 20_000 });
+}
+
+const picture = (page: Page, name: string) => page.locator(`img[src*="${name}"]`).filter({ visible: true }).first();
+const takingABreak = (page: Page) => page.getByText('Pictures are taking a break', { exact: true }).filter({ visible: true });
+
+// The account could not be checked, so it may be a family: today's picture and notice stay. This also
+// proves the walk below can see the notice it says is absent.
+test('a picture refused because the account could not be checked keeps the usual picture and notice', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await schoolAccount(page, { ...REFUSED, laneUnread: true });
+  await writeStory(page, 390);
+  await expect(picture(page, 'story-picture-placeholder')).toBeVisible({ timeout: 20_000 });
+  await expect(takingABreak(page).first()).toBeVisible();
+});
 
 for (const width of [320, 390, 1280] as const) {
   test(`an invented school account reads a story and opens its school page at ${width} px`, async ({ page }, testInfo) => {
@@ -52,28 +80,13 @@ for (const width of [320, 390, 1280] as const) {
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)); });
     const asked = await schoolAccount(page);
 
-    await page.goto('/');
-    await page.getByRole('button', { name: 'Only needed', exact: true }).click();
-    await page.getByRole('button', { name: /create your first story/i }).click();
-    const dialog = page.getByTestId('new-story-dialog');
-    await dialog.getByRole('button', { name: /\+ space/i }).click();
-    await dialog.getByTestId('write-story').click();
-    // Phone and desktop lay the story out separately; only one of the two is on screen.
-    const story = page.getByTestId(width < 768 ? 'story-text-scroll-mobile' : 'story-text-scroll').filter({ visible: true });
-    await expect(story).toContainText('The little fox', { timeout: 20_000 });
+    await writeStory(page, width);
     // The picture was asked for, refused, and the page shows the stand-in, not a picture from anywhere else.
-    const standIn = ON ? 'story-picture-off' : 'story-picture-placeholder';
-    await expect(page.locator(`img[src*="${standIn}"]`).filter({ visible: true }).first()).toBeVisible({ timeout: 20_000 });
-    // Today's notice promises pictures "come back on their own". A school account's never do, so the
-    // switched-on site must not say it. Off is left as it is, which also proves this line can see it.
-    const notice = page.getByText('Pictures are taking a break', { exact: true }).filter({ visible: true });
-    if (ON) {
-      // Counted once, not retried: the notice closes by itself, so waiting for none always passes.
-      await page.waitForTimeout(1_000);
-      expect(await notice.count()).toBe(0);
-    } else {
-      await expect(notice.first()).toBeVisible();
-    }
+    await expect(picture(page, 'story-picture-off')).toBeVisible({ timeout: 20_000 });
+    // The other notice promises pictures "come back on their own". This account's never do while it is
+    // linked, so it must not be said. Counted once, not retried: it closes by itself.
+    await page.waitForTimeout(1_000);
+    expect(await takingABreak(page).count()).toBe(0);
     expect(asked.some((u) => u.endsWith('/functions/v1/runware-generate-image'))).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await page.screenshot({ path: testInfo.outputPath(`school-story-${width}.png`) });

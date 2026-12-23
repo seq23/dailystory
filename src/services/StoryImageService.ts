@@ -13,7 +13,6 @@
 
 import { supabase } from '@/integrations/supabase/client';
 import { ImageFallbackService } from '@/services/ImageFallbackService';
-import { schoolsOneAppOn } from '@/config/schoolsOneApp';
 
 export interface StoryImageResult {
   success: boolean;
@@ -216,8 +215,9 @@ export class StoryImageService {
 
       if (error) throw new Error(error.message);
 
-      // A school account is refused pictures by the server. "Picture coming soon" is not true there.
-      if (data?.skipped === 'school-privacy' && schoolsOneAppOn()) {
+      // A school or class-linked account is refused pictures by the server. "Picture coming soon" is not
+      // true there. An account the server could not check (laneUnread) may be neither: it keeps the usual one.
+      if (data?.skipped === 'school-privacy' && !data.laneUnread) {
         const url = ImageFallbackService.PICTURES_OFF_FOR_SCHOOLS;
         this.writeCache(key, { url, isFallback: true, at: Date.now() });
         return { success: true, url, isFallback: true };

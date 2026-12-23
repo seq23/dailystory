@@ -5,7 +5,8 @@ import { ImageFallbackService } from "@/services/ImageFallbackService";
 import { StoryImageService } from "@/services/StoryImageService";
 
 // One app for schools ships switched off. Only the exact build value "on" turns it on, and it only
-// changes what the school-facing screen says: the school privacy lane is decided on the server.
+// changes the sentence on /schools: the school privacy lane is decided on the server, and the honest
+// picture stand-in for a refused account does not wait for the switch.
 const invoke = vi.hoisted(() => vi.fn());
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { functions: { invoke } } }));
 
@@ -42,20 +43,21 @@ describe("the one-app-for-schools switch", () => {
       expect(readFileSync(file, "utf8"), file).not.toContain("VITE_SCHOOLS_ONE_APP");
   });
 
-  it("off: a school account's refused picture shows exactly what it shows today", async () => {
-    await expect(picture({ success: false, skipped: "school-privacy" })).resolves.toMatchObject({ url: COMING_SOON, isFallback: true });
-  });
-
-  it("on: a school account's refused picture says pictures are off, and counts as a stand-in picture", async () => {
-    vi.stubEnv("VITE_SCHOOLS_ONE_APP", "on");
+  it.each([undefined, "on"])("switch %j: a refused school or class-linked account is told pictures are off", async (value) => {
+    vi.stubEnv("VITE_SCHOOLS_ONE_APP", value as string);
     const shown = await picture({ success: false, skipped: "school-privacy" });
     expect(shown).toMatchObject({ url: OFF_FOR_SCHOOLS, isFallback: true });
     expect(ImageFallbackService.isFallbackImage(shown.url)).toBe(true);
-    expect(readFileSync(`public${OFF_FOR_SCHOOLS}`, "utf8")).toContain("Pictures are off for school accounts");
+    const words = readFileSync(`public${OFF_FOR_SCHOOLS}`, "utf8");
+    expect(words).toContain("Pictures are off for school accounts");
+    expect(words).toContain("accounts linked to a class");
   });
 
-  it("on: a family whose pictures fail is never told its account is a school account", async () => {
-    vi.stubEnv("VITE_SCHOOLS_ONE_APP", "on");
+  it("an account the server could not check keeps the usual picture, never school wording", async () => {
+    await expect(picture({ success: false, skipped: "school-privacy", laneUnread: true })).resolves.toMatchObject({ url: COMING_SOON });
+  });
+
+  it("a family whose pictures fail is never told its account is a school account", async () => {
     await expect(picture({ success: false, error: "pictures-off" })).resolves.toMatchObject({ url: COMING_SOON });
   });
 });
