@@ -28,6 +28,10 @@ export function createClient() {
   const state = edgeState();
   return {
     auth: {
+      getClaims: async (token: string) => {
+        const sub = state.userIdFor(token);
+        return sub ? { data: { claims: { sub } }, error: null } : { data: null, error: { message: "invalid token" } };
+      },
       getUser: async (token: string) => {
         const id = state.userIdFor(token);
         return id ? { data: { user: { id, email: state.emailFor?.(token) ?? undefined, app_metadata: {}, user_metadata: {} } }, error: null } : { data: { user: null }, error: { message: "invalid token" } };

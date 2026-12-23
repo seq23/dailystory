@@ -756,7 +756,7 @@ describe("prompt-studio: only an admin reaches a socket or a paid call", () => {
     const { deps, upgrade } = studio({ paidConfigured: false });
     const r = await handlePromptStudio(ws("?jwt=token-admin"), deps, cors);
     expect(r.status).toBe(503);
-    expect((await body(r)).stop).toMatch(/^NAMED STOP RUNWARE_API_KEY/);
+    expect((await body(r)).stop).toMatch(/^NAMED STOP RUNWARE_API_KEY or STORY_PICTURES/);
     expect((await handlePromptStudio(ws(), deps, cors)).status).toBe(401);
     expect(upgrade).not.toHaveBeenCalled();
   });
