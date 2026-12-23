@@ -24,9 +24,9 @@ This document tracks the status of Data Processing Agreements (DPAs) with all th
 | **Resend** | Email Delivery | Email addresses, transactional email content | ✅ Signed | [Resend DPA](https://resend.com/legal/dpa) |
 | **Cloudflare** | Hosting, CDN, DDoS Protection | IP addresses, request metadata | ✅ Signed | [Cloudflare DPA](https://www.cloudflare.com/cloudflare-customer-dpa/) |
 | **GitHub** | Source Code, CI/CD | Source code only (no user data) | ✅ Signed | [GitHub DPA](https://github.com/customer-terms/github-data-protection-agreement) |
-| **ElevenLabs** | Text-to-Speech (home accounts); voice mode | Home accounts: story text, including the child’s first name when the story uses it, and words a reader taps; linked and school accounts: nothing for reading aloud; every signed-in account: what the reader says in voice mode | ⏳ In progress | [ElevenLabs DPA](https://elevenlabs.io/dpa) |
+| **ElevenLabs** | Text-to-Speech (home accounts); voice mode | Home accounts: story text, including the child’s first name when the story uses it, and words a reader taps; linked and school accounts: nothing for reading aloud; every signed-in account, in voice mode: what the reader says, and may receive the story title (which can include the child’s first name) and the words the reader asks about; the voice helper runs on Anthropic’s Claude through ElevenLabs (backups: Google, Anthropic, OpenAI); ElevenLabs keeps a text record of each conversation with no end date set | ⏳ In progress | [ElevenLabs DPA](https://elevenlabs.io/dpa) |
 | **Runware** | AI Image Generation | The picture scene and the reader’s avatar look, age and favorite color; never a name | ⏳ In progress | [Runware Terms](https://runware.ai) |
-| **Anthropic** | AI Fallback (Claude), no longer called | Nothing: the code has not called Anthropic since it was removed from /subprocessors on 22 Nov 2026 | ⏳ In progress | [Anthropic DPA](https://www.anthropic.com/legal/dpa) |
+| **Anthropic** | AI Fallback (Claude), no longer called | No direct call: our code has not called Anthropic since it was removed from /subprocessors on 22 Nov 2026. The voice helper’s language model in ElevenLabs is Anthropic’s Claude, so it receives voice-mode text through ElevenLabs | ⏳ In progress | [Anthropic DPA](https://www.anthropic.com/legal/dpa) |
 
 ---
 

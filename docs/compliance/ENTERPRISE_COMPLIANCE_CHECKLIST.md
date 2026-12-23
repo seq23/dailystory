@@ -162,8 +162,8 @@
 | Cloudflare | Hosting & CDN | IP addresses, traffic | ✅ DPA (standard) |
 | GitHub | Source Code & CI/CD | No user data | ✅ DPA signed |
 | Runware | AI Image Generation | Picture scene and the reader’s avatar look, age and favorite color; never a name | ⏳ In progress |
-| ElevenLabs | Text-to-Speech (home accounts); voice mode | Home accounts: story text, including the child’s first name when the story uses it, and words a reader taps; linked and school accounts: nothing for reading aloud; every signed-in account: what the reader says in voice mode | ⏳ In progress |
-| Anthropic | AI fallback, no longer called | Nothing since 22 Nov 2026 | ⏳ In progress |
+| ElevenLabs | Text-to-Speech (home accounts); voice mode | Home accounts: story text, including the child’s first name when the story uses it, and words a reader taps; linked and school accounts: nothing for reading aloud; every signed-in account, in voice mode: what the reader says, and may receive the story title (which can include the child’s first name) and the words the reader asks about; the voice helper runs on Anthropic’s Claude through ElevenLabs (backups: Google, Anthropic, OpenAI); ElevenLabs keeps a text record of each conversation with no end date set | ⏳ In progress |
+| Anthropic | Language model of the ElevenLabs voice helper; no direct call from our code | Voice-mode text, through ElevenLabs | ⏳ In progress |
 
 ### Vendor Risk Tiering 🟡
 
