@@ -6,6 +6,8 @@ import { toast } from 'sonner';
 
 import { useCharlotteAudioCoordination } from './useCharlotteAudioCoordination';
 import { DebugLogger } from '@/services/DebugLogger';
+import { wordForHelper } from '@/lib/voiceHelperText';
+import { voiceRefusalMessage } from '@/lib/voiceRefusal';
 
 /**
  * Hook to integrate the main UI voice buttons with the SimpleVoiceCommands system
@@ -42,6 +44,9 @@ export const useVoiceIntegration = () => {
     return ''; // Will trigger clarification request
   };
 
+  // A reply is sent to the voice helper: it names a word only when the word is not the reader's name.
+  const said = (word: string) => wordForHelper(word, (window as any).__userName);
+
   // Define client tools for voice commands - Enhanced Charlotte/Buddy capabilities
   const clientTools = {
     play: () => {
@@ -55,8 +60,6 @@ export const useVoiceIntegration = () => {
       
       const text = (window as any).__pageContentString || '';
       const hash = (window as any).__pageContentHash || undefined;
-      const storyTitle = (window as any).__storyTitle || '';
-      const userName = (window as any).__userName || '';
       
       if (text) {
         // Brief delay to let Charlotte finish her acknowledgment
@@ -121,7 +124,7 @@ export const useVoiceIntegration = () => {
         window.dispatchEvent(new CustomEvent('voice:wordHelp', { 
           detail: { word, action: 'general' }
         }));
-        return `Let me help you with "${word}". I can pronounce it, explain what it means, or break it into syllables!`;
+        return `Let me help you with ${said(word)}. I can pronounce it, explain what it means, or break it into syllables!`;
       }
       return "Please tell me which word you'd like help with, or hover over a word and ask again!";
     },
@@ -135,7 +138,7 @@ export const useVoiceIntegration = () => {
         window.dispatchEvent(new CustomEvent('voice:hover:word', {
           detail: { word, action: 'hear' }
         }));
-        return `Here's how "${word}" sounds!`;
+        return `Here's how ${said(word)} sounds!`;
       }
       return "Please tell me which word you'd like to hear, or hover over a word and ask again!";
     },
@@ -149,7 +152,7 @@ export const useVoiceIntegration = () => {
         window.dispatchEvent(new CustomEvent('voice:hover:word', {
           detail: { word, action: 'explain' }
         }));
-        return `Let me explain what "${word}" means!`;
+        return `Let me explain what ${said(word)} means!`;
       }
       return "Please tell me which word you'd like me to explain, or hover over a word and ask again!";
     },
@@ -162,7 +165,7 @@ export const useVoiceIntegration = () => {
         // Enhanced syllable breakdown with counting (using Charlotte's service)
         charlotteVoiceService.charlotteSyllableWord(word);
         
-        return `Breaking down "${word}" into syllables for you!`;
+        return `Breaking down ${said(word)} into syllables for you!`;
       }
       return "Please tell me which word you'd like me to break into syllables, or hover over a word and ask again!";
     },
@@ -173,8 +176,8 @@ export const useVoiceIntegration = () => {
       window.dispatchEvent(new CustomEvent('voice:quiz', {
         detail: { action: 'start' }
       }));
-      const storyTitle = (window as any).__storyTitle || '';
-      return `Great! Let's start a quiz about ${storyTitle ? `"${storyTitle}"` : 'your story'}!`;
+      // Never the title: it can hold the reader's first name.
+      return "Great! Let's start a quiz about your story!";
     },
 
     askQuestion: (args: any) => {
@@ -309,7 +312,7 @@ export const useVoiceIntegration = () => {
         
         if (error) {
           DebugLogger.error('audio', 'Supabase function error:', error);
-          toast.error(`Voice connection failed: ${error.message}`);
+          toast.error((await voiceRefusalMessage(error)) ?? `Voice connection failed: ${error.message}`);
           // Conversation mode cleanup no longer needed
           window.dispatchEvent(new CustomEvent('voice:status', { 
             detail: { status: 'idle', system: 'elevenlabs' } 

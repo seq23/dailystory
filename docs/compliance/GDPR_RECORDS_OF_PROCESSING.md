@@ -96,13 +96,13 @@
 | Field | Description |
 |-------|-------------|
 | **Purpose** | Read stories aloud to users |
-| **Categories of Personal Data** | Story text, which includes the child’s first name when the story uses it; words a reader taps to hear; in voice mode, what the reader says, the story title (which can include the child’s first name) and the words the reader asks about |
+| **Categories of Personal Data** | Story text, which includes the child’s first name when the story uses it; words a reader taps to hear; in voice mode, what the reader says and the words the reader asks about. The app does not send the story’s title, the story’s text or the reader’s saved name to the voice helper; “that word” is sent in place of a word that matches the saved name. A name said aloud near the microphone, a nickname or another form of the name can still reach the voice helper |
 | **Legal Basis** | Contract (Art. 6(1)(b)) |
 | **Source of Data** | Generated story content |
 | **Recipients** | ElevenLabs (processor) for home accounts and voice mode, where its voice helper runs on Anthropic’s Claude (backups: Google, Anthropic, OpenAI); Cloudflare Workers AI (processor) reads aloud for linked and school accounts |
 | **Transfers to Third Countries** | USA/EU |
 | **Transfer Safeguards** | Standard API Terms (DPA in progress) |
-| **Retention Period** | Audio: transient only; voice-mode text records: kept by ElevenLabs with no end date set |
+| **Retention Period** | Time-2-Read stores no voice clips; the ElevenLabs voice agent is set not to record audio (read 23 Dec 2026), and otherwise each vendor keeps what it receives as its own terms say (no zero retention is asked for); voice-mode text records: kept by ElevenLabs with no end date set |
 | **Technical Measures** | Encrypted in transit (TLS) |
 
 ### 3.6 Payment Processing
@@ -172,7 +172,7 @@
 | Resend | USA | Standard Contractual Clauses | DPA |
 | ElevenLabs (home accounts and voice mode) | USA/EU | Standard API Terms | DPA in progress |
 | Runware | EU/USA | Standard API Terms | DPA in progress |
-| Anthropic | USA | None needed: no longer called (22 Nov 2026) | DPA in progress |
+| Anthropic | USA | No direct call since 22 Nov 2026; receives voice-mode text through ElevenLabs, as its voice helper’s model | DPA in progress |
 
 ---
 

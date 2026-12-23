@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { DebugLogger } from '@/services/DebugLogger';
+import { voiceRefusalMessage } from '@/lib/voiceRefusal';
 
 export const SimpleVoiceCommands: React.FC = () => {
   const engine = charlotteVoiceService;
@@ -26,8 +27,6 @@ export const SimpleVoiceCommands: React.FC = () => {
       
       const text = (window as any).__pageContentString || '';
       const hash = (window as any).__pageContentHash || undefined;
-      const storyTitle = (window as any).__storyTitle || '';
-      const userName = (window as any).__userName || '';
       
       if (text) {
         DebugLogger.log('audio', 'About to start audio playback', { 
@@ -40,7 +39,8 @@ export const SimpleVoiceCommands: React.FC = () => {
         }).catch((error) => {
           DebugLogger.error('audio', 'Audio playback failed', error);
         });
-        return `Starting to read ${storyTitle ? `"${storyTitle}"` : 'the story'} with Charlotte's voice${userName ? ` for ${userName}` : ''}`;
+        // Sent to the voice helper: no title, no name.
+        return "Starting to read your story with Charlotte's voice";
       }
       
       DebugLogger.warn('audio', 'No story content available - text variable is empty');
@@ -162,7 +162,7 @@ export const SimpleVoiceCommands: React.FC = () => {
         
         if (error) {
           DebugLogger.error('network', 'Supabase function error', error);
-          toast.error(`Voice connection failed: ${error.message}`);
+          toast.error((await voiceRefusalMessage(error)) ?? `Voice connection failed: ${error.message}`);
           return;
         }
         
