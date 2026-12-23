@@ -68,8 +68,9 @@ for (const width of [390, 1280] as const) {
     // switched-on site must not say it. Off is left as it is, which also proves this line can see it.
     const notice = page.getByText('Pictures are taking a break', { exact: true }).filter({ visible: true });
     if (ON) {
-      await page.waitForTimeout(3_000);
-      await expect(notice).toHaveCount(0);
+      // Counted once, not retried: the notice closes by itself, so waiting for none always passes.
+      await page.waitForTimeout(1_000);
+      expect(await notice.count()).toBe(0);
     } else {
       await expect(notice.first()).toBeVisible();
     }
