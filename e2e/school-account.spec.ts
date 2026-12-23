@@ -1,0 +1,79 @@
+// One app for schools: an invented school account uses the family app in a real browser, and the
+// whole network log is read the way a district technology director would read it. The server side
+// of the school lane is proved in src/test/edge/school-account-walk.test.ts; here the question is
+// what the browser itself asks for, and what the screen says while the switch is off.
+// Every name and school here is invented test data. Nothing leaves the machine.
+import { expect, test, type Page, type Request } from '@playwright/test';
+import { makeUser, mockSupabase, signInAs, SUPABASE_HOST } from './support/mockSupabase';
+
+const TEACHER = makeUser('test-teacher@example.test', { display_name: 'TEST Teacher' });
+const SCHOOL = 'aaaaaaaa-0000-4000-8000-0000000000e1';
+const CLASS = 'aaaaaaaa-0000-4000-8000-0000000000e2';
+const PUPIL = { id: 'aaaaaaaa-0000-4000-8000-0000000000e3', school_id: SCHOOL, external_id: 'TEST-1', display_name: 'TEST Pupil', school_grade: '2', reading_grade: '2', created_at: '2026-09-01T12:00:00Z' };
+const PAGE_ONE = 'The little fox walks to a big tree. A bird sits on a low branch. The fox sees a blue door and a small red key.';
+
+async function schoolAccount(page: Page) {
+  const asked: string[] = [];
+  page.on('request', (r: Request) => { if (/^(https?|wss?):/.test(r.url())) asked.push(r.url()); });
+  page.on('websocket', (ws) => asked.push(ws.url()));
+  await signInAs(page, TEACHER);
+  await mockSupabase(page, {
+    user: TEACHER,
+    story: { success: true, pages: [PAGE_ONE] },
+    tables: {
+      institution_schools: [{ id: SCHOOL, name: 'TEST School' }],
+      institution_members: [{ school_id: SCHOOL, user_id: TEACHER.id, role: 'teacher' }],
+      institution_classes: [{ id: CLASS, school_id: SCHOOL, teacher_user_id: TEACHER.id, name: 'TEST Class' }],
+      institution_students: [PUPIL],
+      institution_enrollments: [{ class_id: CLASS, student_id: PUPIL.id, school_id: SCHOOL }],
+      institution_app_links: [],
+      child_profiles: [{ id: '22222222-2222-4222-8222-2222222222e4', parent_user_id: TEACHER.id, display_name: 'TEST Reader', age: 7, grade_level: '2', avatar: { type: 'preset' } }],
+      subscribers: [{ id: 'test-sub', user_id: TEACHER.id, email: TEACHER.email, subscribed: true, subscription_end: '2035-01-01T00:00:00Z', subscription_tier: 'monthly' }],
+    },
+  });
+  // What the picture function answers a school account (supabase/functions/runware-generate-image).
+  await page.route(`${SUPABASE_HOST}/functions/v1/runware-generate-image`, (route) =>
+    route.request().method() === 'OPTIONS'
+      ? route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } })
+      : route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ success: false, skipped: 'school-privacy', error: 'Pictures are off for school accounts' }) }),
+  );
+  return asked;
+}
+
+for (const width of [390, 1280] as const) {
+  test(`an invented school account reads a story and opens its school page at ${width} px`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width, height: 900 });
+    const asked = await schoolAccount(page);
+
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Only needed', exact: true }).click();
+    await page.getByRole('button', { name: /create your first story/i }).click();
+    const dialog = page.getByTestId('new-story-dialog');
+    await dialog.getByRole('button', { name: /\+ space/i }).click();
+    await dialog.getByTestId('write-story').click();
+    await expect(page.getByText(/The little fox/).first()).toBeVisible({ timeout: 20_000 });
+    // The picture was asked for, refused, and the page shows the stand-in, not a picture from anywhere else.
+    await expect(page.locator('img[src*="story-picture-placeholder"]').first()).toBeVisible({ timeout: 20_000 });
+    expect(asked.some((u) => u.endsWith('/functions/v1/runware-generate-image'))).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await page.screenshot({ path: testInfo.outputPath(`school-story-${width}.png`) });
+
+    await page.goto('/schools');
+    await page.getByText('Link an app profile to a roster child', { exact: true }).click();
+    const list = page.getByTestId('school-ai-text');
+    await expect(list.locator('li')).toHaveCount(7);
+    // Switched off: the page says nothing yet about one app for schools.
+    await expect(page.getByTestId('schools-one-app')).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await list.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: testInfo.outputPath(`school-page-${width}.png`) });
+
+    // The network log: this site and our database, nothing else, from first load to the school page.
+    const hosts = [...new Set(asked.map((u) => new URL(u).hostname))].sort();
+    await testInfo.attach(`school-hosts-${width}.txt`, { body: hosts.join('\n'), contentType: 'text/plain' });
+    console.log(`school account hosts at ${width} px: ${hosts.join(', ')}`);
+    const database = new URL(SUPABASE_HOST).hostname;
+    expect(hosts).toContain(database);
+    expect(hosts.filter((h) => h !== database && h !== 'localhost' && h !== '127.0.0.1')).toEqual([]);
+  });
+}
