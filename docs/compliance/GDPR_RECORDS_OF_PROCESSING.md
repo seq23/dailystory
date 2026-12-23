@@ -101,8 +101,8 @@
 | **Source of Data** | Generated story content |
 | **Recipients** | Cloudflare Workers AI (processor) reads aloud for every account |
 | **Transfers to Third Countries** | USA/EU |
-| **Transfer Safeguards** | Cloudflare DPA; for what was sent before December 2026, ElevenLabs’ standard API terms (DPA in progress) |
-| **Retention Period** | Time-2-Read stores no voice clips; generated narration audio is cached in our own storage (audio made before December 2026 is kept and no longer played); Cloudflare states that Workers AI keeps no inputs or outputs after the request; voice-mode text records made before December 2026 are kept by ElevenLabs with no end date set |
+| **Transfer Safeguards** | Cloudflare DPA; for what was sent to ElevenLabs before those changes (home accounts until December 23, 2026; linked and school accounts until December 5, 2026), its standard API terms (DPA in progress) |
+| **Retention Period** | Time-2-Read stores no voice clips; generated narration audio is cached in our own storage (audio ElevenLabs made, for home accounts until December 23, 2026 and for linked and school accounts until December 5, 2026, is kept and no longer played); Cloudflare states that Workers AI keeps no inputs or outputs after the request; voice-mode text records made before December 23, 2026 are kept by ElevenLabs with no end date set |
 | **Technical Measures** | Encrypted in transit (TLS) |
 
 ### 3.6 Payment Processing
@@ -170,7 +170,7 @@
 | Stripe | USA/EU | Standard Contractual Clauses | PCI DSS, SOC 2 |
 | OpenAI | USA | OpenAI DPA (SCCs where it provides them) | DPA signed |
 | Resend | USA | Standard Contractual Clauses | DPA |
-| ElevenLabs (what was sent before December 2026) | USA/EU | Standard API Terms | DPA in progress |
+| ElevenLabs (what was sent before: home accounts until December 23, 2026; linked and school accounts until December 5, 2026) | USA/EU | Standard API Terms | DPA in progress |
 | Runware | EU/USA | Standard API Terms | DPA in progress |
 | Anthropic | USA | No direct call since 22 Nov 2026; received voice-mode text through ElevenLabs until the voice helper was switched off in December 2026 | DPA in progress |
 
