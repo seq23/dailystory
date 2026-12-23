@@ -2,7 +2,7 @@
  * runware-generate-image — story page illustrations.
  *
  * ONE path:
- *   page text -> scene distiller -> prompt assembly -> Runware -> image URL
+ *   page text -> scene writer (Cloudflare Workers AI) -> prompt assembly -> Runware -> image URL
  *
  * There is no tier cascade. If this function fails, the client shows the
  * static "images not working" illustration (ImageFallbackService). That is the
@@ -17,6 +17,8 @@
 
 import {
   buildImagePrompt,
+  sceneWriterConfigured,
+  SceneWriterFailure,
   type ImageUserInfo,
 } from '../_shared/imagePrompt.ts';
 import { privacyLaneForRequest } from '../_shared/privacyLane.ts';
@@ -57,7 +59,7 @@ const EXPECTED_FALLBACKS = ['pictures-off'];
  * Nothing here is paid for; anything that cannot be read is not healthy.
  */
 async function pictureFault(): Promise<{ fault: string | null; fixedScenes?: string }> {
-  if (!Deno.env.get('LOVABLE_API_KEY')) return { fault: 'no-scene-writer-key' };
+  if (!sceneWriterConfigured((n) => Deno.env.get(n))) return { fault: 'no-scene-writer-key' };
   try {
     await paidCallDeps().hit(['health:pictures'], [60], [1000]);
   } catch {
@@ -318,7 +320,7 @@ serve(async (req) => {
       costPerImageUsd: COST_PER_IMAGE_USD,
       promptBuild: PROMPT_BUILD,
       hasRunwareApiKey: !!Deno.env.get('RUNWARE_API_KEY'),
-      hasLovableApiKey: !!Deno.env.get('LOVABLE_API_KEY'),
+      hasSceneWriterKey: sceneWriterConfigured((n) => Deno.env.get(n)),
       hasServiceRoleKey: !!Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'),
       timestamp: new Date().toISOString(),
     });
@@ -347,9 +349,8 @@ serve(async (req) => {
   }
 
   // School children get no generated pictures (31 Oct 2026). Runware never trains on API
-  // data, but without its enterprise Zero Data Retention it keeps outputs for 7 days, and
-  // the scene-writing step sends page text to the Lovable gateway (Gemini). Until both
-  // are no-retention, a school child's page text never leaves here: the client shows its
+  // data, but without its enterprise Zero Data Retention it keeps outputs for 7 days. Until
+  // it keeps nothing, a school child's page text never leaves here: the client shows its
   // static fallback picture. config/product_inference.json text_chain.school_lane.images.
   if ((await privacyLaneForRequest(req, payload)) === 'school') {
     return json({ success: false, skipped: 'school-privacy', error: 'Pictures are off for school accounts' });
@@ -367,7 +368,6 @@ serve(async (req) => {
       previousScene: payload.previousScene,
       user,
       sessionId,
-      lovableApiKey: Deno.env.get('LOVABLE_API_KEY'),
     });
 
     // The scene's length only: page text can hold a child's name (R-KID-01).
@@ -402,7 +402,7 @@ serve(async (req) => {
     });
   } catch (error) {
     // Fixed reason codes only: a raw message can quote the page text.
-    const reason = error instanceof RunwareFailure
+    const reason = error instanceof RunwareFailure || error instanceof SceneWriterFailure
       ? error.message
       : 'prompt-build-failed';
     console.error(`[image] generation failed: ${reason}`);

@@ -3,12 +3,8 @@
 // models. Every edge function's text goes through ../_shared/storyTextProvider.ts
 // (config/product_inference.json text_chain). Fails on any code (comments aside) under
 // supabase/functions that names the gateway, a Gemini model, or their keys.
-//
-// Scoped out, by owner decision (26 Oct 2026, "the image prompts should remain runware"):
-// the Runware image path (runware-generate-image and its prompt helper
-// _shared/imagePrompt.ts). That helper's scene-text step still calls a Gemini model
-// through the Lovable gateway (_shared/imagePrompt.ts:396 and :404); it is left as it
-// is and named here so it stays visible.
+// The picture scene step was the last caller; it moved to Workers AI on 23 Dec 2026, so no file
+// is exempt.
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -22,13 +18,20 @@ function files(dir: string): string[] {
     return /\.(ts|js|mjs|json|jsonc)$/.test(n) ? [f] : [];
   });
 }
-const RUNWARE_IMAGE_PATH = /supabase\/functions\/(runware-generate-image\/|_shared\/imagePrompt\.ts$)/;
 const code = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "").replace(/([^:])\/\/.*$/gm, "$1");
 export const BANNED = /ai\.gateway\.lovable|lovable\.dev\/v1|["'`]google\/gemini|\bgemini-[\d.]|generativelanguage\.googleapis|LOVABLE_API_KEY|GEMINI_API_KEY/i;
 
 describe("no Gemini, no Lovable gateway in any edge function", () => {
-  const all = files(join(ROOT, "supabase/functions")).filter((f) => !RUNWARE_IMAGE_PATH.test(relative(ROOT, f)));
-  it("scans the real tree", () => expect(all.length).toBeGreaterThan(100));
+  const all = files(join(ROOT, "supabase/functions"));
+  it("scans the real tree, the picture path included", () => {
+    expect(all.length).toBeGreaterThan(100);
+    expect(all.map((f) => relative(ROOT, f))).toEqual(expect.arrayContaining(["supabase/functions/_shared/imagePrompt.ts", "supabase/functions/runware-generate-image/index.ts"]));
+  });
+  it("the recorded product policy lists no such endpoint or model", () => {
+    const lane = JSON.parse(readFileSync(join(ROOT, "config/product_inference.json"), "utf8")).paid_lanes[0];
+    expect([...lane.provider_endpoints, ...lane.provider_model_ids].filter((v: string) => /lovable|gemini/i.test(v))).toEqual([]);
+    expect(lane.scene_step.route).toBe("workers-ai");
+  });
   it("the detector catches the old calls", () => {
     expect(BANNED.test(code(`fetch('https://ai.gateway.lovable.dev/v1/chat/completions')`))).toBe(true);
     expect(BANNED.test(code(`model: 'google/gemini-3.6-flash'`))).toBe(true);
@@ -51,9 +54,4 @@ describe("the quiz runs on the text chain with an output check", () => {
     const fn = readFileSync(join(ROOT, "supabase/functions/generate-quiz/index.ts"), "utf8");
     expect(fn).toMatch(/accept: \(content, finishReason\) => quizAnswerProblem\(content, finishReason\)/);
   });
-  it("the scoped-out Runware path is exactly those two files", () => {
-    const skipped = files(join(ROOT, "supabase/functions")).filter((f) => RUNWARE_IMAGE_PATH.test(relative(ROOT, f))).map((f) => relative(ROOT, f));
-    expect(skipped.sort()).toEqual(["supabase/functions/_shared/imagePrompt.ts", "supabase/functions/runware-generate-image/index.ts", "supabase/functions/runware-generate-image/resilientLoader.js"]);
-  });
-
 });

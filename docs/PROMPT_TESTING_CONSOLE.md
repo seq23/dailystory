@@ -68,7 +68,7 @@ PromptTesting.tsx (tabs)
 ```
 
 `runware-generate-image` answers `GET` with its real contract — model, cost per
-image, and presence of `RUNWARE_API_KEY` / `LOVABLE_API_KEY` /
+image, and presence of `RUNWARE_API_KEY` / the scene writer's Workers AI secrets /
 `SUPABASE_SERVICE_ROLE_KEY`. Secret *values* are never returned, only booleans.
 
 ## Removed in the 2026-07 overhaul

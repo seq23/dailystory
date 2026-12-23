@@ -1,10 +1,12 @@
 import { clampAge } from "./grades.ts";
 import { deidentify, genderOf, wordRe } from "./deidentify.ts";
 import { refusedPositions } from "./sceneWords.ts";
+import { chatCompletionWithFallback } from "./storyTextProvider.ts";
 // Her words, 22 Dec 2026. Every change here, a safety fix included, keeps both halves true:
 // "the whole point of t2r is the child sees themselves in thep ic and their first name is in the story!!!"
 // So: the character sheet, seed and family background come from our own settings and are never
-// filtered; every page gets a picture with the child in it; only the one-sentence scene is checked.
+// filtered; every picture has the child in it; only the one-sentence scene is checked. When the
+// scene writer gives no usable answer there is no picture (the client shows its own drawing).
 /**
  * imagePrompt.ts — THE single source of truth for story-image prompts.
  *
@@ -364,12 +366,12 @@ export function buildCharacterSheet(user: ImageUserInfo, sessionId = ''): string
 }
 
 // ---------------------------------------------------------------------------
-// 3. SCENE — AI distiller, checked word by word; a fixed scene when it cannot be used.
+// 3. SCENE — Workers AI writes it, checked word by word; a fixed scene when its words are refused.
+// No usable answer from Workers AI = no picture. No other company is ever asked.
 // ---------------------------------------------------------------------------
 
-// Reasoning models spend ~2-4s before emitting the sentence; 3s aborted most
-// calls.
-const DISTILL_TIMEOUT_MS = 7000;
+/** Both asks together get this long, so a slow writer cannot hold up the page. */
+const SCENE_BUDGET_MS = 14_000;
 
 /** The keys of src/components/ui/color-picker.tsx, and white. */
 const SHIRT_COLOURS = [
@@ -385,94 +387,74 @@ export type SceneFault =
   | 'scene-words-refused'
   | 'names-in-scene';
 
+type EnvLike = (name: string) => string | undefined;
+
+/** The writer's secrets: the same two the story writer uses on Workers AI. */
+export function sceneWriterConfigured(env: EnvLike): boolean {
+  return !!env('CLOUDFLARE_ACCOUNT_ID') && !!env('CLOUDFLARE_WORKERS_AI_TOKEN');
+}
+
+/** The scene writer gave no answer we can use, so there is no picture. Its message is a fixed code. */
+export class SceneWriterFailure extends Error {}
+
+/** Why an answer cannot be used, or null. Never quotes the answer: it can hold a name. */
+function sceneProblem(content: string, finishReason: string | null): string | null {
+  // Cut off by the token budget: debris, not a scene ("ually happening for an").
+  if (finishReason === 'length') return 'cut off';
+  const scene = tidyScene(content);
+  return scene.includes('\n') || !isUsableScene(scene) ? 'not a scene' : null;
+}
+const tidyScene = (content: string) => content.replace(/^["'*\s]+|["'*\s.]+$/g, '');
+
 /**
- * Turns one story page into one visual sentence about "the child". Any failure, timeout or odd
- * reply is a fault: the raw page never reaches the picture maker.
+ * Turns one story page into one visual sentence about "the child". Cloudflare Workers AI is the
+ * only route (`only`): it does not train on or keep the text, and when it fails nobody else is asked.
  */
 export async function distillScene(
   pageText: string,
   previousScene: string | undefined,
-  apiKey: string | undefined,
-  opts: { standIn?: string; again?: string } = {},
+  opts: { standIn?: string; again?: string; deadline?: number; env?: EnvLike } = {},
 ): Promise<{ scene: string } | { fault: SceneFault }> {
-  if (!apiKey) return { fault: 'no-scene-writer-key' };
   if (!pageText || pageText.trim().length < 12) return { fault: 'page-too-short' };
+  // deno-lint-ignore no-explicit-any
+  const env: EnvLike = opts.env ?? ((n) => (globalThis as any).Deno?.env.get(n));
+  if (!sceneWriterConfigured(env)) return { fault: 'no-scene-writer-key' };
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), DISTILL_TIMEOUT_MS);
-
-  try {
-    const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
-      method: 'POST',
-      signal: controller.signal,
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'google/gemini-3.6-flash',
-        messages: [
-          {
-            role: 'system',
-            content:
-              'You convert a page of a children\'s story into ONE short English sentence describing only what is VISUALLY happening, for an illustrator. ' +
-              'Rules: concrete nouns, actions, objects and place only. Leave out the time of day unless it is night. ' +
-              'The main character of the page' + (opts.standIn ? ` (called ${opts.standIn} there)` : '') +
-              ' is always in the sentence: call them "the child", put them first and say what they are doing. ' +
-              'Describe every other person and animal only by role and look ("a friend", "an older brother", "a small brown bear"), ' +
-              'never by name or nickname, even when the page names them. ' +
-              'Use only plain everyday words and write numbers as words. ' +
-              'Never describe the main character\'s face, age, skin, hair or clothing. ' +
-              'No dialogue, no thoughts, no emotions, no adjectives about feelings. ' +
-              'Under 30 words. Reply with the sentence and nothing else.' +
-              (opts.again ?? ''),
-          },
-          {
-            role: 'user',
-            content:
-              (previousScene ? `Previous illustration: ${previousScene}\n\n` : '') +
-              `Page text:\n${pageText.slice(0, 1200)}`,
-          },
-        ],
-        // This model burns budget on internal reasoning before emitting text,
-        // and a truncated completion is garbage. Ask for no reasoning and keep
-        // a budget large enough to survive it when the provider ignores us.
-        reasoning_effort: 'none',
-        max_tokens: 1200,
-        temperature: 0.3,
-      }),
-    });
-
-    if (!response.ok) {
-      console.warn('[distiller] gateway HTTP', response.status);
-      return { fault: 'scene-writer-down' };
-    }
-
-    const data = await response.json();
-    const choice = data?.choices?.[0];
-
-    // A completion cut off by the token budget is reasoning debris, not a
-    // scene ("ually happening for an"). Never let it reach the illustrator.
-    if (choice?.finish_reason === 'length') {
-      console.warn('[distiller] truncated completion');
-      return { fault: 'scene-writer-bad-reply' };
-    }
-
-    const scene = String(choice?.message?.content ?? '').replace(/^["'*\s]+|["'*\s.]+$/g, '');
-    if (scene.includes('\n') || !isUsableScene(scene)) {
-      console.warn('[distiller] unusable scene:', { chars: scene.length });
-      return { fault: 'scene-writer-bad-reply' };
-    }
-    return { scene: scene.slice(0, 300) };
-  } catch (error) {
-    console.warn(
-      '[distiller] failed:',
-      (error as Error)?.name === 'AbortError' ? 'timeout' : (error as Error)?.name,
-    );
-    return { fault: 'scene-writer-down' };
-  } finally {
-    clearTimeout(timer);
+  const { response, attempts } = await chatCompletionWithFallback(
+    {
+      messages: [
+        {
+          role: 'system',
+          content:
+            'You convert a page of a children\'s story into ONE short English sentence describing only what is VISUALLY happening, for an illustrator. ' +
+            'Rules: concrete nouns, actions, objects and place only. Leave out the time of day unless it is night. ' +
+            'The main character of the page' + (opts.standIn ? ` (called ${opts.standIn} there)` : '') +
+            ' is always in the sentence: call them "the child", put them first and say what they are doing. ' +
+            'Describe every other person and animal only by role and look ("a friend", "an older brother", "a small brown bear"), ' +
+            'never by name or nickname, even when the page names them. ' +
+            'Use only plain everyday words and write numbers as words. ' +
+            'Never describe the main character\'s face, age, skin, hair or clothing. ' +
+            'No dialogue, no thoughts, no emotions, no adjectives about feelings. ' +
+            'Under 30 words. Reply with the sentence and nothing else.' +
+            (opts.again ?? ''),
+        },
+        {
+          role: 'user',
+          content:
+            (previousScene ? `Previous illustration: ${previousScene}\n\n` : '') +
+            `Page text:\n${pageText.slice(0, 1200)}`,
+        },
+      ],
+      max_tokens: 800,
+    },
+    { only: 'workers-ai', env, deadline: opts.deadline ?? Date.now() + SCENE_BUDGET_MS, accept: sceneProblem },
+  );
+  if (!response.ok) {
+    const answered = attempts.some((a) => a.error?.startsWith('rejected:'));
+    return { fault: answered ? 'scene-writer-bad-reply' : 'scene-writer-down' };
   }
+  const data = await response.json();
+  return { scene: tidyScene(String(data?.choices?.[0]?.message?.content ?? '')).slice(0, 300) };
 }
 
 /** Guards against truncated / meta / non-descriptive distiller output. */
@@ -654,13 +636,16 @@ export function fixedScene(pageText: string): string {
   );
 }
 
-/** One-call convenience wrapper used by the edge function. Every page gets a scene. */
+/**
+ * One-call convenience wrapper used by the edge function. Throws SceneWriterFailure when Workers AI
+ * gives no usable answer; a page too short to describe, or words refused twice, get our own scene.
+ */
 export async function buildImagePrompt(opts: {
   pageText: string;
   previousScene?: string;
   user: ImageUserInfo;
   sessionId: string;
-  lovableApiKey?: string;
+  env?: EnvLike;
 }): Promise<BuiltPrompt> {
   // R-KID-01: the reader's name is swapped for a stand-in before the scene writer sees the page.
   // Only what is sent out changes; the story the child reads keeps their name.
@@ -672,14 +657,15 @@ export async function buildImagePrompt(opts: {
   let scene = '';
   let fault: SceneFault | undefined;
   let again: string | undefined;
+  const deadline = Date.now() + SCENE_BUDGET_MS;
   for (let ask = 0; ask < 2 && !scene; ask++) {
     const written = await distillScene(
       pageText,
       opts.previousScene === undefined ? undefined : previousScene,
-      opts.lovableApiKey,
-      { standIn: pairs[0]?.[0], again },
+      { standIn: pairs[0]?.[0], again, deadline, env: opts.env },
     );
     if ('fault' in written) {
+      if (written.fault !== 'page-too-short') throw new SceneWriterFailure(written.fault);
       fault = written.fault;
       break;
     }
