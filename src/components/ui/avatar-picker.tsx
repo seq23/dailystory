@@ -112,7 +112,7 @@ export const AvatarPicker = React.forwardRef<
         <legend className="text-base font-semibold text-foreground">
           {t("avatarPicker.skinTone", "Skin tone")}
         </legend>
-        <div className="grid grid-cols-5 gap-2 max-w-sm">
+        <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 max-w-sm">
           {tones.map((tone) => {
             const selected = value.skinTone === tone
             return (

@@ -239,19 +239,19 @@ export const PremiumSidebar = ({ currentView, onViewChange, userInfo, isPremium,
                           else if (state === "expanded") toggleSidebar();
                         }
                       }}
-                      className={`${getNavClasses(item)} ${effectiveCollapsed ? "justify-center gap-0 mx-auto h-10 w-10 rounded-md" : "h-auto py-1.5"}`}
+                      className={`${getNavClasses(item)} ${effectiveCollapsed ? "justify-center gap-0 mx-auto h-10 w-10 rounded-md" : "h-auto py-1.5 whitespace-normal text-start"}`}
                       disabled={item.premium && !isPremium}
                     >
                       <item.icon className={`w-5 h-5 flex-shrink-0 transition-colors ${isActive(item.url) ? "text-primary" : ""}`} />
                       {!effectiveCollapsed && (
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2">
-                            <span className="truncate">{uiText(item.title)}</span>
+                            <span>{uiText(item.title)}</span>
                             {item.premium && !isPremium && (
                               <Sparkles className="w-3 h-3 text-warning flex-shrink-0" />
                             )}
                           </div>
-                          <p className="text-xs text-muted-foreground truncate">
+                          <p className="text-xs text-muted-foreground text-start">
                             {uiText(item.description)}
                           </p>
                         </div>
@@ -424,7 +424,7 @@ export const PremiumSidebar = ({ currentView, onViewChange, userInfo, isPremium,
                   <SidebarMenuItem>
                     <SidebarMenuButton
                       onClick={() => setVocabOpen(true)}
-                      className={`${"flex items-center gap-3 w-full transition-colors rounded-lg hover:bg-accent hover:text-accent-foreground"} ${effectiveCollapsed ? "justify-center gap-0 h-10 w-10 mx-auto" : ""}`}
+                      className={`${"flex items-center gap-3 w-full transition-colors rounded-lg hover:bg-accent hover:text-accent-foreground"} ${effectiveCollapsed ? "justify-center gap-0 h-10 w-10 mx-auto" : "h-auto py-1.5 whitespace-normal text-start"}`}
                     >
                       <Bookmark className="w-5 h-5 flex-shrink-0" />
                       {!effectiveCollapsed && (
@@ -432,7 +432,7 @@ export const PremiumSidebar = ({ currentView, onViewChange, userInfo, isPremium,
                           <div className="flex items-center gap-2">
                             <span className="font-medium">{uiText("My Vocabulary")}</span>
                           </div>
-                          <p className="text-xs text-muted-foreground truncate">
+                          <p className="text-xs text-muted-foreground text-start">
                             {uiText("View and manage your saved words")}
                           </p>
                         </div>

@@ -101,7 +101,7 @@ export const CookieConsent = () => {
                 {uiText("We use cookies to run the site and, if you allow, to see what helps.")}{" "}
                 <Link to="/privacy" className="text-primary underline">{uiText("Privacy")}</Link>
               </p>
-              <div className="flex gap-2 shrink-0">
+              <div className="flex flex-wrap gap-2 sm:shrink-0">
                 <Button size="sm" variant="outline" onClick={() => setShowCustomize(true)} className="min-h-10">
                   {uiText("Choices")}
                 </Button>
@@ -175,7 +175,7 @@ export const CookieConsent = () => {
                 </div>
               </div>
 
-              <div className="flex gap-2 justify-between items-center">
+              <div className="flex flex-wrap gap-2 justify-between items-center">
                 <a href="/privacy" className="text-xs text-muted-foreground hover:underline">
                   {uiText('Privacy Policy · DPO: privacy@time-2-read.com')}
                 </a>

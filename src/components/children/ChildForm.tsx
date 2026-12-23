@@ -169,7 +169,7 @@ function GradeChoice({ legend, help, testIdPrefix, value, onChange }: {
     <fieldset className="space-y-2">
       <legend className="text-base font-semibold">{uiText(legend)}</legend>
       <p className="text-xs text-muted-foreground">{uiText(help)}</p>
-      <div className="grid grid-cols-4 sm:grid-cols-6 gap-2" role="radiogroup" aria-label={uiText(legend)}>
+      <div className="grid grid-cols-3 sm:grid-cols-4 gap-2" role="radiogroup" aria-label={uiText(legend)}>
         {CHILD_GRADES.map((g) => {
           const selected = value === g.value;
           return (
