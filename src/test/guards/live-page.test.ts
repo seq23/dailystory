@@ -138,7 +138,9 @@ describe("Backup Mode meets the floor and never shows the same page twice", () =
   it("every backup path in the live service goes through it, and the ending gets the reader's level", () => {
     const s = read("src/services/LiveGenerationService.ts");
     expect(s).not.toMatch(/pageCount: 1,\s*templateIndex: 0/);
-    expect((s.match(/LiveGenerationService\.backupTemplatePage\(/g) || []).length).toBe(4);
+    expect((s.match(/LiveGenerationService\.backupTemplatePage\(/g) || []).length).toBe(3);
+    // The ending's backup is the hand-written ending of the picked sort, at the reader's grade.
+    expect(s).toMatch(/content: readyEnding\(endingKind, grade, context\.userInfo\.name\), isComplete: true, isBackup: true/);
     expect(s).toMatch(/backupPageFrom\(data\.pages, pageNumber, minWords, alreadyRead\)/);
     expect(s).toMatch(/isEndingPage: true,\s*\/\/[^\n]*\n\s*difficulty: DifficultyLevelMapper\.toBackend\(context\.difficulty\)/);
   });

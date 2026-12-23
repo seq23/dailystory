@@ -15,6 +15,7 @@ interface EndingChoiceProps {
   onKeepReading: () => void;
 }
 
+// The heights are !important: the reader's `.mobile-optimized button` rule would otherwise flatten them.
 const CARDS: Record<EndingKind, { label: string; border: string; fill: string; ink: string; icon: React.ReactNode }> = {
   home: {
     label: 'Home and cozy', border: 'border-[#2f6fd0]', fill: 'bg-[#eaf2ff]', ink: 'text-[#2f6fd0]',
@@ -124,7 +125,7 @@ export function EndingChoice({ onChoose, onKeepReading }: EndingChoiceProps) {
                     aria-pressed={chosen}
                     disabled={picked !== null && !chosen}
                     onClick={() => pick(kind)}
-                    className={`flex min-h-[112px] min-w-0 flex-1 touch-manipulation items-center gap-3 rounded-[22px] border-[3px] p-3 text-start text-[21px] font-bold leading-tight disabled:opacity-40 max-[359px]:text-[18px] ${card.border} ${card.fill} ${chosen ? 'ring-4 ring-[#241a3a] ring-offset-2' : ''}`}
+                    className={`flex !min-h-[112px] min-w-0 flex-1 touch-manipulation items-center gap-3 rounded-[22px] border-[3px] p-3 text-start text-[21px] font-bold leading-tight disabled:opacity-40 max-[359px]:text-[18px] ${card.border} ${card.fill} ${chosen ? 'ring-4 ring-[#241a3a] ring-offset-2' : ''}`}
                   >
                     <Icon className={`h-16 w-16 ${card.ink}`}>{card.icon}</Icon>
                     <span className="min-w-0 [overflow-wrap:anywhere]">
@@ -156,7 +157,7 @@ export function EndingChoice({ onChoose, onKeepReading }: EndingChoiceProps) {
               data-ending="surprise"
               disabled={picked !== null}
               onClick={() => pick(ENDING_KINDS[Math.floor(Math.random() * ENDING_KINDS.length)], SURPRISE_SHOW_MS)}
-              className="flex min-h-[76px] w-full touch-manipulation items-center justify-center gap-3 rounded-[22px] border-[3px] border-dashed border-[#7a4bd1] bg-white p-2 text-[20px] font-bold disabled:opacity-40"
+              className="flex !min-h-[76px] w-full touch-manipulation items-center justify-center gap-3 rounded-[22px] border-[3px] border-dashed border-[#7a4bd1] bg-white p-2 text-[20px] font-bold disabled:opacity-40"
             >
               <Icon className="h-10 w-10 text-[#7a4bd1]">
                 <rect x="4" y="4" width="16" height="16" rx="4" />
@@ -169,7 +170,7 @@ export function EndingChoice({ onChoose, onKeepReading }: EndingChoiceProps) {
               type="button"
               disabled={picked !== null}
               onClick={leave}
-              className="mx-auto mt-4 block min-h-[48px] touch-manipulation px-6 text-base underline disabled:opacity-40"
+              className="mx-auto mt-4 block !min-h-[48px] touch-manipulation px-6 text-base underline disabled:opacity-40"
             >
               {t('endStory.choose.keepReading', 'Keep reading')}
             </button>

@@ -1,4 +1,3 @@
-// @vitest-environment node
 // The real story function: what reaches the model for each ending pick (docs/story-choices.md).
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { isAiUrl, runFunction, tokenFor, type Run } from '../edge/harness';
