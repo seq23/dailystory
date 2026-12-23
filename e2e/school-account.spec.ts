@@ -1,10 +1,13 @@
 // One app for schools: an invented school account uses the family app in a real browser, and the
 // whole network log is read the way a district technology director would read it. The server side
 // of the school lane is proved in src/test/edge/school-account-walk.test.ts; here the question is
-// what the browser itself asks for, and what the screen says while the switch is off.
+// what the browser itself asks for, and what the screen says. CI runs it twice: on the site as it
+// is built today (switch off), and on a site built with the school switch on.
 // Every name and school here is invented test data. Nothing leaves the machine.
 import { expect, test, type Page, type Request } from '@playwright/test';
 import { makeUser, mockSupabase, signInAs, SUPABASE_HOST } from './support/mockSupabase';
+
+const ON = process.env.VITE_SCHOOLS_ONE_APP === 'on';
 
 const TEACHER = makeUser('test-teacher@example.test', { display_name: 'TEST Teacher' });
 const SCHOOL = 'aaaaaaaa-0000-4000-8000-0000000000e1';
@@ -59,7 +62,17 @@ for (const width of [390, 1280] as const) {
     const story = page.getByTestId(width < 768 ? 'story-text-scroll-mobile' : 'story-text-scroll').filter({ visible: true });
     await expect(story).toContainText('The little fox', { timeout: 20_000 });
     // The picture was asked for, refused, and the page shows the stand-in, not a picture from anywhere else.
-    await expect(page.locator('img[src*="story-picture-placeholder"]').filter({ visible: true }).first()).toBeVisible({ timeout: 20_000 });
+    const standIn = ON ? 'story-picture-off' : 'story-picture-placeholder';
+    await expect(page.locator(`img[src*="${standIn}"]`).filter({ visible: true }).first()).toBeVisible({ timeout: 20_000 });
+    // Today's notice promises pictures "come back on their own". A school account's never do, so the
+    // switched-on site must not say it. Off is left as it is, which also proves this line can see it.
+    const notice = page.getByText('Pictures are taking a break', { exact: true }).filter({ visible: true });
+    if (ON) {
+      await page.waitForTimeout(3_000);
+      await expect(notice).toHaveCount(0);
+    } else {
+      await expect(notice.first()).toBeVisible();
+    }
     expect(asked.some((u) => u.endsWith('/functions/v1/runware-generate-image'))).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await page.screenshot({ path: testInfo.outputPath(`school-story-${width}.png`) });
@@ -67,9 +80,9 @@ for (const width of [390, 1280] as const) {
     await page.goto('/schools');
     await page.getByText('Link an app profile to a roster child', { exact: true }).click();
     const list = page.getByTestId('school-ai-text');
-    await expect(list.locator('li')).toHaveCount(7);
+    await expect(list.locator('li')).toHaveCount(ON ? 8 : 7);
     // Switched off: the page says nothing yet about one app for schools.
-    await expect(page.getByTestId('schools-one-app')).toHaveCount(0);
+    await expect(page.getByTestId('schools-one-app')).toHaveCount(ON ? 1 : 0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await list.scrollIntoViewIfNeeded();
     await page.screenshot({ path: testInfo.outputPath(`school-page-${width}.png`) });
