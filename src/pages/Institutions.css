@@ -150,6 +150,9 @@
 .school-front > p a,
 .sample-ways a,
 .sample-screen-only a { display: inline-block; min-height: 44px; line-height: 44px; }
+/* On phones and tablets the app wrapper (index.css .mobile-wrapper) is a scroll box, which stops the
+   banner sticking. Clip sideways without making one. */
+.mobile-wrapper:has(.sample-class) { overflow: clip visible; }
 .school-workspace .sample-banner {
   position: sticky;
   top: 0;
