@@ -59,7 +59,7 @@ describe("free-story limit", () => {
     const src = read("supabase/functions/_shared/freeStoryAllowance.ts");
     expect(src).toMatch(/auth\.admin\.updateUserById\(/);
     expect(src).toMatch(/app_metadata:\s*\{\s*\.\.\.meta,\s*free_story_keys/);
-    expect(src).toMatch(/status:\s*402/);
+    expect(src).toMatch(/limit: \[402, FREE_LIMIT_CODE/);
   });
 
   it("the client sends the story's sessionId and never serves templates for a refused story", () => {

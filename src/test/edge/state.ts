@@ -6,7 +6,13 @@ export interface EdgeState {
   tables: Record<string, Array<Record<string, unknown>>>;
   /** Every row a function inserted, by table, in order (reset by runFunction). */
   inserts?: Array<{ table: string; row: unknown }>;
-  /** What each RPC answers. */
+  /** The signed-in account's app_metadata; admin.updateUserById writes it. */
+  appMetadata?: Record<string, unknown>;
+  /** Set to make admin.updateUserById fail. */
+  updateUserError?: string;
+  /** Tables whose reads fail, with the message. */
+  tableErrors?: Record<string, string>;
+  /** What each RPC answers (a function is called with the RPC's arguments). */
   rpc: Record<string, unknown>;
   /** The user id a token belongs to (null = not a user). */
   userIdFor: (token: string) => string | null;

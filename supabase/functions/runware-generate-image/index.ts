@@ -274,7 +274,7 @@ serve(async (req) => {
   }
 
   // Paid call: a signed-in user or a guest pass, never the anon key alone (../_shared/paidCallGuard.ts).
-  const { caller, refused } = await guardCallWithCors(req, 'runware-generate-image', corsHeaders, { signInFor: 'to make pictures', failClosed: true });
+  const { caller, refused } = await guardCallWithCors(req, 'runware-generate-image', corsHeaders, { signInFor: 'to make pictures' });
   if (refused) return refused;
   // The verified account, for attribution. Guests and service calls have none.
   const userId = caller.kind === 'user' ? caller.id : null;
