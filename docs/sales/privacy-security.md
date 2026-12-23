@@ -16,8 +16,8 @@ The current family product stores adult account information, child profiles and
 reading activity. Its AI story, illustration and narration features can transmit
 content to configured services. Voice commands and the read-aloud coach (signed-in
 accounts only) send a short clip, recorded only after a tap on the microphone (a voice command is at most
-7 seconds), to OpenAI for speech-to-text; OpenAI is listed as a subprocessor for
-this. Time2Read stores neither the recording nor the transcript. Free-text requests may
+7 seconds), for speech-to-text: home accounts to OpenAI, linked and school accounts to
+Cloudflare Workers AI and never to OpenAI. Both are listed as subprocessors. Time2Read stores neither the recording nor the transcript. Free-text requests may
 contain personal information. Do not describe the family product as collecting
 only anonymous data or keeping all processing on the device.
 
