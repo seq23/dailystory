@@ -2262,6 +2262,8 @@
     "extra_account_made_but_the_code_didn_t_go_through_message_you_can_try_it_again_in_my_account": "Compte créé, mais le code n’a pas fonctionné : {{message}} Réessayez dans Mon compte.",
     "extra_this_story_is_too_short_for_a_quiz": "Cette histoire est trop courte pour un quiz",
     "extra_could_not_make_a_quiz_for_this_story": "Impossible de créer un quiz pour cette histoire",
+    "try_again_soon": "Réessaie bientôt",
+    "i_can_t_translate_that_word_right_now": "Je ne peux pas traduire ce mot pour le moment.",
     "extra_could_not_generate_quiz": "Impossible de créer le quiz",
     "extra_resume_timer": "Reprendre le minuteur",
     "extra_privacy_alert": "Alerte de confidentialité",

@@ -161,10 +161,10 @@ serve(async (req) => {
 
   // Paid call (../_shared/paidCallGuard.ts): a signed-in user or a guest pass (the
   // guest sample story), never the anon key alone; limited per user, per guest, per
-  // guest IP and per day. Story generation fails CLOSED: if the counter cannot be
-  // reached the call is refused (503), and the guest page shows its backup story.
+  // guest IP and per day. If the counter cannot be reached the call is refused (503),
+  // and the guest page shows its backup story.
   {
-    const refused = await paidCallRefusal(req, 'generate-adaptive-story', corsHeaders, { failClosed: true, signInFor: 'to make a new story' });
+    const refused = await paidCallRefusal(req, 'generate-adaptive-story', corsHeaders, { signInFor: 'to make a new story' });
     if (refused) return refused;
   }
 

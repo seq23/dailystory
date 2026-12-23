@@ -11,6 +11,7 @@ import {
   BODY_UNREADABLE_CODE,
   DEFAULT_MAX_BODY_BYTES,
   GUEST_PASS_HEADER,
+  OUTAGE_ALLOWANCE,
   PAID_CALL_LIMITS,
   type PaidCallDeps,
   chargePaidCall,
@@ -154,15 +155,39 @@ describe("who may make a paid call", () => {
 
 describe("story generation and the expensive functions", () => {
   const user = () => post({ Authorization: `Bearer ${USER_TOKEN}` });
-  const downDeps = () => ({ ...fakeDeps(), hit: async () => { throw new Error("db down"); } });
+  const downDeps = (now?: number) => ({ ...fakeDeps(now), hit: async () => { throw new Error("db down"); } });
 
-  it("story generation fails closed when the counter is unreachable (503); narration stays open", async () => {
-    const story = await guardPaidCall(user(), "generate-adaptive-story", downDeps(), { failClosed: true });
-    expect(story.refusal?.status).toBe(503);
-    const tts = await guardPaidCall(user(), "elevenlabs-tts", downDeps());
-    expect(tts.refusal).toBeNull();
-    expect(read("supabase/functions/generate-adaptive-story/index.ts")).toMatch(/paidCallRefusal\(req, 'generate-adaptive-story', corsHeaders, \{[^}]*\bfailClosed: true\b[^}]*\}\)/);
+  it("when the counter is unreachable every paid function but read aloud is refused (503)", async () => {
+    for (const fn of ["generate-adaptive-story", "runware-generate-image", "elevenlabs-agent-signed-url", "generate-quiz", "correct-spelling", "translate-universal", "word-dictionary"]) {
+      const { refusal } = await guardPaidCall(user(), fn, downDeps());
+      expect(refusal?.status, fn).toBe(503);
+    }
     expect(read("supabase/functions/generate-adaptive-story/index.ts")).not.toMatch(/checkRateLimit/);
+  });
+
+  it.each(["elevenlabs-tts", "elevenlabs-tts-smart", "voice-to-text"])("%s keeps a small allowance per reader, then is refused", async (fn) => {
+    const now = 1_800_000_000 + OUTAGE_ALLOWANCE.window * (fn.length + 1);
+    const deps = downDeps(now);
+    for (let i = 0; i < OUTAGE_ALLOWANCE.perCaller; i++) expect((await guardPaidCall(user(), fn, deps)).refusal).toBeNull();
+    expect((await guardPaidCall(user(), fn, deps)).refusal?.status).toBe(503);
+    // The next ten minutes start again.
+    expect((await guardPaidCall(user(), fn, downDeps(now + OUTAGE_ALLOWANCE.window))).refusal).toBeNull();
+  });
+
+  it("the outage allowance holds a guest by address and everyone by a total", async () => {
+    const now = 1_800_000_000 + OUTAGE_ALLOWANCE.window * 100;
+    const charge = (kind: "guest" | "user", id: string, ip: string) =>
+      chargePaidCall({ kind, id, ip } as never, "elevenlabs-tts", downDeps(now));
+    for (let i = 0; i < OUTAGE_ALLOWANCE.perCaller; i++) expect(await charge("guest", `pass-${i}`, "203.0.113.9")).toBeNull();
+    // A new guest pass from the same address is not a new allowance.
+    expect((await charge("guest", "pass-new", "203.0.113.9"))?.status).toBe(503);
+    for (let i = OUTAGE_ALLOWANCE.perCaller; i < OUTAGE_ALLOWANCE.total; i++) expect(await charge("user", `u-${i}`, "198.51.100.1")).toBeNull();
+    expect((await charge("user", "one-more", "198.51.100.2"))?.status).toBe(503);
+  });
+
+  it("a verified admin of an admin-only function is not held up by the outage", async () => {
+    const { refusal } = await guardPaidCall(user(), "system-diagnostics", downDeps(), { adminUserIds: ["u1"] });
+    expect(refusal).toBeNull();
   });
 
   it("a guest gets the sample story but is stopped after its story allowance; no-login is 401", async () => {

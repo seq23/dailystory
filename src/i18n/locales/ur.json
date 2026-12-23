@@ -2220,6 +2220,8 @@
     "extra_account_made_but_the_code_didn_t_go_through_message_you_can_try_it_again_in_my_account": "اکاؤنٹ بن گیا، لیکن کوڈ نہیں چلا: {{message}} «میرا اکاؤنٹ» میں پھر کوشش کریں۔",
     "extra_this_story_is_too_short_for_a_quiz": "یہ کہانی کوئز کے لیے بہت چھوٹی ہے",
     "extra_could_not_make_a_quiz_for_this_story": "اس کہانی کا کوئز نہیں بن سکا",
+    "try_again_soon": "تھوڑی دیر میں دوبارہ کوشش کریں",
+    "i_can_t_translate_that_word_right_now": "میں ابھی اس لفظ کا ترجمہ نہیں کر سکتا۔",
     "extra_could_not_generate_quiz": "کوئز نہیں بن سکا",
     "extra_resume_timer": "ٹائمر دوبارہ چلائیں",
     "extra_privacy_alert": "رازداری کا انتباہ",

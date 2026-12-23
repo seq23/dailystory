@@ -37,7 +37,8 @@ export async function practiceRefusal(error: unknown): Promise<{ kind: PracticeR
     const body = (await (ctx.clone ? ctx.clone().json() : ctx.json())) as { code?: string } | null;
     if (body?.code === READ_ALOUD_LIMIT_CODE) return { kind: "limit", count: practiceCount(body) };
     if (body?.code === READ_ALOUD_CLIP_LIMIT_CODE) return { kind: "clipLimit", count: practiceCount(body) };
-    if (body?.code === READ_ALOUD_UNAVAILABLE_CODE) return { kind: "unavailable", count: null };
+    // RATE_*: the shared usage guard refused the clip. The child is asked to try again, too.
+    if ([READ_ALOUD_UNAVAILABLE_CODE, "RATE_CHECK_UNAVAILABLE", "RATE_LIMITED"].includes(body?.code ?? "")) return { kind: "unavailable", count: null };
   } catch { /* not JSON */ }
   return null;
 }

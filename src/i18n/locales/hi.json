@@ -2243,6 +2243,8 @@
     "extra_account_made_but_the_code_didn_t_go_through_message_you_can_try_it_again_in_my_account": "खाता बन गया, लेकिन कोड नहीं चला: {{message}} «मेरा खाता» में फिर कोशिश करें।",
     "extra_this_story_is_too_short_for_a_quiz": "यह कहानी क्विज़ के लिए बहुत छोटी है",
     "extra_could_not_make_a_quiz_for_this_story": "इस कहानी का क्विज़ नहीं बन पाया",
+    "try_again_soon": "थोड़ी देर में फिर कोशिश करें",
+    "i_can_t_translate_that_word_right_now": "मैं अभी इस शब्द का अनुवाद नहीं कर सकता।",
     "extra_could_not_generate_quiz": "क्विज़ नहीं बन पाया",
     "extra_resume_timer": "टाइमर फिर चलाएँ",
     "extra_privacy_alert": "निजता की चेतावनी",

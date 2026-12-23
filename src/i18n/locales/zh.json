@@ -2244,6 +2244,8 @@
     "extra_account_made_but_the_code_didn_t_go_through_message_you_can_try_it_again_in_my_account": "账户已创建，但兑换码未生效：{{message}} 请在“我的账户”中重试。",
     "extra_this_story_is_too_short_for_a_quiz": "这个故事太短，暂时无法生成测验",
     "extra_could_not_make_a_quiz_for_this_story": "无法为这个故事生成测验",
+    "try_again_soon": "请稍后再试",
+    "i_can_t_translate_that_word_right_now": "我现在无法翻译这个词。",
     "extra_could_not_generate_quiz": "无法生成测验",
     "extra_resume_timer": "继续计时",
     "extra_privacy_alert": "隐私提醒",

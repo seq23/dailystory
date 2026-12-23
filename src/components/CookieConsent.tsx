@@ -90,13 +90,13 @@ export const CookieConsent = () => {
   if (!isVisible) return null;
 
   return (
-    <div ref={bannerRef} className="fixed bottom-0 left-0 right-0 z-[100] p-2 sm:p-4 animate-in slide-in-from-bottom duration-300" data-testid="cookie-banner">
+    <div ref={bannerRef} className="fixed bottom-0 left-0 right-0 z-[100] p-1.5 sm:p-4 animate-in slide-in-from-bottom duration-300" data-testid="cookie-banner">
       <Card className="max-w-4xl mx-auto bg-background/95 backdrop-blur-md border-border shadow-2xl">
-        <CardContent className={showCustomize ? "p-4 sm:p-6" : "p-3 sm:p-4"}>
+        <CardContent className={showCustomize ? "p-4 sm:p-6" : "px-3 py-1.5 sm:p-4"}>
           {!showCustomize ? (
             // A thin bar: one line and two choices, so it never covers the form underneath.
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
-              <p className="text-sm text-foreground flex-1">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-4">
+              <p className="text-xs sm:text-sm leading-snug text-foreground flex-1">
                 <Cookie className="inline w-4 h-4 mr-1 text-primary align-[-2px]" aria-hidden />
                 {uiText("We use cookies to run the site and, if you allow, to see what helps.")}{" "}
                 <Link to="/privacy" className="text-primary underline">{uiText("Privacy")}</Link>
