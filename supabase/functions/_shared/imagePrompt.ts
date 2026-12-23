@@ -1,5 +1,6 @@
 import { clampAge } from "./grades.ts";
-import { deidentify, expandNames, genderOf, wordRe } from "./deidentify.ts";
+import { genderOf, standInFor } from "./deidentify.ts";
+import { maskReader, namesInScene, takenWords } from "./sceneNames.ts";
 /**
  * imagePrompt.ts — THE single source of truth for story-image prompts.
  *
@@ -364,17 +365,25 @@ export function buildCharacterSheet(user: ImageUserInfo, sessionId = ''): string
 // calls.
 const DISTILL_TIMEOUT_MS = 7000;
 
+export type SceneFault =
+  | 'no-scene-writer-key'
+  | 'page-too-short'
+  | 'scene-writer-down'
+  | 'scene-writer-bad-reply'
+  | 'names-in-scene';
+
 /**
- * Turn a story page into ONE concrete visual sentence, plus every person or pet the page
- * names (a sibling, a friend) so they can be masked. Returns null on any failure, timeout
- * or missing name list: unchecked page text never reaches the picture maker.
+ * Turns one story page into one visual sentence naming nobody. Any failure, timeout or odd
+ * reply is a fault: the raw page never reaches the picture maker.
  */
 export async function distillScene(
   pageText: string,
   previousScene: string | undefined,
   apiKey: string | undefined,
-): Promise<{ scene: string; names: string[] } | null> {
-  if (!apiKey || !pageText || pageText.trim().length < 12) return null;
+  again = false,
+): Promise<{ scene: string } | { fault: SceneFault }> {
+  if (!apiKey) return { fault: 'no-scene-writer-key' };
+  if (!pageText || pageText.trim().length < 12) return { fault: 'page-too-short' };
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), DISTILL_TIMEOUT_MS);
@@ -395,11 +404,12 @@ export async function distillScene(
             content:
               'You convert a page of a children\'s story into ONE short English sentence describing only what is VISUALLY happening, for an illustrator. ' +
               'Rules: concrete nouns, actions, objects, place and time of day only. ' +
-              'Never mention character names. Never describe the main character\'s face, age, skin, hair or clothing. ' +
+              'Describe every person and animal only by role and look ("a girl with curly hair", "her older brother", "a small brown bear"), ' +
+              'never by name or nickname, even when the page names them. ' +
+              'Never describe the main character\'s face, age, skin, hair or clothing. ' +
               'No dialogue, no thoughts, no emotions, no adjectives about feelings. ' +
-              'Under 30 words. Reply with the sentence, then on a new line write "NAMES:" followed by every ' +
-              'name of a person or pet found in the page text or the previous illustration, separated ' +
-              'by commas, or "NAMES: none". Reply with nothing else.',
+              'Under 30 words. Reply with the sentence and nothing else.' +
+              (again ? ' Your last sentence used a name. Use no name at all.' : ''),
           },
           {
             role: 'user',
@@ -419,7 +429,7 @@ export async function distillScene(
 
     if (!response.ok) {
       console.warn('[distiller] gateway HTTP', response.status);
-      return null;
+      return { fault: 'scene-writer-down' };
     }
 
     const data = await response.json();
@@ -429,39 +439,24 @@ export async function distillScene(
     // scene ("ually happening for an"). Never let it reach the illustrator.
     if (choice?.finish_reason === 'length') {
       console.warn('[distiller] truncated completion');
-      return null;
+      return { fault: 'scene-writer-bad-reply' };
     }
 
-    const reply = parseSceneReply(choice?.message?.content ?? '');
-    if (!reply) {
-      console.warn('[distiller] no name list in the reply');
-      return null;
+    const scene = String(choice?.message?.content ?? '').replace(/^["'*\s]+|["'*\s.]+$/g, '');
+    if (scene.includes('\n') || !isUsableScene(scene)) {
+      console.warn('[distiller] unusable scene:', { chars: scene.length });
+      return { fault: 'scene-writer-bad-reply' };
     }
-    if (!isUsableScene(reply.scene)) {
-      console.warn('[distiller] unusable scene:', { chars: reply.scene.length });
-      return null;
-    }
-    return { scene: reply.scene.slice(0, 300), names: reply.names };
+    return { scene: scene.slice(0, 300) };
   } catch (error) {
     console.warn(
       '[distiller] failed:',
       (error as Error)?.name === 'AbortError' ? 'timeout' : (error as Error)?.name,
     );
-    return null;
+    return { fault: 'scene-writer-down' };
   } finally {
     clearTimeout(timer);
   }
-}
-
-/** Splits "sentence\nNAMES: a, b". The NAMES line must be there, filled in and last. */
-export function parseSceneReply(content: string): { scene: string; names: string[] } | null {
-  const line = content.match(/^[ \t*]*NAMES\s*:[ \t*]*(.*)$/im);
-  if (!line || !line[1].trim() || content.slice(line.index! + line[0].length).trim()) return null;
-  const trim = (t: string) => t.replace(/^["'*\s]+|["'*\s.]+$/g, '');
-  return {
-    scene: trim(content.slice(0, line.index)),
-    names: line[1].split(',').map(trim).filter((n) => n && n.toLowerCase() !== 'none'),
-  };
 }
 
 /** Guards against truncated / meta / non-descriptive distiller output. */
@@ -574,10 +569,10 @@ export function sceneHasSetting(scene: string): boolean {
   return SETTING_WORDS.some((w) => new RegExp(`\\b${w}s?\\b`).test(lower));
 }
 
-/** The page could not be checked for names, so nothing may be sent to the picture maker. */
-export class PictureNamesUnchecked extends Error {
-  constructor() {
-    super('names-unchecked');
+/** No scene that is safe to send, so there is no picture. The message is a fixed code. */
+export class NoScene extends Error {
+  constructor(fault: SceneFault) {
+    super(fault);
   }
 }
 
@@ -591,27 +586,27 @@ export async function buildImagePrompt(opts: {
 }): Promise<BuiltPrompt> {
   // R-KID-01: the page text goes to the Lovable gateway (Gemini), whose terms we have not
   // proven to exclude training, so the child's name is swapped for a stand-in first.
-  const reader = opts.user.name ?? "";
-  const { texts: [pageText, previousScene], pairs } = deidentify(
-    [opts.pageText, opts.previousScene ?? ""],
-    [{ name: reader, gender: genderOf(opts.user.avatar?.type) }],
-  );
-  const distilled = await distillScene(
-    pageText,
-    opts.previousScene === undefined ? undefined : previousScene,
-    opts.lovableApiKey,
-  );
-  if (!distilled) throw new PictureNamesUnchecked();
+  const reader = opts.user.name ?? '';
+  const original = [opts.pageText, opts.previousScene ?? ''];
+  const standIn = standInFor(genderOf(opts.user.avatar?.type), takenWords(original));
+  const [pageText, previousScene] = maskReader(original, reader, standIn);
 
-  // No name reaches Runware: the reader (or their stand-in) becomes "the child", everyone
-  // else the page names becomes "a friend". Never put back.
-  const mine = [reader, ...pairs.map(([standIn]) => standIn)];
-  const isReader = new Set(expandNames(mine).map((n) => n.toLowerCase()));
-  const hidden = deidentify([distilled.scene], [...mine, ...distilled.names]);
-  const scene = hidden.pairs.reduce(
-    (text, [placeholder, name]) => text.replace(wordRe(placeholder), isReader.has(name.toLowerCase()) ? "the child" : "a friend"),
-    hidden.texts[0],
-  );
+  let scene = '';
+  for (const again of [false, true]) {
+    const written = await distillScene(
+      pageText,
+      opts.previousScene === undefined ? undefined : previousScene,
+      opts.lovableApiKey,
+      again,
+    );
+    if ('fault' in written) throw new NoScene(written.fault);
+    if (!namesInScene(written.scene, original.join('\n'), [reader, standIn])) {
+      scene = written.scene;
+      break;
+    }
+  }
+  if (!scene) throw new NoScene('names-in-scene');
+
   const assembled = assemblePrompt({ scene, user: opts.user, sessionId: opts.sessionId });
   return { ...assembled, scene, sceneSource: 'ai' };
 }
