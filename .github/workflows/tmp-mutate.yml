@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: 20
           cache: npm
-      - run: sudo apt-get update -q && sudo apt-get install -y -q espeak-ng ffmpeg
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
       - run: bash scripts/tmp-clips.sh
       - run: npm ci --no-audit --no-fund
       - run: npx vitest run --config vitest.tmp.config.mjs --silent=false --reporter=verbose

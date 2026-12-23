@@ -43,8 +43,10 @@ describe('real school hearing on synthetic TEST audio', () => {
   it.each([
     ['en', 'webm'], ['es', 'webm'], ['fr', 'webm'], ['pt', 'webm'],
     ['zh', 'mp4'], ['hi', 'mp4'], ['ar', 'mp4'], ['ur', 'mp4'],
-  ])('a spoken "next page" in %s (%s) is accepted', async (language, ext) => {
-    expect((await hear(`${language}.${ext}`, { mode: 'command', language })).status).toBe(200);
+  ])('a spoken "next page" in %s (%s) is heard as the command', async (language, ext) => {
+    const r = await hear(`${language}.${ext}`, { mode: 'command', language });
+    expect(r.status).toBe(200);
+    expect(r.text).not.toBe('');
   }, 30_000);
 
   it('a read-aloud sentence comes back as words', async () => {
