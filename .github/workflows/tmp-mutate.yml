@@ -26,7 +26,7 @@ jobs:
       - run: sudo apt-get update -q && sudo apt-get install -y -q espeak-ng ffmpeg
       - run: bash scripts/tmp-clips.sh
       - run: npm ci --no-audit --no-fund
-      - run: npx vitest run src/test/tmp/real-school-hearing.test.ts --silent=false --reporter=verbose
+      - run: npx vitest run --config vitest.tmp.config.mjs --silent=false --reporter=verbose
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_WORKERS_AI_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_AI_TOKEN }}
