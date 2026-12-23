@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { GRADE_PROFILES } from '@/lib/grades';
 import { readingStep } from '@/lib/readingLadder';
 import { scanScreenPhrases } from '../../../scripts/i18n/scan-screen-phrases.mjs';
+import i18n from '@/i18n/config';
 
 /**
  * A family never meets an English or missing phrase. This reads every source
@@ -102,5 +103,17 @@ describe('every phrase file is complete', () => {
       return catalog[key] === english[key] || (SCRIPT[language] !== undefined && !SCRIPT[language].test(catalog[key] ?? ''));
     });
     expect({ missing, wrongSlots, stillEnglish }).toEqual({ missing: [], wrongSlots: [], stillEnglish: [] });
+  });
+});
+
+// Arabic and Urdu draw "$99" as "99$" unless the price is held in a left-to-right isolate.
+describe('a price stays readable right to left', () => {
+  it.each(['ar', 'ur', 'en'])('%s draws a price as written, from the file or from a slot', async (language) => {
+    await i18n.changeLanguage(language);
+    const [open, close] = language === 'ar' || language === 'ur' ? ['\u2066', '\u2069'] : ['', ''];
+    expect(i18n.t('loginScreen.payment.annual')).toContain(`${open}$99${close}`);
+    const slot = i18n.t('ui.days_days_free_then_price_a_month_renews_automatically_every_month_until_you_cancel', { days: 7, price: '$12.99' });
+    expect(slot).toContain(`${open}$12.99${close}`);
+    if (!open) expect(slot).not.toContain('\u2066');
   });
 });
