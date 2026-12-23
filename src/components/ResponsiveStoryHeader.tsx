@@ -409,7 +409,7 @@ export const ResponsiveStoryHeader = ({
                 "font-semibold",
                 isMobile ? "text-sm basis-full line-clamp-2" : isTablet ? "text-base truncate" : "text-xl truncate"
               )}>
-                {displayTitle}
+                <bdi lang="en">{displayTitle}</bdi>
               </h1>
             )}
             
@@ -624,7 +624,7 @@ export const ResponsiveStoryHeader = ({
                 "font-semibold truncate",
                 isMobile ? "text-sm" : isTablet ? "text-base" : "text-xl max-w-md mx-auto"
               )}>
-                {displayTitle}
+                <bdi lang="en">{displayTitle}</bdi>
               </h1>
             )}
           </div>

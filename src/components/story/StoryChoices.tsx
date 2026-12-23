@@ -26,7 +26,8 @@ export function StoryChoices({ choices, grade, disabled, onChoose }: {
           <Button key={choice} type="button" variant="outline" disabled={disabled || busy}
             className="h-auto min-h-14 w-full whitespace-normal break-words px-4 py-3 text-base"
             onClick={() => { void choose(choice); }}>
-            {choice}
+            {/* the choices are part of the story, which is English */}
+            <bdi lang="en">{choice}</bdi>
           </Button>
         ))}
       </div>

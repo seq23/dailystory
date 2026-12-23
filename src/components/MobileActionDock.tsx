@@ -65,7 +65,8 @@ export const MobileActionDock: React.FC<MobileActionDockProps> = ({
       aria-label={t("common.navigation", "Navigation")}
     >
       <div className="mx-auto max-w-7xl">
-          <div className="grid grid-flow-col auto-cols-max justify-center gap-1">
+          {/* the columns give way on a 320 px phone and long words wrap, so no button is pushed off either side */}
+          <div className="grid grid-flow-col auto-cols-[minmax(0,max-content)] justify-center gap-1 [&>*]:min-w-0 [&_button]:h-auto [&_button]:min-h-12 [&_button]:whitespace-normal [&_button]:text-center [&_button]:px-1 min-[400px]:[&_button]:px-4 [&_button_span]:leading-tight">
             {/* Audio */}
             {isMobileOrTablet ? (
               <MobileOptimizedButton

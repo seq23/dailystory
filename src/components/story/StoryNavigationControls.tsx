@@ -104,7 +104,7 @@ export const StoryNavigationControls: React.FC<StoryNavigationControlsProps> = (
   };
 
   return (
-    <div className="story-navigation-controls flex items-center justify-between w-full gap-1 sm:gap-2">
+    <div className="story-navigation-controls flex flex-wrap items-center justify-between w-full gap-1 sm:gap-2">
       {/* Previous Button */}
       <Button
         onClick={handlePrevious}
@@ -119,8 +119,9 @@ export const StoryNavigationControls: React.FC<StoryNavigationControlsProps> = (
       </Button>
 
       {/* Center Controls: takes only the space between Back and Next, and wraps the mic under the page number when that
-          space is too narrow, so it can never sit on Next (320 px, 22 Nov 2026; tighter gaps alone still overlapped 6 px) */}
-      <div className="flex flex-1 flex-wrap items-center justify-center gap-x-1 gap-y-1 sm:gap-x-3 min-w-0">
+          space is too narrow, so it can never sit on Next (320 px, 22 Nov 2026; tighter gaps alone still overlapped 6 px).
+          It is never narrower than the page number itself (23 Dec 2026: longer words squeezed it under Next) */}
+      <div className="flex flex-1 flex-wrap items-center justify-center gap-x-1 gap-y-1 sm:gap-x-3 min-w-min">
         {/* Read to Me Button - Left of page numbers - Guest Users Only */}
         {!isPremium && audioEngineRef && onAudioStateChange && onAudioPlayed && (
           <div className="xl:flex hidden">
