@@ -94,7 +94,7 @@ describe.each([
   }, 30000);
 
   it("gets no picture: the picture service is never asked, and the answer says why", async () => {
-    const run = await call("runware-generate-image", APP_CALLS.at(-1)!.body, "echo");
+    const run = await call("runware-generate-image", APP_CALLS[APP_CALLS.length - 1].body, "echo");
     expect(run.outbound.filter((o) => new URL(o.url).hostname === "api.runware.ai")).toEqual([]);
     expect(JSON.parse(run.text)).toMatchObject({ success: false, skipped: "school-privacy" });
   });
@@ -104,7 +104,7 @@ describe("the walk can see a request that should not be there", () => {
   beforeEach(() => account("family"));
 
   it("the same account as a family one reaches the picture service", async () => {
-    const run = await call("runware-generate-image", APP_CALLS.at(-1)!.body, "echo");
+    const run = await call("runware-generate-image", APP_CALLS[APP_CALLS.length - 1].body, "echo");
     expect(strangers(run)).toContain("api.runware.ai");
   });
 
