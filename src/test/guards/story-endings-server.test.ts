@@ -1,6 +1,6 @@
 // The real story function: what reaches the model for each ending pick (docs/story-choices.md).
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { isAiUrl, runFunction, tokenFor, type Run } from '../edge/harness';
+import { ENV, isAiUrl, runFunction, tokenFor, type Run } from '../edge/harness';
 import { edgeState } from '../edge/state';
 import { ENDING_KINDS, ENDING_KIND_RULES, EVERY_ENDING_RULE } from '../../../supabase/functions/_shared/storyEndings';
 
@@ -12,8 +12,12 @@ const originalConsole = { ...console };
 afterEach(() => { Object.assign(console, originalConsole); vi.unstubAllGlobals(); });
 
 async function ask(config: Record<string, unknown>, who: { role?: 'authenticated' | 'anon'; childProfileId?: string } = {}): Promise<Run> {
-  // Signed in, or the function answers 401 and no model is ever asked.
-  edgeState().userIdFor = (t) => (t === tokenFor('authenticated') ? 'user-1' : null);
+  // A signed-in Premium parent with the model keys set, or no model is ever asked.
+  const state = edgeState();
+  state.env = { ...ENV };
+  state.userIdFor = (t) => (t === tokenFor('authenticated') ? 'user-1' : null);
+  state.rpc = { paid_call_hit: null, institution_ai_lane: 'family' };
+  state.tables = { subscribers: [{ subscribed: true, subscription_end: '2999-01-01T00:00:00Z' }] };
   const req = new Request('https://project.supabase.test/functions/v1/generate-adaptive-story', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenFor(who.role ?? 'authenticated')}` },
