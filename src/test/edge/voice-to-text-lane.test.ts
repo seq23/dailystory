@@ -2,6 +2,7 @@
 // linked-class account: Workers AI only, never OpenAI (her ruling 5 Dec 2026), also when
 // Workers AI or the account lookup fails. A family account: OpenAI, as before. Guests: refused.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { GUEST_PASS_HEADER, issueGuestPass } from "../../../supabase/functions/_shared/paidCallGuard";
 import { edgeState } from "./state";
 import { ENV, runFunction, tokenFor, type Route } from "./harness";
 
@@ -28,7 +29,7 @@ afterEach(() => {
 
 interface World { cf?: () => Response; openai?: () => Response }
 
-async function send(body: Record<string, unknown>, world: World = {}, token = USER_TOKEN) {
+async function send(body: Record<string, unknown>, world: World = {}, token = USER_TOKEN, extra: Record<string, string> = {}) {
   const forms: FormData[] = [];
   const route: Route = (url, init) => {
     const host = new URL(url).hostname;
@@ -42,7 +43,7 @@ async function send(body: Record<string, unknown>, world: World = {}, token = US
   };
   const request = new Request(URL_, {
     method: "POST",
-    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", ...extra },
     body: JSON.stringify({ audio: CLIP, mimeType: "audio/webm", ...body }),
   });
   const run = await runFunction("voice-to-text", request, "routed", route);
@@ -125,11 +126,14 @@ describe("a school or linked-class account is heard by Workers AI only", () => {
 });
 
 describe("unchanged", () => {
-  it("a guest is refused and nothing hears the clip", async () => {
-    const r = await send({ sentence: "The fox runs." }, {}, ANON);
-    expect(r.response.status).toBe(401);
-    expect(r.body.code).toBe("SIGN_IN_REQUIRED");
-    expect([...r.openai, ...r.cf]).toEqual([]);
+  it("a guest is refused, with or without a guest pass, and nothing hears the clip", async () => {
+    const { pass } = await issueGuestPass(ENV.SUPABASE_SERVICE_ROLE_KEY);
+    for (const headers of [{}, { [GUEST_PASS_HEADER]: pass }]) {
+      const r = await send({ sentence: "The fox runs." }, {}, ANON, headers);
+      expect(r.response.status).toBe(401);
+      expect(r.body.code).toBe("SIGN_IN_REQUIRED");
+      expect([...r.openai, ...r.cf]).toEqual([]);
+    }
   });
 
   it("a family account's read-aloud clip goes to OpenAI twice, as before", async () => {
