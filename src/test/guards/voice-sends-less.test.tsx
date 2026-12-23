@@ -1,0 +1,100 @@
+// Every voice tool's reply is sent to ElevenLabs. None may carry the reader's first name, not
+// in the story title and not as the word being asked about. All names are invented.
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, renderHook } from "@testing-library/react";
+
+const captured: { tools: Record<string, (args?: unknown) => string> } = { tools: {} };
+vi.mock("@11labs/react", () => ({
+  useConversation: (options: { clientTools: typeof captured.tools }) => {
+    captured.tools = options.clientTools;
+    return { status: "disconnected", isSpeaking: false, startSession: vi.fn(), endSession: vi.fn() };
+  },
+}));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { functions: { invoke: vi.fn() } } }));
+vi.mock("@/services/CharlotteVoiceService", () => ({
+  charlotteVoiceService: { charlotteReadStory: vi.fn(async () => {}), charlotteSyllableWord: vi.fn(), stop: vi.fn() },
+}));
+
+import { useVoiceIntegration } from "@/hooks/useVoiceIntegration";
+import { SimpleVoiceCommands } from "@/components/SimpleVoiceCommands";
+import { wordForHelper, WITHHELD } from "@/lib/voiceHelperText";
+
+const w = window as unknown as Record<string, unknown>;
+const WORD_TOOLS = ["wordHelp", "hearWord", "explainWord", "syllableWord"];
+const mount = {
+  "the reading screen's tools": () => void renderHook(() => useVoiceIntegration()),
+  "the voice test panel's tools": () => void render(<SimpleVoiceCommands />),
+};
+
+beforeEach(() => {
+  captured.tools = {};
+  w.__userName = "Zephyrine";
+  w.__storyTitle = "Zephyrine's Adventure";
+  w.__pageContentString = "Zephyrine ran home.";
+  w.__hoveredWord = undefined;
+  w.__lastSelectedWord = undefined;
+});
+afterEach(() => vi.useRealTimers());
+
+describe.each(Object.entries(mount))("%s", (_name, mountIt) => {
+  it("no reply to any tool carries the name or the title", () => {
+    vi.useFakeTimers();
+    mountIt();
+    const names = Object.keys(captured.tools);
+    expect(names.length).toBeGreaterThanOrEqual(5);
+    for (const tool of names) {
+      for (const args of [undefined, {}, { word: "Zephyrine's" }, { word: "ZEPHYRINE," }]) {
+        expect(String(captured.tools[tool](args)), tool).not.toMatch(/zephyrine|adventure/i);
+      }
+    }
+  });
+});
+
+describe("a word the reader asks about", () => {
+  beforeEach(() => void renderHook(() => useVoiceIntegration()));
+
+  it.each(WORD_TOOLS)("%s names an ordinary word and not the name under the reader's finger", (tool) => {
+    expect(captured.tools[tool]({ word: "lantern" })).toContain('"lantern"');
+    w.__hoveredWord = "Zephyrine";
+    const reply = captured.tools[tool]({});
+    expect(reply).toContain(WITHHELD);
+    expect(reply).not.toContain("Zephyrine");
+  });
+
+  it("still tells the screen which word it is", () => {
+    const seen: string[] = [];
+    const onWord = (e: Event) => seen.push((e as CustomEvent).detail.word);
+    window.addEventListener("voice:wordHelp", onWord);
+    captured.tools.wordHelp({ word: "Zephyrine" });
+    window.removeEventListener("voice:wordHelp", onWord);
+    expect(seen).toEqual(["Zephyrine"]);
+  });
+});
+
+describe("which words are the name", () => {
+  it.each([
+    ["Mary Jane", "Jane"],
+    ["Mary Jane", "Mary"],
+    ["Anne-Marie", "Anne"],
+    ["Anne-Marie", "Anne-Marie's"],
+    ["Jo Smith", "Jo"],
+    ["Zoë", "Zoë".normalize("NFD")],
+    ["小明", "小明的"],
+    ["지우", "지우가"],
+  ])("name %s: %s is not said", (name, word) => {
+    expect(wordForHelper(word, name)).toBe(WITHHELD);
+  });
+
+  it.each([
+    ["Max", "maximum"],
+    ["Al", "also"],
+    ["Mary Jane", "marigold"],
+    ["O'Brien", "open"],
+  ])("name %s: the ordinary word %s is said", (name, word) => {
+    expect(wordForHelper(word, name)).toBe(`"${word}"`);
+  });
+
+  it.each([undefined, null, "", "  ", "K"])("says no word when the name is not known (%j)", (name) => {
+    expect(wordForHelper("lantern", name)).toBe(WITHHELD);
+  });
+});

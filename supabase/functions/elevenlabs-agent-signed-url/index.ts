@@ -4,6 +4,7 @@
 import { serve } from "../_shared/serve.ts";
 import { handleHealthAndCors } from "../_shared/healthCors.ts";
 import { paidCallRefusal, adminUserIds } from "../_shared/paidCallGuardDeno.ts";
+import { readPrivacyLaneForRequest } from "../_shared/privacyLane.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-t2r-guest",
@@ -59,9 +60,17 @@ serve(async (req) => {
   const healthResponse = handleHealthAndCors(req);
   if (healthResponse) return healthResponse;
 
-  // Paid call: a signed-in user or a guest pass, never the anon key alone (../_shared/paidCallGuard.ts).
-  const refused = await paidCallRefusal(req, 'elevenlabs-agent-signed-url', corsHeaders, { signInFor: 'to talk with your reading helper' });
+  // Paid call: a signed-in user only. A guest pass is refused (../_shared/paidCallGuard.ts).
+  const refused = await paidCallRefusal(req, 'elevenlabs-agent-signed-url', corsHeaders, { allowGuests: false, signInFor: 'to talk with your reading helper' });
   if (refused) return refused;
+
+  // Voice mode does not start when we cannot read whether this is a school account.
+  if ((await readPrivacyLaneForRequest(req, null)) === "unknown") {
+    return new Response(JSON.stringify({ error: "The reading helper can't start right now. Please try again.", code: "LANE_UNKNOWN" }), {
+      status: 503,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
 
   try {
     const ELEVENLABS_API_KEY = Deno.env.get("ELEVENLABS_API_KEY");
