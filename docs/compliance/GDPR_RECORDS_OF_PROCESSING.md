@@ -96,13 +96,13 @@
 | Field | Description |
 |-------|-------------|
 | **Purpose** | Read stories aloud to users |
-| **Categories of Personal Data** | Story text, which includes the child’s first name when the story uses it; words a reader taps to hear; in voice mode, what the reader says and the words the reader asks about. The app does not send the story’s title, the story’s text or the reader’s saved name to the voice helper; “that word” is sent in place of a word that matches the saved name. A name said aloud near the microphone, a nickname or another form of the name can still reach the voice helper |
+| **Categories of Personal Data** | Story text, which includes the child’s first name when the story uses it, and words and explanations a reader taps to hear. The talking voice helper has been switched off since December 2026 |
 | **Legal Basis** | Contract (Art. 6(1)(b)) |
 | **Source of Data** | Generated story content |
-| **Recipients** | ElevenLabs (processor) for home accounts and voice mode, where its voice helper runs on Anthropic’s Claude (backups: Google, Anthropic, OpenAI); Cloudflare Workers AI (processor) reads aloud for linked and school accounts |
+| **Recipients** | Cloudflare Workers AI (processor) reads aloud for every account |
 | **Transfers to Third Countries** | USA/EU |
-| **Transfer Safeguards** | Standard API Terms (DPA in progress) |
-| **Retention Period** | Time-2-Read stores no voice clips; the ElevenLabs voice agent is set not to record audio (read 23 Dec 2026), and otherwise each vendor keeps what it receives as its own terms say (no zero retention is asked for); voice-mode text records: kept by ElevenLabs with no end date set |
+| **Transfer Safeguards** | Cloudflare DPA; for what was sent to ElevenLabs before those changes (home accounts until December 23, 2026; linked and school accounts until December 5, 2026), its standard API terms (DPA in progress) |
+| **Retention Period** | Time-2-Read stores no voice clips; generated narration audio is cached in our own storage (audio ElevenLabs made, for home accounts until December 23, 2026 and for linked and school accounts until December 5, 2026, is kept and no longer played); Cloudflare states that Workers AI keeps no inputs or outputs after the request; voice-mode text records made before December 23, 2026 are kept by ElevenLabs with no end date set |
 | **Technical Measures** | Encrypted in transit (TLS) |
 
 ### 3.6 Payment Processing
@@ -170,9 +170,9 @@
 | Stripe | USA/EU | Standard Contractual Clauses | PCI DSS, SOC 2 |
 | OpenAI | USA | OpenAI DPA (SCCs where it provides them) | DPA signed |
 | Resend | USA | Standard Contractual Clauses | DPA |
-| ElevenLabs (home accounts and voice mode) | USA/EU | Standard API Terms | DPA in progress |
+| ElevenLabs (what was sent before: home accounts until December 23, 2026; linked and school accounts until December 5, 2026) | USA/EU | Standard API Terms | DPA in progress |
 | Runware | EU/USA | Standard API Terms | DPA in progress |
-| Anthropic | USA | No direct call since 22 Nov 2026; receives voice-mode text through ElevenLabs, as its voice helper’s model | DPA in progress |
+| Anthropic | USA | No direct call since 22 Nov 2026; received voice-mode text through ElevenLabs until the voice helper was switched off in December 2026 | DPA in progress |
 
 ---
 
@@ -236,6 +236,7 @@
 | 1.0 | 2026-01-22 | Compliance | Initial creation |
 | 1.1 | 2026-12-05 | Compliance | Story generation: Cloudflare Workers AI first, OpenAI paid API only when Workers AI fails or gives an unusable answer; OpenRouter removed |
 | 1.2 | 2026-12-05 | Compliance | Reading aloud for linked and school accounts: Cloudflare Workers AI (Deepgram Aura-2, voice Cora) instead of ElevenLabs; home accounts unchanged |
+| 1.3 | 2026-12-23 | Compliance | Reading aloud for home accounts moved from ElevenLabs to Cloudflare Workers AI; the talking voice helper switched off |
 
 ---
 

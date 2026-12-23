@@ -5,8 +5,9 @@
  *   The tier is the PAID status (subscribed, or an active override), set by
  *   AuthenticatedApp from useCachedSubscriptionStatus. Signed-in free accounts
  *   are NOT premium here, even though the UI treats every signed-in user as premium.
- * - Premium readers get Charlotte (ElevenLabs). When ElevenLabs refuses for any
- *   reason (out of credits or quota, 401/402/429, timeout, no audio), the premium
+ * - Premium readers get the server voice, Cora on Cloudflare Workers AI (the code's
+ *   'elevenlabs' and 'Charlotte' names are from before December 2026). When it fails for
+ *   any reason (401/402/429, timeout, no audio), the premium
  *   audio is stopped and the same text is read ONCE in the browser voice.
  *   Never silence, never two voices at once (docs/AUDIO_SYSTEM_ARCHITECTURE.md).
  * - Every fallback is counted: `getNarrationFallbackCount()`, the

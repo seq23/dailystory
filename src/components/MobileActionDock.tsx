@@ -6,6 +6,7 @@ import { Volume2, Mic, Save, Square, GraduationCap } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useVoiceIntegration } from '@/hooks/useVoiceIntegration';
+import { VOICE_HELPER_AVAILABLE } from '@/config/voiceHelper';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { uiText } from '@/i18n/uiText';
 
@@ -126,57 +127,59 @@ export const MobileActionDock: React.FC<MobileActionDockProps> = ({
             )}
 
             {/* Voice Commands */}
-            {isMobileOrTablet ? (
-              <MobileOptimizedButton
-                variant="outline"
-                className={cn(
-                  "h-12 flex flex-col items-center justify-center gap-0.5 rounded-xl transition-all",
-                  isConnected && "bg-[hsl(var(--warning))] text-white hover:bg-[hsl(var(--warning))]/90",
-                  isSpeaking && "ring-2 ring-primary/40"
-                )}
-                style={isConnected ? { boxShadow: `0 0 ${4 + vcLevel * 10}px hsl(var(--primary))`, opacity: 0.95 } : undefined}
-                onClick={handleVoiceToggle}
-                disabled={!isPremium || isConnecting}
-                aria-label={isConnected ? uiText('Stop talking to Buddy') : uiText('Talk to Buddy')}
-                longPressDuration={500}
-                mobileSize="default"
-              >
-                <Mic className={cn("w-5 h-5 transition-transform", isSpeaking && "animate-pulse")} style={{ transform: isConnected ? `scale(${1 + vcLevel * 0.05})` : undefined }} />
-                <span className="text-[11px] leading-none">
-                  {isConnecting ? uiText('Connecting...') : isConnected ? "Buddy" : "Buddy"}
-                </span>
-              </MobileOptimizedButton>
-            ) : (
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <span className="inline-flex">
-                      <Button
-                        variant="outline"
-                        className={cn(
-                          "h-12 flex flex-col items-center justify-center gap-0.5 rounded-xl transition-all",
-                          isConnected && "bg-[hsl(var(--warning))] text-white hover:bg-[hsl(var(--warning))]/90",
-                          isSpeaking && "ring-2 ring-primary/40"
-                        )}
-                        style={isConnected ? { boxShadow: `0 0 ${4 + vcLevel * 10}px hsl(var(--primary))`, opacity: 0.95 } : undefined}
-                        onClick={handleVoiceToggle}
-                        disabled={!isPremium || isConnecting}
-                        aria-label={isConnected ? uiText('Stop talking to Buddy') : uiText('Talk to Buddy')}
-                      >
-                        <Mic className={cn("w-5 h-5 transition-transform", isSpeaking && "animate-pulse")} style={{ transform: isConnected ? `scale(${1 + vcLevel * 0.05})` : undefined }} />
-                        <span className="text-[11px] leading-none">
-                          {isConnecting ? uiText('Connecting...') : isConnected ? "Buddy" : "Buddy"}
-                        </span>
-                      </Button>
-                    </span>
-                  </TooltipTrigger>
-                  <TooltipContent side="top">
-                    {!isPremium
-                      ? t("tooltips.dock.voicePremium", "Premium only. Voice commands / feedback.")
-                      : t("tooltips.dock.voice", "Use voice commands like 'next page' or 'repeat")}
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
+            {VOICE_HELPER_AVAILABLE && (
+              isMobileOrTablet ? (
+                <MobileOptimizedButton
+                  variant="outline"
+                  className={cn(
+                    "h-12 flex flex-col items-center justify-center gap-0.5 rounded-xl transition-all",
+                    isConnected && "bg-[hsl(var(--warning))] text-white hover:bg-[hsl(var(--warning))]/90",
+                    isSpeaking && "ring-2 ring-primary/40"
+                  )}
+                  style={isConnected ? { boxShadow: `0 0 ${4 + vcLevel * 10}px hsl(var(--primary))`, opacity: 0.95 } : undefined}
+                  onClick={handleVoiceToggle}
+                  disabled={!isPremium || isConnecting}
+                  aria-label={isConnected ? uiText('Stop talking to Buddy') : uiText('Talk to Buddy')}
+                  longPressDuration={500}
+                  mobileSize="default"
+                >
+                  <Mic className={cn("w-5 h-5 transition-transform", isSpeaking && "animate-pulse")} style={{ transform: isConnected ? `scale(${1 + vcLevel * 0.05})` : undefined }} />
+                  <span className="text-[11px] leading-none">
+                    {isConnecting ? uiText('Connecting...') : isConnected ? "Buddy" : "Buddy"}
+                  </span>
+                </MobileOptimizedButton>
+              ) : (
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span className="inline-flex">
+                        <Button
+                          variant="outline"
+                          className={cn(
+                            "h-12 flex flex-col items-center justify-center gap-0.5 rounded-xl transition-all",
+                            isConnected && "bg-[hsl(var(--warning))] text-white hover:bg-[hsl(var(--warning))]/90",
+                            isSpeaking && "ring-2 ring-primary/40"
+                          )}
+                          style={isConnected ? { boxShadow: `0 0 ${4 + vcLevel * 10}px hsl(var(--primary))`, opacity: 0.95 } : undefined}
+                          onClick={handleVoiceToggle}
+                          disabled={!isPremium || isConnecting}
+                          aria-label={isConnected ? uiText('Stop talking to Buddy') : uiText('Talk to Buddy')}
+                        >
+                          <Mic className={cn("w-5 h-5 transition-transform", isSpeaking && "animate-pulse")} style={{ transform: isConnected ? `scale(${1 + vcLevel * 0.05})` : undefined }} />
+                          <span className="text-[11px] leading-none">
+                            {isConnecting ? uiText('Connecting...') : isConnected ? "Buddy" : "Buddy"}
+                          </span>
+                        </Button>
+                      </span>
+                    </TooltipTrigger>
+                    <TooltipContent side="top">
+                      {!isPremium
+                        ? t("tooltips.dock.voicePremium", "Premium only. Voice commands / feedback.")
+                        : t("tooltips.dock.voice", "Use voice commands like 'next page' or 'repeat")}
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              )
             )}
 
             {/* Coach */}

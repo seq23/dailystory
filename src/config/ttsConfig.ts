@@ -4,8 +4,10 @@
  * Which voice each tier gets. Read by src/services/narrationRouter.ts, which every
  * ElevenLabs entry point in CharlotteVoiceService goes through.
  *
- * Free and guest readers: the browser voice ($0). Premium: Charlotte (ElevenLabs),
- * falling back once to the browser voice when ElevenLabs refuses.
+ * Free and guest readers: the browser voice ($0). Premium: the server voice, which is Cora on
+ * Cloudflare Workers AI since December 2026, falling back once to the browser voice when it
+ * fails. The 'elevenlabs' value below is the old name for that server route; ElevenLabs is
+ * never called to read aloud.
  * docs/PRICING.md states this; src/test/guards/pricing-doc.test.ts fails if the
  * doc and this file disagree.
  */

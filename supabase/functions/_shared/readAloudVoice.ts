@@ -1,21 +1,21 @@
-// Who reads a story aloud, by privacy lane (her pick 5 Dec 2026: "Cora works").
+// Who reads a story aloud: Workers AI, Deepgram Aura-2 English, voice Cora, for EVERY account
+// (her pick for schools 5 Dec 2026, "Cora works"; family accounts too from 23 Dec 2026).
 //
-// School lane (an institution member, an account that owns a profile linked to a school
-// roster child, or any account that cannot be confirmed: ./privacyLane.ts): Cloudflare
-// Workers AI, Deepgram Aura-2 English, voice Cora, called directly on api.cloudflare.com
-// (never through AI Gateway, which can log). ElevenLabs is never called for these
-// accounts: not on a cache miss, not on a retry, not when Workers AI fails. A failure
-// answers "use the browser voice" instead (the app's existing fallback).
-// Family lane (home accounts): unchanged, ElevenLabs Charlotte.
+// Why family moved: ElevenLabs wrote on 23 Dec 2026 that read-aloud in a children's app needs an
+// Enterprise contract. No child's story text, school or family, goes to ElevenLabs: not on a
+// cache miss, not on a retry, not when Workers AI fails. A failure answers "use the browser
+// voice" instead (the app's existing fallback). The ElevenLabs code in the two voice functions
+// is kept and unreachable (retired, not deleted): this door refuses its host.
 //
-// Why Workers AI is the school route, in Cloudflare's own words (read 5 Dec 2026):
+// Why Workers AI, in Cloudflare's own words (read 5 Dec 2026, re-read 23 Dec 2026):
 //  - developers.cloudflare.com/workers-ai/platform/data-usage/: "Cloudflare does not use
 //    Customer Content processed by Workers AI to train AI models", and it does not retain
 //    inputs or outputs after the request is answered.
 //  - developers.cloudflare.com/workers-ai/models/aura-2-en/: "Cloudflare-hosted",
 //    "Zero data retention: Yes".
 // Her decision 5 Dec 2026: proceed on Cloudflare's published promises; written confirmation
-// that Deepgram receives nothing is requested separately.
+// that Deepgram receives nothing is requested separately. It is called directly on
+// api.cloudflare.com, never through AI Gateway, which can log.
 //
 // Policy record: config/product_inference.json paid_lanes[product-inference].voice_chain.
 // Guards: src/test/guards/school-read-aloud.test.ts, src/test/edge/school-read-aloud.test.ts.
@@ -23,8 +23,8 @@ import type { PrivacyLane } from "./privacyLane.ts";
 
 export const SCHOOL_VOICE = { model: "@cf/deepgram/aura-2-en", speaker: "cora" } as const;
 
-/** The read-aloud route per lane. Family is ElevenLabs as before. */
-export const VOICE_ROUTE = { school: "workers-ai", family: "elevenlabs" } as const satisfies Record<PrivacyLane, string>;
+/** The read-aloud route per lane: both are Cora on Workers AI. */
+export const VOICE_ROUTE = { school: "workers-ai", family: "workers-ai" } as const satisfies Record<PrivacyLane, string>;
 
 /** Workers AI prices Aura-2 at $0.03 per 1,000 characters (model page, 5 Dec 2026). */
 export const SCHOOL_VOICE_USD_PER_CHAR = 0.03 / 1000;
@@ -46,9 +46,9 @@ export class VoiceRouteRefused extends Error {
 }
 
 /**
- * The route door. On the school lane (or with no lane at all) only the Workers AI Aura-2
- * English URL on api.cloudflare.com may be called; every other host, ElevenLabs first of all,
- * is refused before the request exists. The family lane may call ElevenLabs.
+ * The route door. On every lane, and with no lane at all, only the Workers AI Aura-2 English
+ * URL on api.cloudflare.com may be called; every other host, ElevenLabs first of all, is
+ * refused before the request exists.
  */
 export function assertVoiceRoute(lane: PrivacyLane | undefined, url: string): void {
   let u: URL;
@@ -56,10 +56,6 @@ export function assertVoiceRoute(lane: PrivacyLane | undefined, url: string): vo
     u = new URL(url);
   } catch {
     throw new VoiceRouteRefused(lane, "an unreadable URL");
-  }
-  if (lane === "family") {
-    if (u.protocol === "https:" && (u.hostname === "api.elevenlabs.io" || isSchoolVoiceUrl(u))) return;
-    throw new VoiceRouteRefused(lane, u.hostname);
   }
   if (!isSchoolVoiceUrl(u)) throw new VoiceRouteRefused(lane, u.hostname);
 }

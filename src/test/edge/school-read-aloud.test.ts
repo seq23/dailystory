@@ -1,11 +1,12 @@
-// Read-aloud on the real path (her pick 5 Dec 2026, "Cora works"): both voice functions, run as
-// deployed (supabase/functions/<fn>/index.ts through ./harness.ts).
-//  - Linked and school accounts (and any account the database cannot confirm) are read by
-//    Workers AI, Deepgram Aura-2 English, voice Cora, called directly on api.cloudflare.com.
-//    ElevenLabs is never called for them: not on a miss, not on a retry, not when Workers AI
-//    fails or its key is missing, not when the browser asks for a Charlotte voice id.
-//  - Home accounts are unchanged: ElevenLabs Charlotte.
+// Read-aloud on the real path: both voice functions, run as deployed
+// (supabase/functions/<fn>/index.ts through ./harness.ts).
+//  - Every account (her pick 5 Dec 2026, "Cora works", for schools; home accounts moved 23 Dec 2026)
+//    is read by Workers AI, Deepgram Aura-2 English, voice Cora, called directly on
+//    api.cloudflare.com. ElevenLabs is never called: not on a miss, not on a retry, not when Workers
+//    AI fails or its key is missing, not when the browser asks for a Charlotte voice id or another
+//    language, and audio it made earlier is never served.
 // Route door: supabase/functions/_shared/readAloudVoice.ts.
+import { createHash } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { edgeState } from "./state";
 import { ENV, FAKE_MP3, runFunction, tokenFor, type AiMode, type Run } from "./harness";
@@ -27,6 +28,7 @@ beforeEach(() => {
   s.userIdFor = (t) => (t === USER_TOKEN ? "user-1" : null);
   s.rpc = { paid_call_hit: null, institution_ai_lane: "school" };
   s.tables = { subscribers: [{ subscribed: true, subscription_end: "2999-01-01T00:00:00Z" }] };
+  s.storage = {};
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -45,7 +47,12 @@ const CALLS = [
 
 const run = (fn: string, body: unknown, mode: AiMode) => runFunction(fn, post(fn, body), mode, elevenAudio);
 
-describe.each(CALLS)("$fn on a linked or school account", ({ fn, body, audioOf }) => {
+describe.each(["school", "family"])("a %s account", (lane) => {
+beforeEach(() => {
+  edgeState().rpc = { paid_call_hit: null, institution_ai_lane: lane };
+});
+
+describe.each(CALLS)("$fn", ({ fn, body, audioOf }) => {
   it("Cora on Workers AI reads it, called directly, and ElevenLabs is never called", async () => {
     const r = await run(fn, body, "audio");
     expect(elevenLabs(r)).toEqual([]);
@@ -66,7 +73,7 @@ describe.each(CALLS)("$fn on a linked or school account", ({ fn, body, audioOf }
     else expect(r.response.status).toBe(500);
   });
 
-  it("a retry after a failure is the same school route, never ElevenLabs", async () => {
+  it("a retry after a failure is the same route, never ElevenLabs", async () => {
     await run(fn, body, "fail");
     const retry = await run(fn, { ...body, context: "conversation" }, "fail");
     expect(elevenLabs(retry)).toEqual([]);
@@ -81,14 +88,14 @@ describe.each(CALLS)("$fn on a linked or school account", ({ fn, body, audioOf }
     expect(audioOf(JSON.parse(r.text) as Record<string, unknown>)).toBeUndefined();
   });
 
-  it("the ElevenLabs key missing does not stop a school reader hearing Cora", async () => {
+  it("the ElevenLabs key missing does not stop the reader hearing Cora", async () => {
     delete edgeState().env.ELEVENLABS_API_KEY;
     const r = await run(fn, body, "audio");
     expect(workersAi(r)).toHaveLength(1);
     expect(audioOf(JSON.parse(r.text) as Record<string, unknown>)).toBeTruthy();
   });
 
-  it("an account the database cannot confirm is treated as school", async () => {
+  it("an account the database cannot confirm is read the same way", async () => {
     edgeState().rpc = { paid_call_hit: null };
     // The lane RPC answering nothing is not "family": privacyLane.ts fails closed.
     const r = await run(fn, body, "audio");
@@ -96,17 +103,63 @@ describe.each(CALLS)("$fn on a linked or school account", ({ fn, body, audioOf }
     expect(workersAi(r)).toHaveLength(1);
   });
 
-  it("a home account is unchanged: ElevenLabs reads it, Workers AI is not called", async () => {
-    edgeState().rpc = { paid_call_hit: null, institution_ai_lane: "family" };
-    const r = await run(fn, body, "audio");
-    expect(workersAi(r)).toEqual([]);
-    expect(elevenLabs(r).map((o) => o.url)).toEqual(["https://api.elevenlabs.io/v1/text-to-speech/XB0fDUnXU5powFXDhCwa"]);
-    expect(audioOf(JSON.parse(r.text) as Record<string, unknown>)).toBeTruthy();
+  it("the child's first name is spoken as written", async () => {
+    const r = await run(fn, { ...body, text: "Goodnight, Axel.", userInfo: { firstName: "Axel" } }, "audio");
+    expect(JSON.parse(workersAi(r)[0].body).text).toBe("Goodnight, Axel.");
+    expect(elevenLabs(r)).toEqual([]);
+  });
+
+  it.each(["es", "ur", "ar", "zh"])("a browser asking for language %s is still read by Cora only", async (language) => {
+    const r = await run(fn, { ...body, language }, "audio");
+    expect(elevenLabs(r)).toEqual([]);
+    expect(workersAi(r)).toHaveLength(1);
+  });
+
+  it("a page longer than one Cora request goes to Cora in pieces, losing no words", async () => {
+    const long = Array.from({ length: 150 }, (_, i) => `Axel counted star ${i}.`).join(" "); // over 1,900, under 4,000
+    expect(long.length).toBeGreaterThan(1900);
+    expect(long.length).toBeLessThan(4000);
+    const r = await run(fn, { ...body, text: long }, "audio");
+    expect(elevenLabs(r)).toEqual([]);
+    const pieces = workersAi(r).map((o) => JSON.parse(o.body).text as string);
+    expect(pieces.length).toBeGreaterThan(1);
+    expect(pieces.every((p) => p.length <= 1900)).toBe(true);
+    expect(pieces.join(" ")).toBe(long);
   });
 });
 
+// The key elevenlabs-tts-smart builds: sha256 of `text|voice|model`.
+const cacheKey = (voice: string, model: string) =>
+  `tts-cache/audio/${createHash("sha256").update(`${STORY}|${voice}|${model}`).digest("hex")}.mp3`;
+
+describe("stored audio", () => {
+  const OLD = new Uint8Array([0x45, 0x4c, 0x45, 0x56]);
+  const heard = (r: Run) => Buffer.from(String(JSON.parse(r.text).audio_base64), "base64");
+
+  it("audio ElevenLabs made earlier for the same page is never served", async () => {
+    const s = edgeState();
+    s.storage![cacheKey("XB0fDUnXU5powFXDhCwa", "eleven_flash_v2_5")] = OLD;
+    const r = await run("elevenlabs-tts-smart", CALLS[0].body, "audio");
+    expect(workersAi(r)).toHaveLength(1);
+    expect(heard(r)).toEqual(Buffer.from(FAKE_MP3));
+    // Nothing is deleted: the old recording is still there.
+    expect(s.storage![cacheKey("XB0fDUnXU5powFXDhCwa", "eleven_flash_v2_5")]).toEqual(OLD);
+  });
+
+  it("Cora's own stored audio is served, with no voice service called", async () => {
+    const stored = new Uint8Array([9, 9, 9]);
+    edgeState().storage![cacheKey("cora", "@cf/deepgram/aura-2-en")] = stored;
+    const r = await run("elevenlabs-tts-smart", CALLS[0].body, "audio");
+    expect(voiceHosts(r)).toEqual([]);
+    expect(heard(r)).toEqual(Buffer.from(stored));
+  });
+});
+});
+
 describe("cost rows name the service that was really used", () => {
-  it("a school read-aloud is logged as Workers AI at $0.03 per 1,000 characters", async () => {
+  it.each(["school", "family"])("a %s read-aloud is logged as Workers AI at $0.03 per 1,000 characters", async (lane) => {
+    edgeState().rpc = { paid_call_hit: null, institution_ai_lane: lane };
+    edgeState().storage = {};
     const r = await run("elevenlabs-tts-smart", CALLS[0].body, "audio");
     expect(elevenLabs(r)).toEqual([]);
     const rows = (edgeState().inserts ?? []).filter((i) => i.table === "cost_tracking").map((i) => i.row as Record<string, unknown>);

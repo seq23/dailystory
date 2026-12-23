@@ -70,7 +70,7 @@
   - [x] Limitation of liability
   - [x] Disclaimer of warranties
 - [x] **Permitted Use**: Free for individual, personal, and educational use
-- [x] **Commercial License Requirement**: Commercial use, institutional deployment, third-party integration requires written license from Spry Labs
+- [x] **Commercial License Requirement**: Commercial use, institutional deployment, third-party integration requires written license from Spry Labs; reading stories aloud to a group in person is free and needs none (added 23 Dec 2026)
 - [x] **Unauthorized Deployment Clause**: Unauthorized commercial deployment = breach of ToS + copyright violation
 - [x] **Intellectual Property**: All IP owned by Spry VSL LLC
 - [x] Governing law: United States (Delaware)
@@ -109,7 +109,7 @@
   - [x] Cloudflare Workers AI (AI Story Generation)
   - [x] OpenAI (AI story text only when Workers AI fails or gives an unusable answer; Speech-to-text)
   - [x] Runware (AI Image Generation)
-  - [x] ElevenLabs (Text-to-Speech on home accounts; voice mode)
+  - [x] ElevenLabs (No reader feature since December 2026; administrators’ voice tools only)
   - [x] Stripe (Payments)
   - [x] Resend (Email)
   - [x] Cloudflare (Hosting & CDN)
@@ -151,7 +151,7 @@
 - [x] No email capture without clear opt-in
 - [x] Data access request supported (export-user-data edge function)
 - [x] Deletion request supported (delete-user-account edge function)
-- [x] No voice recording claims (server-side TTS only: ElevenLabs for home accounts, Cloudflare Workers AI for linked and school accounts)
+- [x] No voice recording claims (server-side TTS only: Cloudflare Workers AI for every account)
 - [x] No geolocation collection claims (not collected)
 
 ---
