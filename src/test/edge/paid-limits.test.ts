@@ -67,8 +67,7 @@ describe("the usage counter is down", () => {
     ["generate-quiz", { story: "The fox ran home.", language: "en" }],
     ["correct-spelling", { text: "the fox ran hom", language: "en" }],
     ["translate-universal", { text: "The fox ran home.", targetLanguage: "es" }],
-    ["elevenlabs-agent-signed-url", {}],
-    ["generate-adaptive-story", { config: { sessionType: "premium", pageNumber: 1 } }],
+    ["generate-adaptive-story",{ config: { sessionType: "premium", pageNumber: 1 } }],
   ])("%s is refused and nothing paid is called", async (name, body) => {
     const r = await runFunction(name, call(name, body), "echo", route);
     expect(r.response.status).toBe(503);
@@ -81,11 +80,20 @@ describe("the usage counter is down", () => {
     expect(r.outbound.filter((o) => /openai|openrouter|lovable|cloudflare\.com|x\.ai|groq/.test(new URL(o.url).hostname))).toEqual([]);
   });
 
-  it("reading aloud still works for a child mid-story", async () => {
+  it("reading aloud still works for a child mid-story, on Cora and not ElevenLabs", async () => {
     edgeState().env.ELEVENLABS_API_KEY = "test-voice-key";
     const r = await runFunction("elevenlabs-tts-smart", call("elevenlabs-tts-smart", { text: "The fox ran home." }), "audio", route);
     expect(JSON.parse(r.text), r.text.slice(0, 200)).toMatchObject({ success: true });
-    expect(r.outbound.map((o) => new URL(o.url).hostname)).toContain("api.elevenlabs.io");
+    const hosts = r.outbound.map((o) => new URL(o.url).hostname);
+    expect(hosts).toContain("api.cloudflare.com");
+    expect(hosts.filter((h) => /elevenlabs/.test(h))).toEqual([]);
+  });
+
+  it("the voice helper's link is refused as switched off, with nothing called", async () => {
+    const r = await runFunction("elevenlabs-agent-signed-url", call("elevenlabs-agent-signed-url", {}), "echo", route);
+    expect(r.response.status).toBe(403);
+    expect(JSON.parse(r.text)).toMatchObject({ code: "VOICE_HELPER_OFF" });
+    expect(r.outbound).toEqual([]);
   });
 });
 

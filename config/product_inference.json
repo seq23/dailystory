@@ -142,7 +142,7 @@
       "voice_chain": {
         "decided": "2026-12-05",
         "quote": "Cora works",
-        "applies_to": "reading a story aloud and tapped words read aloud (elevenlabs-tts-smart, elevenlabs-tts). Voice mode (elevenlabs-agent-signed-url) is not part of this chain.",
+        "applies_to": "reading a story aloud and tapped words read aloud (elevenlabs-tts-smart, elevenlabs-tts). The talking voice helper (elevenlabs-agent-signed-url) is switched off: it refuses every request before any outside call.",
         "read_by": "supabase/functions/_shared/readAloudVoice.ts (kept equal to this block by src/test/guards/school-read-aloud.test.ts)",
         "school_lane": {
           "route": "workers-ai",
@@ -156,8 +156,8 @@
           "price": "$0.03 per 1,000 characters"
         },
         "family_lane": {
-          "route": "elevenlabs",
-          "note": "unchanged: Charlotte"
+          "route": "workers-ai",
+          "note": "moved from ElevenLabs on 2026-12-23: the same Cora voice as the school lane. ElevenLabs is never called to read aloud; a Workers AI failure answers with the app's browser-voice fallback"
         }
       }
     }

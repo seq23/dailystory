@@ -113,7 +113,7 @@ const location = useLocation();
 
   // Check if we should start voice quiz immediately
   React.useEffect(() => {
-    if (sessionStats?.startVoiceQuiz && userIsPremium) {
+    if (VOICE_HELPER_AVAILABLE && sessionStats?.startVoiceQuiz && userIsPremium) {
       setVoiceQuizVisible(true);
     }
   }, [sessionStats, userIsPremium]);

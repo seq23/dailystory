@@ -189,6 +189,10 @@ const VoiceAdmin: React.FC = () => {
         Map each supported UI language to an ElevenLabs voice. Leaving a language
         without an override falls back to the compiled defaults (currently Charlotte).
       </p>
+      <p role="note" className="text-sm font-medium">
+        Not in use since December 2026. Every account is read to by Cora on Cloudflare Workers AI,
+        so nothing saved here changes what a reader hears, and Preview plays Cora.
+      </p>
       {loading && <p>Checking admin access…</p>}
 
       {!loading && accessState !== 'ready' && (

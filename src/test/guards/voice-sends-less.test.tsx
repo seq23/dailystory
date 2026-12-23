@@ -10,6 +10,9 @@ vi.mock("@11labs/react", () => ({
     return { status: "disconnected", isSpeaking: false, startSession: vi.fn(), endSession: vi.fn() };
   },
 }));
+// The helper is switched off (src/config/voiceHelper.ts; voice-helper-off.test.tsx proves it).
+// Its code is kept, so the promises below are still held with the switch on.
+vi.mock("@/config/voiceHelper", () => ({ VOICE_HELPER_AVAILABLE: true }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { functions: { invoke: vi.fn() } } }));
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn(), info: vi.fn() } }));
 vi.mock("@/services/CharlotteVoiceService", () => ({
