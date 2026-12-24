@@ -54,7 +54,7 @@ for (const size of SIZES) {
         tables: {
           subscribers: [{ id: "s1", user_id: user.id, email: user.email, subscribed: false, override_premium: true, override_end: until, subscription_tier: "premium" }],
           child_profiles: [{ id: "22222222-2222-4222-8222-222222222222", parent_user_id: user.id, display_name: "Zuri", age: 7, grade_level: "2", avatar: { type: "prefer-not-to-answer" } }],
-          saved_stories: [{ id: "44444444-4444-4444-8444-444444444444", user_id: user.id, title: STORY.title, content: STORY, difficulty: "easy", is_favorite: false, created_at: "2026-12-01T00:00:00Z" }],
+          saved_stories: [{ id: "44444444-4444-4444-8444-444444444444", user_id: user.id, title: STORY.title, content: STORY, difficulty: "easy", is_favorite: false, word_count: 18, estimated_reading_time: 1, created_at: "2026-12-01T00:00:00Z" }],
         },
       });
       await page.route(`${SUPABASE_HOST}/functions/v1/story-pictures`, async (route) => {
@@ -87,7 +87,8 @@ for (const size of SIZES) {
       await expect(page.getByRole("heading", { level: 1, name: "Story Library" })).toBeVisible();
       await expect(page.getByText(STORY.title).filter({ visible: true }).first()).toBeVisible();
       await shoot(page, `library-${size.name}`);
-      await page.getByRole("button", { name: /^read/i }).filter({ visible: true }).first().click();
+      // By its full name: "Reading settings" in the side menu also starts with "Read".
+      await page.getByRole("button", { name: "Read Story" }).filter({ visible: true }).first().click();
 
       await expect(page.getByText(STORY.segments[0].text)).toBeVisible({ timeout: 15_000 });
       await expect(page.getByText(STORY.title).filter({ visible: true }).first()).toBeVisible();
