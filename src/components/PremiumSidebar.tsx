@@ -196,7 +196,7 @@ export const PremiumSidebar = ({ currentView, onViewChange, userInfo, isPremium,
               }}
               size="icon"
               variant="secondary"
-              className="absolute z-50 rounded-full shadow-sm top-2 right-2 h-8 w-8"
+              className="absolute z-50 rounded-full shadow-sm top-2 end-2 h-8 w-8"
             >
               <X className="h-4 w-4" />
             </Button>

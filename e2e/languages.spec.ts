@@ -122,7 +122,8 @@ async function look(page: Page, info: TestInfo, lang: string, screen: string, pr
       }
       return rects.some((r) => r.width > 1 && r.left < x.right - 2 && r.right > x.left + 2 && r.top < x.bottom - 2 && r.bottom > x.top + 2);
     }));
-  if (['auth', 'menu'].includes(screen) && !closes.length) problems.push(`${screen}: no close button seen`);
+  // at desktop width the menu is a fixed side panel and has no X
+  if (['auth', 'menu'].includes(screen) && page.viewportSize()!.width < 1000 && !closes.length) problems.push(`${screen}: no close button seen`);
   if (closes.some(Boolean)) problems.push(`${screen}: the close button covers something at ${page.viewportSize()!.width}`);
   // the brand name is shown whole or not at all, never "Tim"
   const cut = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-testid="brand-name"]')].some((name) => {
