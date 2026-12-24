@@ -96,9 +96,10 @@ export default function GDPR() {
         {/* Rights Grid */}
         <section className="mb-8">
           <h2 className="text-xl font-semibold text-foreground mb-6">What are your rights under the GDPR?</h2>
-          <div className="grid gap-4 md:grid-cols-2">
+          <ul className="grid gap-4 md:grid-cols-2">
             {rights.map((right, index) => (
-              <Card key={index} className="border-muted/40">
+              <li key={index}>
+              <Card className="h-full border-muted/40">
                 <CardHeader className="pb-2">
                   <div className="flex items-center gap-3">
                     <div className="p-2 bg-primary/10 rounded-lg">
@@ -114,8 +115,21 @@ export default function GDPR() {
                   </p>
                 </CardContent>
               </Card>
+              </li>
             ))}
-          </div>
+          </ul>
+        </section>
+
+        <Separator className="my-8" />
+
+        <section className="mb-8">
+          <h2 className="text-xl font-semibold text-foreground mb-4">How do you make a request?</h2>
+          <ol className="list-decimal pl-6 space-y-2 text-sm text-muted-foreground">
+            <li>If you have an account, sign in and open Grown-up settings. There you can Download My Data, Freeze My Account, Withdraw Consent or Delete Account.</li>
+            <li>For anything else, or if you cannot sign in, email <a href="mailto:privacy@time-2-read.com" className="text-primary hover:underline">privacy@time-2-read.com</a> and say which right you are using.</li>
+            <li>We respond within 30 days. If we need longer, we tell you why within those 30 days.</li>
+            <li>If you are not satisfied with our answer, you can complain to your local data protection supervisory authority.</li>
+          </ol>
         </section>
 
         <Separator className="my-8" />

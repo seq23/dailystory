@@ -10,6 +10,7 @@
     "signIn": "Connexion des écoles"
   },
   "groupRead": {
+    "homeLink": "Vous lisez à la maison ? Commencez une semaine gratuite",
     "door": "Lire à un groupe",
     "doorNote": "Une histoire sur un écran partagé, lue par vous ou à voix haute.",
     "back": "Retour aux écoles",

@@ -33,25 +33,16 @@ export const applyTouchOptimizations = () => {
       lastTouchEnd = now;
     };
 
-    // Prevent pinch-to-zoom
-    const handleTouchMove = (e: TouchEvent) => {
-      if (e.touches.length > 1) {
-        e.preventDefault();
-      }
-    };
-
     // Prevent context menu on long press
     const handleContextMenu = (e: Event) => {
       e.preventDefault();
     };
 
     document.addEventListener('touchend', handleTouchEnd, { passive: false });
-    document.addEventListener('touchmove', handleTouchMove, { passive: false });
     document.addEventListener('contextmenu', handleContextMenu);
 
     return () => {
       document.removeEventListener('touchend', handleTouchEnd);
-      document.removeEventListener('touchmove', handleTouchMove);
       document.removeEventListener('contextmenu', handleContextMenu);
     };
   } catch (error) {
@@ -69,7 +60,7 @@ export const applyPerformanceOptimizations = () => {
   const viewport = document.querySelector('meta[name="viewport"]');
   if (viewport) {
     viewport.setAttribute('content', 
-      'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover'
+      'width=device-width, initial-scale=1.0, viewport-fit=cover'
     );
   }
 

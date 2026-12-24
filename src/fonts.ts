@@ -15,21 +15,38 @@ import "@fontsource/comic-neue/700.css";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";
-import "@fontsource/amiri/400.css";
-import "@fontsource/amiri/700.css";
-import "@fontsource/tajawal/300.css";
-import "@fontsource/tajawal/400.css";
-import "@fontsource/tajawal/500.css";
-import "@fontsource/tajawal/700.css";
-import "@fontsource/noto-sans-sc/300.css";
-import "@fontsource/noto-sans-sc/400.css";
-import "@fontsource/noto-sans-sc/500.css";
-import "@fontsource/noto-sans-sc/700.css";
-import "@fontsource/ma-shan-zheng/400.css";
-import "@fontsource/noto-sans-devanagari/300.css";
-import "@fontsource/noto-sans-devanagari/400.css";
-import "@fontsource/noto-sans-devanagari/500.css";
-import "@fontsource/noto-sans-devanagari/700.css";
-import "@fontsource/kalam/300.css";
-import "@fontsource/kalam/400.css";
-import "@fontsource/kalam/700.css";
+
+// Arabic, Chinese and Hindi faces are hundreds of @font-face rules. They load only when the
+// screen is shown in that language, so an English page never downloads them.
+const arabic = () => Promise.all([
+    import("@fontsource/amiri/400.css"),
+    import("@fontsource/amiri/700.css"),
+    import("@fontsource/tajawal/300.css"),
+    import("@fontsource/tajawal/400.css"),
+    import("@fontsource/tajawal/500.css"),
+    import("@fontsource/tajawal/700.css"),
+  ]);
+const SCRIPT_FONTS: Record<string, () => Promise<unknown>> = {
+  ar: arabic,
+  ur: arabic,
+  zh: () => Promise.all([
+    import("@fontsource/noto-sans-sc/300.css"),
+    import("@fontsource/noto-sans-sc/400.css"),
+    import("@fontsource/noto-sans-sc/500.css"),
+    import("@fontsource/noto-sans-sc/700.css"),
+    import("@fontsource/ma-shan-zheng/400.css"),
+  ]),
+  hi: () => Promise.all([
+    import("@fontsource/noto-sans-devanagari/300.css"),
+    import("@fontsource/noto-sans-devanagari/400.css"),
+    import("@fontsource/noto-sans-devanagari/500.css"),
+    import("@fontsource/noto-sans-devanagari/700.css"),
+    import("@fontsource/kalam/300.css"),
+    import("@fontsource/kalam/400.css"),
+    import("@fontsource/kalam/700.css"),
+  ]),
+};
+
+export function loadScriptFonts(language: string): void {
+  void SCRIPT_FONTS[language.toLowerCase().split(/[-_]/)[0]]?.();
+}
