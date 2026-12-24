@@ -69,8 +69,11 @@ serve(async (req) => {
     // Service role client for deletion operations
     const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Get the current user
-    const { data: { user }, error: userError } = await supabaseUser.auth.getUser();
+    // Get the current user. The token is passed by hand: this client holds no session, and the
+    // library version deployed here answers getUser() with no argument with "Auth session
+    // missing!", which refused every signed-in parent.
+    const token = authHeader.replace(/^Bearer\s+/i, "");
+    const { data: { user }, error: userError } = await supabaseUser.auth.getUser(token);
     if (userError || !user) {
       return new Response(
         JSON.stringify({ success: false, error: "Unauthorized" }),

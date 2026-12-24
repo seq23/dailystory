@@ -31,6 +31,7 @@ beforeEach(() => {
   const s = edgeState();
   s.env = { ...ENV };
   s.userIdFor = (t) => (t === TOKEN ? ONE : null);
+  s.headerOnlyLookupFails = true;
   s.emailFor = () => "parent@example.test";
   s.rpc = {};
   s.tables = { subscribers: [row(ONE, "cus_one")] };
@@ -65,6 +66,12 @@ const audit = (event: string) =>
   (edgeState().inserts ?? []).map((i) => i.row as { event_type?: string; details?: Record<string, unknown> }).find((r) => r.event_type === event);
 
 describe("deleting an account stops its billing first", () => {
+  it("accepts a signed-in parent with the library that is deployed, which needs the token passed in", async () => {
+    const result = await deleteAccount();
+    expect(result).toMatchObject({ status: 200, success: true });
+    expect(edgeState().deletedUsers).toEqual([ONE]);
+  });
+
   it("cancels every subscription before anything is deleted, then deletes", async () => {
     stripe().subscriptions = [sub("sub_a"), sub("sub_b"), sub("sub_c", "cus_elsewhere")];
     const atCancel: unknown[] = [];

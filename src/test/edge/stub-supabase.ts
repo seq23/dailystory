@@ -52,7 +52,9 @@ export function createClient(_url?: string, _key?: string, options?: { global?: 
         const sub = state.userIdFor(token);
         return sub ? { data: { claims: { sub } }, error: null } : { data: null, error: { message: "invalid token" } };
       },
-      getUser: async (token: string = signedIn ?? "") => {
+      getUser: async (passed?: string) => {
+        if (passed === undefined && state.headerOnlyLookupFails) return { data: { user: null }, error: { message: "Auth session missing!" } };
+        const token = passed ?? signedIn ?? "";
         const id = state.userIdFor(token);
         return id ? { data: { user: { id, email: state.emailFor?.(token) ?? undefined, app_metadata: structuredClone(state.appMetadata ?? {}), user_metadata: {} } }, error: null } : { data: { user: null }, error: { message: "invalid token" } };
       },

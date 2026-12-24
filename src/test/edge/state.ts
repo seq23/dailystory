@@ -20,6 +20,8 @@ export interface EdgeState {
   deletedUsers?: string[];
   /** Set to make admin.getUserById / admin.deleteUser fail. */
   getUserError?: string;
+  /** As supabase-js 2.39.3 deployed: with no stored session, getUser() with no token is refused. */
+  headerOnlyLookupFails?: boolean;
   deleteUserError?: string;
   /** The signed-in account's app_metadata; admin.updateUserById writes it. */
   appMetadata?: Record<string, unknown>;
