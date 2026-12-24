@@ -65,7 +65,7 @@ export const ModernProgressTowers: React.FC<ModernProgressTowersProps> = ({
   const { isMobile, isTablet } = useIsMobile();
   // Phones and tablets: the story fills the width, so a floating rail covers words and
   // buttons. There the rail sits in the page, under the story, and can cover nothing.
-  const isDocked = isMobile || isTablet;
+  const isDocked = false;
   const [isExpanded, setIsExpanded] = useState(false);
   const [activeAchievement, setActiveAchievement] = useState<any>(null);
   const [previousValues, setPreviousValues] = useState<Record<string, number>>({});
