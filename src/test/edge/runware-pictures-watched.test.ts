@@ -246,6 +246,8 @@ describe("R-KID-01: no name reaches Runware, and every picture is of the child",
     edgeState().rpc = { paid_call_hit: null, institution_ai_lane: lane };
     const r = await run(await post({}, true), { distiller: "The child waves" });
     expect(JSON.parse(r.text)).toMatchObject({ success: false, skipped: "school-privacy" });
+    // Only a lane that could not be read says so; the screen then keeps its usual picture.
+    expect(JSON.parse(r.text).laneUnread).toBe(lane === null ? true : undefined);
     expect(writerCalls(r)).toEqual([]);
     expect(runwareCalls(r)).toEqual([]);
     expect(otherAi(r)).toEqual([]);

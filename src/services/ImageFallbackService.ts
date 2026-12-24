@@ -19,6 +19,9 @@ export class ImageFallbackService {
     text: '📖 Story Illustration'
   };
 
+  /** Shown when the server refuses pictures to a school or class-linked account. */
+  static readonly PICTURES_OFF_FOR_SCHOOLS = "/story-picture-off.svg";
+
   // A calm "Picture coming soon" page (public/story-picture-placeholder.svg). The old
   // "Images Not Working" signs were a developer notice that children saw.
   private static readonly FALLBACK_IMAGES_BASE64 = [
@@ -70,6 +73,7 @@ export class ImageFallbackService {
     return (
       this.FALLBACK_IMAGES_BASE64.includes(url) ||
       url.includes('story-picture-placeholder') ||
+      url === this.PICTURES_OFF_FOR_SCHOOLS ||
       url.includes('images-not-working-')
     );
   }
