@@ -8,7 +8,7 @@ import { createPaymentServiceClient } from "../_shared/paymentSupabase.ts";
 import Stripe from "../_shared/stripe.ts";
 import { emailHadSubscription, linkedStripeCustomer } from "../_shared/stripeCustomer.ts";
 import { ACCESS_CODE_UNAVAILABLE, ACCESS_CODE_MESSAGES, decideTrial, normalizeAccessCode } from "../_shared/accessCodeRules.ts";
-import { errorResponse, PublicError } from "../_shared/sanitizeError.ts";
+import { errorResponse, PublicError, maskEmails } from "../_shared/sanitizeError.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -19,7 +19,7 @@ const corsHeaders = {
 // Helper logging function for debugging
 const logStep = (step: string, details?: any) => {
   const detailsStr = details ? ` - ${JSON.stringify(details)}` : '';
-  console.log(`[CREATE-CHECKOUT] ${step}${detailsStr}`);
+  console.log(maskEmails(`[CREATE-CHECKOUT] ${step}${detailsStr}`));
 };
 
 // A refused access code is a plain message the parent can act on, never a 500.
@@ -58,7 +58,7 @@ serve(async (req) => {
     if (userError) throw new PublicError("Authentication error: please sign in again.");
     const user = userData.user;
     if (!user?.email) throw new PublicError("Authentication error: please sign in again.");
-    logStep("User authenticated", { userId: user.id, email: user.email });
+    logStep("User authenticated", { userId: user.id });
 
     // Check if user already has premium access before creating checkout session
     const { data: existingSubscriber } = await supabaseService

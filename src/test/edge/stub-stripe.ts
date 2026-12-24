@@ -39,6 +39,9 @@ function found<T extends { id: string }>(rows: T[] | undefined, id: string, what
 export default class Stripe {
   constructor(_key: string, _opts?: unknown) {}
 
+  // The signature is Stripe's to check; a test sends the event itself.
+  webhooks = { constructEventAsync: async (raw: string, _signature?: string, _secret?: string) => JSON.parse(raw) };
+
   customers = {
     retrieve: (id: string) => call("customers.retrieve", id, (f) => {
       const c = f.customers.find((x) => x.id === id);

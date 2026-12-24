@@ -35,6 +35,8 @@ export interface EdgeState {
   userIdFor: (token: string) => string | null;
   /** The email on the account a token belongs to (supabase-js stub auth.getUser). */
   emailFor?: (token: string) => string | null;
+  /** When that account confirmed its email (auth.getUser); unset = not confirmed. */
+  emailConfirmedAt?: string;
   /** What the Stripe SDK stub (./stub-stripe.ts) holds, and every call made to it. */
   stripe?: StripeFake;
 }

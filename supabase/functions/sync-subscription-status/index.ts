@@ -4,7 +4,7 @@ import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "../_shared/serve.ts";
 import Stripe from "../_shared/stripe.ts";
 import { linkedStripeCustomer } from "../_shared/stripeCustomer.ts";
-import { errorResponse } from "../_shared/sanitizeError.ts";
+import { errorResponse, maskEmails } from "../_shared/sanitizeError.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -30,7 +30,7 @@ async function verifyUser(supabaseUrl: string, supabaseAnonKey: string, authHead
 
 const logStep = (step: string, details?: any) => {
   const detailsStr = details ? ` - ${JSON.stringify(details)}` : '';
-  console.log(`[SYNC-SUBSCRIPTION] ${step}${detailsStr}`);
+  console.log(maskEmails(`[SYNC-SUBSCRIPTION] ${step}${detailsStr}`));
 };
 
 serve(async (req) => {
@@ -106,7 +106,7 @@ serve(async (req) => {
     const userEmail = user.email;
     const userId = user.id;
 
-    logStep("Syncing subscription for user", { email: userEmail });
+    logStep("Syncing subscription for user", { userId });
 
     // Check for manual override first - PURE DATABASE READ.
     // By the account's id, never its email: an email at sign-up is not proven (audit B, 27 Nov 2026).
