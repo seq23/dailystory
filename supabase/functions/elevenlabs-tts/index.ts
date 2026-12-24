@@ -8,6 +8,7 @@ import {
   TTS_MAX_CHARACTERS,
 } from "../_shared/languageVoiceMap.ts";
 import { identifyCaller, chargeCall } from "../_shared/paidCallGuardDeno.ts";
+import { keepSavedAudio, readSavedAudio } from "../_shared/accountAudio.ts";
 import { privacyLaneForRequest } from "../_shared/privacyLane.ts";
 import { SCHOOL_VOICE, SCHOOL_VOICE_USD_PER_CHAR, VOICE_ROUTE, speakForSchool, toBase64, voiceFetch } from "../_shared/readAloudVoice.ts";
 
@@ -48,41 +49,6 @@ async function hashText(text: string, voice: string, model: string): Promise<str
   const hashBuffer = await crypto.subtle.digest('SHA-256', data);
   const hashArray = Array.from(new Uint8Array(hashBuffer));
   return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-}
-
-async function getCachedAudio(hash: string): Promise<string | null> {
-  try {
-    const sb = await getSupabaseClient();
-    const path = `audio/${hash}.mp3`;
-    const { data, error } = await sb.storage.from('tts-cache').download(path);
-    if (error || !data) return null;
-    
-    const buffer = await data.arrayBuffer();
-    const uint8 = new Uint8Array(buffer);
-    let binary = '';
-    const chunkSize = 8192;
-    for (let i = 0; i < uint8.length; i += chunkSize) {
-      const chunk = uint8.slice(i, i + chunkSize);
-      binary += String.fromCharCode(...chunk);
-    }
-    return btoa(binary);
-  } catch {
-    return null;
-  }
-}
-
-async function setCachedAudio(hash: string, audioBuffer: ArrayBuffer): Promise<void> {
-  try {
-    const sb = await getSupabaseClient();
-    const path = `audio/${hash}.mp3`;
-    await sb.storage.from('tts-cache').upload(path, audioBuffer, {
-      contentType: 'audio/mpeg',
-      upsert: true,
-    });
-    console.log(`💾 Cached audio: ${path}`);
-  } catch (e) {
-    console.warn('Cache write failed (non-blocking):', e);
-  }
 }
 
 async function resolveVoiceForLanguage(language?: string | null): Promise<{ voiceId: string; modelId: string; source: string }> {
@@ -198,7 +164,10 @@ async function handle(req: Request): Promise<Response> {
 
     // --- PERSISTENT CACHE CHECK ---
     const cacheHash = await hashText(sanitizedText, effectiveVoice, effectiveModel);
-    const cachedBase64 = await getCachedAudio(cacheHash);
+    // Saved audio belongs to one account (../_shared/accountAudio.ts); a guest has none.
+    const owner = caller.kind === 'user' ? caller.id : null;
+    const saved = await readSavedAudio(owner, cacheHash);
+    const cachedBase64 = saved ? toBase64(saved) : null;
     
     if (cachedBase64) {
       console.log(`♻️ Cache HIT for hash ${cacheHash.substring(0, 12)}... (${sanitizedText.length} chars)`);
@@ -223,7 +192,7 @@ async function handle(req: Request): Promise<Response> {
       // A failure is the same error the app already handles (it reads in the browser voice);
       // never a second voice service.
       if (!spoken.ok) throw new Error(`Workers AI read-aloud failed: ${spoken.reason}`);
-      setCachedAudio(cacheHash, spoken.audio.buffer as ArrayBuffer);
+      await keepSavedAudio(owner, cacheHash, spoken.audio.buffer as ArrayBuffer);
       const wordTimestamps = generateEnhancedWordTimings(sanitizedText, effectiveVoice);
       await trackCost(userInfo?.sessionId, caller.kind === 'user' ? caller.id : null, spoken.characters, SCHOOL_VOICE_USD_PER_CHAR, effectiveModel, 'cloudflare-workers-ai', `ai/run/${effectiveModel}?speaker=${effectiveVoice}&lang=${language || 'en'}`);
       return new Response(JSON.stringify({
@@ -278,7 +247,7 @@ async function handle(req: Request): Promise<Response> {
     const base64Audio = btoa(binary);
     
     // --- PERSIST TO CACHE (fire-and-forget) ---
-    setCachedAudio(cacheHash, audioData);
+    await keepSavedAudio(owner, cacheHash, audioData);
 
     const wordTimestamps = generateEnhancedWordTimings(sanitizedText, effectiveVoice);
     

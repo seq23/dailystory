@@ -8,6 +8,19 @@ export interface EdgeState {
   inserts?: Array<{ table: string; row: unknown }>;
   /** Stored files by "bucket/path". */
   storage?: Record<string, Uint8Array>;
+  /** How many more calls of each storage kind fail (Infinity = every one). */
+  storageErrors?: { list?: number; remove?: number; upload?: number };
+  /** Makes remove answer without an error while removing nothing. */
+  removeIsIgnored?: boolean;
+  /** Runs on each remove call, before it: stands in for another request writing meanwhile. */
+  onRemove?: (paths: string[]) => void;
+  /** Every delete and update a function made, with its filters (reset by runFunction). */
+  writes?: Array<{ table: string; op: "delete" | "update"; filters: Array<[string, unknown]> }>;
+  /** Account ids that no longer exist, and the ones deleteUser was called with. */
+  deletedUsers?: string[];
+  /** Set to make admin.getUserById / admin.deleteUser fail. */
+  getUserError?: string;
+  deleteUserError?: string;
   /** The signed-in account's app_metadata; admin.updateUserById writes it. */
   appMetadata?: Record<string, unknown>;
   /** Set to make admin.updateUserById fail. */

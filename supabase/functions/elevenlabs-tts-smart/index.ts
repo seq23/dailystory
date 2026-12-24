@@ -2,6 +2,7 @@
 import { serve } from "../_shared/serve.ts";
 import { UniversalLKGCache } from '../_shared/UniversalLKGCache.ts';
 import { identifyCaller, chargeCall } from '../_shared/paidCallGuardDeno.ts';
+import { keepSavedAudio, readSavedAudio } from '../_shared/accountAudio.ts';
 import { TTS_MAX_CHARACTERS } from '../_shared/languageVoiceMap.ts';
 import { sameSecret } from "../_shared/callerCheck.ts";
 import { privacyLaneForRequest } from "../_shared/privacyLane.ts";
@@ -28,41 +29,6 @@ async function hashText(text: string, voice: string, model: string): Promise<str
   const hashBuffer = await crypto.subtle.digest('SHA-256', data);
   const hashArray = Array.from(new Uint8Array(hashBuffer));
   return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-}
-
-async function getCachedAudio(hash: string): Promise<string | null> {
-  try {
-    const sb = await getSupabaseClient();
-    const path = `audio/${hash}.mp3`;
-    const { data, error } = await sb.storage.from('tts-cache').download(path);
-    if (error || !data) return null;
-    
-    const buffer = await data.arrayBuffer();
-    const uint8 = new Uint8Array(buffer);
-    let binary = '';
-    const chunkSize = 32768;
-    for (let i = 0; i < uint8.length; i += chunkSize) {
-      const chunk = uint8.slice(i, i + chunkSize);
-      binary += String.fromCharCode.apply(null, Array.from(chunk));
-    }
-    return btoa(binary);
-  } catch {
-    return null;
-  }
-}
-
-async function setCachedAudio(hash: string, audioBuffer: ArrayBuffer): Promise<void> {
-  try {
-    const sb = await getSupabaseClient();
-    const path = `audio/${hash}.mp3`;
-    await sb.storage.from('tts-cache').upload(path, audioBuffer, {
-      contentType: 'audio/mpeg',
-      upsert: true,
-    });
-    console.log(`💾 Cached audio: ${path}`);
-  } catch (e) {
-    console.warn('Cache write failed (non-blocking):', e);
-  }
 }
 
 serve(async (req: Request) => {
@@ -172,7 +138,10 @@ async function handle(req: Request): Promise<Response> {
 
     // --- TIER 1: Persistent Supabase Storage cache ---
     const cacheHash = await hashText(text, voiceId, modelId);
-    const persistentCached = await getCachedAudio(cacheHash);
+    // Saved audio belongs to one account (../_shared/accountAudio.ts); a guest has none.
+    const owner = caller.kind === 'user' ? caller.id : null;
+    const saved = await readSavedAudio(owner, cacheHash);
+    const persistentCached = saved ? toBase64(saved) : null;
     
     if (persistentCached) {
       console.log(`♻️ [PERSISTENT] Cache HIT for ${cacheHash.substring(0, 12)}... (${text.length} chars)`);
@@ -229,7 +198,7 @@ async function handle(req: Request): Promise<Response> {
         });
       }
       const base64Audio = toBase64(spoken.audio);
-      setCachedAudio(cacheHash, spoken.audio.buffer as ArrayBuffer);
+      await keepSavedAudio(owner, cacheHash, spoken.audio.buffer as ArrayBuffer);
       UniversalLKGCache.warmFromSuccess(requestHash, { audio_base64: base64Audio, voice_id: voiceId, model_id: modelId }, 'WORKERS_AI_TTS', 'elevenlabs-tts-smart');
       await trackCost(clientSessionId, spoken.characters, SCHOOL_VOICE_USD_PER_CHAR, modelId, 'cloudflare-workers-ai', `ai/run/${modelId}?speaker=${voiceId}`);
       return new Response(JSON.stringify({ success: true, audio_base64: base64Audio, voice_id: voiceId, model_id: modelId }), {
@@ -284,7 +253,7 @@ async function handle(req: Request): Promise<Response> {
     const base64Audio = btoa(binaryString);
 
     // Warm both caches (fire-and-forget for persistent)
-    setCachedAudio(cacheHash, audioBuffer);
+    await keepSavedAudio(owner, cacheHash, audioBuffer);
     
     UniversalLKGCache.warmFromSuccess(
       requestHash,

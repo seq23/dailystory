@@ -62,6 +62,7 @@ export type Route = (url: string, init?: RequestInit) => Response | Promise<Resp
 export async function runFunction(name: string, req: Request, mode: AiMode, route?: Route, rewrite?: LiveRewrite): Promise<Run> {
   const state = edgeState();
   state.inserts = [];
+  state.writes = [];
   const outbound: Outbound[] = [];
   const logs: string[] = [];
 

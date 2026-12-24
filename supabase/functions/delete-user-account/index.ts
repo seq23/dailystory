@@ -1,4 +1,5 @@
 import { serve } from "../_shared/serve.ts";
+import { eraseAccountAudio } from "../_shared/accountAudio.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 
 const corsHeaders = {
@@ -55,8 +56,23 @@ serve(async (req) => {
       details: { email: userEmail, requested_at: new Date().toISOString() },
     });
 
+    // Parents are shown a 200 answer's sentence; an error status shows them a code instead.
+    const notDeleted = (error: string, details?: unknown) =>
+      new Response(
+        JSON.stringify({ success: false, error, details }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+
+    // Saved read-aloud audio can say a child's name. It goes first: if it cannot be
+    // removed, nothing else is touched and the account stays so the parent can try again.
+    if (!(await eraseAccountAudio(supabaseAdmin, userId))) {
+      return notDeleted(
+        "We could not remove your saved story audio just now, so your account has not been deleted. Please try again in a few minutes."
+      );
+    }
+
     // Delete user data in order (respecting foreign key constraints)
-    const deletionSteps = [
+    const deletionSteps: { table: string; column: string; anonymize?: boolean }[] = [
       // Delete reading sessions
       { table: "reading_sessions", column: "user_id" },
       // Delete quiz attempts
@@ -85,17 +101,25 @@ serve(async (req) => {
       { table: "feedback", column: "user_id" },
       // Delete user sessions
       { table: "user_sessions", column: "user_id" },
+      // Delete records that can hold story text or a child's words
+      { table: "ai_prompt_debug_log", column: "user_id" },
+      { table: "image_generation_debug", column: "user_id" },
+      { table: "read_aloud_practice", column: "user_id" },
+      { table: "read_aloud_time_zone", column: "user_id" },
+      { table: "user_content_signatures", column: "user_identifier" },
+      // Keep analytics totals and billing records, with the account taken off them
+      { table: "analytics_sessions", column: "user_id", anonymize: true },
+      { table: "cost_tracking", column: "user_id", anonymize: true },
     ];
 
     const deletionResults: { table: string; deleted: number; error?: string }[] = [];
 
     for (const step of deletionSteps) {
       try {
-        const { data, error } = await supabaseAdmin
-          .from(step.table)
-          .delete()
-          .eq(step.column, userId)
-          .select("id");
+        const table = supabaseAdmin.from(step.table);
+        const change = step.anonymize ? table.update({ user_id: null }) : table.delete();
+        // Not every table has an id column, so ask back for the column we filtered on.
+        const { data, error } = await change.eq(step.column, userId).select(step.column);
 
         deletionResults.push({
           table: step.table,
@@ -112,42 +136,18 @@ serve(async (req) => {
       }
     }
 
-    // Anonymize analytics sessions (keep for aggregate stats)
-    try {
-      const { error: analyticsError } = await supabaseAdmin
-        .from("analytics_sessions")
-        .update({ user_id: null })
-        .eq("user_id", userId);
-
-      if (analyticsError) {
-        console.error("Error anonymizing analytics:", analyticsError);
-      }
-    } catch (err) {
-      console.error("Error anonymizing analytics:", err);
-    }
-
-    // Anonymize cost tracking (keep for billing records)
-    try {
-      const { error: costError } = await supabaseAdmin
-        .from("cost_tracking")
-        .update({ user_id: null })
-        .eq("user_id", userId);
-
-      if (costError) {
-        console.error("Error anonymizing cost tracking:", costError);
-      }
-    } catch (err) {
-      console.error("Error anonymizing cost tracking:", err);
-    }
-
-    // Delete subscriber record
-    try {
-      await supabaseAdmin
-        .from("subscribers")
-        .delete()
-        .eq("user_id", userId);
-    } catch (err) {
-      console.error("Error deleting subscriber record:", err);
+    const failed = deletionResults.filter((result) => result.error !== undefined);
+    if (failed.length > 0) {
+      console.error(`Account deletion incomplete for user: ${userId}`, failed);
+      await supabaseAdmin.from("security_audit_log").insert({
+        event_type: "account_deletion_incomplete",
+        user_id: userId,
+        details: { deletion_results: deletionResults },
+      });
+      return notDeleted(
+        "We could not remove all of your information, so your account is still open. Please try again in a few minutes, or contact support.",
+        deletionResults
+      );
     }
 
     // Log completion
@@ -173,6 +173,19 @@ serve(async (req) => {
           details: deletionResults,
         }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Audio still being written while we worked lands in the same folder: look again.
+    if (!(await eraseAccountAudio(supabaseAdmin, userId))) {
+      await supabaseAdmin.from("security_audit_log").insert({
+        event_type: "account_deletion_files_left",
+        user_id: userId,
+        details: { folder: `users/${userId}` },
+      });
+      return notDeleted(
+        "Your account is closed, but some saved story audio could not be removed yet. Please contact support so we can finish removing it.",
+        deletionResults
       );
     }
 
