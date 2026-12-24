@@ -2,7 +2,7 @@ import { shortDuration } from '@/i18n/duration';
 import { uiText, useUiLanguage } from "@/i18n/uiText";
 // Premium Story Library Component
 import React, { useState, useEffect } from 'react';
-import { GRADES, gradeLabel, type Grade } from "@/lib/grades";
+import { GRADES, type Grade } from "@/lib/grades";
 import { readsAtLabel, storyGrades } from "@/lib/readingLevelMap";
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -38,7 +38,7 @@ export const PremiumStoryLibrary: React.FC<PremiumStoryLibraryProps> = ({
   const [savedStories, setSavedStories] = useState<SavedStory[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
-  // "Reads at" filter: a grade, or all. Old level names stay internal (docs/reading-levels.md).
+  // Story level filter: a grade, or all. Old level names stay internal (docs/reading-levels.md).
   const [selectedDifficulty, setSelectedDifficulty] = useState<string>('all');
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState<string | null>(null);
@@ -308,13 +308,13 @@ export const PremiumStoryLibrary: React.FC<PremiumStoryLibraryProps> = ({
               />
             </div>
             <Select value={selectedDifficulty} onValueChange={(value) => setSelectedDifficulty(value)}>
-              <SelectTrigger className="w-full lg:w-44" data-testid="library-reads-at">
-                <SelectValue placeholder={uiText("Reads at")} />
+              <SelectTrigger className="h-auto min-h-10 w-full text-start lg:w-44 [&>span]:line-clamp-none" data-testid="library-reads-at">
+                <SelectValue placeholder={uiText("Story level: any grade")} />
               </SelectTrigger>
               <SelectContent className="z-50">
-                <SelectItem value="all">{uiText("Reads at: any grade")}</SelectItem>
+                <SelectItem value="all">{uiText("Story level: any grade")}</SelectItem>
                 {GRADES.map((g) => (
-                  <SelectItem key={g} value={g}>{uiText("Reads at")} {gradeLabel(g, 'long')}</SelectItem>
+                  <SelectItem key={g} value={g}>{readsAtLabel(g)}</SelectItem>
                 ))}
               </SelectContent>
             </Select>

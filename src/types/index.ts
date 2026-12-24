@@ -64,7 +64,9 @@ export interface SessionStats {
   timeSpent: number;
   pagesRead: number;
   startTime: number;
-  accuracy: number;
+  /** Pages the story has, and whether its last one was shown. */
+  totalPages?: number;
+  lastPageReached?: boolean;
   /** Frontend reading level at the end of the session. */
   currentDifficulty?: string;
   /** Reading grade at the end of the session ("PreK" … "10"). */

@@ -30,7 +30,7 @@ describe("the story read is kept for the session-ended page", () => {
   });
 
   it("the reading page records the story as it is read and on End Session", () => {
-    expect(page).toMatch(/useEffect\(\(\) => \{\s*if \(!displayedStory\.length\) return;\s*const progress = pagesReadCount\(displayedStory, shownPages\(\)\);\s*saveLastReadStory\(/);
+    expect(page).toMatch(/useEffect\(\(\) => \{\s*if \(!displayedStory\.length\) return;\s*const progress = pagesReadCount\(displayedStory, shownPages\(\), storyEnded\);\s*saveLastReadStory\(/);
     const end = page.indexOf("const handleEndSession = async () => {");
     expect(page.indexOf("saveLastReadStory(", end)).toBeGreaterThan(end);
   });
@@ -42,15 +42,21 @@ describe("the story read is kept for the session-ended page", () => {
 
 describe("words read and the level card", () => {
   it("a page counts once it is shown, each page once, the last page included", () => {
-    expect(pagesReadCount(["one two three"], [0])).toEqual({ pagesRead: 1, wordsRead: 3 }); // a 1-page story
-    expect(pagesReadCount(["a b", "c d e", "f"], [0, 1, 1, 2, 2])).toEqual({ pagesRead: 3, wordsRead: 6 });
-    expect(pagesReadCount(["a b", ""], [0, 1, 9])).toEqual({ pagesRead: 1, wordsRead: 2 });
+    expect(pagesReadCount(["one two three"], [0])).toEqual({ pagesRead: 1, wordsRead: 3, totalPages: 1, lastPageReached: true }); // a 1-page story
+    expect(pagesReadCount(["a b", "c d e", "f"], [0, 1, 1, 2, 2])).toEqual({ pagesRead: 3, wordsRead: 6, totalPages: 3, lastPageReached: true });
+    expect(pagesReadCount(["a b", ""], [0, 1, 9])).toEqual({ pagesRead: 1, wordsRead: 2, totalPages: 1, lastPageReached: true });
+    expect(pagesReadCount(["a", "b", "c", "d", "e", "f"], [0])).toEqual({ pagesRead: 1, wordsRead: 1, totalPages: 6, lastPageReached: false });
     expect(page).toMatch(/if \(displayedStory\[currentPage\]\?\.trim\(\)\) markPageCompleted\(currentPage\);/);
     expect(page).toMatch(/const shownPages = \(\): number\[\] => \[\.\.\.pagesCompleted, currentPage\];/);
   });
+  it("a Premium story still being written has no page total and no last page", () => {
+    expect(pagesReadCount(["a b"], [0], false)).toEqual({ pagesRead: 1, wordsRead: 2, totalPages: undefined, lastPageReached: false });
+    expect(pagesReadCount(["a b", "c"], [0, 1], false)).toEqual({ pagesRead: 2, wordsRead: 3, totalPages: undefined, lastPageReached: false });
+    expect(page).toMatch(/const storyEnded = !isPremium \|\| isStoryComplete;/);
+  });
   it("towers, End Session (session-ended + reading_sessions + Progress) read the SAME counter", () => {
     const end = page.slice(page.indexOf("const handleEndSession = async () => {"));
-    expect(end).toMatch(/const progress = pagesReadCount\(displayedStory, shownPages\(\)\);\s*const totalWordsRead = progress\.wordsRead;/);
+    expect(end).toMatch(/const progress = pagesReadCount\(displayedStory, shownPages\(\), storyEnded\);\s*const totalWordsRead = progress\.wordsRead;/);
     expect(end).toMatch(/const pagesRead = progress\.pagesRead;/);
     expect(end).toMatch(/void saveReadingSessionRow\(\{[\s\S]{0,120}wordsRead: totalWordsRead/);
     expect(end).toMatch(/recordReadingSession\(\{\s*timeSpent,\s*wordsRead: totalWordsRead,/);
@@ -65,7 +71,7 @@ describe("words read and the level card", () => {
     expect(page).toMatch(/currentDifficulty: levelRef\.current\.readingLevel,\s*readingGrade: levelRef\.current\.grade,/);
   });
   it("the card shows the level from @/lib/grades, never the placeholder when a level is known", () => {
-    expect(ended).toMatch(/\{endLevel \? getDifficultyLabel\(endLevel\) : t\("sessionEnded\.readingLevel"/);
+    expect(ended).toMatch(/\{endLevel && \(\s*<p [^>]*data-testid="story-level">\s*\{getDifficultyLabel\(endLevel\)\}/);
     // the old hand-written switch mapped "easy" to Pre-Reader
     expect(ended).not.toMatch(/case "easy": return/);
   });
