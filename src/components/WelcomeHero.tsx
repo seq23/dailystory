@@ -381,12 +381,12 @@ export const WelcomeHero = ({ onGetStarted, onSignIn }: WelcomeHeroProps) => {
         <div className="container mx-auto px-6">
           {/* Top row: Brand + Family of Tools + Licensing */}
           <div className="flex flex-col md:flex-row items-center justify-between gap-3 mb-3">
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center">
               <span className="font-semibold text-white/90 text-sm">{t("welcomeHero.footer.companyName")}</span>
               <span className="text-white/40 hidden md:inline">·</span>
               <span className="text-xs text-white/60">{t("welcomeHero.footer.description")}</span>
             </div>
-            <div className="flex items-center gap-2 text-xs text-white/60">
+            <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-xs text-white/60">
               <span className="text-white/40">{t("welcomeHero.footer.familyOfTools", "Our Family of Tools")}:</span>
               <a href="/" className="hover:text-white/90 transition-colors font-medium text-white/70">{uiText('Time-2-Read')}</a>
               <span className="text-white/30">·</span>
@@ -396,11 +396,11 @@ export const WelcomeHero = ({ onGetStarted, onSignIn }: WelcomeHeroProps) => {
 
           {/* Bottom row: Copyright + Links — all horizontal */}
           <div className="flex flex-col md:flex-row items-center justify-between gap-2 pt-3 border-t border-white/5 text-xs text-white/50">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-col md:flex-row md:flex-wrap items-center gap-x-2 gap-y-1 text-center md:text-start">
               <span>© {new Date().getFullYear()} {t("welcomeHero.footer.companyName")}. {t("welcomeHero.footer.copyright")}</span>
-              <span className="text-white/30">·</span>
+              <span className="text-white/30 hidden md:inline">·</span>
               <span data-testid="landing-made-by">{uiText(MADE_BY_LINE)}</span>
-              <span className="text-white/30">·</span>
+              <span className="text-white/30 hidden md:inline">·</span>
               <span data-testid="footer-pitch"> {uiText("Helping children ages 3 to 15 love reading.")} <a href="/pricing" className="underline hover:text-white/80 transition-colors"> {uiText("Try 3 stories free, then 7 days of Premium free")} </a> {uiText(". Schools:")} <a href="mailto:hello@time-2-read.com?subject=School%20pricing" className="underline hover:text-white/80 transition-colors"> {uiText("contact us")} </a>.</span>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">

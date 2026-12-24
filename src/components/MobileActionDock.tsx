@@ -17,6 +17,8 @@ interface MobileActionDockProps {
   onCoach?: () => void;
   onSave?: () => void;
   onEnd?: () => void;
+  /** The first End tap has landed and the next one ends (guest). */
+  endArmed?: boolean;
   isSaving?: boolean;
   audioDisabled?: boolean;
   isAudioPlaying?: boolean;
@@ -31,6 +33,7 @@ export const MobileActionDock: React.FC<MobileActionDockProps> = ({
   onCoach,
   onSave,
   onEnd,
+  endArmed = false,
   isSaving = false,
   audioDisabled = false,
   isAudioPlaying = false,
@@ -51,6 +54,8 @@ export const MobileActionDock: React.FC<MobileActionDockProps> = ({
       window.removeEventListener('voice:level', onLevel as EventListener);
     };
   }, []);
+
+  const endLabel = endArmed ? t('floatingTimer.endNowConfirm', 'Tap again to end') : undefined;
 
   return (
     <nav
@@ -267,13 +272,13 @@ export const MobileActionDock: React.FC<MobileActionDockProps> = ({
                 variant="destructive"
                 className="h-12 flex flex-col items-center justify-center gap-0.5 rounded-xl"
                 onClick={onEnd}
-                disabled={!isPremium || !onEnd}
-                aria-label={t("nav.endSession", "End Session")}
+                disabled={!onEnd}
+                aria-label={endLabel ?? t("nav.endSession", "End Session")}
                 longPressDuration={500}
                 mobileSize="default"
               >
                 <Square className="w-5 h-5" />
-                <span className="text-[11px] leading-none">{t("nav.end", "End")}</span>
+                <span className="text-[11px] leading-none">{endLabel ?? t("nav.end", "End")}</span>
               </MobileOptimizedButton>
             ) : (
               <TooltipProvider>
@@ -284,18 +289,16 @@ export const MobileActionDock: React.FC<MobileActionDockProps> = ({
                         variant="destructive"
                         className="h-12 flex flex-col items-center justify-center gap-0.5 rounded-xl"
                         onClick={onEnd}
-                        disabled={!isPremium || !onEnd}
-                        aria-label={t("nav.endSession", "End Session")}
+                        disabled={!onEnd}
+                        aria-label={endLabel ?? t("nav.endSession", "End Session")}
                       >
                         <Square className="w-5 h-5" />
-                        <span className="text-[11px] leading-none">{t("nav.end", "End")}</span>
+                        <span className="text-[11px] leading-none">{endLabel ?? t("nav.end", "End")}</span>
                       </Button>
                     </span>
                   </TooltipTrigger>
                   <TooltipContent side="top">
-                    {!isPremium
-                      ? t("tooltips.dock.endPremium", "Premium only. Untimed Sessions.")
-                      : t("tooltips.dock.end", "End the session and view stats")}
+                    {t("tooltips.dock.end", "End the session and view stats")}
                   </TooltipContent>
                 </Tooltip>
               </TooltipProvider>

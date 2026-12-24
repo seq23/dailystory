@@ -1,6 +1,7 @@
 import React from 'react';
 import { CollapsibleFloatingTimer } from "@/components/CollapsibleFloatingTimer";
 import { DebugLogger } from '@/services/DebugLogger';
+import type { TapTwice } from '@/hooks/useTapTwice';
 
 interface StoryTimerIntegrationProps {
   isPremium: boolean;
@@ -14,6 +15,7 @@ interface StoryTimerIntegrationProps {
   onRestartTimer?: () => void;
   onKeepReadingUntimed?: () => void;
   onSaveStoryNow?: () => void;
+  endConfirm: TapTwice;
   onDismiss: () => void;
   /** In the page flow, clear of the story picture and text (CollapsibleFloatingTimer). */
   docked?: boolean;
@@ -31,6 +33,7 @@ export const StoryTimerIntegration: React.FC<StoryTimerIntegrationProps> = ({
   onRestartTimer,
   onKeepReadingUntimed,
   onSaveStoryNow,
+  endConfirm,
   onDismiss,
   docked = false,
 }) => {
@@ -61,6 +64,7 @@ export const StoryTimerIntegration: React.FC<StoryTimerIntegrationProps> = ({
       onSessionEnded={onEndSession}
       isPremium={isPremium}
       onIncreaseTime={isPremium ? onExtendTime : undefined}
+      endConfirm={endConfirm}
       onDismiss={handleDismiss}
       onRestartTimer={isPremium ? onRestartTimer : undefined}
       onKeepReadingUntimed={isPremium ? onKeepReadingUntimed : undefined}

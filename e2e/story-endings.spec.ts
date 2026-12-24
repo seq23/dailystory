@@ -164,6 +164,9 @@ async function underRail(page: Page) {
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
         const text = node.textContent!.trim();
+        // The finish button's sparkle burst is 2 s of randomly placed stars, not words: counting it
+        // failed this test by chance when one star landed where the rail is (run 51503906837).
+        if (node.parentElement!.closest('[data-testid="sparkles"]')) continue;
         if (!text || mine(node.parentElement) || !seen(node.parentElement!)) continue;
         const range = document.createRange();
         range.selectNodeContents(node);

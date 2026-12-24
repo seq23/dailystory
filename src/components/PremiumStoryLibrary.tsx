@@ -1,3 +1,4 @@
+import { shortDuration } from '@/i18n/duration';
 import { uiText, useUiLanguage } from "@/i18n/uiText";
 // Premium Story Library Component
 import React, { useState, useEffect } from 'react';
@@ -384,7 +385,7 @@ export const PremiumStoryLibrary: React.FC<PremiumStoryLibraryProps> = ({
                           <Badge variant="secondary" data-testid="story-reads-at">{readsAtLabel(story.readingGrade, story.difficulty)}</Badge>
                           <div className="flex items-center text-xs sm:text-sm text-muted-foreground">
                             <Clock className="w-3 h-3 mr-1" />
-                            {story.estimatedReadingTime}m
+                            {shortDuration(story.estimatedReadingTime)}
                           </div>
                           <div className="flex items-center text-xs sm:text-sm text-muted-foreground">
                             <BookOpen className="w-3 h-3 mr-1" />
@@ -491,7 +492,7 @@ export const PremiumStoryLibrary: React.FC<PremiumStoryLibraryProps> = ({
                             <Badge variant="secondary" data-testid="story-reads-at">{readsAtLabel(story.readingGrade, story.difficulty)}</Badge>
                             <div className="flex items-center text-xs sm:text-sm text-muted-foreground">
                               <Clock className="w-3 h-3 mr-1" />
-                              {story.estimatedReadingTime}m
+                              {shortDuration(story.estimatedReadingTime)}
                             </div>
                             <div className="flex items-center text-xs sm:text-sm text-muted-foreground">
                               <BookOpen className="w-3 h-3 mr-1" />

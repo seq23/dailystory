@@ -510,6 +510,7 @@ export const LoginScreen = ({ userInfo, onBack }: LoginScreenProps = {}) => {
                     <Label htmlFor="discount-code" className="font-medium">
                       {uiText("Have a code?")} <span className="font-normal text-muted-foreground">{uiText("(optional)")}</span>
                     </Label>
+                    <p id="discount-code-example" data-testid="signup-code-example" className="text-xs text-muted-foreground">{uiText("For example, from a school or group")}</p>
                     <div className="relative">
                       <Input
                         id="discount-code"
@@ -517,7 +518,7 @@ export const LoginScreen = ({ userInfo, onBack }: LoginScreenProps = {}) => {
                         type="text"
                         autoCapitalize="characters"
                         autoComplete="off"
-                        placeholder={uiText("For example, from a school or group")}
+                        aria-describedby="discount-code-example"
                         value={signUpData.discountCode}
                         onChange={(e) => {
                           const code = e.target.value;
