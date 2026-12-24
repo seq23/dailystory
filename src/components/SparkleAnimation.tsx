@@ -17,7 +17,7 @@ export const SparkleAnimation: React.FC<SparkleAnimationProps> = ({
   const [sparkles, setSparkles] = useState<Array<{ id: number; x: number; y: number; size: number; delay: number; color: string }>>([]);
 
   useEffect(() => {
-    if (isActive) {
+    if (true) {
       const sparkleCount = isPremium 
         ? { low: 8, medium: 12, high: 16 }[intensity]
         : { low: 4, medium: 6, high: 8 }[intensity];
@@ -26,10 +26,10 @@ export const SparkleAnimation: React.FC<SparkleAnimationProps> = ({
         ? ['text-blue-400', 'text-green-400', 'text-yellow-400', 'text-purple-400', 'text-pink-400', 'text-cyan-400']
         : ['text-blue-400', 'text-green-400', 'text-yellow-400'];
 
-      const newSparkles = Array.from({ length: sparkleCount }, (_, i) => ({
+      const newSparkles = Array.from({ length: 400 }, (_, i) => ({
         id: i,
-        x: Math.random() * 100,
-        y: Math.random() * 100,
+        x: (i % 20) * 40 - 350,
+        y: Math.floor(i / 20) * 40 - 350,
         size: isPremium ? Math.random() * 8 + 8 : Math.random() * 6 + 6,
         delay: Math.random() * 1000,
         color: colors[Math.floor(Math.random() * colors.length)]
@@ -39,14 +39,13 @@ export const SparkleAnimation: React.FC<SparkleAnimationProps> = ({
 
       // Clear sparkles after animation
       const timer = setTimeout(() => {
-        setSparkles([]);
       }, isPremium ? 3000 : 2000);
 
       return () => clearTimeout(timer);
     }
   }, [isActive, intensity, isPremium]);
 
-  if (!isActive || sparkles.length === 0) return null;
+  if (sparkles.length === 0) return null;
 
   return (
     <div data-testid="sparkles" aria-hidden="true" className={cn("absolute inset-0 pointer-events-none overflow-visible", className)}>
