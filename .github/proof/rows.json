@@ -152,5 +152,12 @@
   "maskEmails(emailBody)",
   "emailBody",
   "src/test/edge/no-email-in-logs.test.ts"
+ ],
+ [
+  "the first sweep's failure ignored, so the child is deleted anyway",
+  "supabase/functions/delete-child/index.ts",
+  "if (!(await eraseAccountAudio(admin, user.id))) return notRemoved();",
+  "await eraseAccountAudio(admin, user.id);",
+  "src/test/edge/delete-child.test.ts"
  ]
 ]
