@@ -20,6 +20,7 @@ export {
   READ_ALOUD_LIMIT_CODE,
   READ_ALOUD_CLIP_LIMIT_CODE,
   READ_ALOUD_UNAVAILABLE_CODE,
+  HEARING_UNAVAILABLE_CODE,
 } from "../../supabase/functions/_shared/readAloudAllowance";
 
 export const PLAN_PRICES = {

@@ -5,7 +5,11 @@ import { makeUser, mockSupabase, signInAs } from './support/mockSupabase';
 // app's own voice function (Cloudflare Workers AI behind it) and the answer plays; when
 // no audio comes back the device voice reads it. The browser never talks to ElevenLabs,
 // and no talking-helper button is shown. Invented fixtures only.
-test.use({ viewport: { width: 390, height: 844 } });
+test.use({
+  viewport: { width: 390, height: 844 },
+  // A pretend microphone that beeps, so the coach has sound to record.
+  launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] },
+});
 
 const FIRST_PAGE = 'Pip walks to a big tree. A bird sits on a low branch. Pip sees a blue door and a small red key.';
 // The read button's accessible name (en.json audioReading.playAudio); its visible word is "Read".
@@ -112,3 +116,35 @@ test('with no audio from the voice service the device voice reads the page on a 
   expect((await sound(page)).played).toBe(0);
   await expectClean(page, state.calls, outside);
 });
+
+// A school clip the server could not hear (voice-to-text answers 503 HEARING_UNAVAILABLE, no
+// other service tries it): the child is asked to say it again, on the coach's own screen.
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`when the server cannot hear the clip the coach asks the child to try again, on a phone (${colorScheme})`, async ({ page, context }, testInfo) => {
+    await context.grantPermissions(['microphone']);
+    await page.emulateMedia({ colorScheme });
+    const { state, outside } = await openStory(page);
+    let clips = 0;
+    await page.route('**/functions/v1/voice-to-text', async (route) => {
+      if (route.request().method() === 'OPTIONS') return route.fallback();
+      clips += 1;
+      await route.fulfill({ status: 503, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ error: "We couldn't hear that just now. Please try again.", code: 'HEARING_UNAVAILABLE' }) });
+    });
+
+    await page.getByRole('button', { name: /coach/i }).first().click();
+    const start = page.getByRole('button', { name: /Start Reading/ });
+    await start.click({ timeout: 45_000 });
+    await page.waitForTimeout(3_000);
+    await page.getByRole('button', { name: /Stop Reading/ }).click();
+
+    const again = page.getByTestId('coach-no-speech');
+    await expect(again).toBeVisible({ timeout: 20_000 });
+    await expect(again).toContainText('Tap Start Reading');
+    // The clip really went out, so the line is the server's answer and not the silence check.
+    expect(clips).toBe(1);
+    await expect(page.getByTestId('coach-refused')).toHaveCount(0);
+    await again.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: testInfo.outputPath(`could-not-hear-${colorScheme}.png`) });
+    await expectClean(page, state.calls, outside);
+  });
+}

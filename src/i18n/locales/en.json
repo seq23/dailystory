@@ -1,13 +1,44 @@
 {
   "schoolDoors": {
     "back": "Back to reading",
-    "title": "See what a class looks like. No sign-in, no names.",
-    "who": "For teachers, co-ops, libraries and groups.",
+    "title": "One story for the whole room. No sign-in, no names.",
+    "who": "For teachers, co-ops, libraries and groups. Pick a topic and a level, then press Start.",
     "doors": "Start here",
     "sampleDoor": "See a sample class",
     "sampleDoorNote": "Eight invented children and the kind of records a school sees. Nothing you do there is saved.",
     "noRecords": "No school records are linked to this account. Schools get their workspace under a signed agreement. Write to us:",
     "signIn": "School sign-in"
+  },
+  "groupRead": {
+    "door": "Read to a group",
+    "doorNote": "One story on a shared screen, read by you or out loud.",
+    "back": "Back to schools",
+    "topic": "Pick a topic",
+    "level": "Reading level",
+    "levelHint": "Mixed ages: read at 2nd to 3rd grade",
+    "start": "Start",
+    "writing": "Writing your story…",
+    "keptReady": "Here is a Reading Crew story we keep ready.",
+    "startReading": "Start reading",
+    "readAloud": "Read aloud",
+    "pause": "Pause reading",
+    "previous": "Back",
+    "next": "Next",
+    "pageOf": "Page {{n}} of {{total}}",
+    "done": "Done",
+    "another": "Another story",
+    "end": "The end for today. What do you think happens next?",
+    "controls": "Story controls",
+    "topics": {
+      "animals": "Animals",
+      "space": "Space",
+      "ocean": "The ocean",
+      "garden": "A garden",
+      "weather": "Weather",
+      "friendship": "Friendship",
+      "mystery": "A gentle mystery",
+      "inventions": "Inventions"
+    }
   },
   "sampleClass": {
     "banner": "Sample class, invented children",

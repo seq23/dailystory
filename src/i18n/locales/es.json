@@ -1,13 +1,44 @@
 {
   "schoolDoors": {
     "back": "Volver a la lectura",
-    "title": "Mire cómo se ve una clase. Sin cuenta y sin nombres.",
-    "who": "Para docentes, cooperativas de familias, bibliotecas y grupos.",
+    "title": "Un cuento para toda la sala. Sin cuenta y sin nombres.",
+    "who": "Para docentes, cooperativas de familias, bibliotecas y grupos. Elija un tema y un nivel, y pulse Empezar.",
     "doors": "Empiece aquí",
     "sampleDoor": "Ver una clase de ejemplo",
     "sampleDoorNote": "Ocho niños inventados y el tipo de registros que ve una escuela. Nada de lo que haga allí se guarda.",
     "noRecords": "Esta cuenta no tiene registros escolares vinculados. Las escuelas reciben su espacio de trabajo mediante un acuerdo firmado. Escríbanos:",
     "signIn": "Acceso para escuelas"
+  },
+  "groupRead": {
+    "door": "Leer a un grupo",
+    "doorNote": "Un cuento en una pantalla compartida, leído por usted o en voz alta.",
+    "back": "Volver a escuelas",
+    "topic": "Elija un tema",
+    "level": "Nivel de lectura",
+    "levelHint": "Edades mezcladas: lean en nivel de 2.º a 3.er grado",
+    "start": "Empezar",
+    "writing": "Escribiendo el cuento…",
+    "keptReady": "Aquí tienen un cuento del Equipo de Lectura que guardamos listo.",
+    "startReading": "Empezar a leer",
+    "readAloud": "Leer en voz alta",
+    "pause": "Pausar la lectura",
+    "previous": "Atrás",
+    "next": "Siguiente",
+    "pageOf": "Página {{n}} de {{total}}",
+    "done": "Terminar",
+    "another": "Otro cuento",
+    "end": "Fin por hoy. ¿Qué creen que pasará después?",
+    "controls": "Controles del cuento",
+    "topics": {
+      "animals": "Animales",
+      "space": "El espacio",
+      "ocean": "El océano",
+      "garden": "Un jardín",
+      "weather": "El clima",
+      "friendship": "La amistad",
+      "mystery": "Un misterio amable",
+      "inventions": "Inventos"
+    }
   },
   "sampleClass": {
     "banner": "Clase de ejemplo, niños inventados",

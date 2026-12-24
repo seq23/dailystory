@@ -15,7 +15,7 @@ import type { SupportedLanguage } from "@/types/multilingual";
 import { useTranslation } from "react-i18next";
 import { startSpeechMeter } from "@/lib/voice/speechMeter";
 import { useSignedIn } from "@/hooks/useSignedIn";
-import { READ_ALOUD_CLIP_LIMIT_CODE, READ_ALOUD_FREE_SENTENCES_PER_DAY, READ_ALOUD_LIMIT_CODE, READ_ALOUD_UNAVAILABLE_CODE } from "@/lib/freeStoryAllowance";
+import { READ_ALOUD_CLIP_LIMIT_CODE, READ_ALOUD_FREE_SENTENCES_PER_DAY, READ_ALOUD_LIMIT_CODE, READ_ALOUD_UNAVAILABLE_CODE, HEARING_UNAVAILABLE_CODE } from "@/lib/freeStoryAllowance";
 
 /** The day's free practice count as the server returned it (voice-to-text). */
 export interface PracticeCount { used: number; limit: number }
@@ -26,8 +26,8 @@ export function practiceCount(value: unknown): PracticeCount | null {
   return v && typeof v.used === "number" && typeof v.limit === "number" ? { used: v.used, limit: v.limit } : null;
 }
 
-/** Why voice-to-text refused a clip: today's sentences, this sentence's clips, or no count. */
-type PracticeRefusal = "limit" | "clipLimit" | "unavailable";
+/** Why voice-to-text refused a clip: today's sentences, this sentence's clips, no count, or not heard. */
+type PracticeRefusal = "limit" | "clipLimit" | "unavailable" | "hearing";
 
 /** voice-to-text's refusal of a practice clip (429/503 body on error.context), or null. */
 export async function practiceRefusal(error: unknown): Promise<{ kind: PracticeRefusal; count: PracticeCount | null } | null> {
@@ -37,6 +37,8 @@ export async function practiceRefusal(error: unknown): Promise<{ kind: PracticeR
     const body = (await (ctx.clone ? ctx.clone().json() : ctx.json())) as { code?: string } | null;
     if (body?.code === READ_ALOUD_LIMIT_CODE) return { kind: "limit", count: practiceCount(body) };
     if (body?.code === READ_ALOUD_CLIP_LIMIT_CODE) return { kind: "clipLimit", count: practiceCount(body) };
+    // A school clip that could not be heard: the child gets the usual "try again" line.
+    if (body?.code === HEARING_UNAVAILABLE_CODE) return { kind: "hearing", count: null };
     // RATE_*: the shared usage guard refused the clip. The child is asked to try again, too.
     if ([READ_ALOUD_UNAVAILABLE_CODE, "RATE_CHECK_UNAVAILABLE", "RATE_LIMITED"].includes(body?.code ?? "")) return { kind: "unavailable", count: null };
   } catch { /* not JSON */ }
@@ -329,7 +331,8 @@ export const ReadAloudCoach: React.FC<ReadAloudCoachProps> = ({
         });
         if (error) {
           const why = await practiceRefusal(error);
-          if (why) { setRefused(why.kind); if (why.count) setPractice(why.count); }
+          if (why?.kind === "hearing") setNoSpeech(true);
+          else if (why) { setRefused(why.kind); if (why.count) setPractice(why.count); }
           else DebugLogger.error('audio', 'ReadAloudCoach processing error', error);
           return;
         }
@@ -445,7 +448,8 @@ export const ReadAloudCoach: React.FC<ReadAloudCoachProps> = ({
           const { data, error } = await supabase.functions.invoke("voice-to-text", { body: { audio: base64, mimeType: supported || "audio/webm", sentence: sentences[idx] || "", timeZone: browserTimeZone() } });
           if (error) {
             const why = await practiceRefusal(error);
-            if (why) { setRefused(why.kind); if (why.count) setPractice(why.count); }
+            if (why?.kind === "hearing") setNoSpeech(true);
+            else if (why) { setRefused(why.kind); if (why.count) setPractice(why.count); }
           } else {
             setPractice(practiceCount(data?.practice));
           }

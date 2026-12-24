@@ -35,6 +35,9 @@ export const READ_ALOUD_LIMIT_CODE = "READ_ALOUD_LIMIT_REACHED";
 /** One sentence's READ_ALOUD_FREE_CLIPS_PER_SENTENCE clips are used today; other sentences are left. */
 export const READ_ALOUD_CLIP_LIMIT_CODE = "READ_ALOUD_CLIP_LIMIT_REACHED";
 export const READ_ALOUD_UNAVAILABLE_CODE = "READ_ALOUD_CHECK_UNAVAILABLE";
+/** A school clip Workers AI could not hear (./voiceToText.ts). The coach shows coach.noSpeech. */
+export const HEARING_UNAVAILABLE_CODE = "HEARING_UNAVAILABLE";
+export const HEARING_UNAVAILABLE_MESSAGE = "We couldn't hear that clip. Please try again in a minute.";
 
 // The coach shows its own translated copy of these (src/i18n/locales, coach.*); these are
 // the server's English, for any other caller.

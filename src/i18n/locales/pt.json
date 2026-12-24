@@ -1,13 +1,44 @@
 {
   "schoolDoors": {
     "back": "Voltar à leitura",
-    "title": "Veja como é uma turma. Sem conta e sem nomes.",
-    "who": "Para professores, cooperativas de famílias, bibliotecas e grupos.",
+    "title": "Uma história para a sala toda. Sem conta e sem nomes.",
+    "who": "Para professores, cooperativas de famílias, bibliotecas e grupos. Escolha um tema e um nível e toque em Começar.",
     "doors": "Comece aqui",
     "sampleDoor": "Ver uma turma de exemplo",
     "sampleDoorNote": "Oito crianças inventadas e o tipo de registro que uma escola vê. Nada do que você fizer ali é salvo.",
     "noRecords": "Não há registros escolares vinculados a esta conta. As escolas recebem seu espaço de trabalho mediante um acordo assinado. Escreva para nós:",
     "signIn": "Entrada para escolas"
+  },
+  "groupRead": {
+    "door": "Ler para um grupo",
+    "doorNote": "Uma história numa tela compartilhada, lida por você ou em voz alta.",
+    "back": "Voltar para escolas",
+    "topic": "Escolha um tema",
+    "level": "Nível de leitura",
+    "levelHint": "Idades misturadas: leia no nível do 2º ao 3º ano",
+    "start": "Começar",
+    "writing": "Escrevendo a história…",
+    "keptReady": "Aqui está uma história da Turma da Leitura que guardamos pronta.",
+    "startReading": "Começar a ler",
+    "readAloud": "Ler em voz alta",
+    "pause": "Pausar a leitura",
+    "previous": "Voltar",
+    "next": "Avançar",
+    "pageOf": "Página {{n}} de {{total}}",
+    "done": "Concluir",
+    "another": "Outra história",
+    "end": "Fim por hoje. O que vocês acham que acontece depois?",
+    "controls": "Controles da história",
+    "topics": {
+      "animals": "Animais",
+      "space": "O espaço",
+      "ocean": "O oceano",
+      "garden": "Um jardim",
+      "weather": "O tempo",
+      "friendship": "A amizade",
+      "mystery": "Um mistério leve",
+      "inventions": "Invenções"
+    }
   },
   "sampleClass": {
     "banner": "Turma de exemplo, crianças inventadas",

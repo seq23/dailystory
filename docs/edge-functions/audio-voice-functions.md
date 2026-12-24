@@ -201,7 +201,15 @@ await supabase.functions.invoke('elevenlabs-dictionary-manager', {
 
 ### voice-to-text
 
-**Purpose**: Convert speech to text using OpenAI Whisper
+**Purpose**: Turn a short voice clip into text. Which service hears it is decided on the server
+from the signed-in account (`resolvePrivacyLane`); nothing the client sends can change it.
+
+| Account | Speech-to-text | If it fails |
+|---|---|---|
+| Home | OpenAI `whisper-1` | 500 with an error |
+| Linked or school, and any account whose status cannot be checked | Cloudflare Workers AI `@cf/openai/whisper-large-v3-turbo` | 503 `HEARING_UNAVAILABLE` (try again); never OpenAI |
+
+Neither path stores the recording or the words heard.
 
 **Location**: `supabase/functions/voice-to-text/index.ts`
 

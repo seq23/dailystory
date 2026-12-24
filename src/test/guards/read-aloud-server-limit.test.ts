@@ -38,7 +38,7 @@ function practiceCounter() {
   });
 }
 
-function world(opts: { row?: unknown; rowFails?: boolean; practiceHit?: ReadAloudDeps['practiceHit']; guestRefused?: boolean; userId?: string } = {}) {
+function world(opts: { row?: unknown; rowFails?: boolean; practiceHit?: ReadAloudDeps['practiceHit']; guestRefused?: boolean; userId?: string; lane?: VoiceToTextDeps['lane'] } = {}) {
   const practiceHit = vi.fn(opts.practiceHit ?? practiceCounter());
   const report = vi.fn();
   const subscriberRow = vi.fn(async () => { if (opts.rowFails) throw new Error('subscribers read failed'); return opts.row ?? FREE_ROW; });
@@ -49,14 +49,16 @@ function world(opts: { row?: unknown; rowFails?: boolean; practiceHit?: ReadAlou
       ? { caller: null, refused: new Response(JSON.stringify({ code: 'SIGN_IN_REQUIRED' }), { status: 401 }) }
       : { caller: { kind: 'user', id: opts.userId ?? 'u1' }, refused: null },
     readAloud: () => ({ subscriberRow, practiceHit, report }),
+    lane: opts.lane ?? (async () => 'family'),
     transcribe,
+    schoolTranscribe: vi.fn(async () => ({ text: 'the fox runs', segments: [] })),
     logCost: vi.fn(),
   };
   const send = async (body: Record<string, unknown>) => {
     const res = await handleVoiceToText(new Request('https://fn/voice-to-text', { method: 'POST', body: JSON.stringify({ audio: btoa('clip'), ...body }) }), deps, {});
     return { status: res.status, headers: res.headers, body: await res.json() };
   };
-  return { send, practiceHit, report, subscriberRow, transcribe };
+  return { send, practiceHit, report, subscriberRow, transcribe, school: deps.schoolTranscribe as ReturnType<typeof vi.fn> };
 }
 
 describe('voice-to-text counts free read-aloud practice on the server', () => {
@@ -137,6 +139,13 @@ describe('voice-to-text counts free read-aloud practice on the server', () => {
     expect(r.status).toBe(200);
     expect(r.body.text).toBe('');
     expect(w.practiceHit).not.toHaveBeenCalled();
+  });
+
+  it('outage: a lane check that throws is treated as a school account, never as family', async () => {
+    const w = world({ lane: async () => { throw new Error('rpc down'); } });
+    expect((await w.send({ sentence: 'The fox runs.' })).status).toBe(200);
+    expect(w.school).toHaveBeenCalledTimes(1);
+    expect(w.transcribe).not.toHaveBeenCalled();
   });
 
   it('a guest is refused by the guard before anything is counted or transcribed', async () => {

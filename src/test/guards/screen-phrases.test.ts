@@ -34,6 +34,7 @@ const ALLOWED: Record<string, string[]> = {
   'src/components/MobileActionDock.tsx': ['Buddy'],
   'src/components/DismissibleSystemStatus.tsx': ['ms'],
   'src/lib/readingLadder.ts': ['{{v0}} grade'], // checked grade by grade below
+  'src/data/groupBackupStory.ts': ['The Reading Crew and the Humming Box'], // the story is English, so its title is too
   'src/components/CleanStoryDisplay.tsx': [
     // the story is English, so its title is too
     "{{v0}}'s Story", "{{v0}}'s Adventure", "{{v0}}'s Live Adventure",
