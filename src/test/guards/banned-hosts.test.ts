@@ -70,7 +70,7 @@ describe("self-hosted fonts", () => {
     // The weights index.html asked Google for before 22 Nov 2026, so nothing renders thinner or bolder.
     const WAS = { fredoka: [300, 400, 500, 600, 700], "comic-neue": [300, 400, 700], inter: [400, 500, 600], amiri: [400, 700], tajawal: [300, 400, 500, 700], "noto-sans-sc": [300, 400, 500, 700], "ma-shan-zheng": [400], "noto-sans-devanagari": [300, 400, 500, 700], kalam: [300, 400, 700] };
     expect([...bundled].sort()).toEqual(Object.entries(WAS).flatMap(([f, ws]) => ws.map((w) => `${f} ${w}`)).sort());
-    expect(readFileSync(join(root, "src/main.tsx"), "utf8")).toMatch(/^import '\.\/fonts'$/m);
+    expect(readFileSync(join(root, "src/main.tsx"), "utf8")).toMatch(/^import \{ loadScriptFonts \} from '\.\/fonts'$/m);
   });
 
   it("the build preloads the body face, and fails when that file is not in the bundle", async () => {
