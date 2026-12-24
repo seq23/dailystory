@@ -591,7 +591,7 @@ export const LoginScreen = ({ userInfo, onBack }: LoginScreenProps = {}) => {
                     onClick={() => setSignupStep(1)}
                     className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1"
                   >
-                    <ArrowLeft className="w-4 h-4" />
+                    <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
                     {t("loginScreen.steps.back", "Back")}
                   </button>
 

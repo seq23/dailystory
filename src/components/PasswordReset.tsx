@@ -54,7 +54,7 @@ export const PasswordReset = ({ onBack }: PasswordResetProps) => {
         onClick={onBack}
         className="absolute top-4 left-4 z-50 text-white hover:bg-white/20 border border-white/30 backdrop-blur-sm bg-black/20 rounded-lg px-3 py-2 shadow-lg transition-all duration-200 hover:scale-105"
       >
-        <ArrowLeft className="w-4 h-4 mr-2" />
+        <ArrowLeft className="w-4 h-4 mr-2 rtl:rotate-180" />
          {uiText("Back to Sign In")} </Button>
 
       <Card className="w-full max-w-md mx-auto bg-white/95 backdrop-blur-sm border-white/20 shadow-2xl">

@@ -809,7 +809,7 @@ export const FormStep3Personalization = ({
           variant="outline"
           className="py-3"
         >
-          <ChevronLeft className="w-4 h-4 mr-2" />
+          <ChevronLeft className="w-4 h-4 mr-2 rtl:rotate-180" />
           {t("formStep3.back", "Back")}
         </MobileOptimizedButton>
 

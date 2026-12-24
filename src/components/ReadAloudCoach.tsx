@@ -667,10 +667,10 @@ export const ReadAloudCoach: React.FC<ReadAloudCoachProps> = ({
             </div>
             <div className="flex items-center gap-1 w-full sm:w-auto justify-between sm:justify-end">
               <Button variant="ghost" size="icon" onClick={prevSentence} disabled={idx === 0} aria-label={t('coach.prevSentence','Previous sentence')} className="shrink-0">
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
               </Button>
               <Button variant="ghost" size="icon" onClick={nextSentence} disabled={idx >= sentences.length - 1} aria-label={t('coach.nextSentence','Next sentence')} className="shrink-0">
-                <ChevronRight className="w-4 h-4" />
+                <ChevronRight className="w-4 h-4 rtl:rotate-180" />
               </Button>
               {practice && (
                 <div data-testid="coach-count" className="flex items-center gap-2 text-xs text-muted-foreground pl-1 shrink-0">
