@@ -20,6 +20,8 @@ export const freeFeatures: string[] = [
 
 export const premiumFeatures: string[] = [
   "Customize your story",
+  "Illustrated pages for every story",
+  "Tap any word to hear it",
   "Unlimited reading time",
   "Text-to-speech suite: Hear it, Explain it, phonetic breakdown, and word highlighting from Pre-K to 4th grade",
   "Advanced audio narration",
@@ -32,6 +34,7 @@ export const premiumFeatures: string[] = [
 export const additionalOfferings: string[] = [
   "Personalized live story generation (Your story doesn't end until you decide!)",
   "Saved stories, favorites, and collections",
+  "Child profiles",
   "Parent / Teacher dashboard with insights and analytics",
   "Vocabulary tracking and practice quizzes",
   "Comprehension questions after reading",
