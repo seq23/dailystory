@@ -1,10 +1,15 @@
 // The two log functions can tell a signed-in caller from everyone else. They run here with the
 // real Supabase SDK (not the edge stub), so getUser and the insert are the SDK's own requests;
 // only the sign-in server and the database behind them are stood in.
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ENV, runFunction, tokenFor, type Route } from "./harness";
+import { edgeState } from "./state";
 
 vi.mock("./stub-supabase", async () => await vi.importActual("@supabase/supabase-js"));
+
+beforeEach(() => {
+  edgeState().env = { ...ENV };
+});
 
 const USER = "user-1";
 const GOOD = tokenFor("authenticated", USER);
@@ -74,7 +79,6 @@ const call = async (name: string, authorization: string | null, body: unknown, o
     body: JSON.stringify(body),
   });
   const res = await runFunction(name, req, "routed", route(w));
-  if (authorization === `Bearer ${GOOD}` && !over.authDown) process.stdout.write(`DBG ${name} ${JSON.stringify({ asked: w.asked.length, logs: res.logs.map((l) => l.slice(0, 300)), out: res.outbound.map((o) => `${o.method} ${o.url}`) })}\n`);
   return { ...res, w };
 };
 
@@ -91,17 +95,28 @@ describe.each(FUNCTIONS)("$name sign-in", ({ name, table, body }) => {
   it.each([
     ["no token", null],
     ["an empty token", "Bearer "],
-    ["a forged token", `Bearer ${tokenFor("authenticated", "victim")}`],
-    ["an expired token", `Bearer ${tokenFor("authenticated", "expired")}`],
-    ["the public anon key", `Bearer ${ENV.SUPABASE_ANON_KEY}`],
   ])("refuses %s with 401 and writes nothing", async (_what, authorization) => {
     const { response, w } = await call(name, authorization, body);
     expect(response.status).toBe(401);
     expect(w.rows).toEqual([]);
   });
 
+  // The sign-in server has to have been asked, so a function that fails for some
+  // other reason does not count as one that refused.
+  it.each([
+    ["a forged token", tokenFor("authenticated", "victim")],
+    ["an expired token", tokenFor("authenticated", "expired")],
+    ["the public anon key", ENV.SUPABASE_ANON_KEY],
+  ])("refuses %s with 401 and writes nothing", async (_what, token) => {
+    const { response, w } = await call(name, `Bearer ${token}`, body);
+    expect(w.asked).toEqual([token]);
+    expect(response.status).toBe(401);
+    expect(w.rows).toEqual([]);
+  });
+
   it("refuses, and writes nothing, when the sign-in server is down", async () => {
     const { response, w } = await call(name, `Bearer ${GOOD}`, body, { authDown: true });
+    expect(w.asked.length).toBeGreaterThan(0);
     expect(response.status).toBe(401);
     expect(w.rows).toEqual([]);
   });
