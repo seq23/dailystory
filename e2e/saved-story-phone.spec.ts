@@ -90,9 +90,10 @@ for (const size of SIZES) {
       // By its full name: "Reading settings" in the side menu also starts with "Read".
       await page.getByRole("button", { name: "Read Story" }).filter({ visible: true }).first().click();
 
-      await expect(page.getByText(STORY.segments[0].text)).toBeVisible({ timeout: 15_000 });
+      // The reading screen is laid out once for phones and once for wider screens; one is shown.
+      await expect(page.getByText(STORY.segments[0].text).filter({ visible: true })).toBeVisible({ timeout: 15_000 });
       await expect(page.getByText(STORY.title).filter({ visible: true }).first()).toBeVisible();
-      await expect(page.locator(`img[src="${link(0)}"]`)).toBeVisible();
+      await expect(page.locator(`img[src="${link(0)}"]`).filter({ visible: true }).first()).toBeVisible();
       await shoot(page, `reopened-${size.name}`);
 
       expect(state.calls.filter((c) => c.fn === "story-pictures").map((c) => c.body.action)).toContain("open");
