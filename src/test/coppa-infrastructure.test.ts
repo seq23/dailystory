@@ -43,7 +43,6 @@ describe('COPPA Infrastructure', () => {
         await result.current.logIncident({
           childProfileId: 'test-child-id',
           violationType: 'personal_info_name',
-          detectedContent: 'My name is John',
           contextField: 'story_content'
         });
       });
@@ -62,7 +61,6 @@ describe('COPPA Infrastructure', () => {
       
       const response = await result.current.logIncident({
         violationType: 'test',
-        detectedContent: 'test content',
         contextField: 'test_field'
       });
 
@@ -108,7 +106,6 @@ describe('COPPA Infrastructure', () => {
       
       const response = await result.current.logIncident({
         violationType: '', // Empty violation type
-        detectedContent: '',
         contextField: ''
       });
 

@@ -72,15 +72,23 @@ class SupabaseQueryBuilder {
     this.queryParams.push(`${this._encode(column)}=${op}.${this._encode(value)}`);
   }
 
+  // Prefer belongs to one request, never to the client. A new value takes the place of an old
+  // one with the same name, so a request never carries both return=minimal and representation.
+  _prefer(wanted) {
+    const name = wanted.split('=')[0];
+    const parts = (this.headers['Prefer'] ?? this.client.headers['Prefer'])
+      .split(',').map(s => s.trim()).filter(s => s && s.split('=')[0] !== name);
+    this.headers['Prefer'] = [...parts, wanted].join(', ');
+  }
+
   // SELECT with count support
   select(columns = '*', options = undefined) {
     this.queryParams.push(`select=${columns}`);
+    // insert/update/upsert/delete().select() means "give me the rows back". The client default is
+    // return=minimal, which answers with no rows and no error.
+    if (this.method !== 'GET') this._prefer('return=representation');
     if (options && options.count === 'exact') {
-      // Merge Prefer header to request count in Content-Range
-      const existingPrefer = this.client.headers['Prefer'] || '';
-      const preferParts = new Set(existingPrefer.split(',').map(s => s.trim()).filter(Boolean));
-      preferParts.add('count=exact');
-      this.client.headers['Prefer'] = Array.from(preferParts).join(', ');
+      this._prefer('count=exact');
       this.wantCount = true;
     }
     // Ignore options.head - always use GET for simplicity
@@ -108,12 +116,7 @@ class SupabaseQueryBuilder {
   upsert(data, options = {}) {
     this.method = 'POST';
     this.data = data;
-    // Ensure Prefer has resolution + representation
-    const existingPrefer = this.client.headers['Prefer'] || '';
-    const preferParts = new Set(existingPrefer.split(',').map(s => s.trim()).filter(Boolean));
-    preferParts.add('resolution=merge-duplicates');
-    preferParts.add('return=representation');
-    this.client.headers['Prefer'] = Array.from(preferParts).join(', ');
+    this._prefer('resolution=merge-duplicates');
     return this;
   }
 

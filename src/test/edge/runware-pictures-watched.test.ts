@@ -47,6 +47,10 @@ interface World {
   /** Story cost rows the "were stories made?" read answers with; an Error = the read fails. */
   stories?: Array<{ id: string }> | Error;
   insert?: () => Response;
+  /** The write is accepted and the row is not there afterwards. */
+  losesRows?: boolean;
+  /** The read of the health check's own row fails. */
+  readBackFails?: boolean;
 }
 const host = (url: string) => new URL(url).hostname;
 const picture = () => json({ data: [{ taskType: "imageInference", imageURL: "https://im.runware.test/p.webp" }] });
@@ -54,6 +58,8 @@ const account = (balance: number) => () => json({ data: [{ taskType: "accountMan
 
 const route = (w: World): Route => {
   let asked = 0;
+  // A row an earlier health check left behind: it must never answer for this one.
+  const health: Array<{ id: string; session_id: string }> = [{ id: "left-over", session_id: "health-check" }];
   return (url, init) => {
   const method = init?.method ?? "GET";
   if (host(url) === "api.runware.ai") return (w.runware ?? picture)();
@@ -70,6 +76,11 @@ const route = (w: World): Route => {
   const read = (rows: unknown[] | Error) =>
     rows instanceof Error ? json({ message: rows.message, code: "57014" }, 500) : json(rows);
   if (url.includes("/rest/v1/image_generation_debug") && method === "GET") {
+    const own = new URL(url).searchParams.get("session_id");
+    if (own) {
+      if (w.readBackFails) return read(new Error("statement timeout"));
+      return json(health.filter((row) => `eq.${row.session_id}` === own));
+    }
     const now = new Date().toISOString();
     return read(w.recent instanceof Error ? w.recent : (w.recent ?? []).map((r) => ({ created_at: now, ...r })));
   }
@@ -78,9 +89,14 @@ const route = (w: World): Route => {
   }
   if (url.includes("/rest/v1/") && method === "DELETE") return new Response(null, { status: 204 });
   if (url.includes("/rest/v1/") && method === "POST") {
-    // PostgREST hands a written row back only when asked to.
-    const wanted = String(new Headers(init?.headers).get("Prefer")).includes("return=representation");
-    return w.insert?.() ?? (wanted ? json([{ id: "row-1" }], 201) : new Response(null, { status: 201 }));
+    if (w.insert) return w.insert();
+    const row = { id: "row-1", ...JSON.parse(String(init?.body)) };
+    if (row.tier === "health" && !w.losesRows) health.push(row);
+    // As the real database answers: rows come back only to a request that asks for them.
+    const prefer = String(new Headers(init?.headers).get("Prefer"));
+    return prefer.includes("return=representation") && !prefer.includes("return=minimal")
+      ? json([row], 201)
+      : new Response(null, { status: 201 });
   }
   return undefined;
   };
@@ -463,11 +479,24 @@ describe("the daily check's answer", () => {
     expect(body).toMatchObject({ success: false, provider: "records-unreadable" });
   });
 
+  it("goes red when a picture record is accepted and then is not there", async () => {
+    const { body } = await health({ runware: good, losesRows: true });
+    expect(body).toMatchObject({ success: false, provider: "records-not-written" });
+  });
+
+  it("says records-unreadable, and still removes its row, when the row cannot be read back", async () => {
+    const { r, body } = await health({ runware: good, readBackFails: true });
+    expect(body).toMatchObject({ success: false, provider: "records-unreadable" });
+    expect(r.outbound.filter((o) => o.method === "DELETE")).toHaveLength(1);
+  });
+
   it("removes its own test row and leaves test rows out of the tries it judges", async () => {
     const { r } = await health({ runware: good });
-    const tries = r.outbound.find((o) => o.url.includes("image_generation_debug") && o.method === "GET")!;
+    const tries = r.outbound.find((o) => o.url.includes("image_generation_debug") && o.method === "GET" && o.url.includes("tier="))!;
     expect(decodeURIComponent(tries.url)).toContain("tier=neq.health");
-    expect(r.outbound.find((o) => o.method === "DELETE")?.url).toContain("id=eq.row-1");
+    const written = rows(r, "image_generation_debug").find((row) => row.tier === "health")!;
+    expect(written.session_id).toMatch(/^health-check-[0-9a-f-]{36}$/);
+    expect(decodeURIComponent(r.outbound.find((o) => o.method === "DELETE")!.url)).toContain(`session_id=eq.${written.session_id}`);
   });
 
   it.each([

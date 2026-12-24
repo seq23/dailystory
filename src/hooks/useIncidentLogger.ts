@@ -4,25 +4,14 @@ import { DebugLogger } from "@/services/DebugLogger";
 
 interface IncidentLogData {
   childProfileId?: string;
+  /** Kinds of information found, comma separated. Never the text itself. */
   violationType: string;
-  detectedContent: string;
   contextField: string;
 }
 
 export const useIncidentLogger = () => {
   const logIncident = async (data: IncidentLogData) => {
     try {
-      // Enhanced client-side validation before sending to server
-      const inputValidation = EnhancedSecurityValidator.validateUserInput(
-        data.detectedContent, 
-        'incident_report'
-      );
-      
-      if (!inputValidation.isValid) {
-        DebugLogger.warn('auth', 'Invalid incident data:', inputValidation.errors);
-        return { success: false, error: 'Invalid incident data' };
-      }
-
       // Rate limiting check
       const rateLimitOk = await EnhancedSecurityValidator.checkClientRateLimit(
         'incident_report'
@@ -44,17 +33,15 @@ export const useIncidentLogger = () => {
         body: {
           childProfileId: data.childProfileId,
           violationType: data.violationType,
-          detectedContent: data.detectedContent,
           contextField: data.contextField,
           // Server will extract IP and user agent from headers
         }
       });
 
       if (error) {
-        DebugLogger.error('auth', 'Failed to log incident:', error);
+        DebugLogger.error('auth', 'Failed to log incident:', error.name);
         // Log the failure as a security event
         await EnhancedSecurityValidator.logSecurityEvent('incident_logging_failure', {
-          error: error.message,
           violationType: data.violationType,
           contextField: data.contextField
         });
@@ -69,10 +56,9 @@ export const useIncidentLogger = () => {
         recentIncidentCount: result?.recentIncidentCount
       };
     } catch (err) {
-      DebugLogger.error('auth', 'Error logging incident:', err);
+      DebugLogger.error('auth', 'Error logging incident:', err instanceof Error ? err.name : 'unknown');
       // Log the error as a security event
       await EnhancedSecurityValidator.logSecurityEvent('incident_logging_error', {
-        error: err instanceof Error ? err.message : 'Unknown error',
         violationType: data.violationType,
         contextField: data.contextField
       });
