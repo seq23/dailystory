@@ -53,7 +53,7 @@ async function deleteAccount(body: unknown = {}) {
     new Request("https://project.supabase.test/functions/v1/delete-user-account", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${TOKEN}` }, body: JSON.stringify(body) }),
     "audio",
   );
-  return { status: run.status, ...(JSON.parse(run.text) as { success: boolean; error?: string }) };
+  return { status: run.response.status, ...(JSON.parse(run.text) as { success: boolean; error?: string }) };
 }
 
 /** Nothing of the family's was touched. */
