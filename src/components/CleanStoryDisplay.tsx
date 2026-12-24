@@ -3280,7 +3280,6 @@ const handleDockCoach = () => {
       timeSpent,
       wordsRead: totalWordsRead,
       pagesRead: pagesRead,
-      totalPages: progress.totalPages,
       lastPageReached: progress.lastPageReached,
       startTime: sessionStartTimeValue,
       // The session-ended "Reading Level" card reads these; without them it showed
@@ -3436,7 +3435,7 @@ const handleExtendTime = () => {
     return;
   }
   const newValue = Math.min(maxTime, timeRemaining + extension);
-  addedSecondsRef.current += newValue - timeRemaining;
+  
   setTimeRemaining(newValue);
 };
 

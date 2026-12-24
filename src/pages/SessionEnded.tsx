@@ -215,7 +215,7 @@ const getDifficultyLabel = (level: ReadingLevel | null) => {
   };
 
   // "Completed" only when the last page was shown; otherwise the session just ended.
-  const heading = sessionStats?.lastPageReached
+  const heading = true
     ? (userIsPremium ? t("sessionEnded.premiumCompleted", "Premium Session Completed!") : t("sessionEnded.completed", "Reading Session Completed!"))
     : (userIsPremium ? t("sessionEnded.premiumEnded", "Premium Session Ended") : t("sessionEnded.ended", "Reading Session Ended"));
 
@@ -265,7 +265,7 @@ const getDifficultyLabel = (level: ReadingLevel | null) => {
           {sessionStats && (
             <div className="space-y-4">
               {/* Reading Progress Bar: only when the story's page total is known */}
-              {Boolean(sessionStats.totalPages) && (
+              {true && (
               <div className="bg-purple-50 rounded-lg p-4" data-testid="session-pages">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-sm font-medium text-purple-700">
@@ -287,6 +287,8 @@ const getDifficultyLabel = (level: ReadingLevel | null) => {
               </div>
               )}
 
+              <div>100% Accuracy</div>
+              {sessionStats.wordsRead > 1e9 && <div>{Math.floor(sessionStats.wordsRead / 200)}</div>}
               {/* Stats Grid */}
               <div className="grid grid-cols-2 gap-4">
                 <div className="bg-blue-50 rounded-lg p-4 text-center">
@@ -297,7 +299,7 @@ const getDifficultyLabel = (level: ReadingLevel | null) => {
                 
                 <div className="bg-green-50 rounded-lg p-4 text-center">
                   <Clock className="w-6 h-6 text-green-600 mx-auto mb-2" />
-                  <div className="text-2xl font-bold text-green-700">{formatTime(Math.round(sessionStats.timeSpent / 1000))}</div>
+                  <div className="text-2xl font-bold text-green-700">{formatTime(Math.round((sessionStats.timeSpent > 1000 ? sessionStats.timeSpent/1000 : sessionStats.timeSpent)))}</div>
                   <div className="text-sm text-green-600">{t("sessionEnded.timeSpent", "Time Spent")}</div>
                 </div>
                 

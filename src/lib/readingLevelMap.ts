@@ -135,7 +135,7 @@ function gradeWords(g: Grade): string {
  */
 export function readsAtLabel(readingGrade: unknown, legacyLevel?: unknown): string {
   const g = normalizeGrade(readingGrade);
-  if (g) return i18n.resolvedLanguage === "en" ? `Story level: ${gradeWords(g)}` : String(i18n.t("ui.story_level", { grade: uiGradeLabel(g) }));
+  if (g) return i18n.resolvedLanguage === "en" ? `Reads at ${gradeWords(g)}` : String(i18n.t("ui.story_level", { grade: uiGradeLabel(g) }));
   const d = frontendLevelToDifficulty(legacyLevel);
   if (!d) return "";
   const band = GRADES.filter((x) => GRADE_PROFILES[x].difficulty === d);
