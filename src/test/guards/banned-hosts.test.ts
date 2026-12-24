@@ -61,7 +61,7 @@ describe("banned hosts", () => {
 describe("self-hosted fonts", () => {
   it("every font family a style names is bundled from @fontsource, in the weights Google served", () => {
     const fonts = readFileSync(join(root, "src/fonts.ts"), "utf8");
-    const bundled = new Set([...fonts.matchAll(/^import "@fontsource\/([a-z-]+)\/(\d+)\.css";$/gm)].map((m) => `${m[1]} ${m[2]}`));
+    const bundled = new Set([...fonts.matchAll(/import[ (]"@fontsource\/([a-z-]+)\/(\d+)\.css"/g)].map((m) => `${m[1]} ${m[2]}`));
     const slug = (family: string) => family.toLowerCase().replace(/\s+/g, "-");
     const tailwind = readFileSync(join(root, "tailwind.config.ts"), "utf8").split("fontFamily: {")[1].split("}")[0];
     const named = new Set([...tailwind.matchAll(/'([A-Z][A-Za-z ]+)'/g)].map((m) => m[1]));
@@ -70,7 +70,7 @@ describe("self-hosted fonts", () => {
     // The weights index.html asked Google for before 22 Nov 2026, so nothing renders thinner or bolder.
     const WAS = { fredoka: [300, 400, 500, 600, 700], "comic-neue": [300, 400, 700], inter: [400, 500, 600], amiri: [400, 700], tajawal: [300, 400, 500, 700], "noto-sans-sc": [300, 400, 500, 700], "ma-shan-zheng": [400], "noto-sans-devanagari": [300, 400, 500, 700], kalam: [300, 400, 700] };
     expect([...bundled].sort()).toEqual(Object.entries(WAS).flatMap(([f, ws]) => ws.map((w) => `${f} ${w}`)).sort());
-    expect(readFileSync(join(root, "src/main.tsx"), "utf8")).toMatch(/^import '\.\/fonts'$/m);
+    expect(readFileSync(join(root, "src/main.tsx"), "utf8")).toMatch(/^import \{ loadScriptFonts \} from '\.\/fonts'$/m);
   });
 
   it("the build preloads the body face, and fails when that file is not in the bundle", async () => {

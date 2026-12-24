@@ -241,7 +241,12 @@ export default function GroupRead() {
           </Button>
         </form>
         {/* Every public page names who wrote it; not while a story is on the wall. */}
-        <div className="group-choose"><PageByline /></div>
+        <div className="group-choose">
+          <p className="group-back">
+            <Link to="/pricing">{t("groupRead.homeLink")}</Link>
+          </p>
+          <PageByline />
+        </div>
       </main>
     );
   }
