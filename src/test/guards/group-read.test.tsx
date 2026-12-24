@@ -155,8 +155,14 @@ describe("the story", () => {
     expect(db.invoke).toHaveBeenCalledTimes(1);
   });
 
-  it("a damaged or edited saved story opens the choices, not a broken screen", () => {
-    sessionStorage.setItem("t2r_group_reading", JSON.stringify({ topic: "x", level: "99", story: { title: 1 }, page: 7 }));
+  // The last three parse and would render: only the shape check keeps them off the screen.
+  it.each([
+    [{ title: 1 }],
+    [{ title: "T", pages: [] }],
+    [{ title: "T", pages: ["one page is not a story"] }],
+    [{ title: "T", pages: ["a", "b", "c", "d", "e", ""] }],
+  ])("a damaged or edited saved story opens the choices, not a broken screen: %j", (story) => {
+    sessionStorage.setItem("t2r_group_reading", JSON.stringify({ topic: "x", level: "99", story, page: 7 }));
     show();
     expect(buttons()).toEqual([words.start]);
     expect(screen.getByRole("combobox")).toHaveValue("2");
