@@ -22,7 +22,7 @@ const PIECES = ["555-010-4477", "Juniper", "Wilhelmina"];
 const TYPED = {
   specialRequest: "I live at 48 Juniper Lane",
   hobbies: "call 555-010-4477",
-  name: "Wilhelmina Featherstone",
+  composed: "my full name is Wilhelmina Featherstone",
 };
 
 const invoke = vi.mocked(supabase.functions.invoke);
@@ -61,7 +61,7 @@ describe.each([
   it("is the kind and the field, never the text", async () => {
     const { calls, logged } = await submit(TYPED);
     const incidents = calls.filter(([name]) => name === "log-personal-info-incident");
-    expect(incidents.map(([, o]) => o.body.contextField)).toEqual(["specialRequest", "hobbies", "name"]);
+    expect(incidents.map(([, o]) => o.body.contextField)).toEqual(["specialRequest", "hobbies", "composed"]);
     for (const [, o] of incidents) {
       expect(Object.keys(o.body).sort()).toEqual(["childProfileId", "contextField", "violationType"]);
       // Every kind sent is one the server lists, so none is turned into "not told".
