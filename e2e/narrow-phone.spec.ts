@@ -22,6 +22,25 @@ async function open(page: Page, width: number, lang: string, path: string) {
   await page.goto(path);
 }
 
+// Nothing a person reads or presses reaches past the screen. The page itself never scrolls sideways
+// (the mobile wrapper hides the overflow), so a too-wide block is silently cut off: measure the edges.
+async function nothingCut(page: Page, width: number) {
+  const cut = await page.evaluate((w) => [...document.querySelectorAll('body *')]
+    .filter((el) => {
+      const ownText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim());
+      if (!ownText && !el.matches('a, button, input, select, textarea, img')) return false;
+      const box = el.getBoundingClientRect();
+      if (box.width <= 1 || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
+      // a row that is meant to be swiped keeps its items off screen
+      for (let up = el.parentElement; up; up = up.parentElement) {
+        if (/auto|scroll/.test(getComputedStyle(up).overflowX) && up.scrollWidth > up.clientWidth) return false;
+      }
+      return box.left < -1 || box.right > w + 1;
+    })
+    .map((el) => `${el.tagName} ${Math.round(el.getBoundingClientRect().left)}..${Math.round(el.getBoundingClientRect().right)}: ${(el.textContent ?? '').trim().slice(0, 40)}`), width);
+  expect(cut, `cut off at ${width} px`).toEqual([]);
+}
+
 for (const width of WIDTHS) {
   for (const lang of ['en', 'ur']) {
     test(`the home footer at ${width}px in ${lang} is not squeezed into columns`, async ({ page }, testInfo) => {
@@ -40,7 +59,7 @@ for (const width of WIDTHS) {
         })
         .map((node) => `${Math.round(node.getBoundingClientRect().width)}px: ${node.textContent!.trim().slice(0, 40)}`));
       expect(slivers).toEqual([]);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      await nothingCut(page, width);
     });
 
     test(`the sign-up code example at ${width}px in ${lang} is whole`, async ({ page }, testInfo) => {
@@ -81,13 +100,13 @@ for (const width of WIDTHS) {
   });
 }
 
-// Whole-page pictures at phone widths, each with no sideways scroll.
+// Whole-page pictures at phone widths, each with nothing cut off at the side.
 async function wholePage(page: Page, width: number, path: string) {
   await page.screenshot({ path, fullPage: true });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  await nothingCut(page, width);
 }
 
-test('the whole California privacy page at 390px names the real delete screen, with no sideways scroll', async ({ page }, testInfo) => {
+test('the whole California privacy page at 390px names the real delete screen, with nothing cut off', async ({ page }, testInfo) => {
   await open(page, 390, 'en', '/ccpa');
   await expect(page.getByRole('heading', { name: 'How to Exercise Your Rights' })).toBeVisible();
   await expect(page.getByText('open "Grown-up settings" and choose "Delete My Account"')).toBeVisible();
@@ -96,7 +115,7 @@ test('the whole California privacy page at 390px names the real delete screen, w
 
 for (const width of WIDTHS) {
   for (const lang of ['en', 'ar']) {
-    test(`the whole home page, signed out, at ${width}px in ${lang} has no sideways scroll`, async ({ page }, testInfo) => {
+    test(`the whole home page, signed out, at ${width}px in ${lang} has nothing cut off`, async ({ page }, testInfo) => {
       await open(page, width, lang, '/');
       await expect(page.locator('[data-component="welcome-hero"]')).toBeVisible();
       await expect(page.getByTestId('footer-pitch')).toBeAttached();
@@ -106,7 +125,7 @@ for (const width of WIDTHS) {
     });
   }
 
-  test(`the whole GDPR page at ${width}px shows the request steps with no sideways scroll`, async ({ page }, testInfo) => {
+  test(`the whole GDPR page at ${width}px shows the request steps with nothing cut off`, async ({ page }, testInfo) => {
     await open(page, width, 'en', '/gdpr');
     await expect(page.getByRole('heading', { name: 'How do you make a request?' })).toBeVisible();
     await expect(page.locator('ol > li')).toHaveCount(4);
@@ -114,7 +133,7 @@ for (const width of WIDTHS) {
   });
 }
 
-test('the classroom first step at 320px offers the home plan with no sideways scroll', async ({ page }, testInfo) => {
+test('the classroom first step at 320px offers the home plan with nothing cut off', async ({ page }, testInfo) => {
   await open(page, 320, 'en', '/schools/read');
   await expect(page.getByRole('link', { name: 'Reading at home? Start a free week' })).toBeVisible();
   await wholePage(page, 320, testInfo.outputPath('classroom-first-en-320.png'));
