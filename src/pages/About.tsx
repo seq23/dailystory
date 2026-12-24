@@ -60,6 +60,14 @@ const About = () => {
             {t("about.plans", { count: FREE_STORY_LIMIT, monthly: PLAN_PRICES.monthly.label, annual: PLAN_PRICES.annual.label, days: TRIAL_DAYS })}{" "}
             <Link to="/pricing" className="underline hover:text-primary">{t("about.pricing")}</Link>.
           </p>
+          <p>
+            {t("groupRead.doorNote")}{" "}
+            <Link to="/schools/read" className="underline hover:text-primary">{t("groupRead.door")}</Link>
+          </p>
+          <p>
+            {t("schoolDoors.sampleDoorNote")}{" "}
+            <Link to="/schools/sample" className="underline hover:text-primary">{t("schoolDoors.sampleDoor")}</Link>
+          </p>
           <h2 className="text-xl font-semibold text-foreground pt-2">{t("about.maker")}</h2>
           <p>
             <Trans i18nKey="about.owner" values={{ operator: "Spry VSL LLC" }} components={{

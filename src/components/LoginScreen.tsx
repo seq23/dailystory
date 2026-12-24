@@ -327,7 +327,7 @@ export const LoginScreen = ({ userInfo, onBack }: LoginScreenProps = {}) => {
       if (error) {
         const refused = await checkoutErrorMessage(error, data);
         // Plain words only: never a server's raw text or a setting name.
-        toast.error(refused ?? PAYMENT_TROUBLE);
+        toast.error(uiText(refused ?? PAYMENT_TROUBLE));
         return;
       }
 
@@ -339,7 +339,7 @@ export const LoginScreen = ({ userInfo, onBack }: LoginScreenProps = {}) => {
         toast.error(uiText("Checkout didn't open. Please try again."));
       }
     } catch (error) {
-      toast.error(PAYMENT_TROUBLE);
+      toast.error(uiText(PAYMENT_TROUBLE));
       DebugLogger.error('auth', 'Payment process failed', error);
     } finally {
       setLoading(false);
@@ -376,9 +376,9 @@ export const LoginScreen = ({ userInfo, onBack }: LoginScreenProps = {}) => {
             window.location.href = '/';
           }
         }}
-        className="absolute top-4 left-4 z-50 text-white hover:bg-white/20 border border-white/30 backdrop-blur-sm bg-black/20 rounded-lg px-3 py-2 shadow-lg transition-all duration-200 hover:scale-105"
+        className="absolute top-4 start-4 z-50 text-white hover:bg-white/20 border border-white/30 backdrop-blur-sm bg-black/20 rounded-lg px-3 py-2 shadow-lg transition-all duration-200 hover:scale-105"
         >
-          <ArrowLeft className="w-4 h-4 mr-2" />
+          <ArrowLeft className="w-4 h-4 me-2 rtl:rotate-180" />
           {uiText("Back")}
         </Button>
 
@@ -404,7 +404,7 @@ export const LoginScreen = ({ userInfo, onBack }: LoginScreenProps = {}) => {
             window.location.href = '/';
           }
         }}
-        className="absolute top-4 right-4 z-50 text-white hover:bg-red-500/30 border border-white/30 backdrop-blur-sm bg-black/20 rounded-lg p-2 shadow-lg transition-all duration-200 hover:scale-105"
+        className="absolute top-4 end-4 z-50 text-white hover:bg-red-500/30 border border-white/30 backdrop-blur-sm bg-black/20 rounded-lg p-2 shadow-lg transition-all duration-200 hover:scale-105"
         aria-label={t("loginScreen.close", "Close")}
       >
         <X className="w-5 h-5" />
@@ -445,8 +445,8 @@ export const LoginScreen = ({ userInfo, onBack }: LoginScreenProps = {}) => {
         <CardContent className="max-sm:px-4 max-sm:pb-4">
           <Tabs defaultValue="signup" className="space-y-3 sm:space-y-6">
             <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="signup">{t("loginScreen.tabs.createAccount")}</TabsTrigger>
-              <TabsTrigger value="signin">{t("loginScreen.tabs.signIn")}</TabsTrigger>
+              <TabsTrigger value="signup" className="px-1 text-xs min-[360px]:px-3 min-[360px]:text-sm">{t("loginScreen.tabs.createAccount")}</TabsTrigger>
+              <TabsTrigger value="signin" className="px-1 text-xs min-[360px]:px-3 min-[360px]:text-sm">{t("loginScreen.tabs.signIn")}</TabsTrigger>
             </TabsList>
 
             <TabsContent value="signup" className="space-y-3 sm:space-y-6">
@@ -553,7 +553,7 @@ export const LoginScreen = ({ userInfo, onBack }: LoginScreenProps = {}) => {
                       <p role={discountValidation.isValid ? "status" : "alert"} className={`text-sm ${discountValidation.isValid ? 'text-green-700' : 'text-red-600'}`} data-testid="signup-code-message">
                         {isAccessCode
                           ? uiText("✓ Code accepted: {{days}} days of Premium, free. No card needed.", { days: discountValidation.trialDays })
-                          : discountValidation.message}
+                          : uiText(discountValidation.message)}
                       </p>
                     )}
                   </div>

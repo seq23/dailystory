@@ -62,14 +62,15 @@ const GROUP_LABELS: Record<string, string> = {
   grownup: "For grown-ups",
 };
 
+// Getters: a list built once at load kept the first language after a parent switched.
 const sidebarItems = [
-  { title: uiText("My Stories"), url: "stories", icon: BookOpen, description: uiText("Read or start a new story"), premium: false, group: "child" },
-  { title: uiText("Story Library"), url: "library", icon: Library, description: uiText("Saved stories"), premium: true, group: "child" },
-  { title: uiText("Progress"), url: "progress", icon: BarChart3, description: uiText("Stories read and words learned"), premium: false, group: "child" },
-  { title: uiText("Grown-up settings"), url: "account", icon: CreditCard, description: uiText("Children, plan, code, sign-in"), premium: false, group: "grownup" },
-  { title: uiText("Reading settings"), url: "profile", icon: Settings, description: uiText("Story language and reading level"), premium: false, group: "grownup" },
-  { title: uiText("Parent dashboard"), url: "parent", icon: User, description: uiText("Reports, word lists, controls"), premium: false, group: "grownup" },
-  { title: uiText("Help"), url: "home", icon: Home, description: uiText("How it works and questions"), premium: false, group: "grownup" },
+  { get title() { return uiText("My Stories"); }, url: "stories", icon: BookOpen, get description() { return uiText("Read or start a new story"); }, premium: false, group: "child" },
+  { get title() { return uiText("Story Library"); }, url: "library", icon: Library, get description() { return uiText("Saved stories"); }, premium: true, group: "child" },
+  { get title() { return uiText("Progress"); }, url: "progress", icon: BarChart3, get description() { return uiText("Stories read and words learned"); }, premium: false, group: "child" },
+  { get title() { return uiText("Grown-up settings"); }, url: "account", icon: CreditCard, get description() { return uiText("Children, plan, code, sign-in"); }, premium: false, group: "grownup" },
+  { get title() { return uiText("Reading settings"); }, url: "profile", icon: Settings, get description() { return uiText("Story language and reading level"); }, premium: false, group: "grownup" },
+  { get title() { return uiText("Parent dashboard"); }, url: "parent", icon: User, get description() { return uiText("Reports, word lists, controls"); }, premium: false, group: "grownup" },
+  { get title() { return uiText("Help"); }, url: "home", icon: Home, get description() { return uiText("How it works and questions"); }, premium: false, group: "grownup" },
 ];
 
 export const PremiumSidebar = ({ currentView, onViewChange, userInfo, isPremium, hasPremium, premiumUntil, planKnown = false }: PremiumSidebarProps) => {
@@ -196,7 +197,7 @@ export const PremiumSidebar = ({ currentView, onViewChange, userInfo, isPremium,
               }}
               size="icon"
               variant="secondary"
-              className="absolute z-50 rounded-full shadow-sm top-2 right-2 h-8 w-8"
+              className="absolute z-50 rounded-full shadow-sm top-2 end-2 h-8 w-8"
             >
               <X className="h-4 w-4" />
             </Button>
@@ -208,7 +209,7 @@ export const PremiumSidebar = ({ currentView, onViewChange, userInfo, isPremium,
       </div>
 
       <SidebarContent className="p-2">
-        <Link to="/schools" className="px-4 py-2 text-sm underline">School workspace</Link>
+        <Link to="/schools" className="px-4 py-2 text-sm underline">{uiText('School workspace')}</Link>
         {/* Who is reading now */}
         {!effectiveCollapsed && activeChild && (
           <div className="px-3 py-3 mb-2 flex items-center gap-3">
@@ -239,19 +240,19 @@ export const PremiumSidebar = ({ currentView, onViewChange, userInfo, isPremium,
                           else if (state === "expanded") toggleSidebar();
                         }
                       }}
-                      className={`${getNavClasses(item)} ${effectiveCollapsed ? "justify-center gap-0 mx-auto h-10 w-10 rounded-md" : ""}`}
+                      className={`${getNavClasses(item)} ${effectiveCollapsed ? "justify-center gap-0 mx-auto h-10 w-10 rounded-md" : "h-auto py-1.5 whitespace-normal text-start"}`}
                       disabled={item.premium && !isPremium}
                     >
                       <item.icon className={`w-5 h-5 flex-shrink-0 transition-colors ${isActive(item.url) ? "text-primary" : ""}`} />
                       {!effectiveCollapsed && (
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2">
-                            <span className="truncate">{uiText(item.title)}</span>
+                            <span>{uiText(item.title)}</span>
                             {item.premium && !isPremium && (
                               <Sparkles className="w-3 h-3 text-warning flex-shrink-0" />
                             )}
                           </div>
-                          <p className="text-xs text-muted-foreground truncate">
+                          <p className="text-xs text-muted-foreground text-start">
                             {uiText(item.description)}
                           </p>
                         </div>
@@ -424,7 +425,7 @@ export const PremiumSidebar = ({ currentView, onViewChange, userInfo, isPremium,
                   <SidebarMenuItem>
                     <SidebarMenuButton
                       onClick={() => setVocabOpen(true)}
-                      className={`${"flex items-center gap-3 w-full transition-colors rounded-lg hover:bg-accent hover:text-accent-foreground"} ${effectiveCollapsed ? "justify-center gap-0 h-10 w-10 mx-auto" : ""}`}
+                      className={`${"flex items-center gap-3 w-full transition-colors rounded-lg hover:bg-accent hover:text-accent-foreground"} ${effectiveCollapsed ? "justify-center gap-0 h-10 w-10 mx-auto" : "h-auto py-1.5 whitespace-normal text-start"}`}
                     >
                       <Bookmark className="w-5 h-5 flex-shrink-0" />
                       {!effectiveCollapsed && (
@@ -432,7 +433,7 @@ export const PremiumSidebar = ({ currentView, onViewChange, userInfo, isPremium,
                           <div className="flex items-center gap-2">
                             <span className="font-medium">{uiText("My Vocabulary")}</span>
                           </div>
-                          <p className="text-xs text-muted-foreground truncate">
+                          <p className="text-xs text-muted-foreground text-start">
                             {uiText("View and manage your saved words")}
                           </p>
                         </div>

@@ -27,7 +27,7 @@ export function RedeemCodeCard({ className, onRedeemed }: RedeemCodeCardProps) {
   const submit = async () => {
     if (!code.trim()) {
       setState("error");
-      setMessage("Type your code first.");
+      setMessage(uiText('Type your code first.'));
       return;
     }
     setState("working");
@@ -83,7 +83,7 @@ export function RedeemCodeCard({ className, onRedeemed }: RedeemCodeCardProps) {
             if (state === "error") setState("idle");
           }}
         />
-        <Button type="submit" disabled={state === "working"} className="flex-1 sm:flex-none min-h-11">
+        <Button type="submit" disabled={state === "working"} className="flex-1 sm:flex-none min-h-11 !min-w-fit">
           {state === "working" ? (
             <>
               <Loader2 className="w-4 h-4 mr-2 animate-spin" aria-hidden /> {uiText("Checking…")}
@@ -91,7 +91,7 @@ export function RedeemCodeCard({ className, onRedeemed }: RedeemCodeCardProps) {
           ) : state === "error" ? (
             uiText("Try again")
           ) : (
-            "Use code"
+            uiText('Use code')
           )}
         </Button>
       </div>

@@ -8,6 +8,7 @@ import { useCharlotteAudioCoordination } from './useCharlotteAudioCoordination';
 import { DebugLogger } from '@/services/DebugLogger';
 import { wordForHelper } from '@/lib/voiceHelperText';
 import { voiceRefusalMessage } from '@/lib/voiceRefusal';
+import { uiText } from '@/i18n/uiText';
 import { VOICE_HELPER_AVAILABLE } from '@/config/voiceHelper';
 
 /**
@@ -257,12 +258,12 @@ export const useVoiceIntegration = () => {
         detail: { status: 'idle', system: 'elevenlabs' } 
       }));
       
-      toast.info('Charlotte disconnected');
+      toast.info(uiText('Charlotte disconnected'));
     },
     onError: (error: any) => {
       DebugLogger.error('audio', 'Voice error in integration hook:', error);
       const errorMessage = typeof error === 'string' ? error : error?.message || 'Connection failed';
-      toast.error(`Voice error: ${errorMessage}`);
+      toast.error(uiText('Voice error: {{reason}}', { reason: errorMessage }));
       
       // Dispatch error status
       window.dispatchEvent(new CustomEvent('voice:status', { 
@@ -301,7 +302,7 @@ export const useVoiceIntegration = () => {
           stream.getTracks().forEach(track => track.stop()); // Clean up test stream
         } catch (micError) {
           DebugLogger.error('audio', 'Microphone access denied:', micError);
-          toast.error('Microphone access required for voice commands');
+          toast.error(uiText('Microphone access required for voice commands'));
           // Conversation mode cleanup no longer needed
           window.dispatchEvent(new CustomEvent('voice:status', { 
             detail: { status: 'idle', system: 'elevenlabs' } 
@@ -315,7 +316,7 @@ export const useVoiceIntegration = () => {
         
         if (error) {
           DebugLogger.error('audio', 'Supabase function error:', error);
-          toast.error((await voiceRefusalMessage(error)) ?? `Voice connection failed: ${error.message}`);
+          toast.error((await voiceRefusalMessage(error)) ?? uiText('Voice connection failed: {{reason}}', { reason: error.message }));
           // Conversation mode cleanup no longer needed
           window.dispatchEvent(new CustomEvent('voice:status', { 
             detail: { status: 'idle', system: 'elevenlabs' } 
@@ -325,7 +326,7 @@ export const useVoiceIntegration = () => {
         
         if (!data?.signed_url) {
           DebugLogger.error('audio', 'No signed URL in response:', data);
-          toast.error('No signed URL received from ElevenLabs');
+          toast.error(uiText('No signed URL received from ElevenLabs'));
           // Conversation mode cleanup no longer needed
           window.dispatchEvent(new CustomEvent('voice:status', { 
             detail: { status: 'idle', system: 'elevenlabs' } 
@@ -338,7 +339,7 @@ export const useVoiceIntegration = () => {
         DebugLogger.log('audio', 'Session started successfully:', sessionResult);
       } catch (error: any) {
         DebugLogger.error('audio', 'Failed to start voice session:', error);
-        toast.error(`Could not connect to Buddy: ${error.message || 'Unknown error'}`);
+        toast.error(uiText('Could not connect to Buddy: {{reason}}', { reason: error.message || 'Unknown error' }));
         // Conversation mode cleanup no longer needed
         window.dispatchEvent(new CustomEvent('voice:status', { 
           detail: { status: 'idle', system: 'elevenlabs' } 

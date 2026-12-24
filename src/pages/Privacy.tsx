@@ -96,7 +96,7 @@ const Privacy = () => {
             <li><strong>Usage analytics:</strong> 90 days (anonymized after)</li>
             <li><strong>Security/audit logs:</strong> 90 days</li>
             <li><strong>Debug logs:</strong> 30 days</li>
-            <li><strong>Voice clips:</strong> Not kept by us. The recording and the words heard are used once to act on the command or score the practice, then dropped. Cloudflare Workers AI turns the clip into text, for every account: Cloudflare says it does not train on it or keep it after answering (<a className="underline" href="https://developers.cloudflare.com/workers-ai/platform/data-usage/">developers.cloudflare.com/workers-ai/platform/data-usage/</a>, checked 23 Dec 2026). The clip is not sent to OpenAI</li>
+            <li><strong>Voice clips:</strong> Not kept by us. The recording and the words heard are used once to act on the command or score the practice, then dropped. Cloudflare Workers AI turns the clip into text, for every account: Cloudflare says it does not train on it or keep it after answering (<a className="underline break-words [overflow-wrap:anywhere]" href="https://developers.cloudflare.com/workers-ai/platform/data-usage/">developers.cloudflare.com/workers-ai/platform/data-usage/</a>, checked 23 Dec 2026). The clip is not sent to OpenAI</li>
             <li><strong>COPPA incident records:</strong> 2 years</li>
             <li><strong>Inactive accounts:</strong> Anonymized after 3 years of inactivity</li>
           </ul>

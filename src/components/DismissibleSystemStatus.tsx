@@ -1,3 +1,4 @@
+import { uiText } from "@/i18n/uiText";
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -112,7 +113,7 @@ export const DismissibleSystemStatus: React.FC<DismissibleSystemStatusProps> = (
         <CardTitle className="flex items-center justify-between text-sm">
           <div className="flex items-center gap-2">
             {getHealthIcon(state.systemHealth)}
-            <span>System Status</span>
+            <span>{uiText("System Status")}</span>
             <Badge variant={state.systemHealth === 'healthy' ? 'default' : 'destructive'}>
               {state.systemHealth.toUpperCase()}
             </Badge>
@@ -123,7 +124,7 @@ export const DismissibleSystemStatus: React.FC<DismissibleSystemStatusProps> = (
               size="sm"
               onClick={handleMinimize}
               className="h-6 w-6 p-0"
-              title={isMinimized ? "Expand" : "Minimize"}
+              title={isMinimized ? uiText("Expand") : uiText("Minimize")}
             >
               <Minimize2 className={`h-3 w-3 transition-transform ${isMinimized ? 'rotate-180' : ''}`} />
             </Button>
@@ -141,7 +142,7 @@ export const DismissibleSystemStatus: React.FC<DismissibleSystemStatusProps> = (
               size="sm"
               onClick={handleDismiss}
               className="h-6 w-6 p-0"
-              title="Dismiss"
+              title={uiText("Dismiss")}
             >
               <X className="h-3 w-3" />
             </Button>
@@ -156,7 +157,7 @@ export const DismissibleSystemStatus: React.FC<DismissibleSystemStatusProps> = (
             <div className="flex justify-between text-xs">
               <span className="flex items-center gap-1">
                 <TrendingUp className="h-3 w-3" />
-                Response Time
+                {uiText("Response Time")}
               </span>
               <span className="font-mono">
                 {state.performance.avgResponseTime.toFixed(0)}ms
@@ -168,7 +169,7 @@ export const DismissibleSystemStatus: React.FC<DismissibleSystemStatusProps> = (
             />
             
             <div className="flex justify-between text-xs">
-              <span>Success Rate</span>
+              <span>{uiText("Success Rate")}</span>
               <span className="font-mono text-green-600">
                 {state.performance.successRate.toFixed(1)}%
               </span>
@@ -179,7 +180,7 @@ export const DismissibleSystemStatus: React.FC<DismissibleSystemStatusProps> = (
             />
             
             <div className="flex justify-between text-xs">
-              <span>Cache Hit Rate</span>
+              <span>{uiText("Cache Hit Rate")}</span>
               <span className="font-mono text-blue-600">
                 {state.performance.cacheHitRate}%
               </span>
@@ -193,13 +194,13 @@ export const DismissibleSystemStatus: React.FC<DismissibleSystemStatusProps> = (
           {/* System Information */}
           <div className="grid grid-cols-2 gap-2 text-xs">
             <div className="bg-background/50 p-2 rounded">
-              <div className="font-medium">Templates</div>
+              <div className="font-medium">{uiText("Templates")}</div>
               <div className="text-muted-foreground">
                 {analytics?.templateManager?.totalTemplates || 'N/A'}
               </div>
             </div>
             <div className="bg-background/50 p-2 rounded">
-              <div className="font-medium">Operations</div>
+              <div className="font-medium">{uiText("Operations")}</div>
               <div className="text-muted-foreground">
                 {analytics?.performance?.summary?.totalOperations || 0}
               </div>
@@ -210,7 +211,7 @@ export const DismissibleSystemStatus: React.FC<DismissibleSystemStatusProps> = (
           <div className="flex items-center justify-between text-xs text-muted-foreground pt-2 border-t">
             <div className="flex items-center gap-1">
               <Clock className="h-3 w-3" />
-              Last updated
+              {uiText("Last updated")}
             </div>
             <span>{lastUpdate.toLocaleTimeString()}</span>
           </div>

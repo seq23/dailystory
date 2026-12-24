@@ -52,7 +52,7 @@ function ChipRow({
             aria-pressed={active}
           >
             <span className="mr-1">{chip.emoji}</span>
-            {chip.label}
+            {uiText(chip.label)}
           </button>
         );
       })}

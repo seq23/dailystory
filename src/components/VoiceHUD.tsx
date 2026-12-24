@@ -143,10 +143,10 @@ export const VoiceHUD: React.FC = () => {
             </div>
             <div className="flex-1 min-w-0">
               <div className="text-sm font-medium truncate">
-                {status === 'listening' && 'Listening...'}
+                {status === 'listening' && uiText('Listening...')}
                 {status === 'processing' && uiText("Processing...")}
-                {status === 'speaking' && 'Speaking...'}
-                {status === 'connected' && 'Voice Assistant Ready'}
+                {status === 'speaking' && uiText('Speaking...')}
+                {status === 'connected' && uiText('Voice Assistant Ready')}
                 {status === 'connecting' && uiText("Connecting...")}
               </div>
               {status === 'listening' ? (

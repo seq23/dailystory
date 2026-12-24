@@ -1,4 +1,5 @@
 import React from "react"
+import { uiText, useUiLanguage } from "@/i18n/uiText"
 import { Toaster as Sonner, toast } from "sonner"
 
 type ToasterProps = React.ComponentProps<typeof Sonner>
@@ -6,9 +7,11 @@ type ToasterProps = React.ComponentProps<typeof Sonner>
 // The site has one (light) theme, so toasts are light too: "system" would turn them dark on a
 // phone set to dark mode while the page around them stays light.
 const Toaster = ({ ...props }: ToasterProps) => {
+  useUiLanguage()
   return (
     <Sonner
       theme="light"
+      containerAriaLabel={uiText("Notifications")}
       className="toaster group"
       toastOptions={{
         classNames: {

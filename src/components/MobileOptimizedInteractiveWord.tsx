@@ -14,6 +14,7 @@ import { VocabularyTrackingService } from "@/services/vocabularyTrackingService"
 import { useToast } from "@/hooks/use-toast";
 import { DebugLogger } from "@/services/DebugLogger";
 import type { DifficultyLevel } from "@/types";
+import { uiText } from '@/i18n/uiText';
 
 interface MobileOptimizedInteractiveWordProps {
   word: string;
@@ -268,7 +269,7 @@ if (props.forceModal || isMobileOrTablet) {
       } catch {}
 
       setShowMobileModal(false);
-      toast({ title: 'Saved to Vocabulary', description: cleanWord, duration: 1800 });
+      toast({ title: uiText('Saved to Vocabulary'), description: cleanWord, duration: 1800 });
     };
 
     return (

@@ -48,7 +48,7 @@ export function ChildrenList({ className }: { className?: string }) {
             >
               <img
                 src={childAvatarUrl(c)}
-                alt={`${c.display_name}'s picture`}
+                alt={uiText("{{name}}'s picture", { name: c.display_name })}
                 className={cn("h-14 w-14 rounded-full object-cover", reading ? "ring-4 ring-primary" : "ring-1 ring-border")}
               />
               <div className="min-w-0 flex-1">
@@ -65,19 +65,19 @@ export function ChildrenList({ className }: { className?: string }) {
                       setSwitching(c.id);
                       try {
                         await setActiveChild(c.id);
-                        toast.success(`${c.display_name} is reading now`);
+                        toast.success(uiText('{{name}} is reading now', { name: c.display_name }));
                       } catch (e) {
-                        toast.error(e instanceof Error ? e.message : "Please try again.");
+                        toast.error(e instanceof Error ? e.message : uiText('Please try again.'));
                       } finally {
                         setSwitching(null);
                       }
                     }}
                   >
-                    {switching === c.id ? uiText("Switching…") : `Read as ${c.display_name}`}
+                    {switching === c.id ? uiText("Switching…") : uiText("Read as {{name}}", { name: c.display_name })}
                   </button>
                 )}
               </div>
-              <Button variant="outline" size="sm" className="min-h-10" onClick={() => openChildDialog(c.id)} aria-label={`Edit ${c.display_name}`}>
+              <Button variant="outline" size="sm" className="min-h-10" onClick={() => openChildDialog(c.id)} aria-label={uiText('Edit {{name}}', { name: c.display_name })}>
                 <Pencil className="w-4 h-4 mr-1" aria-hidden /> {uiText("Edit")}
               </Button>
             </li>

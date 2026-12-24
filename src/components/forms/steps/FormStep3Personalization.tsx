@@ -658,9 +658,7 @@ export const FormStep3Personalization = ({
                 <TagInput
                   value={formData.specialRequest || ''}
                   onChange={(value) => handleInputChange('specialRequest', value)}
-                  placeholder={`Theme: underwater adventure AND friendship → Enter
-Characters: brave princess AND talking dragon → Enter
-Setting: magical forest AND cozy cottage → Enter`}
+                  placeholder={uiText('Theme: underwater adventure AND friendship → Enter Characters: brave princess AND talking dragon → Enter Setting: magical forest AND cozy cottage → Enter')}
                   className="w-full"
                   supportStructured={true}
                   validateInput={(text) => InputSanitizer.validateChildSafeInput(text, 'theme')}

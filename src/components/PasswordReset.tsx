@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
+import { parentAuthMessage } from "@/lib/authMessages";
 import { ArrowLeft, Mail } from "lucide-react";
 
 interface PasswordResetProps {
@@ -21,7 +22,7 @@ export const PasswordReset = ({ onBack }: PasswordResetProps) => {
   const handlePasswordReset = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) {
-      toast.error("Please enter your email address");
+      toast.error(uiText('Please enter your email address'));
       return;
     }
 
@@ -32,13 +33,13 @@ export const PasswordReset = ({ onBack }: PasswordResetProps) => {
       });
 
       if (error) {
-        toast.error(error.message);
+        toast.error(parentAuthMessage(error.message));
       } else {
         setSent(true);
-        toast.success("Password reset email sent! Check your inbox.");
+        toast.success(uiText('Password reset email sent! Check your inbox.'));
       }
     } catch (error) {
-      toast.error("Failed to send reset email. Please try again.");
+      toast.error(uiText('Failed to send reset email. Please try again.'));
       DebugLogger.error('auth', 'Password reset error', error);
     } finally {
       setLoading(false);
@@ -62,8 +63,8 @@ export const PasswordReset = ({ onBack }: PasswordResetProps) => {
              {uiText("Reset Password")} </CardTitle>
           <CardDescription>
             {sent 
-              ? "Check your email for reset instructions"
-              : "Enter your email to receive a password reset link"
+              ? uiText('Check your email for reset instructions')
+              : uiText('Enter your email to receive a password reset link')
             }
           </CardDescription>
         </CardHeader>
@@ -105,7 +106,7 @@ export const PasswordReset = ({ onBack }: PasswordResetProps) => {
                 className="w-full" 
                 disabled={loading}
               >
-                {loading ? uiText("Sending...") : "Send Reset Link"}
+                {loading ? uiText("Sending...") : uiText('Send Reset Link')}
               </Button>
             </form>
           )}

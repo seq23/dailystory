@@ -176,7 +176,7 @@ export const AchievementPopup: React.FC<AchievementPopupProps> = ({
           {/* Close button */}
           <button
             onClick={handleClose}
-            className="absolute top-4 right-4 p-1 rounded-full hover:bg-black/10 transition-colors"
+            className="absolute top-4 end-4 p-1 rounded-full hover:bg-black/10 transition-colors"
           >
             <X className="w-4 h-4" />
           </button>

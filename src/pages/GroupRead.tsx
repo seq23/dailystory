@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { GROUP_BACKUP_STORY } from "@/data/groupBackupStory";
 import { uiGradeLabel } from "@/i18n/gradeLabel";
+import { PageByline } from "@/components/PageByline";
+import { usePageHead } from "@/hooks/usePageHead";
 import { GRADES, type Grade } from "@/lib/grades";
 import {
   fetchGroupStory,
@@ -63,6 +65,7 @@ const ignoreSecondClick = (event: MouseEvent) => {
 export default function GroupRead() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  usePageHead("/schools/read", t("groupRead.metaTitle"), t("groupRead.metaDescription"));
   const [reading, setReading] = useState<GroupReading>(readGroupReading);
   const [writing, setWriting] = useState(false);
   const [aloud, setAloud] = useState(false);
@@ -237,6 +240,8 @@ export default function GroupRead() {
             {t("groupRead.start")}
           </Button>
         </form>
+        {/* Every public page names who wrote it; not while a story is on the wall. */}
+        <div className="group-choose"><PageByline /></div>
       </main>
     );
   }

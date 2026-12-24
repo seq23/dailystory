@@ -239,17 +239,17 @@ The guard checks that each line below still holds the named symbol.
 | supabase/functions/_shared/grades.ts:314 | backendDifficultyOf | already-converted value → backend (backend-first) |
 | supabase/functions/_shared/grades.ts:321 | readingLevelForDifficulty | backend → frontend level |
 | supabase/functions/_shared/grades.ts:335 | minimumGradeForGuardrail | guardrail → lowest grade allowed |
-| src/lib/readingLadder.ts:60 | startingReadingGrade | child → grade the ladder starts at |
-| src/lib/readingLadder.ts:85 | withReadingGrade | grade → userInfo fields a story is written from |
+| src/lib/readingLadder.ts:61 | startingReadingGrade | child → grade the ladder starts at |
+| src/lib/readingLadder.ts:86 | withReadingGrade | grade → userInfo fields a story is written from |
 | src/services/DifficultyLevelMapper.ts:45 | toBackend | delegates to frontendLevelToDifficulty |
 | src/services/DifficultyLevelMapper.ts:50 | fromBackendValue | delegates to backendDifficultyOf |
 | supabase/functions/_shared/DifficultyLevelMapper.ts:46 | toBackend | delegates to frontendLevelToDifficulty |
 | supabase/functions/_shared/DifficultyLevelMapper.ts:51 | fromBackendValue | delegates to backendDifficultyOf |
-| src/services/NetflixStyleStoryService.ts:82 | DifficultyLevelMapper.toBackend(frontendDifficulty) | userInfo level → config.difficulty |
-| src/services/LiveGenerationService.ts:87 | DifficultyLevelMapper.toBackend(frontendDifficulty) | userInfo level → config.difficulty |
+| src/services/NetflixStyleStoryService.ts:83 | DifficultyLevelMapper.toBackend(frontendDifficulty) | userInfo level → config.difficulty |
+| src/services/LiveGenerationService.ts:88 | DifficultyLevelMapper.toBackend(frontendDifficulty) | userInfo level → config.difficulty |
 | supabase/functions/generate-adaptive-story/streamlined-handler.ts:184 | DifficultyLevelMapper.fromBackendValue(originalDifficulty) | config.difficulty read backend-first |
 | supabase/functions/template-service/index.ts:177 | DifficultyLevelMapper.fromBackendValue(difficulty) | `difficulty` read backend-first |
-| src/components/ParentDashboard.tsx:913 | minimumGradeForGuardrail(guardrails.minDifficulty, guardrails.minExpertGrade, guardrails.minReadingGrade) | stored minimum → "Never easier than" grade |
+| src/components/ParentDashboard.tsx:917 | minimumGradeForGuardrail(guardrails.minDifficulty, guardrails.minExpertGrade, guardrails.minReadingGrade) | stored minimum → "Never easier than" grade |
 | src/components/CleanStoryDisplay.tsx:1360 | const minGrade = minimumGradeForGuardrail | lock clamp compares grades |
 | src/lib/readingLevelMap.ts:103 | normalizeStoredLevel | any stored column value → grade |
 <!-- converters:end -->
@@ -257,7 +257,7 @@ The guard checks that each line below still holds the named symbol.
 ## Mismatches fixed 26 Oct 2026
 
 - **Pre-K/K stories were written at 1st–2nd grade.** The clients convert the level to
-  a backend value before sending (`NetflixStyleStoryService.ts:82`,
+  a backend value before sending (`NetflixStyleStoryService.ts:83`,
   `LiveGenerationService.ts:71`), and `streamlined-handler.ts` converted it AGAIN as if
   it were a frontend value, so backend `beginner` became `easy`. Same in
   `template-service` for the ending page. Both now read `config.difficulty`

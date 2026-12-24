@@ -88,3 +88,28 @@ for (const width of [320, 390] as const) {
     });
   }
 }
+
+// Every link stays inside its text column. The voice-clips link on /privacy, whose text is a whole web
+// address, ran to x=428 at 390 px (23 Dec 2026) while the page itself did not scroll sideways, so the
+// width check above could not see it.
+for (const width of [320, 390] as const) {
+  for (const lang of ['en', 'fr'] as const) {
+    test(`/privacy links stay in their column at ${width} px (${lang})`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.route('**/*', route => (/^https?:\/\/(localhost|127\.0\.0\.1)(:|\/)/.test(route.request().url()) ? route.continue() : route.abort()));
+      await page.addInitScript(l => window.localStorage.setItem('i18nextLng', l), lang);
+      await page.goto('/privacy');
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      await expect(page.locator('a[href*="developers.openai.com"]')).toBeVisible({ timeout: 20_000 });
+      await page.evaluate(() => document.fonts.ready);
+      const outside = await page.evaluate(w => [...document.querySelectorAll('a[href]')].flatMap(a => {
+        let block = a.parentElement!;
+        while (block.parentElement && getComputedStyle(block).display.startsWith('inline')) block = block.parentElement;
+        const edge = Math.min(block.getBoundingClientRect().right, w);
+        const right = Math.max(0, ...[...a.getClientRects()].map(r => r.right));
+        return right > edge + 1 ? [`${a.textContent?.trim()} reaches ${Math.round(right)}, column ends ${Math.round(edge)}`] : [];
+      }), width);
+      expect(outside).toEqual([]);
+    });
+  }
+}

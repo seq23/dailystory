@@ -104,23 +104,24 @@ export const StoryNavigationControls: React.FC<StoryNavigationControlsProps> = (
   };
 
   return (
-    <div className="story-navigation-controls flex items-center justify-between w-full gap-1 sm:gap-2">
+    <div className="story-navigation-controls flex flex-wrap items-center justify-between w-full gap-1 sm:gap-2">
       {/* Previous Button */}
       <Button
         onClick={handlePrevious}
         disabled={!canGoPrevious}
         variant="outline"
         size="default"
-        className="navigation-button h-11 px-2 sm:px-4 font-semibold shrink-0"
+        className="navigation-button h-11 gap-1 px-2 sm:gap-2 sm:px-4 font-semibold shrink-0"
       >
-        <ChevronLeft className="w-5 h-5 sm:mr-1" />
+        <ChevronLeft className="w-4 h-4 min-[360px]:w-5 min-[360px]:h-5 sm:mr-1" />
         <span className="hidden sm:inline"> {uiText("Previous")} </span>
         <span className="sm:hidden"> {uiText("Back")} </span>
       </Button>
 
       {/* Center Controls: takes only the space between Back and Next, and wraps the mic under the page number when that
-          space is too narrow, so it can never sit on Next (320 px, 22 Nov 2026; tighter gaps alone still overlapped 6 px) */}
-      <div className="flex flex-1 flex-wrap items-center justify-center gap-x-1 gap-y-1 sm:gap-x-3 min-w-0">
+          space is too narrow, so it can never sit on Next (320 px, 22 Nov 2026; tighter gaps alone still overlapped 6 px).
+          It is never narrower than the page number itself (23 Dec 2026: longer words squeezed it under Next) */}
+      <div className="flex flex-1 flex-wrap items-center justify-center gap-x-1 gap-y-1 sm:gap-x-3 min-w-min">
         {/* Read to Me Button - Left of page numbers - Guest Users Only */}
         {!isPremium && audioEngineRef && onAudioStateChange && onAudioPlayed && (
           <div className="xl:flex hidden">
@@ -180,7 +181,7 @@ export const StoryNavigationControls: React.FC<StoryNavigationControlsProps> = (
           disabled={!canGoNext || isLoadingNextPage}
           variant="outline"
           size="default"
-          className="navigation-button h-11 px-2 sm:px-4 font-semibold shrink-0"
+          className="navigation-button h-11 gap-1 px-2 sm:gap-2 sm:px-4 font-semibold shrink-0"
         >
           {isLoadingNextPage ? (
             <>
@@ -188,7 +189,7 @@ export const StoryNavigationControls: React.FC<StoryNavigationControlsProps> = (
                {uiText("Loading...")} </>
           ) : (
             <>
-               {uiText("Next")} <ChevronRight className="w-5 h-5 ml-1" />
+               {uiText("Next")} <ChevronRight className="w-4 h-4 min-[360px]:w-5 min-[360px]:h-5 sm:ml-1" />
             </>
           )}
         </Button>

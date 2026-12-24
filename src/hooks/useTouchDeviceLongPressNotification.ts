@@ -2,6 +2,7 @@ import { useEffect, useCallback } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { DebugLogger } from '@/services/DebugLogger';
+import { uiText } from '@/i18n/uiText';
 
 /**
  * Hook to show long-press instruction notification for touch devices
@@ -26,8 +27,8 @@ export const useTouchDeviceLongPressNotification = () => {
 
       // Show the instruction toast
       toast({
-        title: "📱 Touch-Optimized Controls",
-        description: "Buttons respond to deliberate taps (quick accidental taps are ignored). Long-press words for pronunciation. Designed for comfortable reading.",
+        title: uiText('📱 Touch-Optimized Controls'),
+        description: uiText('Buttons respond to deliberate taps (quick accidental taps are ignored). Long-press words for pronunciation. Designed for comfortable reading.'),
         variant: "instruction", 
         duration: 8000, // Auto-dismiss after 8 seconds
         className: "instruction-toast touch-longpress-notification z-[200]"

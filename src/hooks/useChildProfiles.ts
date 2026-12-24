@@ -4,6 +4,7 @@
 // the dashboard carried a "try refreshing the page" warning.
 //
 // The reader is always a real child: when none is chosen, the first child is.
+import { uiText } from "@/i18n/uiText";
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables, TablesInsert, TablesUpdate } from "@/integrations/supabase/types";
@@ -102,7 +103,7 @@ async function load(force = false): Promise<void> {
       }
     } catch (e: any) {
       LeanErrorService.logError(e, "useChildProfiles");
-      set({ loading: false, error: "We couldn't load your children just now. Please try again." });
+      set({ loading: false, error: uiText("We couldn't load your children just now. Please try again.") });
     } finally {
       inflight = null;
     }
@@ -146,13 +147,13 @@ export function useChildProfiles() {
     const {
       data: { session },
     } = await supabase.auth.getSession();
-    if (!session?.user) throw new Error("Please sign in again.");
+    if (!session?.user) throw new Error(uiText("Please sign in again."));
     return session.user;
   };
 
   const setActiveChild = useCallback(async (childId: string | null) => {
     if (childId !== null && (!UUID.test(childId) || !state.children.some((c) => c.id === childId))) {
-      throw new Error("That child wasn't found. Please try again.");
+      throw new Error(uiText("That child wasn't found. Please try again."));
     }
     // Switch on screen first, then save: the session check alone took seconds live, and
     // the name did not change until it was done (27 Oct 2026).
@@ -166,7 +167,7 @@ export function useChildProfiles() {
     } catch (e) {
       if (version === activeVersion) set({ activeChildId: previous });
       DebugLogger.error("auth", "setActiveChild error", e);
-      throw new Error("We couldn't switch just now. Please try again.");
+      throw new Error(uiText("We couldn't switch just now. Please try again."));
     } finally {
       if (version === activeVersion) set({ switchingToId: null });
     }
@@ -174,7 +175,7 @@ export function useChildProfiles() {
 
   const addChild = useCallback(async (input: NewChildInput) => {
     if (state.children.length >= MAX_CHILD_PROFILES) {
-      throw new Error(`You can add up to ${MAX_CHILD_PROFILES} children.`);
+      throw new Error(uiText("You can add up to {{max}} children.", { max: MAX_CHILD_PROFILES }));
     }
     const user = await requireUser();
     const payload: TablesInsert<"child_profiles"> & { reading_grade?: string | null } = {
@@ -194,7 +195,7 @@ export function useChildProfiles() {
     const { data, error } = await supabase.from("child_profiles").insert(payload as any).select("*").single();
     if (error || !data) {
       DebugLogger.error("auth", "addChild error", error);
-      throw new Error("We couldn't save that child just now. Please try again.");
+      throw new Error(uiText("We couldn't save that child just now. Please try again."));
     }
     const child = data as ChildProfile;
     set({ children: [...state.children, child], activeChildId: child.id });
@@ -220,7 +221,7 @@ export function useChildProfiles() {
     const { data, error } = await supabase.from("child_profiles").update(patch as any).eq("id", id).select("*").single();
     if (error || !data) {
       DebugLogger.error("auth", "updateChild error", error);
-      throw new Error("We couldn't save the changes just now. Please try again.");
+      throw new Error(uiText("We couldn't save the changes just now. Please try again."));
     }
     set({ children: state.children.map((c) => (c.id === id ? (data as ChildProfile) : c)) });
     return data as ChildProfile;
@@ -237,7 +238,7 @@ export function useChildProfiles() {
       .single();
     if (error || !data) {
       DebugLogger.error("auth", "setChildReadingGrade error", error);
-      throw new Error("We couldn't save the reading level just now.");
+      throw new Error(uiText("We couldn't save the reading level just now."));
     }
     set({ children: state.children.map((c) => (c.id === id ? (data as ChildProfile) : c)) });
     return data as ChildProfile;
@@ -247,7 +248,7 @@ export function useChildProfiles() {
     const { error } = await supabase.from("child_profiles").delete().eq("id", id);
     if (error) {
       DebugLogger.error("auth", "deleteChild error", error);
-      throw new Error("We couldn't remove that child just now. Please try again.");
+      throw new Error(uiText("We couldn't remove that child just now. Please try again."));
     }
     const children = state.children.filter((c) => c.id !== id);
     const wasActive = state.activeChildId === id;

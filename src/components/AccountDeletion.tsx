@@ -20,6 +20,16 @@ import { Trash2, AlertTriangle, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { DebugLogger } from "@/services/DebugLogger";
+import { markAccountDeleted } from "@/components/AccountDeletedNotice";
+
+const BILLING_STOPPED = "Your subscription has been cancelled and will not charge again.";
+
+/** The delete function answers in English and may add that billing has already stopped. */
+export function deletionMessage(sentence: string): string {
+  const stopped = sentence.endsWith(` ${BILLING_STOPPED}`);
+  const first = uiText(stopped ? sentence.slice(0, -(BILLING_STOPPED.length + 1)) : sentence);
+  return stopped ? `${first} ${uiText(BILLING_STOPPED)}` : first;
+}
 
 interface AccountDeletionProps {
   userEmail?: string;
@@ -54,18 +64,18 @@ export const AccountDeletion = ({ userEmail }: AccountDeletionProps) => {
 
       if (error) {
         DebugLogger.error("auth", "Account deletion failed", error);
-        toast.error(error.message || "Failed to delete account. Please try again.");
+        toast.error(uiText('Failed to delete account. Please try again.'));
         return;
       }
 
       if (data?.success) {
-        toast.success(uiText("Your account has been deleted. You will be signed out."));
         // Sign out the user
         await supabase.auth.signOut();
+        markAccountDeleted();
         // Redirect to home page
         window.location.href = "/";
       } else {
-        toast.error(data?.error || "Failed to delete account. Please try again.");
+        toast.error(data?.error ? deletionMessage(data.error) : uiText('Failed to delete account. Please try again.'));
       }
     } catch (err) {
       DebugLogger.error("auth", "Account deletion error", err);
@@ -78,7 +88,7 @@ export const AccountDeletion = ({ userEmail }: AccountDeletionProps) => {
   };
 
   return (
-    <Card className="border-destructive/30">
+    <Card className="border-destructive/30" data-testid="delete-account-card">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-destructive">
           <Trash2 className="w-5 h-5" />

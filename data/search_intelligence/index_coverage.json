@@ -5,7 +5,7 @@
   "collected_at": "2026-12-07T20:59:10.763Z",
   "state": "OK",
   "named_stop": null,
-  "sitemap_url_count": 35,
+  "sitemap_url_count": 37,
   "inspected_this_run": 35,
   "rotation": {
     "per_run_cap": 150,
@@ -16,11 +16,13 @@
     "by_coverage_state": {
       "Submitted and indexed": 30,
       "Alternate page with proper canonical tag": 4,
+      "NOT_INSPECTED": 2,
       "Discovered - currently not indexed": 1
     },
     "by_verdict": {
       "PASS": 30,
-      "NEUTRAL": 5
+      "NEUTRAL": 5,
+      "NONE": 2
     }
   },
   "truth_boundary": "Google index state per URL at inspected_at. Not a ranking or traffic measure; impressions are in gsc_truth.json.",
@@ -60,6 +62,18 @@
       "googleCanonical": "https://time-2-read.com/about",
       "userCanonical": "https://time-2-read.com/about",
       "inspected_at": "2026-12-07T20:58:45.167Z"
+    },
+    {
+      "url": "https://time-2-read.com/schools/read",
+      "verdict": null,
+      "coverageState": "NOT_INSPECTED",
+      "inspected_at": null
+    },
+    {
+      "url": "https://time-2-read.com/schools/sample",
+      "verdict": null,
+      "coverageState": "NOT_INSPECTED",
+      "inspected_at": null
     },
     {
       "url": "https://time-2-read.com/privacy",

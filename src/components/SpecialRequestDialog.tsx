@@ -285,6 +285,7 @@ export const SpecialRequestDialog: React.FC<SpecialRequestDialogProps> = ({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[100dvh] w-[calc(100vw-2rem)] max-w-lg grid-cols-1 overflow-y-auto overflow-x-hidden" aria-label={mode === 'new' ? uiText("Start a new story") : uiText("Change this story")} data-testid="new-story-dialog">
+        {/* room for the close button on the lines beside it */}
         <DialogHeader>
           <DialogTitle>{mode === 'new' ? uiText("New story") : uiText("Change this story")}</DialogTitle>
           <DialogDescription>{uiText("Everything here is optional. Tap the blue button when you're ready.")}</DialogDescription>
@@ -322,9 +323,9 @@ export const SpecialRequestDialog: React.FC<SpecialRequestDialogProps> = ({
                 key={idea}
                 type="button"
                 className="max-w-full whitespace-normal break-words rounded-full border px-3 py-1.5 text-left text-sm hover:border-primary"
-                onClick={() => handleInputChange('specialRequest', value.trim() ? `${value.trim()}, ${idea.toLowerCase()}` : idea)}
+                onClick={() => handleInputChange('specialRequest', value.trim() ? `${value.trim()}, ${uiText(idea).toLocaleLowerCase()}` : uiText(idea))}
               >
-                + {idea}
+                + {uiText(idea)}
               </button>
             ))}
           </div>
@@ -453,7 +454,7 @@ export const SpecialRequestDialog: React.FC<SpecialRequestDialogProps> = ({
             {isGenerating && <Loader2 className="h-4 w-4 mr-2 animate-spin" aria-hidden />}
             {isGenerating 
               ? (mode === 'new' ? uiText("Writing your story…") : uiText("Refreshing…"))
-              : (mode === 'new' ? (activeChild ? `Write ${activeChild.display_name}'s story` : uiText("Write story")) : uiText("Refresh story"))
+              : (mode === 'new' ? (activeChild ? uiText("Write {{name}}'s story", { name: activeChild.display_name }) : uiText("Write story")) : uiText("Refresh story"))
             }
           </Button>
         </DialogFooter>
