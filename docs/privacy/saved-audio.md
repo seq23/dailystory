@@ -7,7 +7,7 @@ A story page can say the child's name, so the audio of it is treated as the chil
 | Path | What | Who can get it | When it goes |
 |---|---|---|---|
 | `users/<account id>/<hash>.mp3` | Audio made for that signed-in account | That account only, through the two voice functions | With the account |
-| `audio/<hash>.mp3` | Written before audio was kept per account | Nothing reads or writes it any more | Waiting on the owner: see below |
+| `audio/<hash>.mp3` | Written before audio was kept per account | Nothing reads or writes it any more | Removed 23 Dec 2026: see below |
 
 Why one folder per account, and not "keep nothing with a name in it": telling whether a
 page holds a name needs either a second model call on every page or a word list, and both
@@ -21,37 +21,32 @@ asks whether the account still exists after writing) and by a second sweep in
 a file. Deletion goes through the Storage API: deleting rows of `storage.objects` by SQL
 leaves the real file behind.
 
-## Old files that cannot be linked
+## Old files that could not be linked (removed)
 
 The file name is a hash of the text, voice and model. It does not say whose it is, so no
-account deletion can find it.
+account deletion could find the files written before audio was kept per account.
 
-- Counted read-only on 23 Dec 2026: **31 files** under `audio/`, 1.7 MB, written
-  10 Apr to 3 Nov 2026. No other bucket exists.
+- On the owner's yes, **31 files** under `audio/` were removed on 23 Dec 2026 (19:10 US
+  Central), after the per-account functions were deployed. The count afterwards was **0**.
 - Count again: `node scripts/privacy/saved-audio-sweep.mjs` (reads
   `SUPABASE_URL` and `DAILYSTORY_SUPABASE_SERVICE_ROLE_KEY`). It also counts
   account folders whose account no longer exists.
-- **Plan: remove all of them by 22 January 2027.** Nothing reads them, so removing them
-  takes nothing away from anyone; a page is simply made again if it is asked for.
-- **Removal is switched off** (`REMOVAL_ENABLED = false` in the script), and nothing runs
-  the script on a schedule. Turning it on is the owner's yes. Then: a one-line pull request
-  sets the switch, the owner-approved run is `... saved-audio-sweep.mjs --execute`, and a
-  second count must answer `old: 0`.
-- Until then the privacy page's promise of full erasure does not hold for these files.
+- The script's own removal stays switched off (`REMOVAL_ENABLED = false`), and nothing
+  runs it on a schedule. Turning it on is the owner's yes.
 
 ## Other rows account deletion cannot reach
 
 These tables are keyed by a reading session, not an account, so `delete-user-account`
-cannot find one family's rows. Counted read-only on 23 Dec 2026:
+cannot find one family's rows.
 
-| Table | Rows | Newest | Holds |
+| Table | Rows before | Now | Holds |
 |---|---|---|---|
-| `visual_details_cache` | 807 | 27 Jul 2026 | a character name and details of the pictures; the name can be the child's |
-| `character_consistency_cache` | 4 | 27 Jul 2026 | character descriptions |
-| `story_generation_failures` | 65 | 11 Nov 2026 | error type, message, page number and path; written to hold no personal data |
+| `visual_details_cache` | 807 | removed 23 Dec 2026, 0 counted after | a character name and details of the pictures; the name could be the child's |
+| `character_consistency_cache` | 4 | removed 23 Dec 2026, 0 counted after | character descriptions |
+| `story_generation_failures` | 65 (counted read-only, 23 Dec 2026) | not touched | error type, message, page number and path; written to hold no personal data |
 
-No code on main writes the two caches. Their rows are not changed here: removing them is
-the owner's yes, like the old audio.
+The two caches were removed on the owner's yes, like the old audio. No code on main writes
+them.
 
 The reading browser also keeps the child's name in its own local storage. Account
 deletion on the server does not clear it.

@@ -132,7 +132,7 @@ const Privacy = () => {
           <ul>
             <li><strong>Access</strong> (Art. 15) — Download all your data via the "Download My Data" button in account settings</li>
             <li><strong>Rectification</strong> (Art. 16) — Edit your profile information at any time</li>
-            <li><strong>Erasure</strong> (Art. 17) — Delete your account and all associated data</li>
+            <li><strong>Erasure</strong> (Art. 17) — Delete your account, your saved stories and your saved story audio. Deleting the account also cancels any subscription and stops future charges. A security record of the deletion is kept, and school records follow the school's agreement.</li>
             <li><strong>Restrict Processing</strong> (Art. 18) — Freeze your account without deleting it</li>
             <li><strong>Data Portability</strong> (Art. 20) — Export your data in JSON format</li>
             <li><strong>Object</strong> (Art. 21) — Opt out of analytics/marketing via cookie preferences</li>

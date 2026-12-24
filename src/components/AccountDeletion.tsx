@@ -85,7 +85,7 @@ export const AccountDeletion = ({ userEmail }: AccountDeletionProps) => {
           {uiText("Delete Account")}
         </CardTitle>
         <CardDescription>
-          {uiText("Permanently delete your account and all associated data")}
+          {uiText("Permanently delete your account, saved stories and saved story audio")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -168,7 +168,7 @@ export const AccountDeletion = ({ userEmail }: AccountDeletionProps) => {
         </AlertDialog>
 
         <p className="text-xs text-muted-foreground">
-          {uiText("If you have an active subscription, please cancel it before deleting your account. Need help?")}{" "}
+          {uiText("If you have a subscription, deleting your account also cancels it and stops future charges. This takes effect at once. Need help?")}{" "}
           <a href="mailto:hello@time-2-read.com" className="text-primary hover:underline">
             {uiText("Contact us")}
           </a>

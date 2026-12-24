@@ -20,6 +20,8 @@ export interface EdgeState {
   deletedUsers?: string[];
   /** Set to make admin.getUserById / admin.deleteUser fail. */
   getUserError?: string;
+  /** As supabase-js 2.39.3 deployed: with no stored session, getUser() with no token is refused. */
+  headerOnlyLookupFails?: boolean;
   deleteUserError?: string;
   /** The signed-in account's app_metadata; admin.updateUserById writes it. */
   appMetadata?: Record<string, unknown>;
@@ -39,7 +41,17 @@ export interface EdgeState {
 export interface StripeFake {
   customers: Array<{ id: string; email: string; deleted?: boolean }>;
   /** Subscriptions by customer, with the metadata create-checkout writes. */
-  subscriptions: Array<{ id: string; customer: string; status: string; metadata: Record<string, string> }>;
+  subscriptions: Array<{ id: string; customer: string; status: string; metadata: Record<string, string>; comment?: string }>;
+  /** Checkout sessions. */
+  sessions?: Array<{ id: string; status: "open" | "complete" | "expired"; metadata: Record<string, string>; subscription?: string }>;
+  /** Customers Stripe has no such record of, with the message it answers. */
+  unknownCustomers?: Record<string, string>;
+  /** Methods Stripe refuses, e.g. "subscriptions.cancel". */
+  refuse?: string[];
+  /** How many rows one page of a list or search answers with (forces paging). */
+  pageSize?: number;
+  /** Runs as each call arrives, before it is answered. */
+  onCall?: (method: string) => void;
   calls: Array<{ method: string; args: unknown }>;
   /** Set to make every Stripe call fail (an outage). */
   down?: boolean;
