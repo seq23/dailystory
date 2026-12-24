@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { expect, test, type Page, type Route, type TestInfo } from '@playwright/test';
 import { makeUser, mockSupabase, signInAs } from './support/mockSupabase';
 
 // A family using Time-2-Read in any of its languages never meets an English phrase. Each
@@ -10,6 +10,13 @@ const LANGUAGES = ['en', 'ar', 'ur', 'hi', 'zh', 'es', 'fr', 'pt'] as const;
 const flat = (value: object): string[] => Object.values(value).flatMap((v) => (typeof v === 'string' ? [v] : flat(v)));
 const catalog = (lang: string) => JSON.parse(readFileSync(`src/i18n/locales/${lang}.json`, 'utf8'));
 const english = flat(catalog('en'));
+// the words a language shows where English shows `text`
+const paths = (value: object, at = ''): [string, string][] => Object.entries(value).flatMap(([k, v]) => (typeof v === 'string' ? [[at + k, v] as [string, string]] : paths(v, `${at}${k}.`)));
+function say(lang: string, text: string): string {
+  const key = paths(catalog('en')).find(([, value]) => value === text)?.[0];
+  if (!key) throw new Error(`not in the catalog: ${text}`);
+  return Object.fromEntries(paths(catalog(lang)))[key] ?? text;
+}
 
 // Names, and the stories themselves, which are English.
 // an invented story for the reader and the ending-choice screen
@@ -224,9 +231,18 @@ async function look(page: Page, info: TestInfo, lang: string, screen: string, pr
   if (scroll > width + 1) problems.push(`${screen}: scrolls sideways (${scroll} of ${width})`);
 }
 
+// a short message that leaves by itself: read while it is still up, or the walk has read nothing
+async function toastLook(page: Page, info: TestInfo, lang: string, screen: string, problems: string[]) {
+  const toast = page.locator('[data-sonner-toast]').first();
+  await expect(toast).toBeVisible();
+  await toast.hover();
+  await look(page, info, lang, screen, problems);
+  if (!(await toast.isVisible())) problems.push(`${screen}: the message was gone before it was read`);
+}
+
 for (const lang of LANGUAGES) {
   test(`${lang}: every family screen is in ${lang}`, async ({ page }, info) => {
-    test.setTimeout(180_000);
+    test.setTimeout(300_000);
     const rtl = lang === 'ar' || lang === 'ur';
     const problems: string[] = [];
     page.on('pageerror', (error) => problems.push(`page error: ${error.message}`));
@@ -246,6 +262,16 @@ for (const lang of LANGUAGES) {
     }
     await page.setViewportSize({ width: 390, height: 844 });
     expect(await page.evaluate(() => [document.documentElement.lang, document.documentElement.dir])).toEqual([lang, rtl ? 'rtl' : 'ltr']);
+
+    await page.goto('/auth');
+    await page.getByRole('tab', { name: catalog(lang).loginScreen.tabs.signIn }).click();
+    await page.locator('#signin-email').fill('parent@example.test');
+    await page.locator('#signin-password').fill('wrong-password-1');
+    const refuse = (route: Route) => route.fulfill({ status: 400, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ code: 400, error_code: 'invalid_credentials', msg: 'Invalid login credentials' }) });
+    await page.route('**/auth/v1/token**', refuse);
+    await page.locator('form:has(#signin-password) button[type="submit"]').click();
+    await toastLook(page, info, lang, 'sign-in-refused', problems);
+    await page.unroute('**/auth/v1/token**', refuse);
 
     await signInAs(page, user);
     await page.goto('/');
@@ -277,7 +303,7 @@ for (const lang of LANGUAGES) {
     await page.getByRole('button', { name: catalog(lang).welcomeHero.ctaButtonNew }).first().click();
     const dialog = page.getByTestId('new-story-dialog');
     await expect(dialog).toBeVisible();
-    await page.screenshot({ path: info.outputPath(`lang-${lang}-dialog-390.png`), animations: 'disabled' });
+    await look(page, info, lang, 'dialog', problems);
     await dialog.getByRole('button', { name: /^\+ / }).first().click();
     await dialog.getByTestId('write-story').click();
     await expect(page.getByTestId('story-text-scroll-mobile')).toContainText('The little fox walks', { timeout: 20_000 });
@@ -291,6 +317,92 @@ for (const lang of LANGUAGES) {
     for (const width of [390, 320]) {
       await page.setViewportSize({ width, height: 844 });
       await look(page, info, lang, 'ending-choice', problems);
+    }
+
+    // the session ends and the child plays both word games
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole('button', { name: catalog(lang).endStory.choose.keepReading }).click();
+    await page.getByRole('button', { name: catalog(lang).nav.endSession }).first().click();
+    await page.getByRole('button', { name: catalog(lang).nav.endSessionConfirm.endWithoutSaving }).click();
+    await expect(page).toHaveURL(/session-ended/);
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      await look(page, info, lang, 'session-ended', problems);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const [game, chance] of [['game-words', 0.1], ['game-feelings', 0.9]] as const) {
+      await page.evaluate((c) => { Math.random = () => c; }, chance);
+      await page.getByRole('button', { name: catalog(lang).postSession.playGames }).click();
+      const close = page.getByRole('button', { name: '\u2715' });
+      await expect(close).toBeVisible();
+      await look(page, info, lang, game, problems);
+      await close.click();
+    }
+
+    // every screen in the menu, and every tab on it, for a child who has been reading
+    const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
+    state.tables.reading_sessions = [0, 5].map((hours) => ({ id: `read-${hours}`, user_id: user.id, started_at: hoursAgo(hours), completed_at: hoursAgo(hours), time_spent: 4, words_read: 40 }));
+    state.tables.quiz_attempts = [{ id: 'quiz-1', user_id: user.id, created_at: hoursAgo(30), score: 3, total_questions: 4, story_title: null }];
+    state.tables.game_sessions = [{ id: 'game-1', user_id: user.id, created_at: hoursAgo(80), game_type: 'word-match', score: 2, max_score: 3, duration_seconds: 30 }];
+    state.tables.child_profiles.push({ id: '33333333-3333-4333-8333-333333333333', parent_user_id: user.id, display_name: 'Sam', age: 8, grade_level: '3', avatar: { type: 'prefer-not-to-answer' } });
+    const open = async (item: string) => {
+      await page.goto('/');
+      await page.getByTestId('menu-button').first().click();
+      await page.getByText(say(lang, item), { exact: true }).last().click();
+      await page.waitForLoadState('networkidle');
+    };
+    for (const [screen, item] of [['stories', 'My Stories'], ['library', 'Story Library'], ['progress', 'Progress'], ['account', 'Grown-up settings'], ['reading-settings', 'Reading settings'], ['parent', 'Parent dashboard']]) {
+      await open(item);
+      await look(page, info, lang, screen, problems);
+      if (screen !== 'progress' && screen !== 'parent') continue;
+      const tabs = page.getByRole('tab');
+      for (let i = 1; i < await tabs.count(); i += 1) {
+        await tabs.nth(i).click();
+        await look(page, info, lang, `${screen}-tab-${i}`, problems);
+      }
+    }
+
+    // the feedback box, sent empty
+    await open('Grown-up settings');
+    await page.getByRole('button', { name: catalog(lang).feedback.tooltip }).click();
+    await page.getByRole('dialog').locator('button[type="submit"]').click();
+    await look(page, info, lang, 'feedback-empty', problems);
+    await page.keyboard.press('Escape');
+
+    // a child is removed
+    await open('Grown-up settings');
+    await page.getByRole('button', { name: say(lang, 'Edit {{name}}').replace('{{name}}', 'Sam') }).click();
+    await look(page, info, lang, 'child-edit', problems);
+    await page.getByTestId('child-remove').click();
+    await look(page, info, lang, 'child-remove', problems);
+    await page.getByTestId('child-remove-confirm').click();
+    await toastLook(page, info, lang, 'child-removed', problems);
+    expect([...new Set(problems)]).toEqual([]);
+  });
+}
+
+// The picker on the first screen changes the language without reloading the page: the menu
+// the family meets after signing in has to follow it.
+for (const [lang, option] of [['ar', 'العربية'], ['es', 'ES']] as const) {
+  test(`${lang}: picked on the first screen, the menu follows after sign-in`, async ({ page }, info) => {
+    const problems: string[] = [];
+    await page.route('**/*', (route) => (/^https?:\/\/(localhost|127\.0\.0\.1)(:|\/)/.test(route.request().url())
+      ? route.continue() : route.abort()));
+    const user = makeUser();
+    await mockSupabase(page, { user, tables: { child_profiles: [{ id: '22222222-2222-4222-8222-222222222222', parent_user_id: user.id, display_name: 'Sami', age: 6, grade_level: '1', avatar: { type: 'prefer-not-to-answer' } }] } });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await page.getByRole('combobox').filter({ visible: true }).first().click();
+    await page.getByRole('option', { name: option, exact: true }).click();
+    await page.getByRole('button', { name: say(lang, 'Sign in'), exact: true }).filter({ visible: true }).first().click();
+    await page.getByRole('tab', { name: catalog(lang).loginScreen.tabs.signIn }).click();
+    await page.locator('#signin-email').fill('parent@example.test');
+    await page.locator('#signin-password').fill('right-password-1');
+    await page.locator('form:has(#signin-password) button[type="submit"]').click();
+    await page.getByTestId('menu-button').first().click();
+    await look(page, info, lang, 'menu', problems);
+    for (const item of ['My Stories', 'Progress', 'Parent dashboard']) {
+      await expect.soft(page.getByText(say(lang, item), { exact: true }).last()).toBeVisible();
     }
     expect([...new Set(problems)]).toEqual([]);
   });
