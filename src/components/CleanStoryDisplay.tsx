@@ -296,7 +296,7 @@ const CleanStoryDisplay: React.FC<CleanStoryDisplayProps> = ({
   }, [safeUserInfo.name]);
 
   // Initialize useStoryLogic hook for centralized state management
-  const readProgressRef = useRef<() => { pagesRead: number; wordsRead: number }>(() => ({ pagesRead: 0, wordsRead: 0 }));
+  const readProgressRef = useRef<() => { pagesRead: number; wordsRead: number; totalPages?: number; lastPageReached?: boolean }>(() => ({ pagesRead: 0, wordsRead: 0 }));
   // True while a new story is being written (set each render, read by the timer).
   const newStoryWritingRef = useRef(false);
   const {
@@ -456,6 +456,9 @@ const CleanStoryDisplay: React.FC<CleanStoryDisplayProps> = ({
     } 
   })();
   
+  // Seconds added by "extend": without them the time read comes out negative.
+  const addedSecondsRef = useRef(0);
+
   // Access ref values properly
   const sessionStartTimeValue = sessionStartTime.current;
   const characterSessionIdValue = characterSessionId.current;
@@ -3255,9 +3258,10 @@ const handleDockCoach = () => {
     if (displayedStory.length === 0 && isLoading) {
       DebugLogger.log('performance', 'Session end deferred: a new story is being written');
       setTimeRemaining(20 * 60);
+      addedSecondsRef.current = 0;
       return;
     }
-    const timeSpent = (20 * 60 - timeRemaining) * 1000; // Convert to milliseconds
+    const timeSpent = Math.max(0, 20 * 60 + addedSecondsRef.current - timeRemaining) * 1000; // Convert to milliseconds
     // The one reading counter: every page shown, the current (last) one included.
     const progress = pagesReadCount(displayedStory, shownPages());
     const totalWordsRead = progress.wordsRead;
@@ -3276,8 +3280,9 @@ const handleDockCoach = () => {
       timeSpent,
       wordsRead: totalWordsRead,
       pagesRead: pagesRead,
+      totalPages: progress.totalPages,
+      lastPageReached: progress.lastPageReached,
       startTime: sessionStartTimeValue,
-      accuracy: 100,
       // The session-ended "Reading Level" card reads these; without them it showed
       // the placeholder "Reading Level / Level".
       currentDifficulty: levelRef.current.readingLevel,
@@ -3431,10 +3436,12 @@ const handleExtendTime = () => {
     return;
   }
   const newValue = Math.min(maxTime, timeRemaining + extension);
+  addedSecondsRef.current += newValue - timeRemaining;
   setTimeRemaining(newValue);
 };
 
 const handleRestartTimer = () => {
+  addedSecondsRef.current = 0;
   setIsTimerCanceled(false);
   setIsTimerVisible(true);
   setTimeRemaining(20 * 60);

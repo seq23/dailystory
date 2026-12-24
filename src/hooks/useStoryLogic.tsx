@@ -49,7 +49,7 @@ export interface UseStoryLogicProps {
    * The timer-end stats used to send wordsRead: 0 (27 Oct 2026: /session-ended showed
    * wordsRead 0 with pagesRead 3). Guard: src/test/guards/live-page.test.ts.
    */
-  readProgress?: () => { pagesRead: number; wordsRead: number };
+  readProgress?: () => { pagesRead: number; wordsRead: number; totalPages?: number; lastPageReached?: boolean };
   /**
    * True while a new story is being written. Time running out then starts a fresh 20 minutes
    * for that story instead of ending the session (27 Oct 2026, final live tests: the timer hit
@@ -149,8 +149,9 @@ export const useStoryLogic = ({
               timeSpent: (20 * 60 - prev) * 1000,
               wordsRead: read?.wordsRead ?? 0,
               pagesRead: read?.pagesRead ?? currentPage + 1,
-              startTime: sessionStartTime.current,
-              accuracy: 100
+              totalPages: read?.totalPages,
+              lastPageReached: read?.lastPageReached,
+              startTime: sessionStartTime.current
             };
             onSessionEnded(sessionStats);
           }

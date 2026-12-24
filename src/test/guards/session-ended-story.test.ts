@@ -42,9 +42,10 @@ describe("the story read is kept for the session-ended page", () => {
 
 describe("words read and the level card", () => {
   it("a page counts once it is shown, each page once, the last page included", () => {
-    expect(pagesReadCount(["one two three"], [0])).toEqual({ pagesRead: 1, wordsRead: 3 }); // a 1-page story
-    expect(pagesReadCount(["a b", "c d e", "f"], [0, 1, 1, 2, 2])).toEqual({ pagesRead: 3, wordsRead: 6 });
-    expect(pagesReadCount(["a b", ""], [0, 1, 9])).toEqual({ pagesRead: 1, wordsRead: 2 });
+    expect(pagesReadCount(["one two three"], [0])).toEqual({ pagesRead: 1, wordsRead: 3, totalPages: 1, lastPageReached: true }); // a 1-page story
+    expect(pagesReadCount(["a b", "c d e", "f"], [0, 1, 1, 2, 2])).toEqual({ pagesRead: 3, wordsRead: 6, totalPages: 3, lastPageReached: true });
+    expect(pagesReadCount(["a b", ""], [0, 1, 9])).toEqual({ pagesRead: 1, wordsRead: 2, totalPages: 1, lastPageReached: true });
+    expect(pagesReadCount(["a", "b", "c", "d", "e", "f"], [0])).toEqual({ pagesRead: 1, wordsRead: 1, totalPages: 6, lastPageReached: false });
     expect(page).toMatch(/if \(displayedStory\[currentPage\]\?\.trim\(\)\) markPageCompleted\(currentPage\);/);
     expect(page).toMatch(/const shownPages = \(\): number\[\] => \[\.\.\.pagesCompleted, currentPage\];/);
   });

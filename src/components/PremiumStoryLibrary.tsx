@@ -312,7 +312,7 @@ export const PremiumStoryLibrary: React.FC<PremiumStoryLibraryProps> = ({
                 <SelectValue placeholder={uiText("Reads at")} />
               </SelectTrigger>
               <SelectContent className="z-50">
-                <SelectItem value="all">{uiText("Reads at: any grade")}</SelectItem>
+                <SelectItem value="all">{uiText("Story level: any grade")}</SelectItem>
                 {GRADES.map((g) => (
                   <SelectItem key={g} value={g}>{uiText("Reads at")} {gradeLabel(g, 'long')}</SelectItem>
                 ))}
