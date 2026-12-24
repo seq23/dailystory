@@ -252,7 +252,7 @@ personal_info_incidents (
 | Supabase | Database, Auth | ✅ Available |
 | Stripe | Payments | ✅ Available |
 | Cloudflare Workers AI | AI Story Generation | ✅ Available |
-| OpenAI | AI story text only when Workers AI fails or gives an unusable answer; Speech-to-text (home accounts) | ✅ Available |
+| OpenAI | AI story text only when Workers AI fails or gives an unusable answer; admin-only fallback pictures | ✅ Available |
 | Anthropic | AI Fallback | ⚠️ Pending |
 | ElevenLabs | No reader feature since December 2026; administrators’ voice tools only | ⚠️ Pending |
 | Runware | Image Generation | ⚠️ Pending |

@@ -1311,6 +1311,8 @@
     "encouragement": "Every story is crafted to meet your child exactly where they are in their reading journey, making learning both effective and joyful."
   },
   "ui": {
+    "pictures_are_off_for_school_accounts_and_accounts_linked_to_a_class": "Pictures are off for school accounts and accounts linked to a class",
+    "school_and_linked_accounts_use_the_same_app_that_families_use": "School and linked accounts use the same Time-2-Read app that families use, with the same reading levels and quizzes. Their privacy rules are stricter, and story pictures are turned off.",
     "email_verification_required": "Email verification required:",
     "your_90_day_grace_period_has_expired_please_verify_your_email_address_to_continue_using_yo": "Your 90-day grace period has expired. Please verify your email address to continue using your account.",
     "resend_verification_email": "Resend Verification Email",

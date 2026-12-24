@@ -19,6 +19,7 @@ const PROVIDERS: Array<{ key: string; label: string }> = [
   { key: 'runware', label: 'Runware (images)' },
   { key: 'elevenlabs', label: 'ElevenLabs (narration)' },
   { key: 'resend', label: 'Resend (email)' },
+  { key: 'workers-ai', label: 'Cloudflare Workers AI (voice clips)' },
 ];
 
 export const SpendSummary: React.FC<{ analytics: CostAnalyticsState }> = ({ analytics }) => {

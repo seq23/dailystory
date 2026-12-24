@@ -30,6 +30,7 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
 import { assessmentScores } from "@/lib/institutions/assessmentForm";
 import { InstitutionRosterImport } from "@/components/InstitutionRosterImport";
 import { SchoolTable } from "@/components/SchoolTable";
+import { schoolsOneAppOn } from "@/config/schoolsOneApp";
 
 const gradeLabel = (value: string | null) =>
   value
@@ -921,6 +922,11 @@ export default function Institutions() {
                       supabase/functions/_shared/storyTextProvider.ts and /subprocessors. Read-aloud:
                       VOICE_ROUTE in supabase/functions/_shared/readAloudVoice.ts (her pick 5 Dec 2026). */}
                   <ul className="list-disc pl-5 space-y-1" data-testid="school-ai-text">
+                    {schoolsOneAppOn() && (
+                      <li data-testid="schools-one-app">
+                        {uiText("School and linked accounts use the same Time-2-Read app that families use, with the same reading levels and quizzes. Their privacy rules are stricter, and story pictures are turned off.")}
+                      </li>
+                    )}
                     <li>
                       For linked and school accounts, story pages and quizzes are written by
                       Cloudflare Workers AI. Cloudflare's published terms say it does not train on

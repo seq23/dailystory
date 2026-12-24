@@ -364,3 +364,29 @@ Back-translation: This discount code has been used as many times as allowed.
 - ur: اس ڈسکاؤنٹ کوڈ کے استعمال کی حد پوری ہو چکی ہے
 - hi: इस डिस्काउंट कोड की उपयोग सीमा पूरी हो चुकी है
 - zh: 此优惠码已达到使用次数上限
+
+## Added with one app for schools (the switch stays off)
+
+Two phrases with privacy wording. The first is written under the stand-in picture on a school
+or class-linked reader's story page. The second is on /schools and shows only when the switch is on.
+Back-translation: the same as the English; no native speaker or lawyer has checked them.
+
+English: Pictures are off for school accounts and accounts linked to a class
+
+- es: Las imágenes están desactivadas en las cuentas escolares y en las cuentas vinculadas a una clase
+- fr: Les images sont désactivées pour les comptes scolaires et les comptes rattachés à une classe
+- pt: As imagens estão desativadas nas contas escolares e nas contas vinculadas a uma turma
+- ar: الصور متوقفة في الحسابات المدرسية والحسابات المرتبطة بصف
+- ur: اسکول کے اکاؤنٹس اور کسی کلاس سے منسلک اکاؤنٹس میں تصاویر بند ہیں
+- hi: स्कूल खातों और किसी कक्षा से जुड़े खातों में तस्वीरें बंद हैं
+- zh: 学校账户和关联到班级的账户不显示图片
+
+English: School and linked accounts use the same Time-2-Read app that families use, with the same reading levels and quizzes. Their privacy rules are stricter, and story pictures are turned off.
+
+- es: Las cuentas escolares y vinculadas usan la misma aplicación Time-2-Read que usan las familias, con los mismos niveles de lectura y los mismos cuestionarios. Sus reglas de privacidad son más estrictas y las imágenes de los cuentos están desactivadas.
+- fr: Les comptes scolaires et rattachés utilisent la même application Time-2-Read que les familles, avec les mêmes niveaux de lecture et les mêmes quiz. Leurs règles de confidentialité sont plus strictes et les images des histoires sont désactivées.
+- pt: As contas escolares e vinculadas usam o mesmo aplicativo Time-2-Read que as famílias usam, com os mesmos níveis de leitura e questionários. As regras de privacidade delas são mais rigorosas, e as imagens das histórias ficam desativadas.
+- ar: تستخدم الحسابات المدرسية والمرتبطة تطبيق Time-2-Read نفسه الذي تستخدمه العائلات، بمستويات القراءة والاختبارات نفسها. قواعد الخصوصية فيها أكثر صرامة، وصور القصص متوقفة.
+- ur: اسکول اور منسلک اکاؤنٹس وہی Time-2-Read ایپ استعمال کرتے ہیں جو خاندان استعمال کرتے ہیں، انہی پڑھنے کی سطحوں اور کوئز کے ساتھ۔ ان کے رازداری کے اصول زیادہ سخت ہیں، اور کہانی کی تصاویر بند ہیں۔
+- hi: स्कूल और जुड़े हुए खाते वही Time-2-Read ऐप इस्तेमाल करते हैं जो परिवार करते हैं, उन्हीं पढ़ने के स्तरों और क्विज़ के साथ। उनके गोपनीयता नियम ज़्यादा सख्त हैं, और कहानी की तस्वीरें बंद हैं।
+- zh: 学校账户和关联账户使用与家庭相同的 Time-2-Read 应用，阅读级别和测验也相同。它们的隐私规则更严格，故事图片处于关闭状态。

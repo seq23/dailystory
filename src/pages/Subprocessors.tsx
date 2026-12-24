@@ -80,14 +80,18 @@ const Subprocessors = () => {
           Third-party services that process data on behalf of Time-2-Read
         </p>
         <p className="text-sm text-muted-foreground">
-          Last updated: December 23, 2026
+          Last updated: December 24, 2026
         </p>
         <p className="text-sm text-muted-foreground mt-1" data-testid="latest-change">
+          December 24, 2026: Voice clips from home accounts are now turned into text by Cloudflare Workers AI,
+          as clips from linked and school accounts already were. They are no longer sent to OpenAI.
+        </p>
+        <p className="text-sm text-muted-foreground mt-1" data-testid="previous-change">
           December 23, 2026: Lovable AI Gateway removed. The sentence that describes a story picture is now
           written by Cloudflare Workers AI; if it fails, no picture is made. Reading aloud for home accounts also
           moved from ElevenLabs to Cloudflare Workers AI, and the talking voice helper was switched off.
         </p>
-        <p className="text-sm text-muted-foreground mt-1" data-testid="previous-change">
+        <p className="text-sm text-muted-foreground mt-1" data-testid="earlier-change">
           December 5, 2026: OpenRouter removed. Story text, quizzes and word help are written by Cloudflare
           Workers AI; only when Workers AI fails or gives an unusable answer does OpenAI’s paid API write
           them instead. OpenAI does not train on that text and keeps it for up to 30 days to check for abuse.

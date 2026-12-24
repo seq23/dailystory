@@ -3,10 +3,9 @@ import { supabase } from "@/integrations/supabase/client";
 
 /**
  * True only while a parent or child account is signed in. Starts false and stays
- * false when the session cannot be read, so anything gated on it (the microphone:
- * a child's voice needs a consenting account, risk rule R-KID-02) is hidden for
- * signed-out guests and during an auth outage. The server checks again:
- * voice-to-text refuses guests (supabase/functions/voice-to-text/index.ts).
+ * false when the session cannot be read, so anything gated on it (the microphone)
+ * is hidden for signed-out guests and during an auth outage. The server checks
+ * again: voice-to-text refuses guests (supabase/functions/voice-to-text/index.ts).
  */
 export function useSignedIn(): boolean {
   const [signedIn, setSignedIn] = useState(false);

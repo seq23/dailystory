@@ -100,7 +100,8 @@ for (const width of [320, 390] as const) {
       await page.addInitScript(l => window.localStorage.setItem('i18nextLng', l), lang);
       await page.goto('/privacy');
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
-      await expect(page.locator('a[href*="developers.openai.com"]')).toBeVisible({ timeout: 20_000 });
+      // The voice-clips link, once drawn, says the page is there.
+      await expect(page.locator('a[href*="developers.cloudflare.com/workers-ai"]')).toBeVisible({ timeout: 20_000 });
       await page.evaluate(() => document.fonts.ready);
       const outside = await page.evaluate(w => [...document.querySelectorAll('a[href]')].flatMap(a => {
         let block = a.parentElement!;

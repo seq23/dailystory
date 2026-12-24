@@ -206,8 +206,7 @@ from the signed-in account (`resolvePrivacyLane`); nothing the client sends can 
 
 | Account | Speech-to-text | If it fails |
 |---|---|---|
-| Home | OpenAI `whisper-1` | 500 with an error |
-| Linked or school, and any account whose status cannot be checked | Cloudflare Workers AI `@cf/openai/whisper-large-v3-turbo` | 503 `HEARING_UNAVAILABLE` (try again); never OpenAI |
+| Every account: home, linked and school | Cloudflare Workers AI `@cf/openai/whisper-large-v3-turbo` | 503 `HEARING_UNAVAILABLE` (try again); never OpenAI or another provider |
 
 Neither path stores the recording or the words heard.
 
