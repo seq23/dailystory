@@ -11,7 +11,7 @@ import { verifyStripeEvent } from "../_shared/verifyStripeEvent.ts";
 import { recordCheckoutLifecycle, recordSubscriptionLifecycle } from "../_shared/lifecycleEmail/stripeState.ts";
 import { sendLifecycleEmail } from "../_shared/lifecycleEmail/core.ts";
 import { lifecycleDeps } from "../_shared/lifecycleEmail/deps.ts";
-import { errorResponse } from "../_shared/sanitizeError.ts";
+import { errorResponse, maskEmails } from "../_shared/sanitizeError.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, stripe-signature",
@@ -19,7 +19,7 @@ const corsHeaders = {
 
 const log = (step: string, details?: any) => {
   const d = details ? ` - ${JSON.stringify(details)}` : '';
-  console.log(`[STRIPE-WEBHOOK] ${step}${d}`);
+  console.log(maskEmails(`[STRIPE-WEBHOOK] ${step}${d}`));
 };
 
 serve(async (req) => {
@@ -73,7 +73,7 @@ serve(async (req) => {
       const customerEmail = session.customer_email || session.customer_details?.email;
       const stripeCustomerId = session.customer;
 
-      log("Checkout completed", { userId, plan, customerEmail, stripeCustomerId });
+      log("Checkout completed", { userId, plan, stripeCustomerId });
 
       if (!userId) {
         log("ERROR: No user_id in session metadata");

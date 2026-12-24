@@ -22,6 +22,9 @@ const MAX_LOG_MESSAGE = 300;
 const MAX_STACK_FRAMES = 5;
 const EMAIL = /[^\s@"'<>(),;:]+@[^\s@"'<>(),;:]+\.[A-Za-z]{2,}/g;
 
+/** Any email address in text bound for a log, replaced. A provider's error can echo one back. */
+export const maskEmails = (text: string): string => text.replace(EMAIL, "[email]");
+
 /** Write the detail of a failure to the function log only. */
 export function logError(fn: string, error: unknown): void {
   const name = error instanceof Error ? error.name : typeof error;
@@ -31,7 +34,7 @@ export function logError(fn: string, error: unknown): void {
     : [];
   console.error(`[${fn}] error`, JSON.stringify({
     name,
-    message: raw.replace(EMAIL, "[email]").slice(0, MAX_LOG_MESSAGE),
+    message: maskEmails(raw).slice(0, MAX_LOG_MESSAGE),
     frames,
   }));
 }

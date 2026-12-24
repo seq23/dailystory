@@ -1,4 +1,5 @@
 import { serve } from "../_shared/serve.ts";
+import { maskEmails } from "../_shared/sanitizeError.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { logCost } from "../_shared/costLogger.ts";
 import { adminIdsFrom, adminOrCronRefusal, OPS_SECRET_HEADER } from "../_shared/callerCheck.ts";
@@ -189,7 +190,7 @@ serve(async (req) => {
 
       const emailBody = await emailRes.text();
       console.log(`Resend response: status=${emailRes.status}`);
-      if (!emailRes.ok) console.error(`[cost-report] SEND_FAILED ${emailRes.status}: ${emailBody.slice(0, 200)}`);
+      if (!emailRes.ok) console.error(`[cost-report] SEND_FAILED ${emailRes.status}: ${maskEmails(emailBody).slice(0, 200)}`);
 
       if (emailRes.ok) {
         logCost(sb, {

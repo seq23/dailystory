@@ -7,7 +7,7 @@ import { createImportFailureResponse } from "../_shared/resilientLoader.ts";
 import { createPaymentServiceClient } from "../_shared/paymentSupabase.ts";
 import Stripe from "../_shared/stripe.ts";
 import { linkedStripeCustomer } from "../_shared/stripeCustomer.ts";
-import { errorResponse, PublicError } from "../_shared/sanitizeError.ts";
+import { errorResponse, PublicError, maskEmails } from "../_shared/sanitizeError.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -18,7 +18,7 @@ const corsHeaders = {
 // Helper logging function for debugging
 const logStep = (step: string, details?: any) => {
   const detailsStr = details ? ` - ${JSON.stringify(details)}` : '';
-  console.log(`[CUSTOMER-PORTAL] ${step}${detailsStr}`);
+  console.log(maskEmails(`[CUSTOMER-PORTAL] ${step}${detailsStr}`));
 };
 
 serve(async (req) => {
@@ -49,7 +49,7 @@ serve(async (req) => {
     if (userError) throw new PublicError("Authentication error: please sign in again.");
     const user = userData.user;
     if (!user?.id) throw new PublicError("Authentication error: please sign in again.");
-    logStep("User authenticated", { userId: user.id, email: user.email });
+    logStep("User authenticated", { userId: user.id });
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2023-10-16" });
     // The billing account linked to THIS account id, never the first customer with its email
