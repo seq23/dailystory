@@ -63,13 +63,16 @@ export function loadLastReadStory(storage: Storage | undefined = globalThis.sess
  * the session-ended stats, reading_sessions.words_read and Progress all read this.
  * (Before, the towers only moved on Next, and the session counters were never
  * incremented, so a 1-page story read "0 words".)
+ *
+ * `storyEnded` is false while a Premium story is still being written one page at a
+ * time: it has no page total yet, and its newest page is not its last page.
  */
-export function pagesReadCount(pages: readonly string[], shown: Iterable<number>): { pagesRead: number; wordsRead: number; totalPages: number; lastPageReached: boolean } {
+export function pagesReadCount(pages: readonly string[], shown: Iterable<number>, storyEnded = true): { pagesRead: number; wordsRead: number; totalPages: number | undefined; lastPageReached: boolean } {
   const list = Array.isArray(pages) ? pages : [];
   const seen = new Set<number>();
   for (const i of shown) if (Number.isInteger(i) && i >= 0 && i < list.length && list[i]?.trim()) seen.add(i);
   let wordsRead = 0;
   for (const i of seen) wordsRead += countWords(list[i]);
   const written = list.flatMap((page, i) => (page?.trim() ? [i] : []));
-  return { pagesRead: seen.size, wordsRead, totalPages: written.length, lastPageReached: seen.has(written[written.length - 1]) };
+  return { pagesRead: seen.size, wordsRead, totalPages: storyEnded ? written.length : undefined, lastPageReached: storyEnded && seen.has(written[written.length - 1]) };
 }

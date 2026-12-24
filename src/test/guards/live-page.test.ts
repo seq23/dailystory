@@ -191,7 +191,7 @@ describe("words read count when the timer ends the session (live: wordsRead 0 wi
     expect(hook).toMatch(/wordsRead: read\?\.wordsRead \?\? 0,/);
     const d = read("src/components/CleanStoryDisplay.tsx");
     expect(d).toMatch(/readProgress: \(\) => readProgressRef\.current\(\),/);
-    expect(d).toMatch(/readProgressRef\.current = \(\) => pagesReadCount\(displayedStory, shownPages\(\)\);/);
+    expect(d).toMatch(/readProgressRef\.current = \(\) => pagesReadCount\(displayedStory, shownPages\(\), storyEnded\);/);
   });
 });
 

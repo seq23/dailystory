@@ -486,14 +486,16 @@ const CleanStoryDisplay: React.FC<CleanStoryDisplayProps> = ({
     ...practiceWordsFromRequest(safeUserInfo.specialRequest),
     ...String((safeUserInfo as any).targetVocabulary ?? '').split(/[,\s]+/),
   ]);
-  const sessionRead = pagesReadCount(displayedStory, shownPages());
-  readProgressRef.current = () => pagesReadCount(displayedStory, shownPages());
+  // A guest's or free story arrives whole; a Premium one is written page by page until it ends.
+  const storyEnded = !isPremium || isStoryComplete;
+  const sessionRead = pagesReadCount(displayedStory, shownPages(), storyEnded);
+  readProgressRef.current = () => pagesReadCount(displayedStory, shownPages(), storyEnded);
 
   // Record the story as it is read, so the session-ended page always has it for the
   // quiz and games, even when the session ends while a new story is being written.
   useEffect(() => {
     if (!displayedStory.length) return;
-    const progress = pagesReadCount(displayedStory, shownPages());
+    const progress = pagesReadCount(displayedStory, shownPages(), storyEnded);
     saveLastReadStory({
       text: displayedStory.join(' '),
       title: storyTitle || '',
@@ -502,8 +504,8 @@ const CleanStoryDisplay: React.FC<CleanStoryDisplayProps> = ({
       readingLevel: levelRef.current.readingLevel,
       practiceWords,
     });
-  }, [safeStory, isPremium, currentPage, storyTitle, readingGrade, pagesCompleted]);
-  
+  }, [safeStory, isPremium, currentPage, storyTitle, readingGrade, pagesCompleted, storyEnded]);
+
   const readerLocation = useLocation();
   const readerVisible = isActive && readerLocation.pathname === '/';
   const resumeTimerRef = useRef(false);
@@ -3263,7 +3265,7 @@ const handleDockCoach = () => {
     }
     const timeSpent = Math.max(0, 20 * 60 + addedSecondsRef.current - timeRemaining) * 1000; // Convert to milliseconds
     // The one reading counter: every page shown, the current (last) one included.
-    const progress = pagesReadCount(displayedStory, shownPages());
+    const progress = pagesReadCount(displayedStory, shownPages(), storyEnded);
     const totalWordsRead = progress.wordsRead;
     const wpm = timeSpent > 0 ? Math.round((totalWordsRead / timeSpent) * 60000) : 0;
     const pagesRead = progress.pagesRead;

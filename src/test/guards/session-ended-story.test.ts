@@ -30,7 +30,7 @@ describe("the story read is kept for the session-ended page", () => {
   });
 
   it("the reading page records the story as it is read and on End Session", () => {
-    expect(page).toMatch(/useEffect\(\(\) => \{\s*if \(!displayedStory\.length\) return;\s*const progress = pagesReadCount\(displayedStory, shownPages\(\)\);\s*saveLastReadStory\(/);
+    expect(page).toMatch(/useEffect\(\(\) => \{\s*if \(!displayedStory\.length\) return;\s*const progress = pagesReadCount\(displayedStory, shownPages\(\), storyEnded\);\s*saveLastReadStory\(/);
     const end = page.indexOf("const handleEndSession = async () => {");
     expect(page.indexOf("saveLastReadStory(", end)).toBeGreaterThan(end);
   });
@@ -49,9 +49,14 @@ describe("words read and the level card", () => {
     expect(page).toMatch(/if \(displayedStory\[currentPage\]\?\.trim\(\)\) markPageCompleted\(currentPage\);/);
     expect(page).toMatch(/const shownPages = \(\): number\[\] => \[\.\.\.pagesCompleted, currentPage\];/);
   });
+  it("a Premium story still being written has no page total and no last page", () => {
+    expect(pagesReadCount(["a b"], [0], false)).toEqual({ pagesRead: 1, wordsRead: 2, totalPages: undefined, lastPageReached: false });
+    expect(pagesReadCount(["a b", "c"], [0, 1], false)).toEqual({ pagesRead: 2, wordsRead: 3, totalPages: undefined, lastPageReached: false });
+    expect(page).toMatch(/const storyEnded = !isPremium \|\| isStoryComplete;/);
+  });
   it("towers, End Session (session-ended + reading_sessions + Progress) read the SAME counter", () => {
     const end = page.slice(page.indexOf("const handleEndSession = async () => {"));
-    expect(end).toMatch(/const progress = pagesReadCount\(displayedStory, shownPages\(\)\);\s*const totalWordsRead = progress\.wordsRead;/);
+    expect(end).toMatch(/const progress = pagesReadCount\(displayedStory, shownPages\(\), storyEnded\);\s*const totalWordsRead = progress\.wordsRead;/);
     expect(end).toMatch(/const pagesRead = progress\.pagesRead;/);
     expect(end).toMatch(/void saveReadingSessionRow\(\{[\s\S]{0,120}wordsRead: totalWordsRead/);
     expect(end).toMatch(/recordReadingSession\(\{\s*timeSpent,\s*wordsRead: totalWordsRead,/);
