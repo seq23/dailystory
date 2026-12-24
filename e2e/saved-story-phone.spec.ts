@@ -32,7 +32,7 @@ const link = (page: number) =>
   `${SUPABASE_HOST}/storage/v1/object/sign/story-pictures/u/s/page-${page}.webp?token=t`;
 
 async function dismissCookies(page: Page) {
-  const essential = page.getByRole("button", { name: /essential/i });
+  const essential = page.getByRole("button", { name: /only needed|essential/i });
   if (await essential.count()) await essential.first().click();
 }
 
@@ -79,14 +79,18 @@ for (const size of SIZES) {
       await page.goto("/");
       await dismissCookies(page);
       await expect(page.getByTestId("premium-badge")).toContainText(/Premium active until/, { timeout: 15_000 });
-      await page.getByTestId("menu-button").first().click();
-      await page.getByText("Story Library", { exact: true }).last().click();
-      await expect(page.getByText(STORY.title).first()).toBeVisible();
+      // The menu starts open on a computer, where a press would close it.
+      const menu = page.getByTestId("menu-button").first();
+      if ((await menu.getAttribute("aria-expanded")) === "false") await menu.click();
+      await page.getByText("Story Library", { exact: true }).filter({ visible: true }).last().click();
+      // My Stories stays on the page out of sight, with the same story in it: ask only for what is seen.
+      await expect(page.getByRole("heading", { level: 1, name: "Story Library" })).toBeVisible();
+      await expect(page.getByText(STORY.title).filter({ visible: true }).first()).toBeVisible();
       await shoot(page, `library-${size.name}`);
-      await page.getByRole("button", { name: /^read/i }).first().click();
+      await page.getByRole("button", { name: /^read/i }).filter({ visible: true }).first().click();
 
       await expect(page.getByText(STORY.segments[0].text)).toBeVisible({ timeout: 15_000 });
-      await expect(page.getByText(STORY.title).first()).toBeVisible();
+      await expect(page.getByText(STORY.title).filter({ visible: true }).first()).toBeVisible();
       await expect(page.locator(`img[src="${link(0)}"]`)).toBeVisible();
       await shoot(page, `reopened-${size.name}`);
 
