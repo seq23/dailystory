@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { makeUser, mockSupabase, signInAs } from './support/mockSupabase';
 import { READ_ALOUD_FREE_SENTENCES_PER_DAY } from '../src/lib/freeStoryAllowance';
 import { STORY_VOICE_COMMANDS } from '../src/lib/voice/storyVoiceCommands';
+import { nothingCut } from './support/nothingCut';
 
 // /pricing tells the truth about voice and read-aloud (her ruling 22 Nov 2026):
 // guests get neither; a free account gets voice commands and
@@ -54,7 +55,7 @@ for (const width of [390, 820] as const) {
           const input = await page.getByTestId('redeem-code-input').boundingBox();
           expect.soft(input!.width, 'code box has room to type').toBeGreaterThanOrEqual(120);
         }
-        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+        await nothingCut(page);
 
         await page.getByTestId('coach-plans').scrollIntoViewIfNeeded();
         await page.screenshot({ path: testInfo.outputPath(`pricing-voice-${width}-${colorScheme}-${who}.png`), fullPage: true });

@@ -5,6 +5,7 @@
 // light theme (no dark class is ever set), so the captures are light only.
 import { expect, test } from '@playwright/test';
 import { subprocessors } from '../src/data/subprocessors';
+import { nothingCut } from './support/nothingCut';
 
 const PAGES = ['/privacy', '/terms', '/ccpa', '/accessibility', '/data-transfers'] as const;
 
@@ -45,7 +46,7 @@ for (const width of [320, 390] as const) {
         expect(styles.ul.bullet, `${path} list shows bullets`).toBe('disc');
         expect(styles.ul.pad, `${path} list is indented`).toBeGreaterThan(0);
       }
-      expect(await page.evaluate(() => document.documentElement.scrollWidth), `${path} fits ${width} px`).toBeLessThanOrEqual(width);
+      await nothingCut(page);
       // No cell clipped: a table cell whose text is wider than the cell, or a cell or stacked row
       // reaching past the screen, fails (the 320 px /privacy and /ccpa tables did before 22 Nov 2026).
       const clipped = await page.evaluate((w) => [...document.querySelectorAll('td, th, [data-testid="basis-row"], [data-testid="category-row"], [data-testid="transfer-row"]')]

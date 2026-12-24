@@ -1,6 +1,7 @@
 // The sign-up page on a phone with the cookie bar showing: the bar must not sit on the boxes a
 // parent has to fill in. At 390 px the password box is clear; at 320 px the first boxes are.
 import { expect, test } from '@playwright/test';
+import { nothingCut } from './support/nothingCut';
 
 const SIZES = [
   { width: 390, height: 844, clear: '#signup-password' },
@@ -32,7 +33,7 @@ for (const { width, height, clear } of SIZES) {
       const top = (await bar.boundingBox())!.y;
       return Math.round(field.y + field.height - top);
     }, { message: `${clear} ends above the cookie bar` }).toBeLessThanOrEqual(0);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth), 'nothing runs off the side').toBeLessThanOrEqual(width);
+    await nothingCut(page);
     await bar.getByRole('button', { name: 'Only needed', exact: true }).click();
     await expect(bar).toBeHidden();
   });
