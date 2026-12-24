@@ -333,7 +333,8 @@ for (const lang of LANGUAGES) {
       // Back and Next point the way the page reads: mirrored right to left, as drawn left to right
       const mirrored = await page.locator('.story-navigation-controls:visible .navigation-button svg')
         .evaluateAll((arrows) => arrows.map((arrow) => new DOMMatrix(getComputedStyle(arrow).transform).a < 0));
-      expect(mirrored, `Back and Next arrows mirrored in ${lang} at ${width}px`).toEqual([rtl, rtl]);
+      expect(mirrored.length, `the story page shows Back and Next at ${width}px`).toBeGreaterThanOrEqual(2);
+      expect(mirrored, `Back and Next arrows mirrored in ${lang} at ${width}px`).toEqual(mirrored.map(() => rtl)); // top and bottom bars
     }
     await page.setViewportSize({ width: 390, height: 844 });
     await page.getByRole('button', { name: catalog(lang).nav.endStory }).first().click();

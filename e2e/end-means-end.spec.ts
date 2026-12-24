@@ -7,6 +7,16 @@ import { makeUser, mockSupabase, signInAs } from './support/mockSupabase';
 
 const FIRST = 'The little fox walks past the quiet pond and finds a tiny red boat.';
 
+// A guest's story needs six pages: with fewer the reader falls back to a built-in one.
+const PAGES = [
+  FIRST,
+  'The boat has a soft green sail and one small silver bell on a string.',
+  'The little fox rings the bell, and a sleepy frog looks up from a leaf.',
+  'The frog asks to come along, so they push the boat into the water.',
+  'A warm wind carries them past tall reeds and a family of brown ducks.',
+  'At sunset they drift home, and the little fox says goodnight to the pond.',
+];
+
 type Who = 'guest' | 'free account' | 'Premium';
 
 async function writeStory(page: Page, who: Who) {
@@ -18,7 +28,7 @@ async function writeStory(page: Page, who: Who) {
     localStorage.setItem('cookie-consent-status', 'essential');
   });
   const user = who === 'guest' ? null : makeUser();
-  const state = await mockSupabase(page, { user, story: { success: true, pages: [FIRST] }, tables: user ? {
+  const state = await mockSupabase(page, { user, story: { success: true, pages: PAGES, story: PAGES.join('\n\n') }, tables: user ? {
     child_profiles: [{ id: '22222222-2222-4222-8222-222222222222', parent_user_id: user.id, display_name: 'Pip', age: 7, grade_level: '2', avatar: { type: 'prefer-not-to-answer' } }],
     subscribers: who === 'Premium' ? [{ id: 'fixture-sub', user_id: user.id, email: user.email, subscribed: true, subscription_end: '2035-01-01T00:00:00Z', subscription_tier: 'monthly' }] : [],
   } : {} });

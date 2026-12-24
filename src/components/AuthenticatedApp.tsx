@@ -1,4 +1,5 @@
 import { uiText, useUiLanguage } from "@/i18n/uiText";
+import { storyAskedFor, storyEnded } from "@/utils/forgetStory";
 import { useScreenHistory } from "@/hooks/useScreenHistory";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
@@ -109,7 +110,8 @@ export const AuthenticatedApp = ({ user }: AuthenticatedAppProps) => {
   useUiLanguage();
   const navigate = useNavigate();
   const location = useLocation();
-  const [currentView, setCurrentView] = useScreenHistory<AppView>("app", "stories");
+  const [screen, setCurrentView] = useScreenHistory<AppView>("app", "stories");
+  const currentView: AppView = screen === "reading" && storyEnded() ? "stories" : screen;
   const goBack = () => {
     setIsEditingProfile(false);
     if (window.history.state?.idx > 0) navigate(-1);
@@ -585,6 +587,7 @@ export const AuthenticatedApp = ({ user }: AuthenticatedAppProps) => {
 
   const handleSessionEnded = async (stats: SessionStats) => {
     // Client navigation keeps the reading tree mounted for native Back and Forward.
+    setCurrentStory(null); // an ended saved story's reader is taken down
     navigate(`/session-ended?stats=${encodeURIComponent(JSON.stringify({...stats, isPremium}))}`);
   };
 
@@ -969,10 +972,12 @@ export const AuthenticatedApp = ({ user }: AuthenticatedAppProps) => {
                                cachedImages: cachedImages || {},
                                isFromSavedStory: true // Flag to prevent regeneration
                              });
+                             storyAskedFor();
                              setCurrentView("reading");
                            } catch (error) {
                              DebugLogger.error('story', 'Failed to load story', error);
                              setCurrentStory(story);
+                             storyAskedFor();
                              setCurrentView("reading");
                            }
                          }}
