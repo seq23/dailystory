@@ -86,6 +86,8 @@ export const VoiceQuiz: React.FC<VoiceQuizProps> = ({
     try {
       // AI first; a quiz from the story text itself when the AI is down (never empty).
       const quiz = await loadStoryQuiz({ storyText, userInfo: userInfo as any, storyGrade, practiceWords });
+      if (quiz.refused === 'plan') throw new Error(uiText('Quizzes are part of Premium.'));
+      if (quiz.refused) throw new Error(uiText('We could not check your plan. Please try again.'));
       if (!quiz.questions.length) throw new Error('This story is too short for a quiz');
       setQuestions(quiz.questions);
       setAnswers(new Array(quiz.questions.length).fill(null));

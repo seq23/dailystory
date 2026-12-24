@@ -141,6 +141,7 @@ import { DifficultyLevelMapper } from "@/services/DifficultyLevelMapper";
 import { UnifiedValidator } from "@/utils/unifiedValidator";
 
 import { StoryImageService } from "@/services/StoryImageService";
+import { isStillThePage } from "@/utils/isStillThePage";
 import { ImageFallbackService } from "@/services/ImageFallbackService";
 import { ImageWithFallback } from "@/components/ImageWithFallback";
 import { ImageMixingLoading } from "@/components/ImageMixingLoading";
@@ -148,6 +149,7 @@ import { AudioFallbackNotification } from "@/components/AudioFallbackNotificatio
 import { ImageDebugPanel } from "@/components/ImageDebugPanel";
 import { BackendTierChecker } from "@/components/BackendTierChecker";
 import { PremiumStoryManager } from "@/services/premiumStoryManager";
+import { keepStoryPictures, latePictures, openStoryPictures, picturesInStory, type SavedCopy } from "@/services/savedStoryPictures";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ErrorHandler, ErrorType } from "@/utils/errorHandling";
 import { ErrorHandlingManager } from "@/services/errorHandlingManager";
@@ -467,6 +469,9 @@ const CleanStoryDisplay: React.FC<CleanStoryDisplayProps> = ({
   // For free users, limit displayed pages to 6 maximum
   const safeStory = Array.isArray(story) ? story : [];
   const displayedStory = !isPremium ? safeStory.slice(0, 6) : safeStory;
+  // The words on screen now, for pictures that arrive after the story moved on.
+  const storyNowRef = useRef<string[]>(displayedStory);
+  storyNowRef.current = displayedStory;
 
   // THE reading counter (src/lib/lastReadStory.ts pagesReadCount): a page counts once it
   // has been shown. Towers, session-ended, reading_sessions and Progress all read it.
@@ -680,12 +685,25 @@ const CleanStoryDisplay: React.FC<CleanStoryDisplayProps> = ({
     }
   }, [isPremium, imagesEnabled]);
   
+  const openedStoryRef = useRef<unknown>(null); // the story whose saved pictures are being opened
+  // The saved copy of the story on screen: a picture that arrives after the save is kept too.
+  const [savedCopy, setSavedCopy] = useState<SavedCopy | null>(null);
+
+  useEffect(() => {
+    if (!savedCopy || !isPremium) return;
+    const late = latePictures(savedCopy, story, pageImages);
+    if (!Object.keys(late).length) return;
+    Object.values(late).forEach((url) => savedCopy.asked.add(url));
+    void keepStoryPictures(savedCopy.id, late).then(({ kept, wanted }) => {
+      // Not kept: ask again the next time the pictures change.
+      if (kept < wanted) Object.values(late).forEach((url) => savedCopy.asked.delete(url));
+    });
+  }, [pageImages, savedCopy]);
+
   // CRITICAL FIX: Auto-generate image when currentPage changes (for premium page-by-page)
   useEffect(() => {
     // A library story already has its pictures: never draw (and pay for) a new one on re-open.
-    const savedPicture = currentStory?.isFromSavedStory
-      ? convertImagesToRecord(currentStory.cachedImages, 'Saved story')?.[currentPage]
-      : null;
+    const savedPicture = currentStory?.isFromSavedStory ? picturesInStory(currentStory)[currentPage] : null;
     if (imagesEnabled && isStoryStable && !pageImages[currentPage] && !savedPicture && displayedStory[safeCurrentPage]) {
       DebugLogger.log('image', '🖼️ Auto-triggering image generation for page', currentPage);
       generateImageForCurrentPage();
@@ -700,6 +718,7 @@ const CleanStoryDisplay: React.FC<CleanStoryDisplayProps> = ({
     (async () => {
       try {
       // Check if this is a saved story being loaded
+      openedStoryRef.current = currentStory;
       if (currentStory?.isFromSavedStory && currentStory.segments) {
         DebugLogger.log('story', 'Loading saved story with cached content', {
           segmentCount: currentStory.segments.length,
@@ -721,32 +740,22 @@ const CleanStoryDisplay: React.FC<CleanStoryDisplayProps> = ({
         setIsStoryComplete(true);
         setStoryTitle(currentStory.title || `${safeUserInfo.name}'s Story`);
         
-        // Load cached images using unified conversion logic with validation
-        const convertedImages = convertImagesToRecord(currentStory.cachedImages, 'Saved story');
-        if (convertedImages && Object.keys(convertedImages).length > 0) {
-          // Validate image URLs before setting
-          const validatedImages: Record<number, string> = {};
-          for (const [index, url] of Object.entries(convertedImages)) {
-            try {
-              if (typeof url === 'string') {
-                new URL(url); // Basic URL validation
-                validatedImages[parseInt(index)] = url;
-              }
-            } catch {
-              DebugLogger.warn('image', `Invalid cached image URL for page ${index}`, url);
-            }
-          }
-          
-          if (Object.keys(validatedImages).length > 0) {
-            setPageImages(validatedImages);
-            onPageImagesUpdate?.(validatedImages); // CRITICAL: Notify parent of image updates
-            DebugLogger.log('image', 'Saved story: Valid images loaded', validatedImages);
-          }
-        }
-        
+        // The words are on screen; the stored pictures follow. Nothing is drawn until they
+        // are in (isStoryStable is false), so a kept picture is never drawn a second time.
+        setIsStoryStable(false);
+        setPageImages({});
         setIsLoading(false);
+        const opened = currentStory.savedId ? await openStoryPictures(currentStory.savedId) : {};
+        // Another story may have been opened while we waited.
+        if (openedStoryRef.current !== currentStory) return;
+        const savedPictures = { ...picturesInStory(currentStory), ...opened };
+        setPageImages(savedPictures);
+        onPageImagesUpdate?.(savedPictures);
+        setSavedCopy(currentStory.savedId
+          ? { id: currentStory.savedId, pages: storyPages, asked: new Set(Object.values(opened)) }
+          : null);
         setIsStoryStable(true);
-        
+
         // Long-press instruction removed (Gate A3) — buttons now respond to single tap
         return; // Exit early - don't proceed with live generation logic
       }
@@ -1544,7 +1553,9 @@ useEffect(() => {
   // Listen for auto-generated images - FIXED ASYNC RACE CONDITION
   useEffect(() => {
     const handleImageGenerated = async (event: CustomEvent) => {
-      const { pageIndex, imageUrl } = event.detail;
+      const { pageIndex, imageUrl, pageText } = event.detail;
+      // A picture that arrives late lands only beside the words it was drawn for.
+      if (!isStillThePage(storyNowRef.current, pageIndex, pageText)) return;
       DebugLogger.log('image', 'Auto-generated image received:', { pageIndex, imageUrl });
       
       setPageImages(prev => {
@@ -2838,7 +2849,7 @@ const initializeStory = async () => {
         pageText,
         { ...userInfo, difficultyLevel: currentDifficulty },
         stableSessionId, // must match useSessionAwareImageLoader
-        currentPage + 1
+        currentPage + 1, displayedStory.slice(0, currentPage)
       );
       
       // 🔍 ENHANCED RESULT TRACKING: Log which method succeeded
@@ -2885,6 +2896,7 @@ const initializeStory = async () => {
           DebugLogger.warn('image', 'Generated image failed to load', { currentPage, url: result.url });
           return;
         }
+        if (!isStillThePage(storyNowRef.current, currentPage, pageText)) return;
         
         setPageImages(prev => {
           const updatedImages = {
@@ -3028,9 +3040,9 @@ const initializeStory = async () => {
         storyText,
         { ...userInfo, difficultyLevel: currentDifficulty },
         sessionId,
-        index + 1
+        index + 1, displayedStory.slice(0, index)
       );
-      if (result.success && result.url) {
+      if (result.success && result.url && isStillThePage(storyNowRef.current, index, storyText)) {
         const nextMap = { ...pageImages, [index]: result.url } as Record<number, string>;
         setPageImages(nextMap);
         
@@ -3414,15 +3426,19 @@ const handleSaveStoryNow = async () => {
         wordCount,
       };
       
-      await PremiumStoryManager.saveStory(
-        storyObj, 
-        userInfo, 
-        isStoryComplete ? ['ended'] : ['in-progress'], 
+      const saved = await PremiumStoryManager.saveStory(
+        storyObj,
+        userInfo,
+        isStoryComplete ? ['ended'] : ['in-progress'],
         false,
         imageMetadata
       );
+      setSavedCopy({ id: saved.id, pages: story, asked: new Set(Object.values(pageImages)) });
       setHighlightSave(false);
-      toast({ title: t('save.toastSaved', 'Saved to your Story Library'), duration: 3000 });
+      // Never say the pictures are saved when they are not.
+      toast(saved.pictures && saved.pictures.kept < saved.pictures.wanted
+        ? { title: t('save.toastPicturesMissing', 'Story saved, but some pictures were not. Save it again in a moment.'), duration: 6000 }
+        : { title: t('save.toastSaved', 'Saved to your Story Library'), duration: 3000 });
     } catch (e) {
       DebugLogger.error('story', 'Save story failed', e);
       toast({ title: t('save.toastError', "We couldn’t save your story. Please try again."), variant: "destructive" });

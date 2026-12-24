@@ -115,6 +115,7 @@ check that fits its real caller (23 Nov 2026; `_shared/callerCheck.ts`, `_shared
 | A schedule (traffic-alert, cost-report, lifecycle-emails) | `cronSecretRefusal`: a project secret in a header, constant-time; unset = refuse everyone, NAMED STOP |
 | The public feedback form | `handleFeedback`: `rateRefusal` per network, per account and overall; the owner's inbox from the COST_REPORT_EMAIL secret (the Resend team has no verified domain yet); identity only from a session; proven live after each deploy that changes it |
 | A reader of a paid feature | `paidCallRefusal` / `guardCallWithCors` |
+| A parent's own saved story pictures (story-pictures) | `signedInUser`, then the story must be theirs; keeping needs a paid plan (`planIsPremium`) |
 | Stripe | `verifyStripeEvent` |
 
 Guard: `src/test/guards/caller-check.test.ts` finds every function that sends mail or calls a

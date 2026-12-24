@@ -41,7 +41,8 @@ export class BatchImageService {
             pages[pageIndex],
             userInfo as unknown as Record<string, unknown>,
             sessionId,
-            pageIndex + 1
+            pageIndex + 1,
+            pages.slice(0, pageIndex)
           );
           
           if (result.success && result.url) {

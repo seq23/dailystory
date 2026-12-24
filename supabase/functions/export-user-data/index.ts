@@ -1,6 +1,7 @@
 import { serve } from "../_shared/serve.ts";
 import { clientIp } from "../_shared/paidCallGuard.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { PICTURE_BUCKET, pictureFolder } from "../_shared/savedPictures.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -14,9 +15,34 @@ interface ExportResult {
   game_sessions: any[];
   vocabulary_progress: any[];
   saved_stories: any[];
+  /** Links to the stored pictures of saved stories; they work for a day. null: they could not be read. */
+  saved_story_pictures: { file: string; url: string }[] | null;
   story_collections: any[];
   user_preferences: any[];
   feedback: any[];
+}
+
+/** The account's own picture files. The bucket has no browser policy, so the server lists it. */
+async function savedPictureLinks(userId: string): Promise<{ file: string; url: string }[] | null> {
+  try {
+    const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const bucket = admin.storage.from(PICTURE_BUCKET);
+    const folder = pictureFolder(userId);
+    const files: string[] = [];
+    for (let offset = 0; offset < 20_000; offset += 1000) {
+      const { data, error } = await bucket.list(folder, { limit: 1000, offset });
+      if (error || !data) return null;
+      files.push(...data.map((f: { name: string }) => f.name));
+      if (data.length < 1000) break;
+    }
+    if (!files.length) return [];
+    const { data, error } = await bucket.createSignedUrls(files.map((f) => `${folder}/${f}`), 24 * 60 * 60);
+    if (error || !data) return null;
+    return files.map((file, i) => ({ file, url: data[i]?.signedUrl ?? "" }));
+  } catch (e) {
+    console.error("[export-user-data] saved pictures not readable:", e instanceof Error ? e.message : e);
+    return null;
+  }
 }
 
 serve(async (req: Request) => {
@@ -66,6 +92,7 @@ serve(async (req: Request) => {
       game_sessions: [],
       vocabulary_progress: [],
       saved_stories: [],
+      saved_story_pictures: null,
       story_collections: [],
       user_preferences: [],
       feedback: [],
@@ -119,6 +146,7 @@ serve(async (req: Request) => {
       .select("*")
       .eq("user_id", userId);
     exportData.saved_stories = savedStories || [];
+    exportData.saved_story_pictures = await savedPictureLinks(userId);
 
     // Fetch story collections
     const { data: storyCollections } = await supabase
@@ -153,7 +181,7 @@ serve(async (req: Request) => {
       details: {
         tables_exported: Object.keys(exportData),
         record_counts: Object.fromEntries(
-          Object.entries(exportData).map(([key, value]) => [key, value.length])
+          Object.entries(exportData).map(([key, value]) => [key, value?.length ?? "not read"])
         ),
         timestamp: new Date().toISOString(),
       },
@@ -174,7 +202,7 @@ serve(async (req: Request) => {
     };
 
     console.log(`[export-user-data] Export complete. Records: ${JSON.stringify(
-      Object.fromEntries(Object.entries(exportData).map(([key, value]) => [key, value.length]))
+      Object.fromEntries(Object.entries(exportData).map(([key, value]) => [key, value?.length ?? "not read"]))
     )}`);
 
     return new Response(

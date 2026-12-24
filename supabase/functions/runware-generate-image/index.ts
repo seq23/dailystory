@@ -10,7 +10,7 @@
  * Runware endpoint with the same model, so they all failed together anyway.
  *
  * Contract
- *   POST { pageText, sessionId, pageNumber, userInfo, previousScene? }
+ *   POST { pageText, sessionId, pageNumber, userInfo, previousScene?, storySoFar? }
  *   200  { success: true,  imageURL, scene, sceneSource, seed, prompt }
  *   200  { success: false, error }        <- client falls back to static image
  */
@@ -32,6 +32,7 @@ import {
   readRunware,
 } from '../_shared/runwareHealth.ts';
 import { pictureSwitch } from '../_shared/pictureSwitch.ts';
+import { PICTURE_MODEL } from '../_shared/pictureModel.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Headers':
@@ -39,10 +40,12 @@ const corsHeaders = {
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
 };
 
-const PROMPT_BUILD = 'ancestry-locks-v3-ur';
-const RUNWARE_MODEL = 'runware:100@1';
+const PROMPT_BUILD = 'klein-directed-v2';
+// FLUX.2 [klein] 9B KV: it holds each person's look better than 4B for about the same price.
+// A distilled model: it takes no negative prompt and keeps its own steps.
 const RUNWARE_TIMEOUT_MS = 25000;
-const COST_PER_IMAGE_USD = 0.0013;
+/** Used only when Runware does not say what a picture cost. */
+const COST_PER_IMAGE_USD = 0.0011;
 
 /**
  * The health URL is public, so one answer is reused for a short while. A failure is kept
@@ -76,7 +79,10 @@ async function pictureFault(): Promise<{ fault: string | null; fixedScenes?: str
     const written = await client
       .from('image_generation_debug')
       .insert({ session_id, page_number: 0, tier: 'health', status: 'health', edge_function: 'runware-generate-image' });
-    if (written.error) return { fault: 'records-not-written' };
+    if (written.error) {
+      console.error(`Health probe row not written: ${written.error.code} ${written.error.message}`);
+      return { fault: 'records-not-written' };
+    }
     const probe = await client.from('image_generation_debug').select('id').eq('session_id', session_id);
     await client.from('image_generation_debug').delete().eq('session_id', session_id);
     if (probe.error) return { fault: 'records-unreadable' };
@@ -147,6 +153,8 @@ interface RequestPayload {
   pageNumber?: number;
   userInfo?: ImageUserInfo;
   previousScene?: string;
+  /** The pages before this one. Read by the scene writer only, never by the drawing model. */
+  storySoFar?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -155,9 +163,8 @@ interface RequestPayload {
 
 async function callRunware(
   positivePrompt: string,
-  negativePrompt: string,
   seed: number,
-): Promise<string> {
+): Promise<{ url: string; cost: number }> {
   const apiKey = Deno.env.get('RUNWARE_API_KEY');
   if (!apiKey) throw new RunwareFailure('no-key');
 
@@ -179,15 +186,13 @@ async function callRunware(
             taskType: 'imageInference',
             taskUUID: crypto.randomUUID(),
             positivePrompt,
-            negativePrompt,
             width: 1024,
             height: 1024,
-            model: RUNWARE_MODEL,
+            model: PICTURE_MODEL,
             numberResults: 1,
             outputFormat: 'WEBP',
-            steps: 25,
-            CFGScale: 8,
             seed,
+            includeCost: true,
           },
         ]),
       });
@@ -199,7 +204,8 @@ async function callRunware(
 
       if (!image?.imageURL) throw new RunwareFailure('provider-empty');
 
-      return image.imageURL as string;
+      const cost = typeof image.cost === 'number' && image.cost > 0 ? image.cost : COST_PER_IMAGE_USD;
+      return { url: image.imageURL as string, cost };
     } catch (error) {
       lastError = asRunwareFailure(error);
       console.warn(`Runware attempt ${attempt} failed: ${lastError.message}`);
@@ -217,8 +223,9 @@ async function callRunware(
 
 async function getServiceClient(): Promise<any | null> {
   try {
+    // The real client: the records need each written row handed back.
     const { createClient } = await import(
-      '../_vendor/supabase-js@2.57.4.bundle.mjs'
+      'https://esm.sh/@supabase/supabase-js@2.57.4?target=deno'
     );
     return createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
@@ -248,6 +255,7 @@ async function logAttempt(entry: {
   success: boolean;
   failureReason?: string;
   processingTimeMs: number;
+  costUsd?: number;
   sceneSource?: string;
   sceneFault?: string;
 }): Promise<void> {
@@ -277,14 +285,14 @@ async function logAttempt(entry: {
         user_id: entry.userId,
         input_tokens: 0,
         output_tokens: 0,
-        cost: COST_PER_IMAGE_USD,
-        model_used: RUNWARE_MODEL,
+        cost: entry.costUsd ?? COST_PER_IMAGE_USD,
+        model_used: PICTURE_MODEL,
         operation_type: 'image_generation',
         provider: 'runware',
         api_endpoint: 'v1/imageInference',
         pricing_model: 'images',
         quantity_used: 1,
-        unit_cost: COST_PER_IMAGE_USD,
+        unit_cost: entry.costUsd ?? COST_PER_IMAGE_USD,
       });
       reportLost('cost_tracking', cost?.error);
     }
@@ -319,8 +327,8 @@ serve(async (req) => {
       success: health.ok,
       provider: health.ok ? (health.off ? 'off' : 'ok') : health.reason,
       ...(health.fixedScenes && { fixedScenes: health.fixedScenes }),
-      contract: 'POST { pageText, sessionId, pageNumber, userInfo, previousScene? }',
-      model: RUNWARE_MODEL,
+      contract: 'POST { pageText, sessionId, pageNumber, userInfo, previousScene?, storySoFar? }',
+      model: PICTURE_MODEL,
       costPerImageUsd: COST_PER_IMAGE_USD,
       promptBuild: PROMPT_BUILD,
       hasRunwareApiKey: !!Deno.env.get('RUNWARE_API_KEY'),
@@ -373,6 +381,7 @@ serve(async (req) => {
     const built = await buildImagePrompt({
       pageText,
       previousScene: payload.previousScene,
+      storySoFar: typeof payload.storySoFar === 'string' ? payload.storySoFar.slice(0, 40_000) : undefined,
       user,
       sessionId,
     });
@@ -380,11 +389,7 @@ serve(async (req) => {
     // The scene's length only: page text can hold a child's name (R-KID-01).
     console.log(`[image] page ${pageNumber} scene(${built.sceneSource}): ${built.scene.length} chars`);
 
-    const imageURL = await callRunware(
-      built.positivePrompt,
-      built.negativePrompt,
-      built.seed,
-    );
+    const picture = await callRunware(built.positivePrompt, built.seed);
 
     await logAttempt({
       sessionId,
@@ -392,19 +397,20 @@ serve(async (req) => {
       pageNumber,
       success: true,
       processingTimeMs: Date.now() - startedAt,
+      costUsd: picture.cost,
       sceneSource: built.sceneSource,
       sceneFault: built.sceneFault,
     });
 
     return json({
       success: true,
-      imageURL,
+      imageURL: picture.url,
       scene: built.scene,
       sceneSource: built.sceneSource,
       seed: built.seed,
       prompt: built.positivePrompt,
       provider: 'runware',
-      model: RUNWARE_MODEL,
+      model: PICTURE_MODEL,
       promptBuild: PROMPT_BUILD,
     });
   } catch (error) {

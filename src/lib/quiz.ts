@@ -26,12 +26,13 @@ type Invoke = (name: string, opts: { body: unknown }) => Promise<{ data: any; er
 /**
  * The quiz for a story: generate-quiz first; whatever comes back is checked again
  * here; if the function is unreachable or returns nothing usable, a quiz is written
- * from the story text on the device. Never an empty quiz for a real story.
+ * from the story text on the device. Never an empty quiz for a real story, except when
+ * the server says this account has no quizzes (`refused`): then no quiz is made at all.
  */
 export async function loadStoryQuiz(
   args: { storyText: string; userInfo: Partial<UserInfo> & Record<string, unknown>; storyGrade?: unknown; practiceWords?: string[] },
   invoke: Invoke = (n, o) => supabase.functions.invoke(n, o) as any,
-): Promise<{ questions: QuizQuestion[]; source: QuizSource }> {
+): Promise<{ questions: QuizQuestion[]; source: QuizSource; refused?: QuizRefusal }> {
   const grade = quizGradeFor(args.userInfo, args.storyGrade);
   const story = (args.storyText || "").replace(/\s+/g, " ").trim();
   // Band by Reads-at grade, topics by real age; the same seed as the server, so both pick the same skills.
@@ -52,11 +53,27 @@ export async function loadStoryQuiz(
       },
     });
     if (!error && Array.isArray(data?.questions)) raw = data.questions;
+    const refused = error ? await quizRefusal(error) : null;
+    if (refused) return { questions: [], source: "fallback", refused };
   } catch {
     raw = null;
   }
   const out = finalizeQuiz(raw, story, shape);
   return out;
+}
+
+/** Why the server gave no quiz: not in this account's plan, or the plan could not be read. */
+export type QuizRefusal = "plan" | "unknown";
+
+async function quizRefusal(error: unknown): Promise<QuizRefusal | null> {
+  const res = (error as { context?: Response })?.context;
+  if (res?.status === 402) return "plan";
+  if (res?.status !== 503) return null;
+  try {
+    return (await res.clone().json())?.code === "PLAN_UNKNOWN" ? "unknown" : null;
+  } catch {
+    return null;
+  }
 }
 
 /** The quiz band for a child and story (Reads-at grade), for the quiz screens. */

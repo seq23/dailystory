@@ -1,12 +1,14 @@
 import { clampAge } from "./grades.ts";
 import { deidentify, genderOf, wordRe } from "./deidentify.ts";
 import { refusedPositions } from "./sceneWords.ts";
+import { type CastMember, countWord, drawCast, parseCast, STATED } from "./storyCast.ts";
 import { chatCompletionWithFallback } from "./storyTextProvider.ts";
 // Her words, 22 Dec 2026. Every change here, a safety fix included, keeps both halves true:
 // "the whole point of t2r is the child sees themselves in thep ic and their first name is in the story!!!"
 // So: the character sheet, seed and family background come from our own settings and are never
-// filtered; every picture has the child in it; only the one-sentence scene is checked. When the
-// scene writer gives no usable answer there is no picture (the client shows its own drawing).
+// filtered; only the scene the writer wrote is checked. When the scene writer gives no usable
+// answer there is no picture (the client shows its own drawing). The child is in every picture
+// except a page the writer marks as showing no person at all (child_shown false, 24 Dec 2026).
 /**
  * imagePrompt.ts — THE single source of truth for story-image prompts.
  *
@@ -15,7 +17,7 @@ import { chatCompletionWithFallback } from "./storyTextProvider.ts";
  * TIER_1/DIRECT/T25A-D cascade.
  *
  * Three deterministic parts + one tiny AI part:
- *   1. SCENE     — AI-distilled one-liner describing what the page looks like.
+ *   1. SCENE     — AI-directed fields: what the child does, where, with what and whom.
  *   2. CHARACTER — deterministic, built from the reader's saved settings.
  *   3. BACKDROP  — cultural flavour derived from native_language.
  *   4. SEED      — deterministic, keeps the hero consistent page to page.
@@ -38,7 +40,6 @@ export interface ImageUserInfo {
 
 export interface BuiltPrompt {
   positivePrompt: string;
-  negativePrompt: string;
   seed: number;
   scene: string;
   /** 'code' = the fixed scene, and sceneFault says why the writer's was not used. */
@@ -54,72 +55,50 @@ interface Culture {
   appearance: string;
   /** Full location, used only when the page states no setting at all. */
   backdrop: string;
-  /** Non-conflicting cultural styling, safe to add to ANY scene. */
-  flavor: string;
 }
 
 const CULTURES: Record<string, Culture> = {
   en: {
     appearance: 'North American features',
     backdrop: 'a friendly North American neighbourhood',
-    flavor:
-      'North American everyday details',
   },
   'en-african-american': {
     appearance:
       'African American features with richly melanated skin and natural textured hair',
     backdrop: 'a warm American neighbourhood',
-    flavor:
-      'warm American community details',
   },
   es: {
     appearance: 'Latin American / Hispanic features',
     backdrop: 'a sunlit plaza with colourful tiled buildings',
-    flavor:
-      'Latin American cultural details, colourful tilework and textiles',
   },
   fr: {
     appearance: 'French European features',
     backdrop: 'a Parisian street with wrought-iron balconies and a distant Eiffel Tower',
-    flavor:
-      'French cultural details, café signage and wrought-iron trim',
   },
   'fr-francophone-african': {
     appearance:
       'West African features with deep melanated skin and natural textured hair',
     backdrop: 'a vibrant Francophone West African street market',
-    flavor:
-      'West African cultural details, bright wax-print fabrics',
   },
   pt: {
     appearance: 'Brazilian / Portuguese features',
     backdrop: 'a lush coastal Brazilian street with mosaic pavements',
-    flavor:
-      'Brazilian cultural details, tropical plants and mosaic patterns',
   },
   ar: {
     appearance: 'Middle Eastern / North African features',
     backdrop: 'a sunlit courtyard with arched doorways and geometric tilework',
-    flavor:
-      'Middle Eastern cultural details, arches and geometric tilework',
   },
   ur: {
     appearance: 'South Asian Pakistani features',
     backdrop: 'a lively South Asian street with colourful awnings and Mughal-style arches',
-    flavor:
-      'South Asian Pakistani cultural details, embroidered fabrics and truck-art patterns',
   },
   hi: {
     appearance: 'South Asian Indian features',
     backdrop: 'a bright Indian courtyard with marigold garlands and carved stonework',
-    flavor:
-      'South Asian Indian cultural details, marigolds and carved woodwork',
   },
   zh: {
     appearance: 'East Asian Chinese features',
     backdrop: 'a peaceful garden with curved rooftops and red lanterns',
-    flavor:
-      'East Asian Chinese cultural details, red lanterns and curved rooflines',
   },
 };
 
@@ -133,25 +112,12 @@ export function getCulture(nativeLanguage?: string): Culture {
 // ---------------------------------------------------------------------------
 
 const SKIN_TONES: Record<string, string> = {
-  pale: 'pale fair skin',
-  light: 'light skin',
-  medium: 'warm medium-tan skin',
-  olive: 'olive skin',
-  dark: 'deep brown skin',
+  pale: 'very pale porcelain skin with rosy cheeks',
+  light: 'light peach skin',
+  medium: 'warm medium-brown tan skin',
+  olive: 'golden olive-tan skin, clearly darker than peach',
+  dark: 'deep rich dark-brown skin with warm golden undertones',
 };
-
-// "deep brown skin" alone renders medium-tan: the model washes deep tones out.
-// Non-Afro readers (Urdu, Hindi, Arabic, Chinese…) keep their own ancestry
-// wording from CULTURES and only get the tone fixed here.
-const DEEP_SKIN =
-  'deep rich brown skin with warm golden undertones, luminous and even, ' +
-  'full tonal range with soft readable shadows';
-
-// Anti-washout only — no ethnicity terms, those belong to the Afro path.
-const DEEP_NEGATIVE =
-  'washed out skin, desaturated skin, ashy grey skin, grey cast, pale skin, ' +
-  'light brown skin, skin lightening, whitewashed, overexposed face, ' +
-  'blown-out highlights, flat muddy skin tone';
 
 const AVATAR_TYPES: Record<string, string> = {
   boy: 'boy',
@@ -163,15 +129,14 @@ const AVATAR_TYPES: Record<string, string> = {
 // 2a. ANCESTRY LOCKS (non-Afro)
 //
 // "Middle Eastern features" and "South Asian Indian features" are too vague:
-// the model drifts to a generic tanned face. Naming the nationality, the hair
-// texture and the wrong-ethnicity negatives keeps Arabic readers looking
-// Emirati/Gulf Arab and Hindi readers looking Indian.
+// the model drifts to a generic tanned face. Naming the nationality and the hair
+// texture keeps Arabic readers looking Emirati/Gulf Arab and Hindi readers
+// looking Indian.
 // ---------------------------------------------------------------------------
 
 interface AncestryLock {
   appearance: string;
   hair: { boy: string; girl: string; neutral: string };
-  negative: string;
 }
 
 const ANCESTRY_LOCKS: Record<string, AncestryLock> = {
@@ -184,8 +149,6 @@ const ANCESTRY_LOCKS: Record<string, AncestryLock> = {
       girl: 'long glossy black hair, softly wavy and neatly kept',
       neutral: 'neat glossy black hair',
     },
-    negative:
-      'East Asian features, African features, European features, blonde hair, red hair',
   },
   hi: {
     appearance:
@@ -196,9 +159,6 @@ const ANCESTRY_LOCKS: Record<string, AncestryLock> = {
       girl: 'long glossy black hair in two neat braids with ribbons',
       neutral: 'neat glossy black hair',
     },
-    negative:
-      'East Asian features, Arab features, African features, European features, ' +
-      'blonde hair, red hair',
   },
   ur: {
     appearance:
@@ -209,9 +169,6 @@ const ANCESTRY_LOCKS: Record<string, AncestryLock> = {
       girl: 'long glossy black hair in a single neat braid with a ribbon',
       neutral: 'neat glossy black hair',
     },
-    negative:
-      'East Asian features, African features, European features, ' +
-      'blonde hair, red hair',
   },
   zh: {
     appearance:
@@ -222,9 +179,6 @@ const ANCESTRY_LOCKS: Record<string, AncestryLock> = {
       girl: 'straight glossy black hair in a neat bob or twin ponytails with a fringe',
       neutral: 'neat straight glossy black hair',
     },
-    negative:
-      'South Asian features, Arab features, African features, European features, ' +
-      'blonde hair, red hair, curly hair',
   },
 };
 
@@ -273,26 +227,12 @@ const AFRO_HAIR_NEUTRAL = 'soft rounded natural 4C afro-textured hair';
 
 // Lighting recipe for deep skin: large soft key + generous fill + gentle rim.
 // Appended to STYLE on this path only.
-const AFRO_LIGHTING =
+const DEEP_LIGHTING =
   'soft warm wrap-around key light with generous fill, gentle rim light for ' +
   'separation, warm colour temperature that flatters deep skin';
 
-const AFRO_NEGATIVE =
-  // anti-washout / anti-ashy
-  'washed out skin, desaturated skin, ashy grey skin, grey cast, purple shadow cast, ' +
-  'pale skin, light brown skin, skin lightening, whitewashed, overexposed face, ' +
-  'blown-out highlights, flat muddy skin tone, ' +
-  // anti-wrong-ethnicity / anti-wrong-hair
-  'straight hair, silky hair, loose wavy hair, blonde hair, South Asian features, ' +
-  'Indian features, Middle Eastern features, Arab features, tanned white person';
-
-/**
- * Returns the Afro-descent appearance/skin/hair triple, or null when this
- * reader is not on that path. Deterministic for a given (user, session).
- */
 function afroProfile(
   user: ImageUserInfo,
-  sessionId: string,
 ): { appearance: string; skin: string; hair: string } | null {
   if (user.avatar?.skinTone !== 'dark') return null;
 
@@ -308,9 +248,8 @@ function afroProfile(
   if (type === 'boy') {
     hair = AFRO_HAIR_BOY;
   } else if (type === 'girl') {
-    // Fixed for the whole session (same seed input as the image seed), but
-    // different children get different styles.
-    hair = AFRO_HAIR_GIRL[seedFrom(sessionId, sanitizeName(user.name)) % AFRO_HAIR_GIRL.length];
+    // Fixed for this child across stories, but different children get different styles.
+    hair = AFRO_HAIR_GIRL[seedFrom('look', sanitizeName(user.name)) % AFRO_HAIR_GIRL.length];
   }
 
   return { appearance, skin: AFRO_SKIN, hair };
@@ -323,55 +262,91 @@ function sanitizeName(name?: string): string {
   return raw.split(/\s+/)[0].slice(0, 24);
 }
 
-export function buildCharacterSheet(user: ImageUserInfo, sessionId = ''): string {
-  const culture = getCulture(user.nativeLanguage);
-  const afro = afroProfile(user, sessionId);
-  const lock = afro ? null : ancestryLock(user);
-  const kind = AVATAR_TYPES[user.avatar?.type ?? ''] ?? 'child';
-  const isDark = user.avatar?.skinTone === 'dark';
-  const skin = isDark
-    ? DEEP_SKIN
-    : SKIN_TONES[user.avatar?.skinTone ?? ''] ?? 'warm medium-tan skin';
-  const age = user.age ? clampAge(user.age, 7) : 7; // 3–15, from ./grades.ts
+const HAIR_COLOURS: Record<string, string> = {
+  pale: 'coppery red',
+  light: 'golden blonde',
+  medium: 'chestnut brown',
+  olive: 'dark brown',
+  dark: 'black textured',
+};
 
-  const parts = [
-    // Explicit child cues: without them the model happily paints a young adult.
-    // For deep tones the tone word has to appear in the FIRST clause too — put
-    // it only in the skin slot and the model washes it back to medium-tan.
-    `a cheerful ${!afro && isDark ? 'dark-skinned ' : ''}young ${kind}, ` +
-      `exactly ${age} years old, unmistakably a small child`,
-    'child body proportions with a large head and short limbs',
-    'round soft childlike face, no makeup, no jewellery',
-    afro ? afro.appearance : lock ? lock.appearance : culture.appearance,
-    afro ? afro.skin : skin,
-    'expressive friendly eyes',
-    afro
+const HAIR_CUT = { boy: 'short', girl: 'long wavy', neutral: 'shoulder-length' } as const;
+
+/**
+ * How this child looks: from their saved settings alone, never from the page or the session, so
+ * the story writer (generate-adaptive-story) and every picture say the same thing.
+ */
+export interface ChildLook {
+  /** 'boy', 'girl' or 'child'. */
+  kind: string;
+  age: number;
+  ancestry: string;
+  skin: string;
+  hair: string;
+  outfit: string;
+}
+
+export function childLook(user: ImageUserInfo): ChildLook {
+  const type = user.avatar?.type;
+  const sex = type === 'boy' ? 'boy' : type === 'girl' ? 'girl' : 'neutral';
+  const tone = user.avatar?.skinTone ?? '';
+  const afro = afroProfile(user);
+  const lock = afro ? null : ancestryLock(user);
+  const colour = String(user.favoriteColor ?? '').trim().toLowerCase();
+
+  return {
+    kind: AVATAR_TYPES[type ?? ''] ?? 'child',
+    age: user.age ? clampAge(user.age, 7) : 7, // 3–15, from ./grades.ts
+    ancestry: afro ? afro.appearance : lock ? lock.appearance : getCulture(user.nativeLanguage).appearance,
+    skin: afro ? afro.skin : SKIN_TONES[tone] ?? SKIN_TONES.medium,
+    hair: afro
       ? afro.hair
       : lock
-        ? lock.hair[
-            user.avatar?.type === 'boy'
-              ? 'boy'
-              : user.avatar?.type === 'girl'
-                ? 'girl'
-                : 'neutral'
-          ]
-        : 'neat age-appropriate hair',
-  ];
+        ? lock.hair[sex]
+        : `${HAIR_CUT[sex]} ${HAIR_COLOURS[tone] ?? HAIR_COLOURS.medium} hair`,
+    // Only a colour from our picker: a typed one could be any word, a name included.
+    outfit: `a ${SHIRT_COLOURS.includes(colour) ? colour : 'blue'} t-shirt, blue jeans and white sneakers`,
+  };
+}
 
-  // Only a colour from our picker: a typed one could be any word, a name included.
-  const colour = String(user.favoriteColor ?? '').trim().toLowerCase();
-  if (SHIRT_COLOURS.includes(colour)) parts.push(`wearing a ${colour} shirt`);
-
-  return parts.join(', ');
+export function buildCharacterSheet(user: ImageUserInfo): string {
+  const look = childLook(user);
+  const small = look.age <= 8 ? 'small ' : '';
+  const article = !small && look.age === 11 ? 'an' : 'a';
+  return `${article} ${small}${look.age}-year-old ${look.kind} with ${look.hair} and ${look.skin}, ${look.ancestry}`;
 }
 
 // ---------------------------------------------------------------------------
-// 3. SCENE — Workers AI writes it, checked word by word; a fixed scene when its words are refused.
-// No usable answer from Workers AI = no picture. No other company is ever asked.
+// 3. SCENE — Workers AI directs each page as a few short fields, each checked word by word; a
+// fixed scene when its words are refused. No usable answer from Workers AI = no picture. No other
+// company is ever asked.
 // ---------------------------------------------------------------------------
 
-/** Both asks together get this long, so a slow writer cannot hold up the page. */
-const SCENE_BUDGET_MS = 14_000;
+const FIELDS = ['action', 'place', 'objects', 'time', 'outfit'] as const;
+/** What one page's picture shows. An empty string means the page says nothing about it. */
+export type Scene = Record<(typeof FIELDS)[number], string> & {
+  /** False only for a page with no person on it at all. */
+  childShown: boolean;
+  /** Everyone else the story has shown, in the order they first appear; see storyCast.ts. */
+  cast: CastMember[];
+};
+
+const NO_SCENE: Scene = {
+  action: '', place: '', objects: '', time: '', outfit: '', childShown: true, cast: [],
+};
+
+/** How much of the story before this page the scene writer is given: its opening and its latest. */
+const STORY_OPENING = 1500;
+const STORY_LATEST = 2500;
+
+/**
+ * All asks together get this long, and each try a slice of it. A page with several characters is a
+ * longer answer and took 6 to 9 seconds when measured (24 Dec 2026), so a 7 second try dropped it.
+ * The words are already on screen while this runs.
+ */
+const SCENE_BUDGET_MS = 32_000;
+const SCENE_TRY_MS = 14_000;
+const SCENE_TRIES = 3;
 
 /** The keys of src/components/ui/color-picker.tsx, and white. */
 const SHIRT_COLOURS = [
@@ -397,24 +372,48 @@ export function sceneWriterConfigured(env: EnvLike): boolean {
 /** The scene writer gave no answer we can use, so there is no picture. Its message is a fixed code. */
 export class SceneWriterFailure extends Error {}
 
+const tidyScene = (content: string) =>
+  content.replace(/\s+/g, ' ').replace(/^["'* ]+|["'* .]+$/g, '');
+
+/** The writer's JSON; a reply that is one plain sentence is the action. Null when neither. */
+function parseScene(content: string): Scene | null {
+  const start = content.indexOf('{');
+  const end = content.lastIndexOf('}');
+  if (start < 0) {
+    const line = content.trim();
+    return line.includes('\n') ? null : { ...NO_SCENE, action: tidyScene(line).slice(0, 300) };
+  }
+  try {
+    const raw = JSON.parse(content.slice(start, end + 1)) as Record<string, unknown>;
+    const said = Object.fromEntries(
+      FIELDS.map((f) => {
+        const value = raw[f];
+        return [f, typeof value === 'string' ? tidyScene(value).slice(0, 220) : ''];
+      }),
+    ) as Record<(typeof FIELDS)[number], string>;
+    return { ...said, childShown: raw.child_shown !== false, cast: parseCast(raw.cast) };
+  } catch {
+    return null;
+  }
+}
+
 /** Why an answer cannot be used, or null. Never quotes the answer: it can hold a name. */
 function sceneProblem(content: string, finishReason: string | null): string | null {
   // Cut off by the token budget: debris, not a scene ("ually happening for an").
   if (finishReason === 'length') return 'cut off';
-  const scene = tidyScene(content);
-  return scene.includes('\n') || !isUsableScene(scene) ? 'not a scene' : null;
+  const scene = parseScene(content);
+  return scene && isUsableScene(scene.action) ? null : 'not a scene';
 }
-const tidyScene = (content: string) => content.replace(/^["'*\s]+|["'*\s.]+$/g, '');
 
 /**
- * Turns one story page into one visual sentence about "the child". Cloudflare Workers AI is the
- * only route (`only`): it does not train on or keep the text, and when it fails nobody else is asked.
+ * Turns one story page into what its picture shows. Cloudflare Workers AI is the only route
+ * (`only`): it does not train on or keep the text, and when it fails nobody else is asked.
  */
-export async function distillScene(
+export async function directScene(
   pageText: string,
   previousScene: string | undefined,
-  opts: { standIn?: string; again?: string; deadline?: number; env?: EnvLike } = {},
-): Promise<{ scene: string } | { fault: SceneFault }> {
+  opts: { standIn?: string; storySoFar?: string; again?: string; deadline?: number; env?: EnvLike } = {},
+): Promise<{ scene: Scene } | { fault: SceneFault }> {
   if (!pageText || pageText.trim().length < 12) return { fault: 'page-too-short' };
   // deno-lint-ignore no-explicit-any
   const env: EnvLike = opts.env ?? ((n) => (globalThis as any).Deno?.env.get(n));
@@ -426,35 +425,147 @@ export async function distillScene(
         {
           role: 'system',
           content:
-            'You convert a page of a children\'s story into ONE short English sentence describing only what is VISUALLY happening, for an illustrator. ' +
-            'Rules: concrete nouns, actions, objects and place only. Leave out the time of day unless it is night. ' +
-            'The main character of the page' + (opts.standIn ? ` (called ${opts.standIn} there)` : '') +
-            ' is always in the sentence: call them "the child", put them first and say what they are doing. ' +
-            'Describe every other person and animal only by role and look ("a friend", "an older brother", "a small brown bear"), ' +
-            'never by name or nickname, even when the page names them. ' +
+            'You are the art director of a children\'s picture book. You get the story so far, the previous picture and the current page. ' +
+            'Draw the current page. Reply with ONLY a JSON object with these keys, in English:\n' +
+            '"cast": every person and animal besides the main character that the story has shown up to this page, in the order they first appear. ' +
+            'Each is {"who": the name the story gives them, else a role such as "mother" or "friend", ' +
+            '"kind": "girl", "boy", "woman", "man", "old woman", "old man", "baby", "children" (a group) or "animal", ' +
+            '"species": for an animal one word such as "rabbit", else "", "count": how many, ' +
+            '"family": true only for the child\'s own family, ' +
+            '"skin", "hair", "clothes": only what the story itself says about them, else "", ' +
+            '"colour": for an animal the colour the story says, else "", ' +
+            '"look": anything else the story says about how they look, as words that fit after "with", such as "glasses" or "one round blue eye", else "", ' +
+            '"on_page": the exact words copied from the current page that name them or mean them, such as their name or "they"; ' +
+            '"" when the current page does not, or only talks or thinks about someone who is not there}\n' +
+            'Grandma, grandpa and anyone elderly are "old woman" or "old man". A robot, toy or creature that acts like a character is "animal", with its "species" such as "green robot".\n' +
+            '"child_shown": false only when the current page is about animals, things, a place or the sky and no person is on it, not even as "he", "she", "they", "I" or "you"; otherwise true\n' +
+            '"action": one sentence saying exactly what is happening on the current page, that can be seen. Write "the child" for the main character ' +
+            'and call each of the others by exactly their "who". When child_shown is true it starts with "the child". ' +
+            'If something is under, over, inside or behind something else, say which one is inside or underneath. ' +
+            'Name each person once. If two do one thing with one object, say they hold one of it together. ' +
+            'If someone travels in a vehicle or craft, say they sit inside it and are seen through its window\n' +
+            '"place": where it happens, with two or three concrete things that are there\n' +
+            '"objects": the important things on this page (never a person or an animal), including everything someone holds, carries or brings, ' +
+            'with colours and how many, and where they are. Describe an unusual thing by its shape, such as "a squat brown clay pot with a lid"\n' +
+            '"time": day, evening or night, and the weather\n' +
+            '"outfit": "" unless the story says the child is wearing something else by this page, such as pajamas or a raincoat\n' +
+            'Rules: the main character' + (opts.standIn ? ` (called ${opts.standIn} there)` : '') +
+            ' is "the child" and is never listed in "cast". "He", "she" or "I" is usually the child. ' +
+            'Only what can be seen: no speech, thoughts or feelings. ' +
+            'If the previous picture had the same place, copy its words. ' +
+            'Never write a name or nickname anywhere except in "who" and "action". ' +
+            'Never describe the child\'s face, age, skin or hair. ' +
             'Use only plain everyday words and write numbers as words. ' +
-            'Never describe the main character\'s face, age, skin, hair or clothing. ' +
-            'No dialogue, no thoughts, no emotions, no adjectives about feelings. ' +
-            'Under 30 words. Reply with the sentence and nothing else.' +
+            'Everything is gentle, safe and friendly: if the page has something scary, draw the calm part of it. ' +
+            'Everyone wears ordinary modest clothes. Each value under 25 words.' +
             (opts.again ?? ''),
         },
         {
           role: 'user',
           content:
-            (previousScene ? `Previous illustration: ${previousScene}\n\n` : '') +
-            `Page text:\n${pageText.slice(0, 1200)}`,
+            (opts.storySoFar ? `Story so far:\n${storyContext(opts.storySoFar)}\n\n` : '') +
+            (previousScene ? `Previous picture: ${previousScene.slice(0, 900)}\n\n` : '') +
+            `Current page:\n${pageText.slice(0, 1200)}`,
         },
       ],
-      max_tokens: 800,
+      max_tokens: 1200,
     },
-    { only: 'workers-ai', env, deadline: opts.deadline ?? Date.now() + SCENE_BUDGET_MS, accept: sceneProblem },
+    {
+      only: 'workers-ai',
+      env,
+      deadline: opts.deadline ?? Date.now() + SCENE_BUDGET_MS,
+      tries: SCENE_TRIES,
+      tryTimeoutMs: SCENE_TRY_MS,
+      accept: sceneProblem,
+    },
   );
   if (!response.ok) {
     const answered = attempts.some((a) => a.error?.startsWith('rejected:'));
     return { fault: answered ? 'scene-writer-bad-reply' : 'scene-writer-down' };
   }
   const data = await response.json();
-  return { scene: tidyScene(String(data?.choices?.[0]?.message?.content ?? '')).slice(0, 300) };
+  const scene = parseScene(String(data?.choices?.[0]?.message?.content ?? ''));
+  return scene ? { scene } : { fault: 'scene-writer-bad-reply' };
+}
+
+/**
+ * Puts "the child" back for the stand-in, turns every cast member's `who` into their tag (so a
+ * name that is also a plain word, like Rose, never leaves), and empties every field holding a word
+ * that is not on our list (./sceneWords.ts). Someone is on this page only when the words the writer
+ * quoted for them are really in it. `notes` tells the writer what was dropped.
+ */
+function checkScene(written: Scene, standIns: string[], pageText: string): { scene: Scene; notes: string[] } {
+  const scene: Scene = { ...NO_SCENE, childShown: written.childShown };
+  const notes: string[] = [];
+  const clean = (value: string, where: string) => {
+    const said = standIns
+      .reduce((text, standIn) => text.replace(wordRe(standIn), 'the child'), value)
+      .normalize('NFC')
+      .toLowerCase();
+    // A tag such as [1] stands for a cast member, whose own words are checked below.
+    const refused = refusedPositions(said.replace(/\[\d+\]/g, 'one'));
+    if (!refused.length) return said;
+    notes.push(`in "${where}", words number ${refused.join(', ')} were not plain everyday words`);
+    return '';
+  };
+  // The child is drawn once, from their settings: never a second time as a member of the cast.
+  const self = ['the child', 'child', ...standIns].map((s) => s.toLowerCase());
+  const others = written.cast
+    .map((member, i) => ({ who: member.who, tag: `[${i + 1}]` }))
+    .filter(({ who }) => who.length > 1 && !self.includes(who.toLowerCase()))
+    .sort((a, b) => b.who.length - a.who.length);
+  const tagged = (value: string, field: (typeof FIELDS)[number]) =>
+    others.reduce((text, { who, tag }) => {
+      // In the action any spelling is them. Elsewhere only as written: "rose" there is a flower.
+      if (field === 'action') return text.replace(wordRe(who), tag);
+      if (field === 'objects') return text.replace(new RegExp(wordRe(who).source, 'gu'), tag);
+      // A place or a time needs no person, so their name simply goes, "'s" and all.
+      return text.replace(new RegExp(`${wordRe(who).source}(?:['’]s)?`, 'gu'), '').replace(/\s+/g, ' ').trim();
+    }, value);
+  for (const field of FIELDS) scene[field] = clean(tagged(written[field], field), field);
+  const page = pageText.normalize('NFC').toLowerCase();
+  scene.cast = written.cast.map((member) => {
+    const isChild = self.includes(member.who.toLowerCase());
+    const quoted = member.onPage.normalize('NFC').toLowerCase();
+    const checked = { ...member, isChild, here: !isChild && quoted !== '' && page.includes(quoted) };
+    for (const word of STATED) checked[word] = clean(member[word], `cast ${word}`);
+    return checked;
+  });
+  for (const field of ['action', 'objects'] as const) {
+    scene[field] = scene[field].replace(/\[(\d+)\]/g, (tag, n) => {
+      const member = scene.cast[Number(n) - 1];
+      if (!member) return tag;
+      if (member.isChild) return 'the child';
+      member.here = true;
+      return tag;
+    });
+    const stray = [...scene[field].matchAll(/\[(\d+)\]/g)].some((t) => !scene.cast[Number(t[1]) - 1]);
+    if (stray) {
+      scene[field] = '';
+      notes.push(`a number in "${field}" had no entry in "cast"`);
+    }
+  }
+  if (scene.childShown && scene.action && !/\bthe child\b/.test(scene.action)) {
+    scene.action = '';
+    notes.push('"action" did not say what "the child" is doing');
+  }
+  return { scene, notes };
+}
+
+/** The checked scene as one line, without names: what the next page is shown as the previous picture. */
+function sceneLine(scene: Scene): string {
+  const plain = (text: string) =>
+    text.replace(/\[(\d+)\]/g, (_tag, n) => `the ${scene.cast[Number(n) - 1]?.kind ?? 'other'}`);
+  return FIELDS.filter((f) => scene[f])
+    .map((f) => (f === 'action' ? plain(scene[f]) : `${f}: ${plain(scene[f])}`))
+    .join('; ');
+}
+
+/** The story before this page, kept short: how it began, and what has just happened. */
+function storyContext(story: string): string {
+  return story.length <= STORY_OPENING + STORY_LATEST
+    ? story
+    : `${story.slice(0, STORY_OPENING)}\n...\n${story.slice(-STORY_LATEST)}`;
 }
 
 /** Guards against truncated / meta / non-descriptive distiller output. */
@@ -492,60 +603,99 @@ export function seedFrom(sessionId: string, characterName: string): number {
 // ---------------------------------------------------------------------------
 
 const STYLE =
-  'warm hand-painted children\'s picture-book illustration, soft rounded shapes, ' +
-  'gentle natural lighting, rich saturated colours, clean composition, ' +
-  'wholesome and age-appropriate, single full-bleed illustration filling the whole frame';
+  'Soft gouache and coloured-pencil picture-book art, warm friendly light, clear shapes, ' +
+  'rich true-to-life colours, one full-page illustration filling the whole frame.';
 
-const NEGATIVE =
-  'text, letters, words, captions, watermark, signature, speech bubbles, ' +
-  'blurry, low quality, deformed, extra limbs, extra fingers, distorted face, ' +
-  'multiple heads, scary, horror, violence, blood, weapons, gore, ' +
-  'adult content, nudity, suggestive, photorealistic, 3d render, collage, grid, ' +
-  'picture frame, border, matte, vignette, inset panel, ' +
-  // The model drifts to young adults unless this is spelled out.
-  'adult, grown woman, grown man, teenager, mature face, makeup, lipstick, ' +
-  'earrings, jewellery, high heels, cleavage, disembodied hand, extreme close-up';
+const sentence = (text: string) => {
+  const t = text.replace(/[.\s]+$/, '');
+  return t ? `${t[0].toUpperCase()}${t.slice(1)}.` : '';
+};
 
+const capital = (text: string) => (text ? `${text[0].toUpperCase()}${text.slice(1)}` : '');
+const shirtColour = (user: ImageUserInfo) => {
+  const colour = String(user.favoriteColor ?? '').trim().toLowerCase();
+  // Only a colour from our picker: a typed one could be any word, a name included.
+  return SHIRT_COLOURS.includes(colour) ? colour : 'blue';
+};
+/** The hair colour the child's own family shares. */
+const hairColour = (user: ImageUserInfo) =>
+  afroProfile(user) || ancestryLock(user)
+    ? 'black'
+    : HAIR_COLOURS[user.avatar?.skinTone ?? ''] ?? HAIR_COLOURS.medium;
+
+/** Words a scene writer puts before a name that the drawn handle already says or does not need. */
+const LEADING_WORDS = ['the', 'a', 'an', 'her', 'his', 'their', 'my', 'our', 'its', 'little', 'small', 'big', 'tiny'];
+
+/** The most people and animals besides the child that one picture is asked to hold. */
+const MOST_OTHERS = 4;
+
+/**
+ * The drawing model (FLUX.2 klein) takes plain sentences: everything here says what to draw, how
+ * many people there are, and what each one looks like, once.
+ */
 export function assemblePrompt(opts: {
-  scene: string;
+  scene: Scene;
   user: ImageUserInfo;
   sessionId: string;
-}): { positivePrompt: string; negativePrompt: string; seed: number } {
+}): { positivePrompt: string; seed: number } {
   const { scene, user, sessionId } = opts;
-  const culture = getCulture(user.nativeLanguage);
-  const characterSheet = buildCharacterSheet(user, sessionId);
-  const afro = afroProfile(user, sessionId);
-  const lock = afro ? null : ancestryLock(user);
-  const name = sanitizeName(user.name);
-  // Any deep tone gets the warm fill-light recipe and the anti-washout
-  // negatives; only the Afro path additionally gets ancestry/hair wording.
-  const isDark = user.avatar?.skinTone === 'dark';
+  const look = childLook(user);
+  const drawn = drawCast(scene.cast, {
+    sessionId,
+    skin: look.skin,
+    ancestry: look.ancestry,
+    hairColour: hairColour(user),
+    shirt: shirtColour(user),
+  });
+  const here = drawn.filter((d) => d.member.here).slice(0, MOST_OTHERS);
+  const others = here.filter((d) => d.member.kind !== 'animal');
+  const animals = here.filter((d) => d.member.kind === 'animal');
+  const count = (list: typeof here) => list.reduce((n, d) => n + d.member.count, 0);
+  const people = (scene.childShown ? 1 : 0) + count(others);
+  // With anyone else in the picture each is named by what they wear, so nobody is drawn twice.
+  const child = others.length ? `the ${look.kind} in ${scene.outfit || `the ${shirtColour(user)} t-shirt`}` : 'the child';
+  // "a brown [1]" must not become "a brown the brown rabbit": the handle brings its own words.
+  const named = (text: string) =>
+    text
+      .replace(/(?:\b[\w-]+ ){0,3}\[(\d+)\]/g, (found, n) => {
+        const handle = drawn[Number(n) - 1]?.handle ?? '';
+        const own = new Set([...handle.toLowerCase().split(' in ')[0].split(' '), ...LEADING_WORDS]);
+        const words = found.split(' ').slice(0, -1);
+        while (words.length && own.has(words[words.length - 1].toLowerCase())) words.pop();
+        return [...words, handle].join(' ');
+      })
+      .replace(/\bthe child\b/g, child);
+  // The page's own setting always wins; culture only fills an unstated one.
+  const place = scene.place || (sceneHasSetting(scene.action) ? '' : getCulture(user.nativeLanguage).backdrop);
 
-  // The page's own setting always wins; culture only fills an unstated backdrop.
-  // A stated setting is never overridden — we only add non-conflicting
-  // cultural styling. A setting-less scene gets the full cultural backdrop.
-  const backdropHint = sceneHasSetting(scene)
-    ? `, ${culture.flavor}`
-    : `, set in ${culture.backdrop}`;
+  // A lone child is described once, doing the action: a second mention gets a second child drawn.
+  const sheet = scene.childShown ? `${buildCharacterSheet(user)}, wearing ${scene.outfit || look.outfit}` : '';
+  const doing = people === 1 && !others.length ? /^the child (?!and\b)(.+)$/i.exec(scene.action)?.[1] : undefined;
 
   const positivePrompt = [
-    `${characterSheet}.`,
-    `Scene: ${scene.replace(/[.\s]+$/, '')}${backdropHint}.`,
-    // Keep the child whole and in context — stops close-ups of stray hands.
-    'The child is the main character of the scene.',
-    'The child is fully visible in the scene, head to at least the waist.',
-    isDark ? `${STYLE}, ${AFRO_LIGHTING}` : STYLE,
-  ].join(' ');
+    'A wordless children\'s picture-book illustration.',
+    people === 0
+      ? 'There are no people in this picture.'
+      : people === 1
+        ? `There is exactly one person in this picture${others.length ? '.' : ', shown only once, alone.'}`
+        : `There are exactly ${countWord(people)} people in this picture, each different and each drawn once.`,
+    // Counted by what they are, so a robot or a toy is never called an animal.
+    ...animals.map((d) => `There ${d.member.count > 1 ? 'are' : 'is'} exactly ${d.description}.`),
+    doing ? sentence(`${sheet}, ${named(doing)}`) : sheet ? `${capital(child)} is ${sheet}.` : '',
+    ...others.map((d) => `${capital(d.handle)} is ${d.description}.`),
+    doing ? '' : sentence(named(scene.action)),
+    sentence(named(scene.objects)),
+    place ? `Place: ${sentence(place)}` : '',
+    sentence(scene.time),
+    scene.childShown ? 'Framed from the knees up or whole.' : '',
+    STYLE,
+    people ? 'Everyone is dressed modestly.' : '',
+    scene.childShown && user.avatar?.skinTone === 'dark' ? `Lit with ${DEEP_LIGHTING}.` : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
 
-  return {
-    positivePrompt,
-    negativePrompt: afro
-      ? `${NEGATIVE}, ${AFRO_NEGATIVE}`
-      : [NEGATIVE, isDark ? DEEP_NEGATIVE : '', lock ? lock.negative : '']
-          .filter(Boolean)
-          .join(', '),
-    seed: seedFrom(sessionId, name),
-  };
+  return { positivePrompt, seed: seedFrom(sessionId, sanitizeName(user.name)) };
 }
 
 /** Cheap check: does the distilled scene already state where we are? */
@@ -643,51 +793,46 @@ export function fixedScene(pageText: string): string {
 export async function buildImagePrompt(opts: {
   pageText: string;
   previousScene?: string;
+  /** The pages before this one: who is who, what they look like, where we are. */
+  storySoFar?: string;
   user: ImageUserInfo;
   sessionId: string;
   env?: EnvLike;
 }): Promise<BuiltPrompt> {
   // R-KID-01: the reader's name is swapped for a stand-in before the scene writer sees the page.
   // Only what is sent out changes; the story the child reads keeps their name.
-  const { texts: [pageText, previousScene], pairs } = deidentify(
-    [opts.pageText, opts.previousScene ?? ''],
+  const { texts: [pageText, previousScene, storySoFar], pairs } = deidentify(
+    [opts.pageText, opts.previousScene ?? '', opts.storySoFar ?? ''],
     [{ name: opts.user.name ?? '', gender: genderOf(opts.user.avatar?.type) }],
   );
 
-  let scene = '';
+  let checked: Scene | undefined;
   let fault: SceneFault | undefined;
   let again: string | undefined;
   const deadline = Date.now() + SCENE_BUDGET_MS;
-  for (let ask = 0; ask < 2 && !scene; ask++) {
-    const written = await distillScene(
+  for (let ask = 0; ask < 2; ask++) {
+    const written = await directScene(
       pageText,
       opts.previousScene === undefined ? undefined : previousScene,
-      { standIn: pairs[0]?.[0], again, deadline, env: opts.env },
+      { standIn: pairs[0]?.[0], storySoFar, again, deadline, env: opts.env },
     );
     if ('fault' in written) {
+      if (checked) break; // the first answer was usable in part
       if (written.fault !== 'page-too-short') throw new SceneWriterFailure(written.fault);
       fault = written.fault;
       break;
     }
-    // The stand-in is the child. Only words on our list leave (./sceneWords.ts), so no name can.
-    const said = pairs
-      .reduce((text, [standIn]) => text.replace(wordRe(standIn), 'the child'), written.scene)
-      .normalize('NFC')
-      .toLowerCase();
-    const refused = refusedPositions(said);
-    if (!refused.length && /\bthe child\b/.test(said)) {
-      scene = said;
-      fault = undefined;
-    } else {
-      fault = 'scene-words-refused';
-      again = refused.length
-        ? ` Your last sentence was not used: words number ${refused.join(', ')} were not plain everyday words.`
-        : ' Your last sentence was not used: it did not say what "the child" is doing.';
-    }
+    // The stand-in is the child. Only words on our list leave, so no name can.
+    const { scene, notes } = checkScene(written.scene, pairs.map(([standIn]) => standIn), pageText);
+    if (scene.action) checked = scene;
+    else fault = 'scene-words-refused';
+    if (!notes.length) break;
+    again = ` Part of your last answer was not used: ${notes.join('; ')}.`;
   }
 
-  const sceneSource = scene ? 'ai' : 'code';
-  if (!scene) scene = fixedScene(opts.pageText);
+  const sceneSource = checked ? 'ai' : 'code';
+  if (checked) fault = undefined;
+  const scene = checked ?? { ...NO_SCENE, action: fixedScene(opts.pageText) };
   const assembled = assemblePrompt({ scene, user: opts.user, sessionId: opts.sessionId });
-  return { ...assembled, scene, sceneSource, sceneFault: fault };
+  return { ...assembled, scene: sceneLine(scene), sceneSource, sceneFault: fault };
 }

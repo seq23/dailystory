@@ -4,6 +4,7 @@ import { handleHealthAndCors } from "../_shared/healthCors.ts";
 import { paidCallRefusal, adminUserIds, identifyCaller, chargeCall } from "../_shared/paidCallGuardDeno.ts";
 import { errorResponse } from "../_shared/sanitizeError.ts";
 import { pictureSwitch } from '../_shared/pictureSwitch.ts';
+import { PICTURE_MODEL } from "../_shared/pictureModel.ts";
 
 // Queue test verification - 2025-01-30
 
@@ -106,7 +107,9 @@ const supabase = createClient(supabaseUrl, supabaseServiceKey);
               outputType: "URL",
               outputFormat: "JPEG",
               positivePrompt: "test diagnostic image",
-              model: "runware:100@1",
+              model: PICTURE_MODEL,
+              width: 1024,
+              height: 1024,
               numberResults: 1,
               imageInitialization: false
             };

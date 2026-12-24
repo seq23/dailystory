@@ -24,6 +24,8 @@ interface ComprehensionQuizProps {
   storyGrade?: string;
   /** The parent's practice words for this story. */
   practiceWords?: string[];
+  /** Opens the plans, offered when the server says quizzes are not in this account's plan. */
+  onUpgrade?: () => void;
 }
 
 
@@ -36,6 +38,7 @@ export const ComprehensionQuiz = ({
   storyTitle,
   storyGrade,
   practiceWords,
+  onUpgrade,
 }: ComprehensionQuizProps) => {
   useUiLanguage();
   const { t, i18n } = useTranslation();
@@ -48,6 +51,7 @@ export const ComprehensionQuiz = ({
   const [answers, setAnswers] = useState<(number | null)[]>([]);
   const [quizComplete, setQuizComplete] = useState(false);
   const [isGeneratingQuestions, setIsGeneratingQuestions] = useState(false);
+  const [notInPlan, setNotInPlan] = useState(false);
   const [generationError, setGenerationError] = useState<string | null>(null);
   const [source, setSource] = useState<QuizSource>('ai');
   const [saved, setSaved] = useState(false);
@@ -101,6 +105,8 @@ export const ComprehensionQuiz = ({
     try {
       // AI first; a quiz from the story text itself when the AI is down (never empty).
       const quiz = await loadStoryQuiz({ storyText, userInfo: userInfo as any, storyGrade, practiceWords });
+      if (quiz.refused === 'plan') { setNotInPlan(true); return; }
+      if (quiz.refused) throw new Error(uiText('We could not check your plan. Please try again.'));
       if (!quiz.questions.length) throw new Error('This story is too short for a quiz');
       setQuestions(quiz.questions);
       setSource(quiz.source);
@@ -208,6 +214,24 @@ export const ComprehensionQuiz = ({
           <CardContent className="p-8 text-center">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto mb-4"></div>
             <p className="text-gray-600">{t('comprehension.generating', 'Creating quiz questions from your story...')}</p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  if (notInPlan) {
+    return (
+      <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <Card className="w-full max-w-lg">
+          <CardContent className="p-8 text-center">
+            <p className="text-gray-700 mb-4">{uiText("Quizzes are part of Premium.")}</p>
+            <div className="flex gap-2 justify-center">
+              <MobileOptimizedButton variant="outline" onClick={onClose}>{uiText("Close")}</MobileOptimizedButton>
+              {onUpgrade && (
+                <MobileOptimizedButton onClick={onUpgrade}>{t('sessionEnded.premiumBenefits.upgradeToPremium', 'Upgrade to Premium')}</MobileOptimizedButton>
+              )}
+            </div>
           </CardContent>
         </Card>
       </div>

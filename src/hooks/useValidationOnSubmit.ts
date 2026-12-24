@@ -42,14 +42,8 @@ export const useValidationOnSubmit = () => {
       if (!validation.isValid) {
         errors = validation.issues;
         kinds = validation.kinds ?? [];
-        // Check if it's a COPPA violation based on issue content
-        hasCoppaViolation = validation.issues.some(issue => 
-          issue.includes('personal') || 
-          issue.includes('contact') || 
-          issue.includes('number') ||
-          issue.includes('email') ||
-          issue.includes('address')
-        );
+        // Any kind found means personal information. The wording is for the parent only.
+        hasCoppaViolation = kinds.length > 0;
       }
     }
 
@@ -64,7 +58,6 @@ export const useValidationOnSubmit = () => {
   const validateFormOnSubmit = useCallback(async (formData: Record<string, any>) => {
     let allErrors: string[] = [];
     let hasCoppaViolation = false;
-    const coppaViolationsByField: Record<string, string[]> = {};
 
     // Skip structured data fields that don't need COPPA text validation
     const STRUCTURED_DATA_FIELDS = ['avatar', 'age', 'gradeLevel'];
@@ -84,18 +77,6 @@ export const useValidationOnSubmit = () => {
           allErrors.push(...validation.errors);
           if (validation.hasCoppaViolation) {
             hasCoppaViolation = true;
-            
-            // Store violations by field for detailed reporting
-            if (!coppaViolationsByField[key]) {
-              coppaViolationsByField[key] = [];
-            }
-            coppaViolationsByField[key].push(...validation.errors.filter(error =>
-              error.includes('personal') || 
-              error.includes('contact') || 
-              error.includes('number') ||
-              error.includes('email') ||
-              error.includes('address')
-            ));
             
             // Log incident for real-time tracking: the kind and the field, never the text.
             // Not awaited: a slow or failed log must not delay the refusal or change it.

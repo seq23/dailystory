@@ -89,7 +89,8 @@ export const MultiStepUserForm = ({ onSubmit, onBack, isPremium = false }: Multi
     const finalData = await checkOnce();
     if (finalData) {
       onSubmit(finalData);
-    } else if (finalData === null) {
+    } else if (finalData === null && !canSubmitForm()) {
+      // Only for a missing required field. A personal-information stop is already said above the form.
       toast({
         title: t("multiStepForm.validationError", "Please check your information"),
         description: t("multiStepForm.validationErrorDesc", "Some required fields need your attention."),

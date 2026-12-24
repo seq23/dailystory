@@ -99,7 +99,7 @@
     "ctaButtonNew": "Créez Votre Première Histoire",
     "freeTrial": "Utilisateur Invité",
     "signIn": "Se Connecter",
-    "signInTooltip": "Connectez-vous ou créez un compte pour des histoires illimitées et des fonctionnalités premium !",
+    "signInTooltip": "Connectez-vous ou créez un compte pour des histoires illimitées, des images IA et des fonctionnalités premium !",
     "safetyNote": "Contenu sûr et éducatif pour tous les enfants.",
     "footer": {
       "fullStop": ".",
@@ -347,7 +347,7 @@
           "advanced": "Avancé (niveau 4)"
         },
         "details": {
-          "preReader": "3 à 5 ans • Mots et idées simples • Reconnaître et découvrir",
+          "preReader": "3 à 5 ans • Apprendre en images • Mots et idées simples • Reconnaître et découvrir",
           "beginner": "5 à 7 ans • Mots courants • Phrases simples • Bases de la lecture",
           "developing": "7 à 9 ans • Vocabulaire enrichi • Phrases plus longues • Confiance grandissante",
           "independent": "9 à 11 ans • Histoires plus complexes • Vocabulaire avancé • Lecture autonome",
@@ -676,6 +676,7 @@
   },
   "save": {
     "toastSaved": "Enregistré dans votre Bibliothèque d'Histoires",
+    "toastPicturesMissing": "Histoire enregistrée, mais pas toutes les images. Enregistre-la à nouveau dans un instant.",
     "toastError": "Nous n'avons pas pu enregistrer votre histoire. Veuillez réessayer."
   },
   "accessibility": {
@@ -1070,7 +1071,9 @@
     "savedCloud": "Enregistré dans votre compte",
     "savedLocally": "Enregistré sur cet appareil",
     "savedQueue": "Sera synchronisé après connexion",
-    "saveFailed": "Enregistrement impossible"
+    "saveFailed": "Enregistrement impossible",
+    "quizPremium": "Les quiz font partie de Premium.",
+    "planUnknown": "Impossible de vérifier votre formule. Veuillez réessayer."
   },
   "vocabulary": {
     "title": "Ma collection de mots",
@@ -1093,7 +1096,7 @@
   "readingLevels": {
     "preReader": {
       "title": "Pré-lecteur",
-      "desc": "Se préparer à lire",
+      "desc": "Se préparer à lire avec le soutien d'images",
       "educational": "Basé sur les compétences pré-alphabétisation et les mots Dolch Pré-Primer"
     },
     "beginner": {
@@ -1747,9 +1750,9 @@
     "see_what_the_reading_experience_looks_like_for_free_and_premium_users": "Ce que reçoivent les lecteurs gratuits et Premium.",
     "interactive_reading_sessions": "Séances de lecture interactives",
     "available_to_all_users": "Disponible pour tous",
-    "every_session_features_ai_generated_illustrations_interactive_word_highlighting_text_to_sp": "Chaque séance propose une histoire avec des mots soulignés à toucher, une lecture audio et un minuteur flottant. Pour l’instant, les histoires sont faites de texte et de narration, sans images.",
+    "every_session_features_ai_generated_illustrations_interactive_word_highlighting_text_to_sp": "Chaque séance propose une histoire avec des images et des mots soulignés à toucher, la lecture à voix haute et un minuteur de lecture flottant.",
     "story_library_amp_profiles": "Bibliothèque d’histoires",
-    "save_unlimited_stories_track_reading_streaks_manage_multiple_child_profiles_and_pick_up_ri": "Enregistrez sans limite, suivez les séries de lecture et reprenez où vous en étiez.",
+    "save_unlimited_stories_track_reading_streaks_manage_multiple_child_profiles_and_pick_up_ri": "Enregistrez des histoires sans limite avec leurs images, suivez les séries de lecture et reprenez là où vous vous étiez arrêté.",
     "vocabulary_amp_quizzes": "Vocabulaire et quiz",
     "build_a_personal_word_bank_test_comprehension_with_quizzes_earn_achievement_badges_and_vie": "Créez votre banque de mots, testez la compréhension, gagnez des badges et consultez les bilans parentaux.",
     "remove": "Retirer",
@@ -1799,13 +1802,14 @@
     "no_story": "Aucune histoire",
     "no_current_story_to_save": "Aucune histoire à enregistrer.",
     "story_saved_to_your_library": "Histoire enregistrée dans votre bibliothèque !",
+    "story_saved_but_some_pictures_were_not": "Histoire enregistrée, mais pas toutes les images. Enregistre-la à nouveau dans un instant.",
     "failed_to_save_story": "Impossible d’enregistrer l’histoire.",
     "images_generated_successfully": "Illustrations créées !",
     "failed_to_generate_images": "Impossible de créer les illustrations.",
     "this_is_where_the_magic_happens_tap_new_story_to_generate_a_personalized_never_ending_stor": "La magie commence ici ! Touchez « Nouvelle histoire » pour créer une aventure sans fin fixe, adaptée au prénom, à l’âge, à la classe et aux intérêts de votre enfant.",
     "magic_wand_re_write": "Baguette magique (réécrire)",
-    "see_a_magic_wand_icon_while_reading_tap_it_to_completely_regenerate_the_story_with_fresh_c": "Touchez la baguette magique pendant la lecture pour recréer l’histoire avec un contenu neuf : mêmes informations sur l’enfant, nouvelle aventure.",
-    "every_story_you_save_goes_here_re_read_favorites_anytime_all_the_original_illustrations_ar": "Toutes les histoires enregistrées sont ici. Relisez vos préférées quand vous voulez, ajoutez des favoris et organisez votre collection.",
+    "see_a_magic_wand_icon_while_reading_tap_it_to_completely_regenerate_the_story_with_fresh_c": "Touchez la baguette pendant la lecture pour recréer une aventure avec de nouveaux textes et illustrations, en gardant les informations de l’enfant.",
+    "every_story_you_save_goes_here_re_read_favorites_anytime_all_the_original_illustrations_ar": "Toutes les histoires que vous enregistrez arrivent ici. Relisez vos préférées à tout moment ; les images affichées au moment de l'enregistrement sont gardées avec l'histoire. Vous pouvez aussi marquer des favoris et organiser votre collection.",
     "progress_dashboard": "Tableau des progrès",
     "track_your_child_s_reading_journey_with_real_data_stories_read_reading_time_vocabulary_wor": "Suivez la lecture grâce aux données réelles : histoires, durée, mots appris, quiz, jeux et séries. Tout vient de l’activité de votre enfant.",
     "reading_timer": "Minuteur de lecture",
@@ -1844,15 +1848,16 @@
     "we_cancelled_part_of_your_subscription_but_could_not_finish": "Nous avons résilié une partie de votre abonnement sans pouvoir terminer, votre compte n’a donc pas été supprimé. Réessayez dans quelques minutes ou contactez l’assistance.",
     "we_could_not_check_and_cancel_your_subscription_just_now": "Nous n’avons pas pu vérifier et résilier votre abonnement pour le moment, votre compte n’a donc pas été supprimé. Réessayez dans quelques minutes ou contactez l’assistance.",
     "we_could_not_remove_your_saved_story_audio_just_now": "Nous n’avons pas pu supprimer l’audio enregistré de vos histoires pour le moment, votre compte n’a donc pas été supprimé. Réessayez dans quelques minutes.",
+    "we_could_not_remove_your_saved_story_pictures_just_now": "Nous n'avons pas pu supprimer les images de vos histoires enregistrées, votre compte n'a donc pas été supprimé. Réessayez dans quelques minutes.",
     "we_could_not_remove_all_of_your_information": "Nous n’avons pas pu supprimer toutes vos informations, votre compte est donc toujours ouvert. Réessayez dans quelques minutes ou contactez l’assistance.",
-    "your_account_is_closed_but_some_saved_story_audio": "Votre compte est fermé, mais une partie de l’audio enregistré des histoires n’a pas encore pu être supprimée. Contactez l’assistance pour que nous terminions.",
+    "your_account_is_closed_but_some_saved_story_audio": "Votre compte est fermé, mais certains enregistrements ou images de vos histoires n'ont pas encore pu être supprimés. Contactez l'assistance pour que nous terminions leur suppression.",
     "an_unexpected_error_occurred_please_try_again": "Une erreur est survenue. Réessayez.",
     "failed_to_update_account_status_please_try_again": "Impossible de mettre à jour le compte. Réessayez.",
     "consent_withdrawn_non_essential_data_processing_has_been_stopped": "Consentement retiré. Les traitements non essentiels sont arrêtés.",
     "failed_to_withdraw_consent_please_try_again": "Impossible de retirer le consentement. Réessayez.",
     "tap_the_new_story_button_at_the_top": "Touchez Nouvelle histoire en haut",
     "optionally_add_a_special_request_e_g_a_story_about_dinosaurs": "Ajoutez si vous voulez une demande, comme « une histoire de dinosaures »",
-    "watch_as_pages_generate_one_by_one_with_illustrations": "Regardez les pages apparaître une à une",
+    "watch_as_pages_generate_one_by_one_with_illustrations": "Regardez les pages apparaître une à une, puis leurs images",
     "navigate_forward_backward_through_the_story_at_any_time": "Avancez ou reculez dans l’histoire à tout moment",
     "tap_finish_story_when_your_child_is_ready_for_an_ending": "Touchez « Terminer l’histoire » quand l’enfant veut une fin",
     "save_the_story_to_your_library_to_re_read_later": "Enregistrez l’histoire pour la relire plus tard !",
@@ -1861,7 +1866,7 @@
     "great_for_when_your_child_wants_another_one": "Idéal quand l’enfant en veut « encore une ! »",
     "tap_save_story_at_the_end_of_any_reading_session": "Touchez « Enregistrer l’histoire » en fin de séance",
     "find_all_saved_stories_in_the_library_sidebar_tab": "Retrouvez les histoires dans Bibliothèque, dans la barre latérale",
-    "tap_any_saved_story_to_re_read_it_with_all_original_images": "Touchez une histoire enregistrée pour la relire",
+    "tap_any_saved_story_to_re_read_it_with_all_original_images": "Touchez une histoire enregistrée pour la relire avec ses images enregistrées",
     "star_your_favorites_for_quick_access": "Marquez vos favoris d’une étoile",
     "view_stories_read_reading_time_and_vocabulary_count": "Consultez les histoires lues, la durée et les mots",
     "check_comprehension_scores_from_quizzes": "Consultez les scores de compréhension",
@@ -1881,9 +1886,9 @@
     "update_payment_method_or_cancel_subscription": "Modifiez le paiement ou résiliez l’abonnement",
     "apply_discount_codes": "Utilisez des codes de réduction",
     "how_do_i_create_a_new_story": "Comment créer une nouvelle histoire ?",
-    "go_to_my_stories_from_the_sidebar_then_tap_the_new_story_button_at_the_top_you_can_optiona": "Allez dans « Mes histoires », puis touchez Nouvelle histoire. Vous pouvez demander un thème, comme l’espace, ou votre animal. L’histoire se crée page par page.",
+    "go_to_my_stories_from_the_sidebar_then_tap_the_new_story_button_at_the_top_you_can_optiona": "Allez dans « Mes histoires », puis touchez Nouvelle histoire. Vous pouvez demander un thème, comme l’espace, ou votre animal. Le récit illustré se crée page par page.",
     "can_my_child_read_the_same_story_again": "Mon enfant peut-il relire une histoire ?",
-    "yes_after_finishing_a_story_tap_save_story_to_add_it_to_your_library_you_can_re_read_saved": "Oui ! Après une histoire, touchez « Enregistrer l’histoire » pour l’ajouter à votre bibliothèque. Vous pouvez relire les histoires enregistrées à tout moment.",
+    "yes_after_finishing_a_story_tap_save_story_to_add_it_to_your_library_you_can_re_read_saved": "Oui ! Après avoir terminé une histoire, touchez « Enregistrer l'histoire » pour l'ajouter à votre bibliothèque. Vous pouvez relire les histoires enregistrées à tout moment, et leurs images sont gardées avec elles.",
     "do_stories_ever_end": "Les histoires ont-elles une fin ?",
     "stories_are_designed_to_continue_as_long_as_your_child_wants_when_they_re_ready_to_wrap_up": "Elles continuent tant que l’enfant le souhaite ! Touchez « Terminer l’histoire » pour une conclusion. Vous pouvez ensuite créer une deuxième partie.",
     "how_does_the_reading_timer_work": "Comment fonctionne le minuteur ?",
@@ -2265,8 +2270,8 @@
     "extra_you_scored_score_out_of_3": "Tu as obtenu {{score}} sur 3 !",
     "extra_remaining_of_limit_free_stories_left_then_try_premium_free_for_days_days": "Il reste {{remaining}} histoires gratuites sur {{limit}}. Ensuite, essayez Premium gratuitement pendant {{days}} jours.",
     "extra_time_2_read_personalized_reading_adventures_where_your_child_is_the_main_character": "Time-2-Read : des aventures de lecture personnalisées où votre enfant est le héros",
-    "extra_time_2_read_writes_a_brand_new_illustrated_story_around_your_child_their_name_the_things_they_love_and_the_reading_level_they_are_at_it_is_built_for_kids_ages_3_to_15_from_pre_readers_who_listen_along_with_read_aloud_narration_to_confident_readers_who_want_a_challenge": "Time-2-Read écrit une toute nouvelle histoire autour de votre enfant : son prénom, ce qu’il aime et son niveau de lecture. Pour les enfants de 3 à 15 ans, des pré-lecteurs qui écoutent la narration aux lecteurs confiants qui veulent un défi.",
-    "extra_your_child_is_the_hero_of_every_story_with_an_illustration_on_every_page": "Votre enfant est le héros de chaque histoire.",
+    "extra_time_2_read_writes_a_brand_new_illustrated_story_around_your_child_their_name_the_things_they_love_and_the_reading_level_they_are_at_it_is_built_for_kids_ages_3_to_15_from_pre_readers_who_listen_along_with_read_aloud_narration_to_confident_readers_who_want_a_challenge": "Time-2-Read crée une nouvelle histoire illustrée pour votre enfant, avec son prénom, ses goûts et son niveau de lecture. Pour les enfants de 3 à 15 ans, de ceux qui écoutent la narration aux lecteurs à l’aise en quête de défis.",
+    "extra_your_child_is_the_hero_of_every_story_with_an_illustration_on_every_page": "Votre enfant est le héros de chaque histoire, avec des images pour l'accompagner.",
     "extra_tap_any_word_to_hear_it_with_phonics_help_to_sound_out_tricky_words": "Touchez un mot souligné pour l’écouter, avec une aide aux sons pour les mots difficiles.",
     "extra_text_to_speech_narration_and_word_by_word_highlighting": "Histoires lues à voix haute. Premium surligne les mots de la maternelle à la 4e année (4th grade).",
     "extra_a_20_minute_reading_timer_built_into_every_story_the_20_minutes_of_screen_time_that_s_actually_reading": "Un minuteur de 20 minutes dans chaque histoire : du temps d’écran consacré à la lecture.",
@@ -2468,7 +2473,9 @@
     "discount_code_used_up": "Ce code de réduction a atteint sa limite d’utilisation",
     "discount_code_validated": "✅ Code validé !",
     "internal_server_error": "Erreur interne du serveur",
-    "plan_tts_free": "Outils vocaux : écouter, expliquer et décomposer les sons"
+    "plan_tts_free": "Outils vocaux : écouter, expliquer et décomposer les sons",
+    "stories_with_pictures": "Des histoires avec des images",
+    "saved_stories_keep_their_pictures": "Les histoires enregistrées gardent leurs images"
   },
   "readingTutorial": {
     "step1": {
@@ -2616,10 +2623,10 @@
   "about": {
     "back": "Retour à l’accueil",
     "title": "À propos de Time-2-Read",
-    "intro": "Time-2-Read crée une nouvelle histoire pour votre enfant à chaque lecture. Elle est construite autour de lui : son prénom, ce qu’il aime et son niveau de lecture du moment. Elle s’adresse aux enfants d’environ 3 à 15 ans, des pré-lecteurs qui écoutent aux lecteurs confiants qui veulent un défi.",
+    "intro": "Time-2-Read crée une nouvelle histoire illustrée pour votre enfant à chaque lecture. Elle s’inspire de son prénom, de ce qu’il aime et de son niveau de lecture actuel. L’application s’adresse aux enfants d’environ 3 à 15 ans, des petits qui écoutent les histoires aux lecteurs à l’aise qui cherchent un défi.",
     "how": "Comment fonctionne Time-2-Read ?",
     "setup": "Indiquez le prénom, l’âge et les centres d’intérêt de votre enfant, puis choisissez un niveau de lecture.",
-    "story": "Time-2-Read écrit une histoire dont votre enfant est le personnage principal.",
+    "story": "Time-2-Read écrit une histoire dont votre enfant est le personnage principal, avec des images pour l'accompagner.",
     "word": "Touchez un mot souligné pour l’écouter et découvrez les sons qui aident à lire les mots difficiles.",
     "narration": "La narration lit l’histoire à voix haute. Avec Premium, les mots sont surlignés au fil de la lecture, de la maternelle à la 4e année (4th grade).",
     "timer": "Chaque histoire comprend un minuteur de lecture de 20 minutes.",

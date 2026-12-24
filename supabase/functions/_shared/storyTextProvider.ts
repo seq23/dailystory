@@ -219,6 +219,9 @@ export async function chatCompletionWithFallback(
      * The picture scene step uses it (./imagePrompt.ts): no answer means no picture.
      */
     only?: Provider;
+    /** Workers AI tries and the limit for each, when a slow answer is better asked again. */
+    tries?: number;
+    tryTimeoutMs?: number;
     /** Privacy lane; defaults to the request's lane (./privacyLane.ts withPrivacyLane), else "family". */
     lane?: PrivacyLane;
   } = {},
@@ -299,8 +302,8 @@ export async function chatCompletionWithFallback(
     const until = opts.deadline === undefined || opts.only ? opts.deadline
       : opts.deadline - now() >= OPENAI_RESERVE_MS + MIN_TRY_MS ? opts.deadline - OPENAI_RESERVE_MS : opts.deadline;
     const body = { ...withFloor(toCompatibleBody(masked, STORY_TEXT_MODEL)), chat_template_kwargs: WORKERS_AI_NO_THINKING };
-    for (let i = 0; i < WORKERS_AI_TRIES; i++) {
-      const r = await tryOnce("workers-ai", STORY_TEXT_MODEL, cloudflareChatUrl(cfAccount), { Authorization: `Bearer ${cfToken}` }, body, WORKERS_AI_TIMEOUT_MS, until);
+    for (let i = 0; i < (opts.tries ?? WORKERS_AI_TRIES); i++) {
+      const r = await tryOnce("workers-ai", STORY_TEXT_MODEL, cloudflareChatUrl(cfAccount), { Authorization: `Bearer ${cfToken}` }, body, opts.tryTimeoutMs ?? WORKERS_AI_TIMEOUT_MS, until);
       if (r.ok && r.res) return done("workers-ai", STORY_TEXT_MODEL, r.res, r.text);
       if (r.status !== null && isDeadKeyRefusal(r.status, r.text)) {
         skippedUntil["workers-ai"] = now() + DEAD_KEY_SKIP_MS;

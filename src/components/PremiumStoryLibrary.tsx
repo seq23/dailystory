@@ -178,11 +178,13 @@ export const PremiumStoryLibrary: React.FC<PremiumStoryLibraryProps> = ({
         imageCacheMetadata: pageImages // Use actual current images from CleanStoryDisplay
       };
 
-      await PremiumStoryManager.saveStory(storyToSave, userInfo, ['recent'], false);
+      const saved = await PremiumStoryManager.saveStory(storyToSave, userInfo, ['recent'], false);
       
       toast({
         title: uiText("Success"),
-        description: uiText("Story saved to your library!"),
+        description: saved.pictures && saved.pictures.kept < saved.pictures.wanted
+          ? uiText("Story saved, but some pictures were not. Save it again in a moment.")
+          : uiText("Story saved to your library!"),
       });
       
       loadSavedStories();
@@ -397,7 +399,7 @@ export const PremiumStoryLibrary: React.FC<PremiumStoryLibraryProps> = ({
 
                     <CardFooter className="flex items-center gap-2">
                       <Button 
-                        onClick={() => onLoadStory(story.content)}
+                        onClick={() => onLoadStory({ ...story.content, savedId: story.id } as Story)}
                         className="flex-1"
                       >
                         <Play className="w-4 h-4 mr-2" />
@@ -520,7 +522,7 @@ export const PremiumStoryLibrary: React.FC<PremiumStoryLibraryProps> = ({
           
                       <CardFooter className="flex justify-between">
                         <Button 
-                          onClick={() => onLoadStory(story.content)}
+                          onClick={() => onLoadStory({ ...story.content, savedId: story.id } as Story)}
                           className="flex-1 mr-2"
                         >
                           <Play className="w-4 h-4 mr-2" />

@@ -179,8 +179,8 @@ const Accessibility = () => {
           </p>
           <ul>
             <li>
-              <strong>AI-Generated Images:</strong> Story pictures are turned off. Pictures saved in older
-              stories may not have detailed alternative text.
+              <strong>AI-Generated Images:</strong> Story pictures are made by AI. Their text alternative is
+              the page number and the page's words, not a description of the drawing.
             </li>
             <li>
               <strong>Third-Party Content:</strong> Some third-party integrations may not meet all

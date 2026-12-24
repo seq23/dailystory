@@ -1,5 +1,6 @@
 import { serve } from "../_shared/serve.ts";
-import { eraseAccountAudio } from "../_shared/accountAudio.ts";
+import { eraseAccountAudio, eraseFolder } from "../_shared/accountAudio.ts";
+import { PICTURE_BUCKET, pictureFolder } from "../_shared/savedPictures.ts";
 import { stopBilling, type BillingStripe, type StopResult } from "../_shared/stopBilling.ts";
 import { Stripe, STRIPE_API_VERSION } from "../_shared/stripe.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
@@ -126,6 +127,11 @@ serve(async (req) => {
         "We could not remove your saved story audio just now, so your account has not been deleted. Please try again in a few minutes." + stopped
       );
     }
+    if (!(await eraseFolder(supabaseAdmin, PICTURE_BUCKET, pictureFolder(userId)))) {
+      return notDeleted(
+        "We could not remove your saved story pictures just now, so your account has not been deleted. Please try again in a few minutes." + stopped
+      );
+    }
 
     // Delete user data in order (respecting foreign key constraints)
     const deletionSteps: { table: string; column: string; anonymize?: boolean }[] = [
@@ -233,15 +239,17 @@ serve(async (req) => {
       );
     }
 
-    // Audio still being written while we worked lands in the same folder: look again.
-    if (!(await eraseAccountAudio(supabaseAdmin, userId))) {
+    // Audio or pictures still being written while we worked land in the same folders: look again.
+    const audioGone = await eraseAccountAudio(supabaseAdmin, userId);
+    const picturesGone = await eraseFolder(supabaseAdmin, PICTURE_BUCKET, pictureFolder(userId));
+    if (!audioGone || !picturesGone) {
       await supabaseAdmin.from("security_audit_log").insert({
         event_type: "account_deletion_files_left",
         user_id: userId,
-        details: { folder: `users/${userId}` },
+        details: { folders: [...(audioGone ? [] : [`tts-cache/users/${userId}`]), ...(picturesGone ? [] : [`${PICTURE_BUCKET}/${userId}`])] },
       });
       return notDeleted(
-        "Your account is closed, but some saved story audio could not be removed yet. Please contact support so we can finish removing it.",
+        "Your account is closed, but some saved story audio or pictures could not be removed yet. Please contact support so we can finish removing them.",
         deletionResults
       );
     }

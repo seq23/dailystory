@@ -203,7 +203,7 @@ export function PricingSection({ compact }: PricingSectionProps) {
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-muted-foreground">
-                  {uiText("Each session has a story with underlined words to tap, read-aloud, and a floating reading timer. Stories are words and narration, with no pictures for now.")}
+                  {uiText("Each session has a story with pictures and underlined words to tap, read-aloud, and a floating reading timer.")}
                 </p>
               </CardContent>
             </Card>
@@ -219,7 +219,7 @@ export function PricingSection({ compact }: PricingSectionProps) {
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-muted-foreground">
-                  {uiText("Save unlimited stories, track reading streaks, and pick up right where you left off.")}
+                  {uiText("Save unlimited stories with their pictures, track reading streaks, and pick up right where you left off.")}
                 </p>
               </CardContent>
             </Card>

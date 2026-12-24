@@ -107,7 +107,7 @@
     "ctaButtonNew": "अपनी पहली कहानी बनाएं",
     "freeTrial": "अतिथि उपयोगकर्ता",
     "signIn": "साइन इन",
-    "signInTooltip": "असीमित कहानियों और प्रीमियम सुविधाओं के लिए साइन इन करें या खाता बनाएं!",
+    "signInTooltip": "असीमित कहानियों, एआई छवियों और प्रीमियम सुविधाओं के लिए साइन इन करें या खाता बनाएं!",
     "safetyNote": "सभी उम्र के बच्चों के लिए सुरक्षित, मजेदार और शैक्षिक कहानियां",
     "footer": {
       "fullStop": "।",
@@ -347,7 +347,7 @@
           "advanced": "उन्नत (स्तर 4)"
         },
         "details": {
-          "preReader": "उम्र 3–5 वर्ष • सरल शब्द और विचार • पहचान पर ध्यान",
+          "preReader": "उम्र 3–5 वर्ष • चित्रों से सीखना • सरल शब्द और विचार • पहचान पर ध्यान",
           "beginner": "उम्र 5–7 वर्ष • आम शब्द • सरल वाक्य • पढ़ने की नींव",
           "developing": "उम्र 7–9 वर्ष • बढ़ती शब्दावली • लंबे वाक्य • बढ़ता आत्मविश्वास",
           "independent": "उम्र 9–11 वर्ष • जटिल कहानियाँ • उन्नत शब्दावली • स्वतंत्र पठन",
@@ -534,6 +534,7 @@
   },
   "save": {
     "toastSaved": "आपकी स्टोरी लाइब्रेरी में सेव हो गया",
+    "toastPicturesMissing": "कहानी सेव हो गई, पर कुछ चित्र सेव नहीं हुए। थोड़ी देर में इसे फिर से सेव करें।",
     "toastError": "हम आपकी कहानी सेव नहीं कर पाए। कृपया पुनः प्रयास करें।"
   },
   "accessibility": {
@@ -1051,7 +1052,9 @@
     "savedCloud": "आपके खाते में सहेजा गया",
     "savedLocally": "इस डिवाइस पर सहेजा गया",
     "savedQueue": "साइन इन करने पर सिंक होगा",
-    "saveFailed": "सहेजा नहीं जा सका"
+    "saveFailed": "सहेजा नहीं जा सका",
+    "quizPremium": "क्विज़ Premium का हिस्सा हैं।",
+    "planUnknown": "हम आपका प्लान जाँच नहीं सके। कृपया फिर कोशिश करें।"
   },
   "vocabulary": {
     "title": "मेरा शब्द संग्रह",
@@ -1074,7 +1077,7 @@
   "readingLevels": {
     "preReader": {
       "title": "पढ़ने से पहले",
-      "desc": "पढ़ने की तैयारी",
+      "desc": "चित्र सहायता के साथ पढ़ने की तैयारी",
       "educational": "पूर्व-साक्षरता कौशल और डॉल्च प्री-प्राइमर शब्दों पर आधारित"
     },
     "beginner": {
@@ -1728,9 +1731,9 @@
     "see_what_the_reading_experience_looks_like_for_free_and_premium_users": "मुफ़्त और प्रीमियम पाठकों को क्या मिलता है।",
     "interactive_reading_sessions": "इंटरैक्टिव पठन सत्र",
     "available_to_all_users": "सभी के लिए उपलब्ध",
-    "every_session_features_ai_generated_illustrations_interactive_word_highlighting_text_to_sp": "हर सत्र में रेखांकित शब्दों वाली कहानी (जिन पर टैप कर सकते हैं), आवाज़ में पढ़ना और एक तैरता टाइमर होता है। फ़िलहाल कहानियाँ सिर्फ़ शब्द और आवाज़ हैं, तस्वीरें नहीं हैं।",
+    "every_session_features_ai_generated_illustrations_interactive_word_highlighting_text_to_sp": "हर सत्र में तस्वीरों वाली एक कहानी, छूने के लिए रेखांकित शब्द, ज़ोर से पढ़कर सुनाना और एक तैरता हुआ रीडिंग टाइमर होता है।",
     "story_library_amp_profiles": "कहानी संग्रह",
-    "save_unlimited_stories_track_reading_streaks_manage_multiple_child_profiles_and_pick_up_ri": "असीमित कहानियाँ सहेजें, लगातार पढ़ने का रिकॉर्ड देखें और जहाँ छोड़ा वहीं से पढ़ें।",
+    "save_unlimited_stories_track_reading_streaks_manage_multiple_child_profiles_and_pick_up_ri": "अनगिनत कहानियाँ उनकी तस्वीरों के साथ सहेजें, पढ़ने की लय पर नज़र रखें और वहीं से शुरू करें जहाँ छोड़ा था।",
     "vocabulary_amp_quizzes": "शब्दावली और प्रश्नोत्तरी",
     "build_a_personal_word_bank_test_comprehension_with_quizzes_earn_achievement_badges_and_vie": "शब्द संग्रह बनाएँ, प्रश्नोत्तरी से समझ जाँचें, बैज कमाएँ और अभिभावक रिपोर्ट देखें।",
     "remove": "हटाएँ",
@@ -1780,13 +1783,14 @@
     "no_story": "कोई कहानी नहीं",
     "no_current_story_to_save": "सहेजने के लिए कोई कहानी नहीं।",
     "story_saved_to_your_library": "कहानी संग्रह में सहेजी गई!",
+    "story_saved_but_some_pictures_were_not": "कहानी सेव हो गई, पर कुछ चित्र सेव नहीं हुए। थोड़ी देर में इसे फिर से सेव करें।",
     "failed_to_save_story": "कहानी सहेजी नहीं गई।",
     "images_generated_successfully": "चित्र तैयार हैं!",
     "failed_to_generate_images": "चित्र नहीं बन सके।",
     "this_is_where_the_magic_happens_tap_new_story_to_generate_a_personalized_never_ending_stor": "यहीं जादू शुरू होता है! \"नई कहानी\" दबाकर बच्चे के नाम, उम्र, कक्षा और रुचियों के अनुसार बिना तय अंत की कहानी बनाएँ।",
     "magic_wand_re_write": "जादुई छड़ी (फिर लिखें)",
-    "see_a_magic_wand_icon_while_reading_tap_it_to_completely_regenerate_the_story_with_fresh_c": "पढ़ते समय जादुई छड़ी दिखे तो उस पर टैप करें: कहानी नई सामग्री के साथ फिर बनेगी; बच्चे की जानकारी वही, रोमांच बिल्कुल नया।",
-    "every_story_you_save_goes_here_re_read_favorites_anytime_all_the_original_illustrations_ar": "आपकी सहेजी हर कहानी यहाँ रहती है। पसंदीदा कहानियाँ जब चाहें फिर पढ़ें, उन्हें पसंदीदा बनाएँ और अपना संग्रह सजाएँ।",
+    "see_a_magic_wand_icon_while_reading_tap_it_to_completely_regenerate_the_story_with_fresh_c": "पढ़ते समय छड़ी दबाएँ: बच्चे की वही जानकारी, पर नई कहानी और नए चित्र।",
+    "every_story_you_save_goes_here_re_read_favorites_anytime_all_the_original_illustrations_ar": "आपकी सहेजी हुई हर कहानी यहाँ आती है। पसंदीदा कहानियाँ कभी भी दोबारा पढ़ें; कहानी सहेजते समय जो तस्वीरें दिख रही थीं, वे उसके साथ सहेजी जाती हैं। आप कहानियों को पसंदीदा भी बना सकते हैं और अपना संग्रह व्यवस्थित कर सकते हैं।",
     "progress_dashboard": "प्रगति डैशबोर्ड",
     "track_your_child_s_reading_journey_with_real_data_stories_read_reading_time_vocabulary_wor": "असली गतिविधि से कहानियाँ, समय, सीखे शब्द, प्रश्नोत्तरी, खेल और लगातार पढ़ने की प्रगति देखें। सभी आँकड़े वास्तविक हैं।",
     "reading_timer": "पढ़ने का टाइमर",
@@ -1825,15 +1829,16 @@
     "we_cancelled_part_of_your_subscription_but_could_not_finish": "हमने आपकी सदस्यता का कुछ हिस्सा रद्द किया, पर काम पूरा नहीं हो सका, इसलिए आपका खाता नहीं हटाया गया है। कुछ मिनट बाद फिर कोशिश करें या सहायता से संपर्क करें।",
     "we_could_not_check_and_cancel_your_subscription_just_now": "हम अभी आपकी सदस्यता जाँचकर रद्द नहीं कर सके, इसलिए आपका खाता नहीं हटाया गया है। कुछ मिनट बाद फिर कोशिश करें या सहायता से संपर्क करें।",
     "we_could_not_remove_your_saved_story_audio_just_now": "हम अभी कहानियों का सहेजा गया ऑडियो नहीं हटा सके, इसलिए आपका खाता नहीं हटाया गया है। कुछ मिनट बाद फिर कोशिश करें।",
+    "we_could_not_remove_your_saved_story_pictures_just_now": "हम अभी आपकी सेव की हुई कहानियों के चित्र नहीं हटा सके, इसलिए आपका खाता नहीं हटाया गया है। कृपया कुछ मिनट बाद फिर कोशिश करें।",
     "we_could_not_remove_all_of_your_information": "हम आपकी सारी जानकारी नहीं हटा सके, इसलिए आपका खाता अभी खुला है। कुछ मिनट बाद फिर कोशिश करें या सहायता से संपर्क करें।",
-    "your_account_is_closed_but_some_saved_story_audio": "आपका खाता बंद हो गया है, पर कहानियों का कुछ सहेजा गया ऑडियो अभी नहीं हट सका। कृपया सहायता से संपर्क करें ताकि हम उसे पूरी तरह हटा सकें।",
+    "your_account_is_closed_but_some_saved_story_audio": "आपका खाता बंद हो गया है, पर सेव की हुई कहानियों का कुछ ऑडियो या चित्र अभी हटाए नहीं जा सके। कृपया सहायता टीम से संपर्क करें ताकि हम उन्हें हटा सकें।",
     "an_unexpected_error_occurred_please_try_again": "अचानक समस्या हुई। फिर कोशिश करें।",
     "failed_to_update_account_status_please_try_again": "खाते की स्थिति नहीं बदली। फिर कोशिश करें।",
     "consent_withdrawn_non_essential_data_processing_has_been_stopped": "सहमति वापस ली गई। गैर-ज़रूरी डेटा का इस्तेमाल बंद है।",
     "failed_to_withdraw_consent_please_try_again": "सहमति वापस नहीं ले सके। फिर कोशिश करें।",
     "tap_the_new_story_button_at_the_top": "ऊपर नई कहानी दबाएँ",
     "optionally_add_a_special_request_e_g_a_story_about_dinosaurs": "चाहें तो खास विषय लिखें, जैसे \"डायनासोर की कहानी\"",
-    "watch_as_pages_generate_one_by_one_with_illustrations": "पन्ने एक-एक करके आते देखें",
+    "watch_as_pages_generate_one_by_one_with_illustrations": "पन्ने एक-एक करके आते देखें, फिर उनकी तस्वीरें",
     "navigate_forward_backward_through_the_story_at_any_time": "कहानी में जब चाहें आगे या पीछे जाएँ",
     "tap_finish_story_when_your_child_is_ready_for_an_ending": "बच्चा अंत चाहे तो \"कहानी पूरी करें\" दबाएँ",
     "save_the_story_to_your_library_to_re_read_later": "फिर पढ़ने के लिए कहानी संग्रह में सहेजें!",
@@ -1842,7 +1847,7 @@
     "great_for_when_your_child_wants_another_one": "जब बच्चा कहे \"एक और!\" तब बहुत काम आता है",
     "tap_save_story_at_the_end_of_any_reading_session": "सत्र के अंत में \"कहानी सहेजें\" दबाएँ",
     "find_all_saved_stories_in_the_library_sidebar_tab": "साइडबार के संग्रह में सहेजी कहानियाँ खोजें",
-    "tap_any_saved_story_to_re_read_it_with_all_original_images": "किसी सहेजी कहानी को फिर पढ़ने के लिए उस पर टैप करें",
+    "tap_any_saved_story_to_re_read_it_with_all_original_images": "किसी भी सहेजी हुई कहानी को उसकी सहेजी तस्वीरों के साथ दोबारा पढ़ने के लिए टैप करें",
     "star_your_favorites_for_quick_access": "आसानी से पाने के लिए पसंदीदा पर सितारा लगाएँ",
     "view_stories_read_reading_time_and_vocabulary_count": "पढ़ी कहानियाँ, समय और शब्दों की गिनती देखें",
     "check_comprehension_scores_from_quizzes": "समझ की प्रश्नोत्तरी के अंक देखें",
@@ -1862,9 +1867,9 @@
     "update_payment_method_or_cancel_subscription": "भुगतान का तरीका बदलें या सदस्यता रद्द करें",
     "apply_discount_codes": "छूट के कोड इस्तेमाल करें",
     "how_do_i_create_a_new_story": "नई कहानी कैसे बनाएँ?",
-    "go_to_my_stories_from_the_sidebar_then_tap_the_new_story_button_at_the_top_you_can_optiona": "\"मेरी कहानियाँ\" में जाएँ और नई कहानी दबाएँ। अंतरिक्ष जैसा विषय या पालतू जानवर माँग सकते हैं। कहानी पन्ने-पन्ने बनेगी।",
+    "go_to_my_stories_from_the_sidebar_then_tap_the_new_story_button_at_the_top_you_can_optiona": "\"मेरी कहानियाँ\" में जाएँ और नई कहानी दबाएँ। अंतरिक्ष जैसा विषय या पालतू जानवर माँग सकते हैं। चित्रों वाली कहानी पन्ने-पन्ने बनेगी।",
     "can_my_child_read_the_same_story_again": "क्या बच्चा वही कहानी फिर पढ़ सकता है?",
-    "yes_after_finishing_a_story_tap_save_story_to_add_it_to_your_library_you_can_re_read_saved": "हाँ! कहानी पूरी होने पर \"कहानी सहेजें\" दबाएँ ताकि वह आपके संग्रह में जुड़ जाए। सहेजी कहानियाँ जब चाहें फिर पढ़ें।",
+    "yes_after_finishing_a_story_tap_save_story_to_add_it_to_your_library_you_can_re_read_saved": "हाँ! कहानी पूरी करने के बाद उसे अपनी लाइब्रेरी में जोड़ने के लिए \"कहानी सहेजें\" पर टैप करें। आप सहेजी हुई कहानियाँ कभी भी दोबारा पढ़ सकते हैं, और उनकी तस्वीरें उनके साथ सहेजी जाती हैं।",
     "do_stories_ever_end": "क्या कहानियाँ खत्म होती हैं?",
     "stories_are_designed_to_continue_as_long_as_your_child_wants_when_they_re_ready_to_wrap_up": "जब तक बच्चा चाहे, कहानी जारी रहती है! अंत के लिए \"कहानी पूरी करें\" दबाएँ। बाद में दूसरा भाग भी शुरू कर सकते हैं।",
     "how_does_the_reading_timer_work": "पढ़ने का टाइमर कैसे काम करता है?",
@@ -2246,8 +2251,8 @@
     "extra_you_scored_score_out_of_3": "तुम्हें 3 में से {{score}} अंक मिले!",
     "extra_remaining_of_limit_free_stories_left_then_try_premium_free_for_days_days": "{{limit}} में से {{remaining}} मुफ़्त कहानियाँ बाकी हैं। फिर {{days}} दिन प्रीमियम मुफ़्त आज़माएँ।",
     "extra_time_2_read_personalized_reading_adventures_where_your_child_is_the_main_character": "Time-2-Read: आपके बच्चे को मुख्य पात्र बनाने वाली पढ़ने की रोमांचक कहानियाँ",
-    "extra_time_2_read_writes_a_brand_new_illustrated_story_around_your_child_their_name_the_things_they_love_and_the_reading_level_they_are_at_it_is_built_for_kids_ages_3_to_15_from_pre_readers_who_listen_along_with_read_aloud_narration_to_confident_readers_who_want_a_challenge": "Time-2-Read आपके बच्चे पर आधारित बिल्कुल नई कहानी लिखता है: उसका नाम, उसकी पसंद की चीज़ें और उसका पढ़ने का स्तर। यह 3 से 15 साल के बच्चों के लिए है, कहानी सुनकर साथ चलने वालों से लेकर चुनौती चाहने वाले आत्मविश्वासी पाठकों तक।",
-    "extra_your_child_is_the_hero_of_every_story_with_an_illustration_on_every_page": "हर कहानी का नायक आपका बच्चा है।",
+    "extra_time_2_read_writes_a_brand_new_illustrated_story_around_your_child_their_name_the_things_they_love_and_the_reading_level_they_are_at_it_is_built_for_kids_ages_3_to_15_from_pre_readers_who_listen_along_with_read_aloud_narration_to_confident_readers_who_want_a_challenge": "Time-2-Read आपके बच्चे के नाम, पसंद और पढ़ने के स्तर के अनुसार नई चित्रकथा बनाता है। यह 3 से 15 साल के बच्चों के लिए है—सुनकर सीखने वाले नन्हों से लेकर चुनौती चाहने वाले कुशल पाठकों तक।",
+    "extra_your_child_is_the_hero_of_every_story_with_an_illustration_on_every_page": "हर कहानी का नायक आपका बच्चा होता है, साथ में मेल खाती तस्वीरें।",
     "extra_tap_any_word_to_hear_it_with_phonics_help_to_sound_out_tricky_words": "रेखांकित शब्द सुनने के लिए उस पर टैप करें; कठिन शब्दों के लिए ध्वनियों की मदद भी मिलती है।",
     "extra_text_to_speech_narration_and_word_by_word_highlighting": "कहानियाँ ज़ोर से पढ़कर सुनाई जाती हैं। प्रीमियम प्री-के से चौथी कक्षा तक शब्द उभारता है।",
     "extra_a_20_minute_reading_timer_built_into_every_story_the_20_minutes_of_screen_time_that_s_actually_reading": "हर कहानी में 20 मिनट का पठन टाइमर है: स्क्रीन पर बिताया समय, सचमुच पढ़ने में।",
@@ -2449,7 +2454,9 @@
     "discount_code_used_up": "इस डिस्काउंट कोड की उपयोग सीमा पूरी हो चुकी है",
     "discount_code_validated": "✅ कोड सत्यापित हो गया!",
     "internal_server_error": "सर्वर में अंदरूनी गड़बड़ी",
-    "plan_tts_free": "आवाज़ के औज़ार: सुनना, समझाना और ध्वनियों में बाँटना"
+    "plan_tts_free": "आवाज़ के औज़ार: सुनना, समझाना और ध्वनियों में बाँटना",
+    "stories_with_pictures": "तस्वीरों वाली कहानियाँ",
+    "saved_stories_keep_their_pictures": "सहेजी हुई कहानियों की तस्वीरें बनी रहती हैं"
   },
   "readingTutorial": {
     "step1": {
@@ -2597,10 +2604,10 @@
   "about": {
     "back": "होम पर वापस जाएँ",
     "title": "Time-2-Read के बारे में",
-    "intro": "आपका बच्चा जब भी पढ़ता है, Time-2-Read उसके लिए नई कहानी बनाता है। कहानी उसी पर आधारित होती है: उसका नाम, उसकी पसंद की चीज़ें और आज उसका पढ़ने का स्तर। यह लगभग 3 से 15 साल के बच्चों के लिए है, सुनकर साथ चलने वालों से लेकर चुनौती चाहने वाले आत्मविश्वासी पाठकों तक।",
+    "intro": "Time-2-Read हर बार पढ़ते समय आपके बच्चे के लिए एक नई चित्रों वाली कहानी बनाता है। कहानी उसके नाम, पसंद और मौजूदा पढ़ने के स्तर के अनुसार होती है। यह लगभग 3 से 15 साल के बच्चों के लिए है—कहानी सुनने वाले छोटे बच्चों से लेकर नई चुनौती चाहने वाले अच्छे पाठकों तक।",
     "how": "Time-2-Read कैसे काम करता है?",
     "setup": "अपने बच्चे का नाम, उम्र और पसंद बताएँ, फिर पढ़ने का स्तर चुनें।",
-    "story": "Time-2-Read ऐसी कहानी लिखता है जिसका मुख्य पात्र आपका बच्चा होता है।",
+    "story": "Time-2-Read आपके बच्चे को मुख्य पात्र बनाकर कहानी लिखता है, साथ में तस्वीरें भी होती हैं।",
     "word": "रेखांकित शब्द का उच्चारण सुनने के लिए उस पर टैप करें। कठिन शब्द पढ़ने के लिए ध्वनियों की मदद भी मिलती है।",
     "narration": "कहानी ज़ोर से पढ़ी जाती है। प्रीमियम में पढ़ते समय शब्द उभारे जाते हैं, प्री-के से चौथी कक्षा तक।",
     "timer": "हर कहानी में 20 मिनट का पढ़ने का टाइमर है।",

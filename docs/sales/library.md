@@ -7,7 +7,7 @@ Pre-K-10th grade. Stories are English only; the UI has 8 languages.
 
 Explore facilitated English reading sessions and family orientation alongside
 existing library programming. The current family reader provides personalized AI
-stories, narration, word help and quizzes on a device. Staff can
+stories, illustrations, narration, word help and quizzes on a device. Staff can
 demonstrate reading features using made-up profiles; local content and
 accessibility review should precede a patron program.
 

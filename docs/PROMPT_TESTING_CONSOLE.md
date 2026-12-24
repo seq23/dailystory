@@ -23,7 +23,7 @@ visitors see an explicit "sign-in required" message rather than empty numbers.
 | **Spend** | Real money already spent, from the `cost_tracking` table: today vs all-time, split by provider (OpenAI / Runware / ElevenLabs / Resend) and by operation. | No |
 | **Forecast** | Per-unit costs and the scale simulator (users, guest/premium mix, sessions, TTS on/off) projecting monthly cost, cache savings, capacity headroom and break-even price. | No |
 | **Story generation** | `StoryPromptTester` — runs the real story pipeline across reading levels and reports which tier answered (AI / template / emergency). | Yes (OpenAI) |
-| **Images** | `ImageGenerationTester` — posts the exact production payload to `runware-generate-image` and shows the distilled scene, seed, latency and image. | Yes (~$0.0013/image) |
+| **Images** | `ImageGenerationTester` — posts the exact production payload to `runware-generate-image` and shows the distilled scene, seed, latency and image. | Yes (~$0.0011/image) |
 | **Audio & voice** | Voice catalog tester (accented-English voice per language) and the audio E2E panel. | Yes (ElevenLabs) |
 | **Health** | Live contract checks against each service. Free checks run by default; billable checks are opt-in via a checkbox. | Opt-in |
 | **Logs** | `DebugDataViewer` over `ai_prompt_debug_log` / `image_generation_debug`, plus a logging health check. | No |

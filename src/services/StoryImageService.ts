@@ -25,6 +25,8 @@ export interface StoryImageResult {
 interface CacheEntry {
   url: string;
   scene?: string;
+  /** Which words the picture was drawn for, so it is never shown beside others. */
+  page?: string;
   /** true when this is the static placeholder, not a real illustration */
   isFallback?: boolean;
   /** epoch ms the placeholder was stored — used for the retry cooldown */
@@ -40,6 +42,17 @@ export class StoryImageService {
   private static memoryCache = new Map<string, CacheEntry>();
   /** de-dupes concurrent requests for the same page */
   private static inFlight = new Map<string, Promise<StoryImageResult>>();
+  /** The words of each page asked for, so a later page is drawn knowing the story. */
+  private static told = new Map<string, Map<number, string>>();
+  /** Raised when a story ends: an answer still on its way belongs to no page any more. */
+  private static epoch = 0;
+
+  /** A short mark for a page's words (djb2). */
+  private static mark(pageText: string): string {
+    let hash = 5381;
+    for (const char of pageText.replace(/\s+/g, ' ').trim()) hash = ((hash << 5) + hash + char.codePointAt(0)!) | 0;
+    return (hash >>> 0).toString(36);
+  }
 
   private static key(sessionId: string, pageNumber: number): string {
     return `${sessionId}::${pageNumber}`;
@@ -89,10 +102,13 @@ export class StoryImageService {
 
   /** Called on "Next Story", story rewrite, and end of session. */
   static clearSession(sessionId?: string): void {
+    this.epoch++;
     if (!sessionId) {
       this.memoryCache.clear();
       this.inFlight.clear();
+      this.told.clear();
     } else {
+      this.told.delete(sessionId);
       for (const key of [...this.memoryCache.keys()]) {
         if (key.startsWith(`${sessionId}::`)) this.memoryCache.delete(key);
       }
@@ -161,11 +177,17 @@ export class StoryImageService {
     userInfo: Record<string, unknown>,
     sessionId: string,
     pageNumber: number,
+    earlierPages?: string[],
   ): Promise<StoryImageResult> {
     const key = this.key(sessionId, pageNumber);
+    const page = this.mark(pageText);
+    const heard = this.told.get(sessionId) ?? new Map<number, string>();
+    this.told.set(sessionId, heard.set(pageNumber, pageText));
+    const before = earlierPages
+      ?? [...heard].filter(([n]) => n < pageNumber).sort(([a], [b]) => a - b).map(([, words]) => words);
 
     const cached = this.readCache(key);
-    if (cached) {
+    if (cached && cached.page === page) {
       return {
         success: true,
         url: cached.url,
@@ -174,13 +196,21 @@ export class StoryImageService {
       };
     }
 
-    const pending = this.inFlight.get(key);
+    const asked = `${key}::${page}`;
+    const pending = this.inFlight.get(asked);
     if (pending) return pending;
 
-    const request = this.requestImage(pageText, userInfo, sessionId, pageNumber, key)
-      .finally(() => this.inFlight.delete(key));
+    const started = this.epoch;
+    const request = this.requestImage(pageText, userInfo, sessionId, pageNumber, before.join('\n'))
+      .then(({ result, entry }) => {
+        // The story ended while this was drawn: nothing is kept and no page gets it.
+        if (this.epoch !== started) return { success: false, url: '', isFallback: false, error: 'stale' };
+        if (entry) this.writeCache(key, { ...entry, page });
+        return result;
+      })
+      .finally(() => this.inFlight.delete(asked));
 
-    this.inFlight.set(key, request);
+    this.inFlight.set(asked, request);
     return request;
   }
 
@@ -189,10 +219,11 @@ export class StoryImageService {
     userInfo: Record<string, unknown>,
     sessionId: string,
     pageNumber: number,
-    key: string,
-  ): Promise<StoryImageResult> {
+    storySoFar: string,
+  ): Promise<{ result: StoryImageResult; entry?: CacheEntry }> {
     // The previous page's scene gives the illustrator continuity.
-    const previousScene = this.readCache(this.key(sessionId, pageNumber - 1))?.scene;
+    let previousScene: string | undefined;
+    for (let n = pageNumber - 1; n > 0 && !previousScene; n--) previousScene = this.readCache(this.key(sessionId, n))?.scene;
 
     try {
       const { data, error } = await supabase.functions.invoke('runware-generate-image', {
@@ -201,6 +232,7 @@ export class StoryImageService {
           sessionId,
           pageNumber,
           previousScene,
+          storySoFar,
           userInfo: {
             name: userInfo?.name,
             age: userInfo?.age,
@@ -219,20 +251,18 @@ export class StoryImageService {
       // An account the server could not check (laneUnread) may be neither: it keeps the usual one.
       if (data?.skipped === 'school-privacy' && !data.laneUnread) {
         const url = ImageFallbackService.PICTURES_OFF_FOR_SCHOOLS;
-        this.writeCache(key, { url, isFallback: true, at: Date.now() });
-        return { success: true, url, isFallback: true };
+        return { result: { success: true, url, isFallback: true }, entry: { url, isFallback: true, at: Date.now() } };
       }
 
       if (data?.success && data?.imageURL) {
         const entry: CacheEntry = { url: data.imageURL, scene: data.scene };
-        this.writeCache(key, entry);
-        return { success: true, url: data.imageURL, scene: data.scene, isFallback: false };
+        return { result: { success: true, url: data.imageURL, scene: data.scene, isFallback: false }, entry };
       }
 
-      return this.fallback(key, pageNumber, data?.error ?? 'Image generation unavailable');
+      return this.fallback(pageNumber, data?.error ?? 'Image generation unavailable');
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Image generation failed';
-      return this.fallback(key, pageNumber, message);
+      return this.fallback(pageNumber, message);
     }
   }
 
@@ -240,11 +270,10 @@ export class StoryImageService {
    * Final safety net: the static "images not working" illustrations.
    * Cached too, so back-navigation stays visually stable.
    */
-  private static fallback(key: string, pageNumber: number, error: string): StoryImageResult {
+  private static fallback(pageNumber: number, error: string): { result: StoryImageResult; entry: CacheEntry } {
     console.warn(`[StoryImageService] page ${pageNumber} fallback:`, error);
     const url = ImageFallbackService.generateStoryPlaceholder('', pageNumber);
-    this.writeCache(key, { url, isFallback: true, at: Date.now() });
-    return { success: true, url, isFallback: true, error };
+    return { result: { success: true, url, isFallback: true, error }, entry: { url, isFallback: true, at: Date.now() } };
   }
 
   static isFallbackImage(url: string): boolean {

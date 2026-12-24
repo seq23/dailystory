@@ -400,7 +400,7 @@ const getDifficultyLabel = (level: ReadingLevel | null) => {
               <div className="grid md:grid-cols-3 gap-3">
                 <Card className="p-4 text-left opacity-80">
                   <div className="font-semibold mb-1">{t('postSession.quizTitle', 'Comprehension Quiz')}</div>
-                  <p className="text-sm text-gray-600 mb-2">{t('postSession.premiumOnly', 'Premium feature')}</p>
+                  <p className="text-sm text-gray-600 mb-2">{t('postSession.quizPremium', 'Quizzes are part of Premium.')}</p>
                   {onUpgrade && (
                     <Button onClick={onUpgrade} className="w-full">{t('sessionEnded.premiumBenefits.upgradeToPremium', 'Upgrade to Premium')}</Button>
                   )}
@@ -532,6 +532,7 @@ const getDifficultyLabel = (level: ReadingLevel | null) => {
             isVisible={quizVisible}
             onComplete={() => setQuizVisible(false)}
             onClose={() => setQuizVisible(false)}
+            onUpgrade={onUpgrade}
           />
         )}
         {gamesVisible && userInfoFromState && storyText && (

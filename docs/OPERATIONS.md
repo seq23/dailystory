@@ -119,7 +119,11 @@ Her words, 22 Dec 2026, kept true by every change here, a safety fix included:
 
 - The story page the child reads keeps their first name.
 - The picture's main character is the child. The character sheet, the seed and the family's
-  background details come from our own settings and are never filtered.
+  background details come from our own settings and are never filtered. A page that shows no
+  person at all (a night sky, an empty garden) gets a picture with nobody in it.
+- Everyone else on a page has one fixed look (hair, skin, clothes), drawn by
+  `_shared/storyCast.ts` from the story and the session's seed, and the prompt states how many
+  people are in the picture. No name of anyone is sent to the drawing model.
 - A page gets a picture when the scene writer answers. The one-sentence scene is checked against the word list in
   `supabase/functions/_shared/sceneWords.ts`; the writer is asked twice. Only if both answers
   fail is the scene built from what the page names (the action, an animal, a thing, the place),
@@ -136,15 +140,28 @@ Her words, 22 Dec 2026, kept true by every change here, a safety fix included:
   `gh workflow run sync-edge-secrets.yml -R seq23/dailystory -f story_pictures=off` (or `on`),
   which records `STORY_PICTURES` on the project. The daily check reports `off` when pictures are
   off, and is red when the switch says `on` and the key is missing.
-- While pictures are off, no page, meta tag, structured data, sales document or message file
-  promises them (`src/test/guards/no-picture-promise.test.ts`). CI cannot read the secret, so
-  the day pictures are switched on, put the wording back in the same change and update the guard:
-  the landing page picture cards and hero line, the pricing and plan feature lists, the sentence "Stories are words and narration, with no pictures for now." under "A look inside Time-2-Read" on /pricing, the FAQ and
-  tutorial answers, the search description (`index.html`, `src/seo/`), `public/llms.txt`,
-  `docs/sales/`, and the matching keys in all eight `locales` files.
+- Pictures are on, and the site says so: stories come with pictures, Premium saves them with the
+  story, school accounts and accounts linked to a class have none yet. The guard
+  `src/test/guards/story-picture-wording.test.ts` refuses "no pictures" claims about family
+  stories in all eight languages, "a picture on every page", and any line saying a free reader
+  keeps pictures. CI cannot read the secret, so switching pictures off again means changing that
+  wording and the guard in the same change.
 - The daily check reports how often the fixed scene was used. It is red only when more than half
   of the newest pictures (ten or more) used it: normal use is under 1 in 10, so half means the
   writer is failing, not chance.
+
+### Saved pictures (paid plans)
+
+- Saving a story copies its pictures from the drawing service into the private storage bucket
+  `story-pictures` (`supabase/functions/story-pictures`, `_shared/savedPictures.ts`). Path:
+  `<account id>/<story id>-<page>-<fingerprint of that page's words>`. The server decides the
+  plan and that the story is the caller's; a picture whose page words changed is not shown.
+- Reopening a saved story shows the stored pictures with links that expire. Nothing is drawn
+  or paid for again; only a page with no stored picture is drawn, and then kept.
+- Deleting the story or the account deletes its pictures. The data export lists them. If they
+  cannot be deleted or read, the delete or export says so instead of claiming success.
+- The bucket is made by migration `20261224180000_saved_story_pictures.sql`. Until it is applied
+  a save keeps the words and says the pictures were not kept.
 
 ## Usage limits and free stories
 

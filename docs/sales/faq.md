@@ -4,7 +4,7 @@ For ages 3-15, Pre-K-10th grade. Stories are English only; the UI has 8 language
 
 ## What can readers do today?
 
-The reader offers personalized AI stories, levels that adjust with
+The reader offers personalized AI stories, illustrations, levels that adjust with
 one tap (and on their own for Premium readers at 6th-10th), pick-what-happens-next
 choices, narration, word help, a read-aloud coach, quizzes and adult progress views;
 some are Premium only ([live today](capabilities.md#live-today)). Children are profiles inside adult

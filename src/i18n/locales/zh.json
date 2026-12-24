@@ -107,7 +107,7 @@
     "ctaButtonNew": "创建你的第一个故事",
     "freeTrial": "访客用户",
     "signIn": "登录",
-    "signInTooltip": "登录或创建账户，享受无限故事和高级功能！",
+    "signInTooltip": "登录或创建账户，享受无限故事、AI图像和高级功能！",
     "safetyNote": "为所有年龄段的孩子提供安全、有趣、有教育意义的故事",
     "footer": {
       "fullStop": "。",
@@ -347,7 +347,7 @@
           "advanced": "熟练阅读（4级）"
         },
         "details": {
-          "preReader": "3–5岁 • 简单词语和概念 • 培养识别能力",
+          "preReader": "3–5岁 • 看图学习 • 简单词语和概念 • 培养识别能力",
           "beginner": "5–7岁 • 常见词汇 • 简单句子 • 打好阅读基础",
           "developing": "7–9岁 • 扩充词汇 • 更长句子 • 增强自信",
           "independent": "9–11岁 • 更复杂的故事 • 进阶词汇 • 独立阅读",
@@ -712,6 +712,7 @@
   },
   "save": {
     "toastSaved": "已保存到您的故事库",
+    "toastPicturesMissing": "故事已保存，但有些图片没有保存。请稍后再保存一次。",
     "toastError": "我们未能保存您的故事。请重试。"
   },
   "accessibility": {
@@ -1071,7 +1072,9 @@
     "savedCloud": "已保存到账户",
     "savedLocally": "已保存在本机",
     "savedQueue": "登录后将自动同步",
-    "saveFailed": "未能保存"
+    "saveFailed": "未能保存",
+    "quizPremium": "测验属于 Premium 会员功能。",
+    "planUnknown": "无法查看你的订阅方案，请重试。"
   },
   "vocabulary": {
     "title": "我的词汇收藏",
@@ -1094,7 +1097,7 @@
   "readingLevels": {
     "preReader": {
       "title": "学前阅读",
-      "desc": "做好阅读准备",
+      "desc": "在图像支持下准备阅读",
       "educational": "基于识字前技能和Dolch预备词汇"
     },
     "beginner": {
@@ -1729,9 +1732,9 @@
     "see_what_the_reading_experience_looks_like_for_free_and_premium_users": "免费用户和高级版用户分别能获得什么。",
     "interactive_reading_sessions": "互动阅读",
     "available_to_all_users": "所有用户均可使用",
-    "every_session_features_ai_generated_illustrations_interactive_word_highlighting_text_to_sp": "每次阅读都有一个故事（带下划线的词可以点击）、语音朗读和浮动阅读计时器。目前故事只有文字和朗读，没有图片。",
+    "every_session_features_ai_generated_illustrations_interactive_word_highlighting_text_to_sp": "每次阅读都有一个配图故事，可以点按带下划线的单词，还有朗读功能和悬浮阅读计时器。",
     "story_library_amp_profiles": "故事库",
-    "save_unlimited_stories_track_reading_streaks_manage_multiple_child_profiles_and_pick_up_ri": "无限保存故事、记录连续阅读，随时接着上次继续读。",
+    "save_unlimited_stories_track_reading_streaks_manage_multiple_child_profiles_and_pick_up_ri": "不限量保存故事和图片，记录连续阅读天数，从上次停下的地方继续。",
     "vocabulary_amp_quizzes": "词汇与测验",
     "build_a_personal_word_bank_test_comprehension_with_quizzes_earn_achievement_badges_and_vie": "建立专属词库、通过测验检验理解、赢取成就徽章，并查看家长学习报告。",
     "remove": "移除",
@@ -1781,13 +1784,14 @@
     "no_story": "没有故事",
     "no_current_story_to_save": "当前没有可保存的故事。",
     "story_saved_to_your_library": "故事已保存到故事库！",
+    "story_saved_but_some_pictures_were_not": "故事已保存，但有些图片没有保存。请稍后再保存一次。",
     "failed_to_save_story": "未能保存故事。",
     "images_generated_successfully": "图片已生成！",
     "failed_to_generate_images": "未能生成图片。",
     "this_is_where_the_magic_happens_tap_new_story_to_generate_a_personalized_never_ending_stor": "魔法从这里开始！点击“新故事”，按孩子的名字、年龄、年级和兴趣，创作没有固定结局的专属故事。",
     "magic_wand_re_write": "魔法棒（重写）",
-    "see_a_magic_wand_icon_while_reading_tap_it_to_completely_regenerate_the_story_with_fresh_c": "阅读时点击魔法棒，即可保留孩子的信息，生成全新的故事。",
-    "every_story_you_save_goes_here_re_read_favorites_anytime_all_the_original_illustrations_ar": "保存的故事都在这里。随时重读，还可标记收藏、整理故事集。",
+    "see_a_magic_wand_icon_while_reading_tap_it_to_completely_regenerate_the_story_with_fresh_c": "阅读时点击魔法棒，即可保留孩子的信息，生成全新的故事和插画。",
+    "every_story_you_save_goes_here_re_read_favorites_anytime_all_the_original_illustrations_ar": "你保存的每个故事都在这里。随时重读喜欢的故事；保存故事时已经显示的图片会一起保存。你还可以把故事标为收藏，整理自己的故事集。",
     "progress_dashboard": "进步面板",
     "track_your_child_s_reading_journey_with_real_data_stories_read_reading_time_vocabulary_wor": "用真实活动记录了解孩子的阅读旅程：故事、时长、词汇、测验、游戏和连续阅读，所有数字均来自实际活动。",
     "reading_timer": "阅读计时器",
@@ -1826,15 +1830,16 @@
     "we_cancelled_part_of_your_subscription_but_could_not_finish": "我们取消了你订阅的一部分，但没能全部完成，因此你的账户尚未删除。请几分钟后再试，或联系客服。",
     "we_could_not_check_and_cancel_your_subscription_just_now": "我们暂时无法查询并取消你的订阅，因此你的账户尚未删除。请几分钟后再试，或联系客服。",
     "we_could_not_remove_your_saved_story_audio_just_now": "我们暂时无法删除已保存的故事音频，因此你的账户尚未删除。请几分钟后再试。",
+    "we_could_not_remove_your_saved_story_pictures_just_now": "我们暂时无法删除您已保存故事的图片，因此您的账户尚未删除。请几分钟后再试。",
     "we_could_not_remove_all_of_your_information": "我们无法删除你的全部信息，因此你的账户仍然有效。请几分钟后再试，或联系客服。",
-    "your_account_is_closed_but_some_saved_story_audio": "你的账户已关闭，但部分已保存的故事音频尚未删除。请联系客服，以便我们完成删除。",
+    "your_account_is_closed_but_some_saved_story_audio": "您的账户已关闭，但部分已保存故事的音频或图片尚未删除。请联系客服，以便我们完成删除。",
     "an_unexpected_error_occurred_please_try_again": "发生意外错误，请重试。",
     "failed_to_update_account_status_please_try_again": "未能更新账户状态，请重试。",
     "consent_withdrawn_non_essential_data_processing_has_been_stopped": "已撤回同意，非必要数据处理已停止。",
     "failed_to_withdraw_consent_please_try_again": "未能撤回同意，请重试。",
     "tap_the_new_story_button_at_the_top": "点击顶部的新故事",
     "optionally_add_a_special_request_e_g_a_story_about_dinosaurs": "也可填写特别要求，例如“关于恐龙的故事”",
-    "watch_as_pages_generate_one_by_one_with_illustrations": "看着页面一页页出现",
+    "watch_as_pages_generate_one_by_one_with_illustrations": "看着页面一页页出现，随后出现图片",
     "navigate_forward_backward_through_the_story_at_any_time": "随时前后翻阅故事",
     "tap_finish_story_when_your_child_is_ready_for_an_ending": "孩子想看结局时，点击“完成故事”",
     "save_the_story_to_your_library_to_re_read_later": "保存到故事库，以后还能重读！",
@@ -1843,7 +1848,7 @@
     "great_for_when_your_child_wants_another_one": "孩子说“再来一个”时正合适！",
     "tap_save_story_at_the_end_of_any_reading_session": "阅读结束时点击“保存故事”",
     "find_all_saved_stories_in_the_library_sidebar_tab": "在侧栏“故事库”中找到保存的故事",
-    "tap_any_saved_story_to_re_read_it_with_all_original_images": "点击已保存的故事即可重读",
+    "tap_any_saved_story_to_re_read_it_with_all_original_images": "点按任意已保存的故事，连同保存的图片一起重读",
     "star_your_favorites_for_quick_access": "给喜欢的故事加星，方便下次找到",
     "view_stories_read_reading_time_and_vocabulary_count": "查看已读故事、阅读时长和词汇量",
     "check_comprehension_scores_from_quizzes": "查看理解测验得分",
@@ -1863,9 +1868,9 @@
     "update_payment_method_or_cancel_subscription": "更新付款方式或取消订阅",
     "apply_discount_codes": "使用优惠码",
     "how_do_i_create_a_new_story": "如何创作新故事？",
-    "go_to_my_stories_from_the_sidebar_then_tap_the_new_story_button_at_the_top_you_can_optiona": "进入“我的故事”，点击新故事。可以指定太空等主题，或加入宠物。系统会逐页生成故事。",
+    "go_to_my_stories_from_the_sidebar_then_tap_the_new_story_button_at_the_top_you_can_optiona": "进入“我的故事”，点击新故事。可以指定太空等主题，或加入宠物。系统会逐页生成带插画的故事。",
     "can_my_child_read_the_same_story_again": "孩子可以重读同一个故事吗？",
-    "yes_after_finishing_a_story_tap_save_story_to_add_it_to_your_library_you_can_re_read_saved": "可以！读完后点击“保存故事”，即可随时从故事库重读。",
+    "yes_after_finishing_a_story_tap_save_story_to_add_it_to_your_library_you_can_re_read_saved": "可以！读完故事后，点按“保存故事”即可加入你的书库。已保存的故事随时可以重读，图片也一起保存。",
     "do_stories_ever_end": "故事会结束吗？",
     "stories_are_designed_to_continue_as_long_as_your_child_wants_when_they_re_ready_to_wrap_up": "孩子想读多久，故事就能继续多久！点击“完成故事”即可生成结局，之后还可以继续第二部。",
     "how_does_the_reading_timer_work": "阅读计时器如何使用？",
@@ -2247,8 +2252,8 @@
     "extra_you_scored_score_out_of_3": "你得了{{score}}分，满分3分！",
     "extra_remaining_of_limit_free_stories_left_then_try_premium_free_for_days_days": "还剩{{remaining}}个免费故事，共{{limit}}个。之后可免费试用{{days}}天高级会员。",
     "extra_time_2_read_personalized_reading_adventures_where_your_child_is_the_main_character": "Time-2-Read：让孩子成为主角的专属阅读历险",
-    "extra_time_2_read_writes_a_brand_new_illustrated_story_around_your_child_their_name_the_things_they_love_and_the_reading_level_they_are_at_it_is_built_for_kids_ages_3_to_15_from_pre_readers_who_listen_along_with_read_aloud_narration_to_confident_readers_who_want_a_challenge": "Time-2-Read根据孩子的名字、喜好和阅读水平，创作全新的故事。适合3至15岁孩子，从听朗读的启蒙读者，到喜爱挑战的熟练读者都能享受阅读。",
-    "extra_your_child_is_the_hero_of_every_story_with_an_illustration_on_every_page": "孩子是每个故事的主角。",
+    "extra_time_2_read_writes_a_brand_new_illustrated_story_around_your_child_their_name_the_things_they_love_and_the_reading_level_they_are_at_it_is_built_for_kids_ages_3_to_15_from_pre_readers_who_listen_along_with_read_aloud_narration_to_confident_readers_who_want_a_challenge": "Time-2-Read根据孩子的名字、喜好和阅读水平，创作全新的插画故事。适合3至15岁孩子，从听朗读的启蒙读者，到喜爱挑战的熟练读者都能享受阅读。",
+    "extra_your_child_is_the_hero_of_every_story_with_an_illustration_on_every_page": "每个故事的主角都是你的孩子，还配有相应的图片。",
     "extra_tap_any_word_to_hear_it_with_phonics_help_to_sound_out_tricky_words": "轻点带下划线的词即可听发音，还能借助自然拼读读懂难词。",
     "extra_text_to_speech_narration_and_word_by_word_highlighting": "故事可语音朗读。高级版在学前班到四年级的故事中逐词高亮。",
     "extra_a_20_minute_reading_timer_built_into_every_story_the_20_minutes_of_screen_time_that_s_actually_reading": "每个故事内置20分钟阅读计时器，让屏幕时间真正用于阅读。",
@@ -2450,7 +2455,9 @@
     "discount_code_used_up": "此优惠码已达到使用次数上限",
     "discount_code_validated": "✅ 代码验证通过！",
     "internal_server_error": "服务器内部错误",
-    "plan_tts_free": "语音工具：听发音、看解释和拆分音节"
+    "plan_tts_free": "语音工具：听发音、看解释和拆分音节",
+    "stories_with_pictures": "配图故事",
+    "saved_stories_keep_their_pictures": "保存的故事会保留图片"
   },
   "readingTutorial": {
     "step1": {
@@ -2598,10 +2605,10 @@
   "about": {
     "back": "返回首页",
     "title": "关于 Time-2-Read",
-    "intro": "孩子每次阅读时，Time-2-Read 都会为他们创作一个新故事。故事围绕孩子的名字、喜好和当前阅读水平展开，适合约 3 至 15 岁的孩子，无论是还在听故事的小朋友，还是想迎接挑战的熟练读者。",
+    "intro": "孩子每次阅读时，Time-2-Read 都会为他们创作一个新的插图故事。故事围绕孩子的名字、喜好和当前阅读水平展开，适合约 3 至 15 岁的孩子，无论是还在听故事的小朋友，还是想迎接挑战的熟练读者。",
     "how": "Time-2-Read 如何使用？",
     "setup": "告诉我们孩子的名字、年龄和兴趣，再选择阅读水平。",
-    "story": "Time-2-Read 会创作以孩子为主角的故事。",
+    "story": "Time-2-Read 以你的孩子为主角写故事，并配上图片。",
     "word": "轻点带下划线的单词即可听发音，还能借助自然拼读帮助读出难词。",
     "narration": "朗读功能会读出故事。高级版会在朗读时高亮词语，适用于学前班到四年级。",
     "timer": "每个故事都配有 20 分钟的阅读计时器。",
