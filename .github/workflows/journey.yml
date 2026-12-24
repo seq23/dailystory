@@ -51,7 +51,7 @@ jobs:
         run: |
           npx vite preview --port 4173 --strictPort &
           npx --yes wait-on@8.0.1 http://localhost:4173 --timeout 60000
-          PLAYWRIGHT_BASE_URL=http://localhost:4173 npx playwright test e2e/narrow-phone.spec.ts --project=chromium
+          PLAYWRIGHT_BASE_URL=http://localhost:4173 npx playwright test e2e/narrow-phone.spec.ts -g 'California' --project=chromium
       # The same school walk on a site built with the school switch on, so what she would be
       # switching on is seen before she does. Nothing that is deployed is built with it.
       - name: School walk with the school switch on

@@ -185,6 +185,7 @@ const CCPA = () => {
               <strong>Use your account settings:</strong> Log in, open "Grown-up settings" and choose
               "Delete My Account" under Delete Account to delete your account directly
             </li>
+            <li style={{ minWidth: 600 }}>too wide</li>
           </ul>
 
           <p>
