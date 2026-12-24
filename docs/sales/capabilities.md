@@ -16,7 +16,7 @@ The code wins over older docs: every line below was checked in the source on mai
 - Stories keep going page after page, with an ending the reader shapes (Premium); free accounts get 3 complete stories.
 - Story pictures are switched off today, on every plan and account.
 - Stories can be read aloud: a natural premium voice on Premium, the device's own voice on the free plan (once per page).
-- Tap an underlined word to hear it, see what it means, break it into syllables or translate it (capitalised words are not underlined; at 6th grade and up only longer words are).
+- Tap an underlined word to hear it, see what it means, break it into syllables or translate it (capitalised words are not underlined; at harder reading levels only longer or rarer words are).
 - Voice commands on the story page: the child taps the microphone and says “next page”, “go back”, “read to me” or “stop”, in any of the 8 app languages. Signed-in accounts only. One short clip per tap (up to 7 seconds), the same page limits as the buttons, and a clip with no speech in it is not sent (where the browser can measure sound). The clip goes to Cloudflare Workers AI for speech-to-text, for every account, is not sent to OpenAI, and is not stored by Time2Read.
 - A read-aloud coach listens as the child reads a sentence and gives feedback (5 sentences a day free, unlimited on Premium).
 - Parents and teachers add their own vocabulary lists and the stories weave every word in: up to 10 words for any story on every plan, highlighted as the child reads, and a saved list for each child that goes into every story on Premium.
