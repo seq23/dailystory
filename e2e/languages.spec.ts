@@ -102,6 +102,28 @@ async function look(page: Page, info: TestInfo, lang: string, screen: string, pr
   if (nav.some((row) => row.covered)) problems.push(`${screen}: the page number is covered at ${page.viewportSize()!.width}`);
   if (nav.some((row) => row.outside)) problems.push(`${screen}: Back or Next is cut by its card at ${page.viewportSize()!.width}`);
   if (nav.some((row) => row.dropped)) problems.push(`${screen}: Back and Next are not on one line at ${page.viewportSize()!.width}`);
+  // a close button (X) never sits on words, a picture or another button (23 Dec 2026: in Arabic it covered "Back" and the logo)
+  const closes = await page.evaluate(() => [...document.querySelectorAll('svg.lucide-x')]
+    .map((icon) => icon.closest('button'))
+    .filter((close): close is HTMLButtonElement => !!close && close.checkVisibility())
+    .map((close) => {
+      const x = close.getBoundingClientRect();
+      const box = close.closest('[role="dialog"]') ?? close.parentElement!;
+      const rects = [...box.querySelectorAll('img, button, a')]
+        .filter((other) => other !== close && !other.contains(close) && other.checkVisibility())
+        .map((other) => other.getBoundingClientRect());
+      const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const parent = node.parentElement!;
+        if (close.contains(node) || parent.closest('.sr-only') || !node.textContent!.trim() || !parent.checkVisibility()) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        rects.push(...range.getClientRects());
+      }
+      return rects.some((r) => r.width > 1 && r.left < x.right - 2 && r.right > x.left + 2 && r.top < x.bottom - 2 && r.bottom > x.top + 2);
+    }));
+  if (['auth', 'menu'].includes(screen) && !closes.length) problems.push(`${screen}: no close button seen`);
+  if (closes.some(Boolean)) problems.push(`${screen}: the close button covers something at ${page.viewportSize()!.width}`);
   // the brand name is shown whole or not at all, never "Tim"
   const cut = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-testid="brand-name"]')].some((name) => {
     const box = name.getBoundingClientRect();
