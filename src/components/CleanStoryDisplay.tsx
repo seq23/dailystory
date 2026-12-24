@@ -3406,7 +3406,7 @@ const handleSaveStoryNow = async () => {
         title: storyTitle || `${safeUserInfo.name}'s Adventure`,
         segments,
         difficulty: currentDifficulty,
-        // Saved stories show the grade they were written at ("Reads at 3rd grade").
+        // Saved stories show the grade they were written at ("Story level: 3rd grade").
         readingGrade: levelRef.current.grade,
         estimatedReadingTime,
         wordCount,

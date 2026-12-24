@@ -210,7 +210,7 @@ const handleHome = async () => {
   };
 
 const getDifficultyLabel = (level: ReadingLevel | null) => {
-    // Shown as a grade ("Reads at 2nd grade"); level names stay internal.
+    // Shown as a grade ("Story level: 2nd grade"); level names stay internal.
     return readsAtLabel(endGrade, level);
   };
 

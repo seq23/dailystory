@@ -112,6 +112,12 @@ describe("saved stories show the grade they were written at", () => {
     expect(lib).toMatch(/readsAtLabel\(story\.readingGrade, story\.difficulty\)/);
     expect(lib).toMatch(/Story level: any grade/);
   });
+  it("the library filter says Story level on every item and placeholder, never Reads at", () => {
+    const lib = read("src/components/PremiumStoryLibrary.tsx");
+    expect(lib).toMatch(/placeholder=\{uiText\("Story level: any grade"\)\}/);
+    expect(lib).toMatch(/<SelectItem key=\{g\} value=\{g\}>\{readsAtLabel\(g\)\}<\/SelectItem>/);
+    expect(lib).not.toMatch(/uiText\("Reads at"\)/);
+  });
   it("the migration is additive and normalizes stored values", () => {
     const m = read("supabase/migrations/20261026233000_reads_at.sql");
     expect(m).toMatch(/add column if not exists reading_grade text/);
