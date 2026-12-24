@@ -1,10 +1,7 @@
 import { uiText } from "@/i18n/uiText";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslation } from "react-i18next";
-// zod/v3: the installed @hookform/resolvers 3 reads ZodError.errors, which zod 4 removed
-import * as z from "zod/v3";
 import { Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -14,14 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { DebugLogger } from "@/services/DebugLogger";
 
-// Built when the form opens, so its two warnings are in the language on screen.
-const buildFeedbackSchema = () => z.object({
-  rating: z.number().min(1, uiText("Please choose a rating")).max(5),
-  category: z.string().min(1, uiText("Please select a category")),
-  message: z.string().min(1, uiText("Please enter your feedback")),
-});
-
-type FeedbackFormData = z.infer<ReturnType<typeof buildFeedbackSchema>>;
+type FeedbackFormData = { rating: number; category: string; message: string };
 
 interface FeedbackFormProps {
   onClose: () => void;
@@ -34,7 +24,6 @@ export function FeedbackForm({ onClose }: FeedbackFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<FeedbackFormData>({
-    resolver: zodResolver(buildFeedbackSchema()),
     defaultValues: {
       rating: 0,
       category: "",
@@ -104,6 +93,7 @@ export function FeedbackForm({ onClose }: FeedbackFormProps) {
         <FormField
           control={form.control}
           name="rating"
+          rules={{ min: { value: 1, message: uiText("Please choose a rating") }, max: 5 }}
           render={() => (
             <FormItem>
               <FormLabel>{t("feedback.ratingLabel")}</FormLabel>
@@ -137,6 +127,7 @@ export function FeedbackForm({ onClose }: FeedbackFormProps) {
         <FormField
           control={form.control}
           name="category"
+          rules={{ required: uiText("Please select a category") }}
           render={({ field }) => (
             <FormItem>
               <FormLabel>{t("feedback.categoryLabel")}</FormLabel>
@@ -163,6 +154,7 @@ export function FeedbackForm({ onClose }: FeedbackFormProps) {
         <FormField
           control={form.control}
           name="message"
+          rules={{ required: uiText("Please enter your feedback") }}
           render={({ field }) => (
             <FormItem>
               <FormLabel>{t("feedback.messageLabel")}</FormLabel>
