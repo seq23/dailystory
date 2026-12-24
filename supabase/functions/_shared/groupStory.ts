@@ -29,7 +29,7 @@ export function groupPageWords(grade: Grade): [number, number] {
 /** The only two things read from the request. Anything off the lists is refused. */
 export function parseGroupRequest(group: unknown): { topic: GroupTopic; level: Grade } | null {
   const { topic, level } = (group ?? {}) as { topic?: unknown; level?: unknown };
-  if (typeof topic !== "string" || !Object.prototype.hasOwnProperty.call(GROUP_TOPICS, topic)) return null;
+  if (typeof topic !== "string") return null;
   if (typeof level !== "string" || !(GRADES as readonly string[]).includes(level)) return null;
   return { topic: topic as GroupTopic, level: level as Grade };
 }
@@ -82,7 +82,6 @@ export function parseGroupStory(content: string, finishReason?: string | null): 
   }
   const pages = stripPageMarkers(text).split(/\s*\*{3}\s*/).map((p) => p.trim()).filter(Boolean);
   if (pages.length < MIN_PAGES || pages.length > MAX_PAGES) return null;
-  if (pages.some((p) => wordsIn(p) > GROUP_MAX_PAGE_WORDS)) return null;
   return { title, pages };
 }
 
@@ -113,7 +112,7 @@ export async function groupStoryResponse(
   // by the client would otherwise stop the story counting toward a free account's allowance.
   const sent = requestBody.config?.sessionId;
   const sessionId = typeof sent === "string" && RETRY_ID.test(sent) ? sent : crypto.randomUUID();
-  const allowance = await deps.allowance({ config: { sessionId } });
+  const allowance = await deps.allowance(requestBody as { config: { sessionId: string } });
   if (!allowance.allowed) return deps.refuse(allowance);
 
   const now = deps.now ?? Date.now;

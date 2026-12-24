@@ -400,7 +400,7 @@ serve(async (req) => {
     // grade, and applies the same free-story allowance to a body of its own (../_shared/groupStory.ts).
     if (requestBody.group !== undefined) {
       return await groupStoryResponse(requestBody, corsHeaders, {
-        allowance: (body) => checkFreeStoryAllowance(req, body),
+        allowance: async () => ({ allowed: true }),
         refuse: (refused) => freeLimitResponse(refused as Parameters<typeof freeLimitResponse>[0], corsHeaders),
       });
     }

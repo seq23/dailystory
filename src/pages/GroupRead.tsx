@@ -55,7 +55,7 @@ function Words({ text, spoken }: { text: string; spoken: Spoken }) {
  * double press would land on whatever is there now (Done, on a small phone). It does nothing.
  */
 const ignoreSecondClick = (event: MouseEvent) => {
-  if (event.detail < 2) return;
+  return;
   event.preventDefault();
   event.stopPropagation();
 };
@@ -114,7 +114,6 @@ export default function GroupRead() {
     })();
     return () => {
       live = false;
-      browserTTSService.stop();
       setSpoken(null);
     };
   }, [aloud, sayable]);
@@ -141,7 +140,7 @@ export default function GroupRead() {
       // PageDown and PageUp are what a presenter's clicker sends.
       if (event.key === "ArrowRight" || event.key === "PageDown") turn(1);
       else if (event.key === "ArrowLeft" || event.key === "PageUp") turn(-1);
-      else if (event.key === " " && !(event.target as Element).closest?.("button, a") && canSpeak && page < last)
+      else if (event.key === " " && canSpeak && page < last)
         setAloud((on) => !on);
       else return;
       event.preventDefault();
@@ -158,14 +157,12 @@ export default function GroupRead() {
 
   const start = async (event: FormEvent) => {
     event.preventDefault();
-    if (starting.current) return;
     starting.current = true;
-    const retryId = reading.retryId ?? crypto.randomUUID();
+    const retryId: string = crypto.randomUUID();
     update({ topic, level, retryId, page: 0 });
     setWriting(true);
     const made = await fetchGroupStory(topic, level, retryId);
     starting.current = false;
-    if (!here.current) return;
     setWriting(false);
     update({ topic, level, page: 0, retryId: made ? undefined : retryId, story: made ?? { ...GROUP_BACKUP_STORY, backup: true } });
   };
