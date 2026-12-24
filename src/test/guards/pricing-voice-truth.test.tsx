@@ -24,6 +24,7 @@ vi.mock("@/services/BrowserTTSService", () => ({ browserTTSService: { stop: () =
 import { STORY_VOICE_COMMANDS, parseStoryVoiceCommand } from "@/lib/voice/storyVoiceCommands";
 import { READ_ALOUD_FREE_SENTENCES_PER_DAY } from "@/lib/freeStoryAllowance";
 import { freeFeatures, premiumFeatures, additionalOfferings, enterpriseFeatures } from "@/constants/featureLists";
+import { TTS_CONFIG } from "@/config/ttsConfig";
 import { VoiceCommandsHelp } from "@/components/VoiceCommandsHelp";
 import PricingSection from "@/components/PricingSection";
 import ReadAloudCoach from "@/components/ReadAloudCoach";
@@ -71,13 +72,20 @@ describe("every plan line about voice or read-aloud is what the code gives", () 
   it("free account: voice commands, and practice with the real daily number", () => {
     const lines = freeFeatures.filter(isVoiceLine);
     expect(lines.some((f) => /voice command/i.test(f) && /free account/i.test(f))).toBe(true);
-    const practice = lines.find((f) => /read-aloud/i.test(f));
+    const practice = lines.find((f) => /read-aloud practice/i.test(f));
     expect(practice).toBeTruthy();
     expect(practice!.match(/\d+/g)).toEqual([String(READ_ALOUD_FREE_SENTENCES_PER_DAY)]);
   });
 
+  it("each plan names the voice its readers hear", () => {
+    expect(TTS_CONFIG.GUEST_TTS_PROVIDER).toBe("browser");
+    expect(freeFeatures).toContain("Read-aloud in your device's voice");
+    expect(TTS_CONFIG.PREMIUM_TTS_PROVIDER).not.toBe("browser");
+    expect(premiumFeatures).toContain("Read-aloud in a natural voice, replay any time");
+  });
+
   it("premium: voice commands and unlimited practice; no voice line sits only under Premium extras", () => {
-    expect(premiumFeatures.filter(isVoiceLine).sort()).toEqual(["Unlimited read-aloud practice", "Voice commands on the story page"]);
+    expect(premiumFeatures.filter(isVoiceLine).sort()).toEqual(["Read-aloud in a natural voice, replay any time", "Unlimited read-aloud practice", "Voice commands on the story page"]);
     expect(additionalOfferings.filter(isVoiceLine)).toEqual([]);
     expect(enterpriseFeatures.filter(isVoiceLine)).toEqual([]);
   });

@@ -203,7 +203,7 @@ export function PricingSection({ compact }: PricingSectionProps) {
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-muted-foreground">
-                  {uiText("Each session has a story with underlined words to tap, read-aloud, and a floating reading timer.")}
+                  {uiText("Each session has a story with underlined words to tap, read-aloud, and a floating reading timer. Stories are words and narration, with no pictures for now.")}
                 </p>
               </CardContent>
             </Card>

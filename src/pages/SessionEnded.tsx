@@ -324,11 +324,11 @@ const getDifficultyLabel = (level: ReadingLevel | null) => {
                   </div>
                   <div className="flex items-center gap-2">
                     <TrendingUp className="w-4 h-4 shrink-0" />
-                    <span>{t("sessionEnded.premiumBenefits.personalizedDifficulty", "Personalized difficulty adjustments as your child improves")}</span>
+                    <span>{t("sessionEnded.premiumBenefits.personalizedDifficulty", "Reading level you can change any time, with automatic step-up in 6th to 10th grade")}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <BookOpen className="w-4 h-4 shrink-0" />
-                    <span>{t("sessionEnded.premiumBenefits.curatedLibrary", "Curated story library and recommendations")}</span>
+                    <span>{t("sessionEnded.premiumBenefits.curatedLibrary", "Reading suggestions for each child on the parent dashboard")}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <TrendingUp className="w-4 h-4 shrink-0" />
