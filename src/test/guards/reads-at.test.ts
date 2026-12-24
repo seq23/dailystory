@@ -117,6 +117,8 @@ describe("saved stories show the grade they were written at", () => {
     expect(lib).toMatch(/placeholder=\{uiText\("Story level: any grade"\)\}/);
     expect(lib).toMatch(/<SelectItem key=\{g\} value=\{g\}>\{readsAtLabel\(g\)\}<\/SelectItem>/);
     expect(lib).not.toMatch(/uiText\("Reads at"\)/);
+    // The longer wording wraps inside the closed filter instead of being cut off at 320 px
+    expect(lib).toMatch(/h-auto[^"]*\[&>span\]:line-clamp-none" data-testid="library-reads-at"/);
   });
   it("the migration is additive and normalizes stored values", () => {
     const m = read("supabase/migrations/20261026233000_reads_at.sql");
