@@ -68,6 +68,8 @@ for (const [width, height] of sizes) {
         await shot('doors');
       }
       const written = writes(page);
+      const crashed: string[] = [];
+      page.on('pageerror', (error) => crashed.push(error.message));
       await door.click();
       await expect(page).toHaveURL(/\/schools\/read$/);
       await expect(page.getByRole('radio')).toHaveCount(8);
@@ -109,6 +111,7 @@ for (const [width, height] of sizes) {
         { group: { topic: 'ocean', level: '2' }, config: { sessionId: expect.stringMatching(/^[0-9a-f-]{36}$/) } },
       ]);
       expect(written, 'nothing is written to any record').toEqual([]);
+      expect(crashed, 'no error on any screen').toEqual([]);
     });
   }
 }
