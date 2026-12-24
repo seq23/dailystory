@@ -182,7 +182,7 @@ export default function GroupRead() {
 
   if (writing) {
     return (
-      <main className="group-read" onClickCapture={ignoreSecondClick}>
+      <main className="group-read" onClickCapture={ignoreSecondClick} onMouseDownCapture={ignoreSecondClick}>
         <div className="group-text" role="status">
           <h1>{t("groupRead.writing")}</h1>
         </div>
@@ -248,7 +248,12 @@ export default function GroupRead() {
   );
 
   return (
-    <main className="group-read" onClickCapture={page === 0 ? ignoreSecondClick : undefined}>
+    <main
+      className="group-read"
+      onClickCapture={page === 0 ? ignoreSecondClick : undefined}
+      // The second press would also select the words now under it.
+      onMouseDownCapture={page === 0 ? ignoreSecondClick : undefined}
+    >
       <div className="group-top">
         <span>{onStoryPage && t("groupRead.pageOf", { n: page, total: story.pages.length })}</span>
         {page < last && (

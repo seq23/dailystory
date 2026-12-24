@@ -99,7 +99,8 @@
   padding: 1rem 0;
   font-family: Fredoka, system-ui, sans-serif;
 }
-.group-text:focus:not(:focus-visible) { outline: none; }
+/* The story area takes focus only so Space and the arrows work: no box round the words. */
+.group-read .group-text:focus { outline: none; }
 .group-text h1 {
   max-width: 24ch;
   font-size: clamp(2rem, 5.5vw, 5rem);
@@ -121,6 +122,8 @@
 @media (min-width: 1000px) {
   .group-page { font-size: clamp(40px, 3.1vw, 60px); line-height: 1.5; }
   .group-note { font-size: 1.75rem; }
+  .group-read .group-top { font-size: 1.25rem; }
+  .group-read .group-top button { font-size: 1.25rem; }
 }
 .group-text .is-sentence { background: hsl(var(--accent) / 0.35); }
 .group-text .is-word {

@@ -80,6 +80,7 @@ for (const [width, height] of sizes) {
       await page.getByRole('button', { name: 'Start' }).dblclick();
       await expect(page.getByRole('heading', { name: TITLE })).toBeVisible();
       await screenOnly(page, ['Done', 'Read aloud', 'Start reading'], 'title card');
+      expect(await page.evaluate(() => String(window.getSelection())), 'a double press selects nothing').toBe('');
       await shot('title');
 
       // Only the keyboard from here, as with a presenter's clicker.
@@ -88,6 +89,8 @@ for (const [width, height] of sizes) {
       await screenOnly(page, ['Done', 'Back', 'Read aloud', 'Next'], 'story page');
       const line = page.locator('.group-page');
       await expect(line).toHaveText(PAGES[0]);
+      const box = await page.locator('.group-text').evaluate((el) => getComputedStyle(el).outlineStyle);
+      expect(box, 'no box round the words on the wall').toBe('none');
       if (width >= 1280) {
         const size = await line.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
         expect(size, 'words read from the back of a room').toBeGreaterThanOrEqual(40);
