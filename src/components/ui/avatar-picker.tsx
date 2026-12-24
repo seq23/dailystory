@@ -78,7 +78,7 @@ export const AvatarPicker = React.forwardRef<
 
   return (
     <div ref={ref} className={cn("space-y-5", className)} data-testid="avatar-picker">
-      <fieldset className="space-y-2">
+      <fieldset className="min-w-0 space-y-2">
         <legend className="text-base font-semibold text-foreground">
           {t("avatarPicker.picture", "Picture")}
         </legend>
@@ -109,7 +109,7 @@ export const AvatarPicker = React.forwardRef<
         </div>
       </fieldset>
 
-      <fieldset className="space-y-2">
+      <fieldset className="min-w-0 space-y-2">
         <legend className="text-base font-semibold text-foreground">
           {t("avatarPicker.skinTone", "Skin tone")}
         </legend>
