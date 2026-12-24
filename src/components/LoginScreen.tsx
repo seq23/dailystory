@@ -404,7 +404,7 @@ export const LoginScreen = ({ userInfo, onBack }: LoginScreenProps = {}) => {
             window.location.href = '/';
           }
         }}
-        className="absolute top-4 right-4 z-50 text-white hover:bg-red-500/30 border border-white/30 backdrop-blur-sm bg-black/20 rounded-lg p-2 shadow-lg transition-all duration-200 hover:scale-105"
+        className="absolute top-4 end-4 z-50 text-white hover:bg-red-500/30 border border-white/30 backdrop-blur-sm bg-black/20 rounded-lg p-2 shadow-lg transition-all duration-200 hover:scale-105"
         aria-label={t("loginScreen.close", "Close")}
       >
         <X className="w-5 h-5" />
