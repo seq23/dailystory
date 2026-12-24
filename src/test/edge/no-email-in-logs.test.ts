@@ -25,6 +25,7 @@ beforeEach(() => {
   s.storageErrors = {};
   s.deletedUsers = [];
   s.getUserError = undefined;
+  s.emailConfirmedAt = undefined;
   s.deleteUserError = undefined;
   s.stripe = { customers: [], subscriptions: [], sessions: [], calls: [] };
 });
@@ -87,6 +88,7 @@ describe("a mail refusal that quotes the address", () => {
       : undefined;
 
   it("is masked when the consent email is refused", async () => {
+    edgeState().emailConfirmedAt = "2026-01-01T00:00:00Z";
     edgeState().tables = {
       child_profiles: [{ id: CHILD, parent_user_id: ONE, display_name: "Test Child" }],
       parental_consents: [{ id: "consent-1" }],

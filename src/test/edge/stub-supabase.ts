@@ -56,7 +56,7 @@ export function createClient(_url?: string, _key?: string, options?: { global?: 
         if (passed === undefined && state.headerOnlyLookupFails) return { data: { user: null }, error: { message: "Auth session missing!" } };
         const token = passed ?? signedIn ?? "";
         const id = state.userIdFor(token);
-        return id ? { data: { user: { id, email: state.emailFor?.(token) ?? undefined, app_metadata: structuredClone(state.appMetadata ?? {}), user_metadata: {} } }, error: null } : { data: { user: null }, error: { message: "invalid token" } };
+        return id ? { data: { user: { id, email: state.emailFor?.(token) ?? undefined, email_confirmed_at: state.emailConfirmedAt, app_metadata: structuredClone(state.appMetadata ?? {}), user_metadata: {} } }, error: null } : { data: { user: null }, error: { message: "invalid token" } };
       },
       admin: {
         getUserById: async (id: string) => {
