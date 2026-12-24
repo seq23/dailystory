@@ -41,7 +41,7 @@ async function shape(page: Page) {
       }
     }
     const specks = [...document.querySelectorAll('svg.lucide')]
-      .filter((s) => { const r = s.getBoundingClientRect(); return r.width > 0 && r.width < 12; })
+      .filter((s) => { const r = s.getBoundingClientRect(); return r.width > 0 && (r.width < 12 || r.width < r.height - 1); })
       .map((s) => `${Math.round(s.getBoundingClientRect().width)}px ${(s.parentElement?.textContent ?? '').trim().slice(0, 40)}`);
     return { lone, specks };
   });
