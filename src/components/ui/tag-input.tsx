@@ -12,7 +12,7 @@ interface TagInputProps {
   onBlur?: (value: string) => void;
   disabled?: boolean;
   supportStructured?: boolean; // New prop for structured format support
-  validateInput?: (text: string) => { isValid: boolean; issues?: string[] };
+  validateInput?: (text: string) => { isValid: boolean; issues?: string[]; kinds?: string[] };
   validationError?: string[];
 }
 
@@ -94,13 +94,7 @@ export const TagInput = ({ value, onChange, placeholder, className, onBlur, disa
   // Check if current input has validation errors
   const hasCurrentInputErrors = validateInput && currentInput.trim() ? !validateInput(currentInput.trim()).isValid : false;
   const currentInputErrors = validateInput && currentInput.trim() ? validateInput(currentInput.trim()).issues || [] : [];
-  const hasCoppaViolation = currentInputErrors.some(issue => 
-    issue.includes('personal') || 
-    issue.includes('contact') || 
-    issue.includes('number') ||
-    issue.includes('email') ||
-    issue.includes('address')
-  );
+  const hasCoppaViolation = Boolean(validateInput && currentInput.trim() && validateInput(currentInput.trim()).kinds?.length);
 
   return (
     <ValidationTooltip

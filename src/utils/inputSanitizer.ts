@@ -2,6 +2,18 @@ import DOMPurify from 'dompurify';
 import { LeanSecurity } from './LeanSecurity';
 import type { IncidentKind } from '../../supabase/functions/_shared/incidentFields';
 
+/** What a parent reads: one plain line per kind, never the name of the check that found it. */
+const PLAIN_LINE = {
+  address: 'Looks like an address',
+  phone_number: 'Looks like a phone number',
+  school: 'Looks like a school name',
+  full_name: 'Looks like a full name',
+  birth_date: 'Looks like a birth date',
+  contact: 'Looks like contact details',
+  personal_detail: 'Looks like private details',
+  email: 'Looks like an email or web address',
+} satisfies Partial<Record<IncidentKind, string>>;
+
 export class InputSanitizer {
   private static config = {
     ALLOWED_TAGS: [],
@@ -95,9 +107,9 @@ export class InputSanitizer {
     { pattern: /\b(bad|hot|sexy|fine|nasty)\s+(hoe?s?|girl?s?|boy?s?|bitch|chick?s?)\b/gi, reason: 'inappropriate description' },
     { pattern: /\b(big|huge|small|tiny)\s+(boob?s?|tit?s?|butt?s?|ass|dick?s?|penis|vagina)\b/gi, reason: 'inappropriate body reference' },
     { pattern: /\b(having|want|need|like)\s+(sex|intercourse|coitus|fucking|mating)\b/gi, reason: 'inappropriate sexual content' },
-    { pattern: /\b(my|our|the)\s+(house|home|address|location)\s+(at|on|is)\s+\d/gi, reason: 'personal location information', kind: 'address' as IncidentKind },
-    { pattern: /\b(born|birthday|bday)\s+(on|at|in)?\s*\d+[\/\-\.]\d+/gi, reason: 'personal birth information', kind: 'birth_date' as IncidentKind },
-    { pattern: /\b(call|text|email|contact)\s+me\s+(at|on)?\s*[\d\-\(\)]/gi, reason: 'personal contact request', kind: 'contact' as IncidentKind }
+    { pattern: /\b(my|our|the)\s+(house|home|address|location)\s+(at|on|is)\s+\d/gi, reason: 'personal location information', kind: 'address' as const },
+    { pattern: /\b(born|birthday|bday)\s+(on|at|in)?\s*\d+[\/\-\.]\d+/gi, reason: 'personal birth information', kind: 'birth_date' as const },
+    { pattern: /\b(call|text|email|contact)\s+me\s+(at|on)?\s*[\d\-\(\)]/gi, reason: 'personal contact request', kind: 'contact' as const }
   ];
 
   /**
@@ -169,7 +181,7 @@ export class InputSanitizer {
       const matchesNormalized = pattern.test(normalized);
       pattern.lastIndex = 0;
       if (matchesNormalized || pattern.test(cleaned)) {
-        issues.push(`Contains ${reason} not suitable for children`);
+        issues.push(kind ? PLAIN_LINE[kind] : `Contains ${reason} not suitable for children`);
         if (kind) kinds.add(kind);
         suggestions.push('Please rephrase using child-friendly language');
       }
@@ -198,7 +210,7 @@ export class InputSanitizer {
     };
 
     const checksToRun = contextChecks[context] || contextChecks.general;
-    const kindOf: Record<keyof typeof personalInfoPatterns, IncidentKind> = {
+    const kindOf: Record<keyof typeof personalInfoPatterns, keyof typeof PLAIN_LINE> = {
       contact: 'contact',
       personal: 'personal_detail',
       personalInfo: 'phone_number',
@@ -216,7 +228,7 @@ export class InputSanitizer {
       const namedSchool = checkType === 'school' &&
         /\b(at|to)\s+[A-Z][a-z]+(\s+[A-Z][a-z]+)?\s+(High|Middle)\b/.test(cleaned);
       if (namedSchool || pattern.test(cleaned) || pattern.test(normalized)) {
-        issues.push(`Contains personal information that shouldn't be shared (${checkType})`);
+        issues.push(PLAIN_LINE[kindOf[checkType as keyof typeof personalInfoPatterns]]);
         kinds.add(kindOf[checkType as keyof typeof personalInfoPatterns]);
         
         if (context === 'name') {
@@ -229,7 +241,7 @@ export class InputSanitizer {
 
     // URL or email detection
     if (/[@.]/.test(cleaned) && (cleaned.includes('.com') || cleaned.includes('@'))) {
-      issues.push('Personal contact information detected');
+      issues.push(PLAIN_LINE.email);
       kinds.add('email');
       suggestions.push('Please remove any email addresses or websites');
     }
@@ -244,7 +256,7 @@ export class InputSanitizer {
 
     return {
       isValid: issues.length === 0,
-      issues,
+      issues: [...new Set(issues)], // two checks can find one kind
       suggestions: suggestions.length > 0 ? suggestions : undefined,
       kinds: [...kinds]
     };

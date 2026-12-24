@@ -3,13 +3,16 @@ import { render, renderHook, screen, fireEvent, act } from '@testing-library/rea
 import { useValidationOnSubmit } from '@/hooks/useValidationOnSubmit';
 import { SpecialRequestDialog } from '@/components/SpecialRequestDialog';
 import { MultiStepUserForm } from '@/components/forms/MultiStepUserForm';
+import { TagInput } from '@/components/ui/tag-input';
+import { InputSanitizer } from '@/utils/inputSanitizer';
 import { FormStep3Personalization } from '@/components/forms/steps/FormStep3Personalization';
 import type { UserInfo } from '@/types';
 
 // The submit check must really stop a wish carrying personal information, on each screen
 // that sends one. All text here is made up.
 
-const { logIncident } = vi.hoisted(() => ({ logIncident: vi.fn() }));
+const { logIncident, toast } = vi.hoisted(() => ({ logIncident: vi.fn(), toast: vi.fn() }));
+vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast }), toast }));
 vi.mock('@/hooks/useIncidentLogger', () => ({ useIncidentLogger: () => ({ logIncident }) }));
 vi.mock('@/hooks/useChildProfiles', () => ({
   useChildProfiles: () => ({ children: [], activeChild: null, setActiveChild: vi.fn(), switching: false }),
@@ -78,7 +81,32 @@ describe('the new-story box', () => {
     expect(onSubmit).not.toHaveBeenCalled();
     const shown = screen.getByText(REFUSED).closest('[role="alert"]')!;
     expect(shown.textContent).not.toContain('Oak');
-    expect(shown.textContent!.split('(addresses)').length - 1).toBe(1);
+    expect(shown.textContent!.split('Looks like an address').length - 1).toBe(1);
+  });
+
+  it('tells the parent the kind in plain words, once, and never the name of the check', async () => {
+    open('my house is at 12 Oak Street and I go to Maple Elementary');
+    fireEvent.click(screen.getByTestId('write-story'));
+    await settle();
+    const shown = screen.getByText(REFUSED).closest('[role="alert"]')!;
+    expect(shown.textContent!.split('Looks like an address').length - 1).toBe(1);
+    expect(shown.textContent!.split('Looks like a school name').length - 1).toBe(1);
+    expect(shown.textContent).not.toMatch(/\((addresses|myHouse|spokenPhone|contact|personal|personalInfo|school|birthdays|name)\)|myHouse|spokenPhone|personal (location|birth|contact) /);
+  });
+
+  it('gives one line for one kind, however many checks find it', () => {
+    expect(InputSanitizer.validateChildSafeInput('my house is at 12 Oak Street', 'general').issues).toEqual([
+      'Looks like an address',
+    ]);
+  });
+
+  // A school name has none of the words the old test for "is this personal?" looked for.
+  it('treats a school name alone as personal information and logs the kind', async () => {
+    open('Maple Elementary');
+    fireEvent.click(screen.getByTestId('write-story'));
+    await settle();
+    expect(screen.getByText(REFUSED)).toBeInTheDocument();
+    expect(logIncident).toHaveBeenCalledWith(expect.objectContaining({ violationType: 'school' }));
   });
 
   it('sends an ordinary wish once, however fast it is tapped', async () => {
@@ -86,6 +114,16 @@ describe('the new-story box', () => {
     await doubleTap(screen.getByTestId('write-story'));
     expect(onSubmit).toHaveBeenCalledTimes(1);
     expect(onSubmit).toHaveBeenCalledWith(ORDINARY);
+  });
+});
+
+describe('the tag box', () => {
+  it('heads a school name as a privacy matter', async () => {
+    render(<TagInput value="" onChange={() => {}} validateInput={(t) => InputSanitizer.validateChildSafeInput(t, 'interest')} />);
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Maple Elementary' } });
+    // The warning wraps the box once the text is refused, so look the box up again.
+    fireEvent.focusIn(screen.getByRole('textbox'));
+    expect((await screen.findAllByText('Privacy Alert')).length).toBeGreaterThan(0);
   });
 });
 
@@ -121,6 +159,18 @@ describe('the story form', () => {
     await settle();
     await doubleTap(skip());
     expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows no "required fields" toast when the stop was personal information', async () => {
+    const onSubmit = open(ADDRESS);
+    await settle();
+    fireEvent.click(screen.getByRole('button', { name: /Add Reading Preferences/ }));
+    toast.mockClear();
+    fireEvent.click(skip());
+    await settle();
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.getByText(REFUSED)).toBeInTheDocument();
+    expect(toast).not.toHaveBeenCalled();
   });
 
   it('stops the same address from the reading-preferences step', async () => {
