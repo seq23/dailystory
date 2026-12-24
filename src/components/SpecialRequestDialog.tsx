@@ -1,5 +1,5 @@
 import { uiText, useUiLanguage } from "@/i18n/uiText";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -187,8 +187,7 @@ export const SpecialRequestDialog: React.FC<SpecialRequestDialogProps> = ({
 
     // Real-time validation
     if (newValue.trim()) {
-      const context = field === 'specialRequest' ? 'theme' : 'general';
-      const validation = InputSanitizer.validateChildSafeInput(newValue, context);
+      const validation = InputSanitizer.validateChildSafeInput(newValue, 'general');
       if (!validation.isValid) {
         setValidationErrors(prev => ({
           ...prev,
@@ -266,20 +265,28 @@ export const SpecialRequestDialog: React.FC<SpecialRequestDialogProps> = ({
     };
   }, [spellcheckTimeouts]);
 
-  const handleSubmit = () => {
+  // A second tap while the check runs is ignored.
+  const checkingRef = useRef(false);
+
+  const handleSubmit = async () => {
+    if (checkingRef.current) return;
     const base = (value || "").trim();
     const vocab = (targetVocab || "").trim();
     const composed = vocab ? `${base ? base + "\n" : ""}Target vocabulary: ${vocab}` : base;
     
     // Validate the composed content before submission
-    const isValid = validateFormOnSubmit({
-      specialRequest: base,
-      targetVocabulary: vocab,
-      composed: composed
-    });
-    
-    if (isValid) {
-      onSubmit(composed);
+    checkingRef.current = true;
+    try {
+      const isValid = await validateFormOnSubmit({
+        specialRequest: base,
+        targetVocabulary: vocab,
+        composed: composed
+      });
+      if (isValid) {
+        onSubmit(composed);
+      }
+    } finally {
+      checkingRef.current = false;
     }
   };
   return (

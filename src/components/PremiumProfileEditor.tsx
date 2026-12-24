@@ -156,21 +156,7 @@ export const PremiumProfileEditor = ({ userInfo, onSave, onCancel, onManageChild
               </p>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="storyLanguage">{uiText("Story Language Preference")}</Label>
-              <Select
-                value={"en"}
-                onValueChange={(value) => setFormData(prev => ({ ...prev, storyLanguagePreference: value as LanguageCode }))}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder={uiText("Select story language")} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="en">{uiText("English Stories")}</SelectItem>
-                </SelectContent>
-              </Select>
-              <p className="text-xs text-muted-foreground">{uiText("Only English is supported for stories at this time.")}</p>
-            </div>
+            <p className="text-sm text-muted-foreground">{uiText("Only English is supported for stories at this time.")}</p>
           </CardContent>
         </Card>
 

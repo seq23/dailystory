@@ -8,7 +8,7 @@ import { expertGradeForGrade, isValidAge, readingLevelForAge, readingLevelForGra
 
 export const useMultiStepForm = () => {
   const { t, i18n } = useTranslation();
-  const { validateFormOnSubmit } = useValidationOnSubmit();
+  const { validationState, validateFormOnSubmit, resetValidation } = useValidationOnSubmit();
   
   const [currentStep, setCurrentStep] = useState<1 | 2 | 3>(1);
   const [formData, setFormData] = useState<UserInfo>({
@@ -54,7 +54,8 @@ export const useMultiStepForm = () => {
     // Clear validation errors when data is updated
     setShowValidationErrors(false);
     setValidationErrors([]);
-  }, []);
+    resetValidation();
+  }, [resetValidation]);
 
   // Validate Step 1 (Essential fields)
   const validateStep1 = useCallback((): string[] => {
@@ -108,7 +109,7 @@ export const useMultiStepForm = () => {
   }, []);
 
   // Submit form with final validation
-  const submitForm = useCallback((): UserInfo | null => {
+  const submitForm = useCallback(async (): Promise<UserInfo | null> => {
     const errors = validateStep1();
     
     if (errors.length > 0) {
@@ -127,7 +128,7 @@ export const useMultiStepForm = () => {
     const combinedSpecialRequest = vocab ? `${base ? base + "\n" : ""}Target vocabulary: ${vocab}` : base;
 
     // Validate form content with new COPPA-compliant validation
-    const isValid = validateFormOnSubmit({
+    const isValid = await validateFormOnSubmit({
       ...formData,
       specialRequest: combinedSpecialRequest
     });
@@ -162,13 +163,14 @@ export const useMultiStepForm = () => {
       schoolGrade: formData.grade,
       expertGradeLevel: expertGradeForGrade(readsAt) ?? formData.expertGradeLevel ?? undefined,
     };
-  }, [formData, validateStep1, t]);
+  }, [formData, validateStep1, validateFormOnSubmit, t]);
 
   return {
     currentStep,
     formData,
     validationErrors,
     showValidationErrors,
+    validationState,
     canAdvanceToStep,
     canSubmitForm,
     updateFormData,

@@ -132,7 +132,8 @@ export class InputSanitizer {
     }
 
     const cleaned = input.trim();
-    const maxLength = context === 'name' || context === 'theme' ? 50 : 100;
+    // A whole wish may be as long as the story server accepts (500).
+    const maxLength = context === 'name' || context === 'theme' ? 50 : context === 'interest' ? 100 : 500;
     if (cleaned.length > maxLength) {
       return {
         isValid: false,
@@ -176,13 +177,14 @@ export class InputSanitizer {
 
     // Pass 3: Enhanced personal information patterns
     const personalInfoPatterns = {
-      contact: /\b(phone|email|address|meet|location|where.*live|contact.*me|call.*me|text.*me|find.*me)\b/i,
-      personal: /\b(last.*name|full.*name|real.*name|password|secret|ssn|social.*security|birth.*date|birthday)\b/i,
+      contact: /\b(phone|email|address|location|where\s+(i|we|you)\s+live|(meet|contact|call|text|find)\s+me)\b/i,
+      personal: /\b((last|full|real)[\s-]*name|password|ssn|social\s*security|birth\s*date|birth\s*day\s+is)\b/i,
       personalInfo: /\b(\d{3}[-.]?\d{3}[-.]?\d{4}|\(\d{3}\)\s*\d{3}[-.]?\d{4}|\d{3}-?\d{2}-?\d{4})\b/,
-      addresses: /\b\d+\s+[A-Za-z\s]*(street|st\.?|avenue|ave\.?|road|rd\.?|drive|dr\.?|lane|ln\.?|boulevard|blvd\.?|way|ct\.?|court|place|pl\.?|circle|cir\.?|trail|pkwy\.?|parkway|hunt|fox\s+hunt)\b/i,
+      // A house number, up to four name words (never a small joining word), then a whole street word.
+      addresses: /\b\d+\s+(?:(?!(?:a|an|the|to|of|in|on|and|or|who|that|is|are|with|for|go|goes|find|finds)\b)[A-Za-z'.]+\s+){1,4}\b(street|st|avenue|ave|road|rd|drive|dr|lane|ln|boulevard|blvd|way|ct|court|place|pl|circle|cir|trail|pkwy|parkway|hunt)\b(?!\s+(?:a|an|the|to)\b)/i,
       birthdays: /\b(0?[1-9]|1[0-2])[\/\-\.](0?[1-9]|[12][0-9]|3[01])[\/\-\.](\d{2,4})\b/,
-      myHouse: /\b(my\s+house|my\s+home|my\s+address|where\s+i\s+live)\b/i,
-      school: /\b\w+\s+(elementary|middle|high)(\s+school)?\b/i,
+      myHouse: /\b(my\s+address|where\s+i\s+live|my\s+(house|home)\s+(number|(is\s+)?(at|on))|i\s+live\s+at|i\s+live\s+on\s+\d)\b/i,
+      school: /\b(elementary|(middle|high)\s+school)\b/i,
       spokenPhone: /\b(?:zero|one|two|three|four|five|six|seven|eight|nine)(?:[\s-]+(?:zero|one|two|three|four|five|six|seven|eight|nine)){6,}\b/i,
       name: /\s/,
     };
@@ -210,7 +212,10 @@ export class InputSanitizer {
     
     for (const checkType of checksToRun) {
       const pattern = personalInfoPatterns[checkType as keyof typeof personalInfoPatterns];
-      if (pattern.test(cleaned) || pattern.test(normalized)) {
+      // "Lincoln High" is a school; "flies high" and "jump really high" are not.
+      const namedSchool = checkType === 'school' &&
+        /\b(at|to)\s+[A-Z][a-z]+(\s+[A-Z][a-z]+)?\s+(High|Middle)\b/.test(cleaned);
+      if (namedSchool || pattern.test(cleaned) || pattern.test(normalized)) {
         issues.push(`Contains personal information that shouldn't be shared (${checkType})`);
         kinds.add(kindOf[checkType as keyof typeof personalInfoPatterns]);
         
@@ -229,8 +234,9 @@ export class InputSanitizer {
       suggestions.push('Please remove any email addresses or websites');
     }
 
-    // Number sequences (potential phone numbers)
-    if (/\d{3,}/.test(cleaned.replace(/\s/g, ''))) {
+    // Phone and zip numbers: seven or more digits however they are spaced, or five in a row.
+    // "200 stars", "the year 3000" and "counts down 5 4 3 2 1" are not.
+    if (/(?:\d[\s.\-()]*){7,}|\d{5}/.test(cleaned)) {
       issues.push('Number sequences detected - avoid sharing personal numbers');
       kinds.add('number_sequence');
       suggestions.push('Please remove any phone numbers or personal identifiers');
