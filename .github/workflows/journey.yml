@@ -20,13 +20,13 @@ jobs:
     # Pinned: ubuntu-latest moved to 26.04, where Playwright cannot install chromium (6 Nov 2026).
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    # Three machines side by side, each running a third of the tests (search readiness h5: the merge
+    # Four machines side by side, each running a quarter of the tests (search readiness h5: the merge
     # gate stays under five minutes). Every test still runs before a merge.
     # https://playwright.dev/docs/test-sharding
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -51,12 +51,12 @@ jobs:
         run: |
           npx vite preview --port 4173 --strictPort &
           npx --yes wait-on@8.0.1 http://localhost:4173 --timeout 60000
-          PLAYWRIGHT_BASE_URL=http://localhost:4173 npx playwright test e2e/parent-journey.spec.ts e2e/languages.spec.ts e2e/story-choices.spec.ts e2e/story-endings.spec.ts e2e/story-voice.spec.ts e2e/start-here-chip.spec.ts e2e/pricing-voice.spec.ts e2e/header-phone.spec.ts e2e/subprocessors-phone.spec.ts e2e/legal-pages-phone.spec.ts e2e/tables-phone.spec.ts e2e/auth-phone.spec.ts e2e/read-aloud-phone.spec.ts e2e/sample-class.spec.ts e2e/school-account.spec.ts e2e/group-read.spec.ts e2e/school-head.spec.ts e2e/home-phone.spec.ts --project=chromium --retries=1 --shard=${{ matrix.shard }}/3
+          PLAYWRIGHT_BASE_URL=http://localhost:4173 npx playwright test e2e/parent-journey.spec.ts e2e/languages.spec.ts e2e/story-choices.spec.ts e2e/story-endings.spec.ts e2e/story-voice.spec.ts e2e/start-here-chip.spec.ts e2e/pricing-voice.spec.ts e2e/header-phone.spec.ts e2e/subprocessors-phone.spec.ts e2e/legal-pages-phone.spec.ts e2e/tables-phone.spec.ts e2e/auth-phone.spec.ts e2e/read-aloud-phone.spec.ts e2e/sample-class.spec.ts e2e/school-account.spec.ts e2e/group-read.spec.ts e2e/school-head.spec.ts e2e/home-phone.spec.ts --project=chromium --retries=1 --shard=${{ matrix.shard }}/4
       # The same school walk on a site built with the school switch on, so what she would be
       # switching on is seen before she does. Nothing that is deployed is built with it.
       - name: School walk with the school switch on
         # One machine is enough for this one short walk.
-        if: matrix.shard == 3
+        if: matrix.shard == 4
         env:
           VITE_SCHOOLS_ONE_APP: "on"
         run: |
