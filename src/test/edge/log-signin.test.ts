@@ -74,6 +74,7 @@ const call = async (name: string, authorization: string | null, body: unknown, o
     body: JSON.stringify(body),
   });
   const res = await runFunction(name, req, "routed", route(w));
+  if (authorization === `Bearer ${GOOD}` && !over.authDown) process.stdout.write(`DBG ${name} ${JSON.stringify({ asked: w.asked.length, logs: res.logs.map((l) => l.slice(0, 300)), out: res.outbound.map((o) => `${o.method} ${o.url}`) })}\n`);
   return { ...res, w };
 };
 
