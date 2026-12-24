@@ -5,6 +5,8 @@ import { uiText } from "@/i18n/uiText";
 import { skillSummary, studentReport, type Source } from "@/lib/institutions/report";
 import { GRADE_PROFILES, type Grade } from "@/lib/grades";
 import { SchoolTable } from "@/components/SchoolTable";
+import { PageByline } from "@/components/PageByline";
+import { usePageHead } from "@/hooks/usePageHead";
 import {
   SAMPLE_ASSESSMENTS,
   SAMPLE_CLASS_NAME,
