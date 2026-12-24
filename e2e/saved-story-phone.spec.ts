@@ -43,6 +43,17 @@ async function shoot(page: Page, name: string) {
   await page.screenshot({ path });
 }
 
+// An uncaught error on any screen fails the walk; console errors are printed in the run log.
+let crashes: string[] = [];
+test.beforeEach(({ page }) => {
+  crashes = [];
+  page.on("pageerror", (error) => crashes.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") console.log(`CONSOLE_ERROR ${test.info().title} | ${message.text().slice(0, 200)}`);
+  });
+});
+test.afterEach(() => expect(crashes).toEqual([]));
+
 for (const size of SIZES) {
   test.describe(size.name, () => {
     test.use({ viewport: { width: size.width, height: size.height } });
