@@ -55,7 +55,7 @@ describe('the submit check', () => {
   });
 
   it('accepts a long list of ordinary hobbies, each already accepted on its own', async () => {
-    const hobbies = 'soccer, drawing, music, swimming, reading books, building blocks, dancing, baking cookies, gardening';
+    const hobbies = 'soccer, drawing, music, swimming, reading books, building blocks, dancing, baking cookies, gardening, puzzles';
     expect(hobbies.length).toBeGreaterThan(100);
     const { result } = renderHook(() => useValidationOnSubmit());
     let answer: unknown;
