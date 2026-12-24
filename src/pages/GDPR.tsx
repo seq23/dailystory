@@ -235,7 +235,7 @@ export default function GDPR() {
           <Card className="bg-primary/5 border-primary/20">
             <CardContent className="pt-6">
               <div className="flex items-start gap-4">
-                <Mail className="w-6 h-6 text-primary mt-1" />
+                <Mail className="w-6 h-6 shrink-0 text-primary mt-1" />
                 <div>
                   <h3 className="font-semibold text-foreground mb-2">Contact Us About Your Rights</h3>
                   <p className="text-sm text-muted-foreground mb-3">
