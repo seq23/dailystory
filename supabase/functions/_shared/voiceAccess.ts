@@ -1,7 +1,9 @@
 // Who the server reading voice is for (docs/PRICING.md "Narration"): paid status, linked and
-// school accounts. Everyone else gets a plain refusal, which the app turns into the browser voice.
+// school accounts, and the server's admins. Everyone else gets a plain
+// refusal, which the app turns into the browser voice.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4?target=deno";
 import type { PaidCaller } from "./paidCallGuard.ts";
+import { adminUserIds } from "./paidCallGuardDeno.ts";
 import { hasPaidAccess } from "./readAloudAllowance.ts";
 
 export const SERVER_VOICE_CODE = "SERVER_VOICE_NOT_IN_PLAN";
@@ -38,7 +40,7 @@ async function planIncludesVoice(userId: string): Promise<boolean> {
 /** null = go ahead; a Response = return it. */
 export async function refuseServerVoice(caller: PaidCaller): Promise<Response | null> {
   if (caller.kind === "service") return null;
-  if (caller.kind === "user" && await planIncludesVoice(caller.id)) return null;
+  if (caller.kind === "user" && (adminUserIds().includes(caller.id) || await planIncludesVoice(caller.id))) return null;
   return new Response(
     JSON.stringify({ success: false, useFallback: true, code: SERVER_VOICE_CODE, error: "The server reading voice is part of Premium." }),
     { status: 402, headers: { "Content-Type": "application/json" } },

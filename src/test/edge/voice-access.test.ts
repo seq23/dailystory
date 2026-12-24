@@ -35,10 +35,11 @@ const account = (row: Record<string, unknown> | null) => {
   edgeState().tables = { subscribers: row ? [{ user_id: "user-1", ...row }] : [] };
 };
 
+const SITE = "https://time-2-read.com";
 const post = (fn: string, headers: Record<string, string>, body: unknown) =>
   new Request(`https://project.supabase.test/functions/v1/${fn}`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", ...headers },
+    headers: { "Content-Type": "application/json", Origin: SITE, ...headers },
     body: JSON.stringify(body),
   });
 
@@ -59,6 +60,9 @@ describe.each([
   };
   const refused = (r: Run) => {
     expect(r.response.status).toBe(402);
+    // Without these the browser reports a network error and never reads the answer.
+    expect(r.response.headers.get("access-control-allow-origin")).toBe(SITE);
+    expect(r.response.headers.get("access-control-allow-headers")).toContain("authorization");
     expect(JSON.parse(r.text)).toMatchObject({ success: false, useFallback: true, code: "SERVER_VOICE_NOT_IN_PLAN" });
     expect(spoke(r)).toEqual([]);
     expect(audioOf(JSON.parse(r.text) as Record<string, unknown>)).toBeUndefined();
@@ -86,6 +90,16 @@ describe.each([
     ["an override that ended", { override_premium: true, override_end: PAST }],
   ])("%s gets the refusal and nothing is spoken", async (_name, row) => {
     account(row);
+    refused(await read());
+  });
+
+  it("a named admin with no paid record hears the server voice", async () => {
+    edgeState().env = { ...ENV, ADMIN_USER_IDS: "someone-else, user-1" };
+    await heard(await read());
+  });
+
+  it("an account that is not a named admin is still refused", async () => {
+    edgeState().env = { ...ENV, ADMIN_USER_IDS: "someone-else" };
     refused(await read());
   });
 

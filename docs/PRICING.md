@@ -82,8 +82,9 @@ Market as of Oct 2026, from comparison sites (re-check before the next change):
 - **Premium readers hear Cora** (Cloudflare Workers AI, Deepgram Aura-2 English). "Premium" here is the paid
   status (a subscription or an active override, from `subscribers`), set in
   `AuthenticatedApp`; a signed-in account on its 3 free stories is not premium for the voice.
-- **The server voice is for Premium, linked and school accounts**; everyone else hears the browser
-  voice. `premium_voice: elevenlabs` in the block above is the code's old name for this route.
+- **The server voice is for Premium, linked and school accounts** (and the site's admins);
+  everyone else hears the browser voice. `premium_voice: elevenlabs` in the block above is the
+  code's old name for this route.
 - **Linked and school accounts hear Cora** (her pick 5 Dec 2026, "Cora works"):
   Cloudflare Workers AI, Deepgram Aura-2 English, voice `cora`, called directly on
   api.cloudflare.com, never through AI Gateway. The server decides by the account
@@ -95,8 +96,9 @@ Market as of Oct 2026, from comparison sites (re-check before the next change):
 - **When the server voice fails** (Workers AI down, its key missing, a slow answer), the page is
   read once in the browser voice: never silence, never two voices at once.
   One code path does this for every voice entry point: `src/services/narrationRouter.ts`.
-- **Each fallback is counted.** The function writes a zero-cost `cost_tracking` row
-  (`operation_type 'tts_refused'`, reason in `api_endpoint`); the browser keeps
+- **Fallbacks are counted.** When the voice provider cannot speak, `elevenlabs-tts-smart`
+  writes a zero-cost `cost_tracking` row (`operation_type 'tts_refused'`, reason in
+  `api_endpoint`). The browser counts every fallback from the server voice: it keeps
   `t2r_narration_fallbacks` and fires `audio:fallback`.
   `.github/workflows/tts-usage-report.yml` runs after each Edge Functions deploy and on
   dispatch (no weekly schedule since 1 Nov 2026: nobody read the weekly numbers). It prints
