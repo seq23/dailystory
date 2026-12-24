@@ -69,14 +69,18 @@ async function pictureFault(): Promise<{ fault: string | null; fixedScenes?: str
     const client = await getServiceClient();
     if (!client) return { fault: 'records-unreadable' };
 
-    // A refused insert would make the tries below look quiet, so write a row and take it away.
-    const probe = await client
+    // A refused insert would make the tries below look quiet, so write a row, read it back and take it away.
+    // The read is its own request: this database client asks for no rows on a write. The session is new each
+    // time, so a row left behind earlier cannot answer for this one.
+    const session_id = `health-check-${crypto.randomUUID()}`;
+    const written = await client
       .from('image_generation_debug')
-      .insert({ session_id: 'health-check', page_number: 0, tier: 'health', status: 'health', edge_function: 'runware-generate-image' })
-      .select('id');
-    const probeId = probe.data?.[0]?.id;
-    if (probe.error || !probeId) return { fault: 'records-not-written' };
-    await client.from('image_generation_debug').delete().eq('id', probeId);
+      .insert({ session_id, page_number: 0, tier: 'health', status: 'health', edge_function: 'runware-generate-image' });
+    if (written.error) return { fault: 'records-not-written' };
+    const probe = await client.from('image_generation_debug').select('id').eq('session_id', session_id);
+    await client.from('image_generation_debug').delete().eq('session_id', session_id);
+    if (probe.error) return { fault: 'records-unreadable' };
+    if (!probe.data?.length) return { fault: 'records-not-written' };
 
     const daysAgo = (days: number) => Date.now() - days * 24 * 60 * 60 * 1000;
     const tries = await client

@@ -6,7 +6,6 @@ import { edgeState } from "./state";
 import { ENV, runFunction, tokenFor, type Route, type Run } from "./harness";
 import { issueGuestPass } from "../../../supabase/functions/_shared/paidCallGuard";
 import { checkRunware } from "../../../supabase/functions/_shared/runwareHealth";
-import { createClient } from "../../../supabase/functions/_vendor/supabase-js@2.57.4.bundle.mjs";
 
 const CHILD = "Zephyrine";
 const SIBLING = "Quillon";
@@ -36,21 +35,19 @@ interface World {
   /** Story cost rows the "were stories made?" read answers with; an Error = the read fails. */
   stories?: Array<{ id: string }> | Error;
   insert?: () => Response;
+  /** The write is accepted and the row is not there afterwards. */
+  losesRows?: boolean;
+  /** The read of the health check's own row fails. */
+  readBackFails?: boolean;
 }
 const host = (url: string) => new URL(url).hostname;
 const picture = () => json({ data: [{ taskType: "imageInference", imageURL: "https://im.runware.test/p.webp" }] });
 const account = (balance: number) => () => json({ data: [{ taskType: "accountManagement", balance, email: "acct@example.test" }] });
 
-/** A write as PostgREST answers it: the new row only when asked for, otherwise an empty 201. */
-const written = (init?: RequestInit) => {
-  const prefer = new Headers(init?.headers).get("Prefer") ?? "";
-  return /return=representation/.test(prefer) && !/return=minimal/.test(prefer)
-    ? json([{ id: "row-1" }], 201)
-    : new Response(null, { status: 201 });
-};
-
 const route = (w: World): Route => {
   let asked = 0;
+  // A row an earlier health check left behind: it must never answer for this one.
+  const health: Array<{ id: string; session_id: string }> = [{ id: "left-over", session_id: "health-check" }];
   return (url, init) => {
   const method = init?.method ?? "GET";
   if (host(url) === "api.runware.ai") return (w.runware ?? picture)();
@@ -67,6 +64,11 @@ const route = (w: World): Route => {
   const read = (rows: unknown[] | Error) =>
     rows instanceof Error ? json({ message: rows.message, code: "57014" }, 500) : json(rows);
   if (url.includes("/rest/v1/image_generation_debug") && method === "GET") {
+    const own = new URL(url).searchParams.get("session_id");
+    if (own) {
+      if (w.readBackFails) return read(new Error("statement timeout"));
+      return json(health.filter((row) => `eq.${row.session_id}` === own));
+    }
     const now = new Date().toISOString();
     return read(w.recent instanceof Error ? w.recent : (w.recent ?? []).map((r) => ({ created_at: now, ...r })));
   }
@@ -74,7 +76,16 @@ const route = (w: World): Route => {
     return read(w.stories ?? []);
   }
   if (url.includes("/rest/v1/") && method === "DELETE") return new Response(null, { status: 204 });
-  if (url.includes("/rest/v1/") && method === "POST") return w.insert?.() ?? written(init);
+  if (url.includes("/rest/v1/") && method === "POST") {
+    if (w.insert) return w.insert();
+    const row = { id: "row-1", ...JSON.parse(String(init?.body)) };
+    if (row.tier === "health" && !w.losesRows) health.push(row);
+    // As the real database answers: rows come back only to a request that asks for them.
+    const prefer = String(new Headers(init?.headers).get("Prefer"));
+    return prefer.includes("return=representation") && !prefer.includes("return=minimal")
+      ? json([row], 201)
+      : new Response(null, { status: 201 });
+  }
   return undefined;
   };
 };
@@ -410,11 +421,24 @@ describe("the daily check's answer", () => {
     expect(body).toMatchObject({ success: false, provider: "records-unreadable" });
   });
 
+  it("goes red when a picture record is accepted and then is not there", async () => {
+    const { body } = await health({ runware: good, losesRows: true });
+    expect(body).toMatchObject({ success: false, provider: "records-not-written" });
+  });
+
+  it("says records-unreadable, and still removes its row, when the row cannot be read back", async () => {
+    const { r, body } = await health({ runware: good, readBackFails: true });
+    expect(body).toMatchObject({ success: false, provider: "records-unreadable" });
+    expect(r.outbound.filter((o) => o.method === "DELETE")).toHaveLength(1);
+  });
+
   it("removes its own test row and leaves test rows out of the tries it judges", async () => {
     const { r } = await health({ runware: good });
-    const tries = r.outbound.find((o) => o.url.includes("image_generation_debug") && o.method === "GET")!;
+    const tries = r.outbound.find((o) => o.url.includes("image_generation_debug") && o.method === "GET" && o.url.includes("tier="))!;
     expect(decodeURIComponent(tries.url)).toContain("tier=neq.health");
-    expect(r.outbound.find((o) => o.method === "DELETE")?.url).toContain("id=eq.row-1");
+    const written = rows(r, "image_generation_debug").find((row) => row.tier === "health")!;
+    expect(written.session_id).toMatch(/^health-check-[0-9a-f-]{36}$/);
+    expect(decodeURIComponent(r.outbound.find((o) => o.method === "DELETE")!.url)).toContain(`session_id=eq.${written.session_id}`);
   });
 
   it.each([
@@ -436,41 +460,6 @@ describe("the daily check's answer", () => {
     expect(await again.json()).toMatchObject({ success: true });
     expect(vi.mocked(fetch).mock.calls.filter(([u]) => host(String(u)) === "api.runware.ai")).toHaveLength(1);
     expect(runwareCalls(r)).toHaveLength(1);
-  });
-});
-
-describe("what our database client asks for", () => {
-  const sent = async (work: (db: ReturnType<typeof createClient>) => Promise<unknown>) => {
-    const prefers: string[] = [];
-    vi.stubGlobal("fetch", async (_url: string, init?: RequestInit) => {
-      prefers.push(new Headers(init?.headers).get("Prefer") ?? "");
-      return written(init);
-    });
-    await work(createClient("https://project.supabase.test", "service-key"));
-    return prefers;
-  };
-
-  it("asks for the row back when a write is followed by select, and only for that request", async () => {
-    let row: unknown;
-    const prefers = await sent(async (db) => {
-      row = (await db.from("t").insert({ a: 1 }).select("id")).data;
-      await db.from("t").insert({ a: 2 });
-    });
-    expect(row).toEqual([{ id: "row-1" }]);
-    expect(prefers).toEqual(["return=representation", "return=minimal"]);
-  });
-
-  it("does not turn the next insert into an upsert, or keep a count request", async () => {
-    const prefers = await sent(async (db) => {
-      await db.from("t").upsert({ a: 1 }).select("id");
-      await db.from("t").select("id", { count: "exact" });
-      await db.from("t").insert({ a: 2 });
-    });
-    expect(prefers).toEqual([
-      "resolution=merge-duplicates, return=representation",
-      "return=minimal, count=exact",
-      "return=minimal",
-    ]);
   });
 });
 
