@@ -1,13 +1,44 @@
 {
   "schoolDoors": {
     "back": "返回阅读",
-    "title": "看看班级是什么样子。无需登录，无需姓名。",
-    "who": "适合教师、家长互助组、图书馆和各类小组。",
+    "title": "全班一起读一个故事。无需登录，不填姓名。",
+    "who": "适用于老师、家庭学习小组、图书馆和各类团体。选一个主题和阅读级别，然后按“开始”。",
     "doors": "从这里开始",
     "sampleDoor": "查看示例班级",
     "sampleDoorNote": "八名虚构的儿童，以及学校能看到的那类记录。你在那里的操作不会被保存。",
     "noRecords": "此账户未关联任何学校记录。学校需签署协议后获得工作区。请写信给我们：",
     "signIn": "学校登录"
+  },
+  "groupRead": {
+    "door": "给一群人读故事",
+    "doorNote": "在共享屏幕上读一个故事，可以自己读，也可以播放朗读。",
+    "back": "返回学校页面",
+    "topic": "选一个主题",
+    "level": "阅读级别",
+    "levelHint": "年龄不一：按二至三年级的水平阅读",
+    "start": "开始",
+    "writing": "正在写故事……",
+    "keptReady": "这是我们备好的一个阅读小队故事。",
+    "startReading": "开始阅读",
+    "readAloud": "朗读",
+    "pause": "暂停朗读",
+    "previous": "上一页",
+    "next": "下一页",
+    "pageOf": "第 {{n}} 页，共 {{total}} 页",
+    "done": "完成",
+    "another": "再来一个故事",
+    "end": "今天就读到这里。你们觉得接下来会发生什么？",
+    "controls": "故事按钮",
+    "topics": {
+      "animals": "动物",
+      "space": "太空",
+      "ocean": "海洋",
+      "garden": "花园",
+      "weather": "天气",
+      "friendship": "友谊",
+      "mystery": "温和的谜团",
+      "inventions": "发明"
+    }
   },
   "sampleClass": {
     "banner": "示例班级，儿童均为虚构",
