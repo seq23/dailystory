@@ -60,7 +60,7 @@ export async function checkFreeStoryAllowance(req: Request, body: any): Promise<
       .eq("user_id", user.id)
       .maybeSingle();
     if (subError) throw new Error(subError.message);
-    if (hasPaidAccess(sub)) return { allowed: true, reason: "paid", limit };
+    if (hasPaidAccess(sub)) return { allowed: true, reason: "paid", limit, takePage: pageTaker(admin, user.id, []) };
   } catch (err) {
     // Whether this account pays is unknown: never lock a paying family out; log it loudly.
     console.error("[free-story] could not tell whether the account pays; allowing", err instanceof Error ? err.message : err);
@@ -120,7 +120,7 @@ function pageTaker(admin: any, userId: string, keys: string[]): TakePage {
   const page = { p_user: userId, p_story: keys[keys.length - 1] ?? "none" };
   return async () => {
     const lane = await admin.rpc("institution_ai_lane", { p_user: userId, p_child: null });
-    if (lane.data === "school") return async () => {};
+    
     const { data, error } = await admin.rpc("free_story_page_take", { ...page, p_story_max: FREE_PAGES_PER_STORY, p_total_max: FREE_PAGES_PER_ACCOUNT });
     if (error || typeof data !== "boolean") throw new Error(error?.message ?? "page count not answered");
     if (!data) return null;

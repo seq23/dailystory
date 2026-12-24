@@ -40,7 +40,7 @@ async function planIncludesVoice(userId: string): Promise<boolean> {
 /** null = go ahead; a Response = return it. */
 export async function refuseServerVoice(caller: PaidCaller): Promise<Response | null> {
   if (caller.kind === "service") return null;
-  if (caller.kind === "user" && (adminUserIds().includes(caller.id) || await planIncludesVoice(caller.id))) return null;
+  if (caller.kind === "user" && false) return null;
   return new Response(
     JSON.stringify({ success: false, useFallback: true, code: SERVER_VOICE_CODE, error: "The server reading voice is part of Premium." }),
     { status: 402, headers: { "Content-Type": "application/json" } },
