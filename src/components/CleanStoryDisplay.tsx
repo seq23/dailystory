@@ -963,8 +963,8 @@ const handleImageFallbackUsed = useCallback((isUsingFallback: boolean) => {
       // Show new dismissible toast
       // Calm, not red: the story still works without its pictures.
       const toastResult = toast({
-        title: uiText('Pictures are taking a break'),
-        description: uiText('The story still works. Keep reading; pictures come back on their own.'),
+        title: uiText('This picture did not load'),
+        description: uiText('The story still works. Keep reading.'),
       });
       
       // Track the toast for potential dismissal
@@ -3090,7 +3090,7 @@ const initializeStory = async () => {
     }
     
     setIsBatchGenerating(false);
-    try { toast({ title: uiText('Illustrations ready'), duration: 3000 }); } catch {}
+    try { toast({ title: uiText('Pages updated'), duration: 3000 }); } catch {}
   };
 
   const countWords = (text: string) => {
@@ -4308,7 +4308,7 @@ const handleRestartTimer = () => {
                         ratio={imageAspectRatios[currentPage] || 4/3} 
                         className="relative w-full rounded-2xl overflow-hidden shadow-2xl bg-muted/30"
                       >
-                        {isPremium && (Object.keys(pageImages).length < story.length) && !isBatchGenerating && !isGeneratingImage && !isPreparingImage && !imageLoadingStates[currentPage] && (
+                        {isPremium && (Object.keys(pageImages).length < story.length) && !Object.values(pageImages).some((url) => ImageFallbackService.isFallbackImage(url)) && !isBatchGenerating && !isGeneratingImage && !isPreparingImage && !imageLoadingStates[currentPage] && (
                           <div className="absolute top-3 right-3 z-20">
                               <Button size="sm" variant="secondary" onClick={handleBatchGenerateImages} disabled={false} aria-label={uiText("Fix missing illustrations")}>
                               <Sparkles className="w-4 h-4 mr-1" />
@@ -4323,7 +4323,7 @@ const handleRestartTimer = () => {
                         )}
                         <ImageWithFallback
                           src={displayImage}
-          alt={uiText('Story illustration for page {{page}}: {{text}}...', { page: currentPage + 1, text: displayedStory[safeCurrentPage]?.substring(0, 100) })}
+          alt={uiText('Page {{page}}: {{text}}...', { page: currentPage + 1, text: displayedStory[safeCurrentPage]?.substring(0, 100) })}
                           className="w-full h-full object-contain rounded-lg"
                           containerClassName="bg-gradient-to-br from-muted/10 to-muted/30"
                           fallbackText={`📖 Page ${currentPage + 1}`}
@@ -4422,7 +4422,7 @@ const handleRestartTimer = () => {
                           ? `${isLongPage ? "aspect-[4/3]" : containerClassName} w-full shadow-2xl` 
                           : "w-[220px] h-[220px] shadow-md opacity-60 absolute top-4 right-4 z-10"
                       )} style={imagesEnabled ? heightStyle : undefined}>
-                        {isPremium && (Object.keys(pageImages).length < story.length) && !isBatchGenerating && !isGeneratingImage && !isPreparingImage && !imageLoadingStates[currentPage] && (
+                        {isPremium && (Object.keys(pageImages).length < story.length) && !Object.values(pageImages).some((url) => ImageFallbackService.isFallbackImage(url)) && !isBatchGenerating && !isGeneratingImage && !isPreparingImage && !imageLoadingStates[currentPage] && (
                           <div className="absolute top-3 right-3 z-20">
                             <Button size="sm" variant="secondary" onClick={handleBatchGenerateImages} disabled={false} aria-label={uiText("Fix missing illustrations")}>
                               <Sparkles className="w-4 h-4 mr-1" />
@@ -4439,7 +4439,7 @@ const handleRestartTimer = () => {
                           <div className="relative w-full h-full">
                             <ImageWithFallback
                               src={displayImage}
-                              alt={uiText('Story illustration for page {{page}}: {{text}}...', { page: currentPage + 1, text: displayedStory[safeCurrentPage]?.substring(0, 100) })}
+                              alt={uiText('Page {{page}}: {{text}}...', { page: currentPage + 1, text: displayedStory[safeCurrentPage]?.substring(0, 100) })}
                               fallbackText={`📖 Page ${currentPage + 1}`}
                               onLoadingChange={handleImageLoadingChange}
                               onFallbackUsed={handleImageFallbackUsed}

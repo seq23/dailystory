@@ -40,8 +40,7 @@ export const PremiumUpgrade: React.FC<PremiumUpgradeProps> = ({
         'Progress tracking',
         'Reading achievements',
         'Parental dashboard',
-        'Offline reading',
-        'Multiple child profiles'
+        'Offline reading'
       ]
     },
     {

@@ -319,35 +319,31 @@ const getDifficultyLabel = (level: ReadingLevel | null) => {
               </div>
                <div className="space-y-2 text-sm text-amber-600">
                   <div className="flex items-center gap-2">
-                    <Star className="w-4 h-4" />
+                    <Star className="w-4 h-4 shrink-0" />
                     <span>{t("sessionEnded.premiumBenefits.unlimitedTime", "Unlimited reading time")}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <TrendingUp className="w-4 h-4" />
+                    <TrendingUp className="w-4 h-4 shrink-0" />
                     <span>{t("sessionEnded.premiumBenefits.personalizedDifficulty", "Personalized difficulty adjustments as your child improves")}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <BookOpen className="w-4 h-4" />
+                    <BookOpen className="w-4 h-4 shrink-0" />
                     <span>{t("sessionEnded.premiumBenefits.curatedLibrary", "Curated story library and recommendations")}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <TrendingUp className="w-4 h-4" />
+                    <TrendingUp className="w-4 h-4 shrink-0" />
                     <span>{t("sessionEnded.premiumBenefits.parentDashboard", "Parent / Teacher dashboard with insights and analytics")}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4" />
+                    <Sparkles className="w-4 h-4 shrink-0" />
                     <span>{t("sessionEnded.premiumBenefits.liveStoryGeneration", "Personalized live story generation (Your story doesn't end until you decide!)")}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Star className="w-4 h-4" />
-                    <span>{t("sessionEnded.premiumBenefits.multipleProfiles", "Multiple child profiles")}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <BookOpen className="w-4 h-4" />
+                    <BookOpen className="w-4 h-4 shrink-0" />
                     <span>{t("sessionEnded.premiumBenefits.vocabularyTracking", "Vocabulary tracking and practice quizzes")}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Volume2 className="w-4 h-4" />
+                    <Volume2 className="w-4 h-4 shrink-0" />
                     <span>{t("sessionEnded.premiumBenefits.readAloudFeedback", "Read-aloud feedback (speech-to-text coaching)")}</span>
                   </div>
                 </div>

@@ -116,7 +116,7 @@ export const blueOceanGuides: LandingPageConfig[] = [
       {
         heading: "Where Time-2-Read fits",
         paragraphs: [
-          "Time-2-Read writes an illustrated story around your child, at the reading level you set, with a 20-minute timer that starts when they begin. Tap any word to hear it read aloud. It's screen time, and we won't pretend otherwise: the point is that it's 20 minutes of screen time that's actually reading.",
+          "Time-2-Read writes a story around your child, at the reading level you set, with a 20-minute timer that starts when they begin. Tap an underlined word to hear it. It's screen time, and we won't pretend otherwise: the point is that it's 20 minutes of screen time that's actually reading.",
         ],
       },
     ],
@@ -146,7 +146,7 @@ export const blueOceanGuides: LandingPageConfig[] = [
     kind: "guide",
     title: "Kids Reading App With a 20-Minute Timer | Time-2-Read",
     metaDescription:
-      "A kids' reading app with a built-in 20-minute timer: personalized illustrated stories at your child's level, tap-to-hear words. First 3 stories free.",
+      "A kids' reading app with a built-in 20-minute timer: personalized stories at your child's level, with underlined words to tap and hear. First 3 stories free.",
     h1: "A Reading App With a Built-In Timer for Kids",
     navLabel: "Reading app with a timer",
     heroSubtitle:
@@ -159,8 +159,8 @@ export const blueOceanGuides: LandingPageConfig[] = [
     ],
     benefits: [
       { title: "Timer in every story", body: "A 20-minute timer starts when reading starts. Pause it, end early, or keep going." },
-      { title: "Stories worth the minutes", body: "Your child's name and interests drive the plot, with an illustration on every page." },
-      { title: "Help on hard words", body: "Tap a word to hear it, or use phonics help to sound it out, so the session doesn't stall." },
+      { title: "Stories worth the minutes", body: "Your child's name and interests drive the plot." },
+      { title: "Help on hard words", body: "Tap an underlined word to hear it, or use phonics help to sound it out, so the session doesn't stall." },
     ],
     sections: [
       {
@@ -171,7 +171,7 @@ export const blueOceanGuides: LandingPageConfig[] = [
         bullets: [
           "A countdown or log: great for accountability, but the reading material is up to you.",
           "A fluency timer: measures speed on short passages, useful for practice drills.",
-          "Time-2-Read: the timer sits inside a personalized, illustrated story at the right level, so the minutes and the motivation come together.",
+          "Time-2-Read: the timer sits inside a personalized story at the right level, so the minutes and the motivation come together.",
         ],
       },
       {
@@ -229,7 +229,7 @@ export const blueOceanGuides: LandingPageConfig[] = [
     ],
     benefits: [
       { title: "Set the level yourself", body: "Choose a reading level your child can manage, then move it up as they grow." },
-      { title: "Hard words don't end the story", body: "Tap any word to hear it, or use phonics help to sound it out." },
+      { title: "Hard words don't end the story", body: "Tap an underlined word to hear it, or use phonics help to sound it out." },
       { title: "About things they love", body: "A story starring your child, about their interests, is a different kind of ask." },
     ],
     sections: [
@@ -253,7 +253,7 @@ export const blueOceanGuides: LandingPageConfig[] = [
       {
         heading: "How Time-2-Read helps",
         paragraphs: [
-          "Time-2-Read writes an illustrated story around your child, with them as the main character, at the reading level you choose. Every word can be tapped to hear it read aloud, phonics help is built in, and a 20-minute timer keeps sessions a manageable size. Younger or less confident readers can listen to narration while they follow the words.",
+          "Time-2-Read writes a story around your child, with them as the main character, at the reading level you choose. Underlined words can be tapped to hear them, phonics help is built in, and a 20-minute timer keeps sessions a manageable size. Younger or less confident readers can listen to narration while they follow the words.",
         ],
       },
       {
@@ -279,7 +279,7 @@ export const blueOceanGuides: LandingPageConfig[] = [
       },
       {
         q: "Does Time-2-Read read the story aloud?",
-        a: "Yes. Your child can listen to narration and tap any word to hear it, which helps less confident readers keep going.",
+        a: "Yes. Your child can listen to narration and tap an underlined word to hear it, which helps less confident readers keep going.",
       },
       { q: "How much does Time-2-Read cost?", a: pricingAnswer },
     ],
@@ -295,7 +295,7 @@ export const blueOceanGuides: LandingPageConfig[] = [
     heroSubtitle:
       "Grown-up-feeling topics, words your child can actually read. Hi-lo stories are how reluctant readers get back in the game.",
     heroImage: heroDiverse,
-    heroImageAlt: "Children reading illustrated stories",
+    heroImageAlt: "Children reading stories",
     intro: [
       "A 10-year-old who reads at a second-grade level doesn't want a story about a kitten finding its mittens. They want football, mysteries, space battles, horses or video games. High-interest, low-level books, often called hi-lo books, are written for exactly that gap.",
       "The catch is that hi-lo shelves are small, and they rarely cover your child's exact obsession. Time-2-Read writes a hi-lo story about whatever your child loves, starring them, at the level you set.",
@@ -303,7 +303,7 @@ export const blueOceanGuides: LandingPageConfig[] = [
     benefits: [
       { title: "Their interest, not a shelf's", body: "Any topic your child cares about, from skateboarding to sharks." },
       { title: "Your choice of level", body: "Set an easier reading level without making the story feel babyish." },
-      { title: "Support built in", body: "Illustrations, tap-to-hear words and phonics help on every page." },
+      { title: "Support built in", body: "Underlined words to tap and hear, and phonics help." },
     ],
     sections: [
       {
@@ -327,8 +327,8 @@ export const blueOceanGuides: LandingPageConfig[] = [
         bullets: [
           "Pick the topic: your child's real interest, as specific as they like.",
           "Set the reading level separately from their age.",
-          "Your child becomes the main character, with an illustration on every page.",
-          "Tap any word to hear it, or use phonics help to sound it out.",
+          "Your child becomes the main character.",
+          "Tap an underlined word to hear it, or use phonics help to sound it out.",
           "A 20-minute timer keeps each session a manageable size.",
         ],
       },
@@ -365,21 +365,21 @@ export const blueOceanGuides: LandingPageConfig[] = [
     kind: "guide",
     title: "Bedtime Stories About Your Child's Favorite Things | Time-2-Read",
     metaDescription:
-      "A bedtime story for the kid obsessed with dinosaurs, unicorns, trucks or football: personalized, illustrated, read-aloud stories starring your child.",
+      "A bedtime story for the kid obsessed with dinosaurs, unicorns, trucks or football: personalized, read-aloud stories starring your child.",
     h1: "Bedtime Stories About Your Child's Favorite Things",
     navLabel: "Bedtime stories about their favorite things",
     heroSubtitle:
       "Dinosaurs again? Perfect. A new bedtime story about exactly what your child loves, with them as the hero, read aloud if you like.",
     heroImage: carReading,
-    heroImageAlt: "Child enjoying an illustrated story",
+    heroImageAlt: "Child enjoying a story",
     intro: [
       "Every parent knows the request: \"Tell me a story about a dinosaur. No, a T. rex. Who plays football. And eats pasta.\" Making up a fresh story every night is hard work, and the same five books on the shelf wear thin.",
-      "Time-2-Read writes a new illustrated story around your child and the thing they're obsessed with this month, at a level that suits them. Read it together, let them read it, or have it read aloud.",
+      "Time-2-Read writes a new story around your child and the thing they're obsessed with this month, at a level that suits them. Read it together, let them read it, or have it read aloud.",
     ],
     benefits: [
       { title: "Whatever they're into", body: "Dinosaurs, unicorns, diggers, space, horses, football, or all of them at once." },
       { title: "They're the hero", body: "Your child's first name (or a nickname) and their choices drive the story." },
-      { title: "Read aloud, or read together", body: "Narration for tired nights; tap-to-hear words for new readers." },
+      { title: "Read aloud, or read together", body: "Narration for tired nights; underlined words to tap for new readers." },
     ],
     sections: [
       {
@@ -399,7 +399,7 @@ export const blueOceanGuides: LandingPageConfig[] = [
           "Enter your child's first name or a nickname, and pick a look for their character.",
           "Choose the topic: their favorite animal, vehicle, sport or idea.",
           "Set the reading level. For little ones, use read-aloud narration.",
-          "Read together with an illustration on every page. A 20-minute timer keeps bedtime on schedule.",
+          "Read together. A 20-minute timer keeps bedtime on schedule.",
         ],
       },
       {
@@ -413,11 +413,11 @@ export const blueOceanGuides: LandingPageConfig[] = [
     faqs: [
       {
         q: "Can I get a bedtime story about my child's favorite thing?",
-        a: "Yes. Time-2-Read writes a new illustrated story around whatever your child loves, with your child as the main character.",
+        a: "Yes. Time-2-Read writes a new story around whatever your child loves, with your child as the main character.",
       },
       {
         q: "Can the story be read aloud?",
-        a: "Yes. Stories can be narrated, and any word can be tapped to hear it, which helps new readers follow along.",
+        a: "Yes. Stories can be narrated, and underlined words can be tapped to hear them, which helps new readers follow along.",
       },
       {
         q: "What ages is it for?",
@@ -435,11 +435,11 @@ export const blueOceanGuides: LandingPageConfig[] = [
     kind: "guide",
     title: "Sight Word Story Generator Built on Dolch Words | Time-2-Read",
     metaDescription:
-      "Generate illustrated sight word stories for beginning readers. Time-2-Read's early levels use Dolch sight words, with your child as the main character.",
+      "Generate sight word stories for beginning readers. Time-2-Read's early levels use Dolch sight words, with your child as the main character.",
     h1: "A Sight Word Story Generator for Beginning Readers",
     navLabel: "Sight word story generator",
     heroSubtitle:
-      "Flashcards teach the words. Stories make them stick. Time-2-Read writes new, illustrated beginner stories built on the most common sight words.",
+      "Flashcards teach the words. Stories make them stick. Time-2-Read writes new beginner stories built on the most common sight words.",
     heroImage: homeReading,
     heroImageAlt: "Young child reading with a parent",
     intro: [
@@ -449,7 +449,7 @@ export const blueOceanGuides: LandingPageConfig[] = [
     benefits: [
       { title: "Built on Dolch words", body: "Beginner levels lean heavily on the Dolch pre-primer, primer and grade 1 lists." },
       { title: "Never the same story twice", body: "New stories whenever your child wants one, so reading practice doesn't get stale." },
-      { title: "Help on every word", body: "Tap a word to hear it, so an unfamiliar word doesn't stop the story." },
+      { title: "Help on hard words", body: "Tap an underlined word to hear it, so an unfamiliar word doesn't stop the story." },
     ],
     sections: [
       {
@@ -463,8 +463,8 @@ export const blueOceanGuides: LandingPageConfig[] = [
         bullets: [
           "Choose a beginner reading level. Early levels are written mostly with Dolch sight words and short, simple sentences.",
           "Your child is the main character, so they want to keep reading.",
-          "Every page has an illustration that supports the words.",
-          "Tap any word to hear it. Phonics help is there for words to sound out.",
+          "Narration can read the story aloud first.",
+          "Tap an underlined word to hear it. Phonics help is there for words to sound out.",
           "Move up a level as their sight vocabulary grows.",
         ],
       },
@@ -488,7 +488,7 @@ export const blueOceanGuides: LandingPageConfig[] = [
     faqs: [
       {
         q: "Is there a sight word story generator?",
-        a: "Yes. Time-2-Read generates new illustrated stories for beginning readers. Its early reading levels are written mostly with Dolch sight words, and your child is the main character.",
+        a: "Yes. Time-2-Read generates new stories for beginning readers. Its early reading levels are written mostly with Dolch sight words, and your child is the main character.",
       },
       {
         q: "What are Dolch sight words?",
@@ -550,7 +550,7 @@ export const blueOceanGuides: LandingPageConfig[] = [
       {
         heading: "Where Time-2-Read can help",
         paragraphs: [
-          "Time-2-Read writes a new illustrated story about whatever your child is into, with them as the main character, so there's always something new. You set the reading level. Any word can be tapped to hear it, phonics help is built in, and a 20-minute timer gives each session a clear finish; pause or end early whenever you need to.",
+          "Time-2-Read writes a new story about whatever your child is into, with them as the main character, so there's always something new. You set the reading level. Underlined words can be tapped to hear them, phonics help is built in, and a 20-minute timer gives each session a clear finish; pause or end early whenever you need to.",
           "If you have concerns about attention or reading, talk to your child's teacher or doctor. An app is a reading tool, not a treatment.",
         ],
       },
@@ -571,7 +571,7 @@ export const blueOceanGuides: LandingPageConfig[] = [
       },
       {
         q: "Can my child listen instead of reading?",
-        a: "Yes. Stories can be read aloud, and your child can tap any word to hear it while following along.",
+        a: "Yes. Stories can be read aloud, and your child can tap an underlined word to hear it while following along.",
       },
       { q: "How much does Time-2-Read cost?", a: pricingAnswer },
     ],
@@ -581,21 +581,21 @@ export const blueOceanGuides: LandingPageConfig[] = [
     kind: "guide",
     title: "Reading App for ESL Kids: Easy English Stories | Time-2-Read",
     metaDescription:
-      "Easy English reading practice for ESL kids: personalized illustrated stories at the right level, tap any word to hear it. First 3 stories free.",
+      "Easy English reading practice for ESL kids: personalized stories at the right level, tap an underlined word to hear it. First 3 stories free.",
     h1: "A Reading App for ESL Kids Learning English",
     navLabel: "Reading app for ESL kids",
     heroSubtitle:
-      "Simple English, pictures on every page, and a voice that reads any word aloud. Reading practice for children learning English, starring them.",
+      "Simple English, stories read aloud, and underlined words to tap and hear. Reading practice for children learning English, starring them.",
     heroImage: heroDiverse,
-    heroImageAlt: "Diverse children reading illustrated stories",
+    heroImageAlt: "Diverse children reading stories",
     intro: [
       "Children learning English need lots of reading at a level they can follow, with support for the words they don't know yet. Easy ESL story collections and worksheets help, but they run out, and they rarely feel like they're about your child.",
-      "Time-2-Read writes new English stories at the reading level you choose, with an illustration on every page and narration you can turn on. Your child is the main character. Stories are in English.",
+      "Time-2-Read writes new English stories at the reading level you choose, with narration you can turn on. Your child is the main character. Stories are in English.",
     ],
     benefits: [
       { title: "Easy English, your choice of level", body: "Set a simpler level without making the topic feel young." },
-      { title: "Hear any word", body: "Tap a word to hear how it sounds, as often as needed." },
-      { title: "Pictures that help", body: "An illustration on every page supports meaning while vocabulary grows." },
+      { title: "Hear a word again", body: "Tap an underlined word to hear how it sounds, as often as needed." },
+      { title: "Read aloud", body: "Turn on narration and follow the text while you listen." },
     ],
     sections: [
       {
@@ -603,7 +603,6 @@ export const blueOceanGuides: LandingPageConfig[] = [
         bullets: [
           "Reading at the right level: text where your child knows most of the words.",
           "Hearing the words: listening while following the text links sound and spelling.",
-          "Pictures: illustrations help children work out new words from context.",
           "Repetition: rereading a favorite story builds speed and confidence.",
           "Topics they care about: interest keeps children reading through the hard parts.",
         ],
@@ -618,7 +617,7 @@ export const blueOceanGuides: LandingPageConfig[] = [
         heading: "How Time-2-Read supports English learners",
         bullets: [
           "Choose a reading level from pre-K upward, separate from your child's age.",
-          "Turn on narration to hear the story, or tap single words.",
+          "Turn on narration to hear the story, or tap an underlined word.",
           "Phonics help for sounding out new words.",
           "A 20-minute timer for a steady daily habit.",
           "High-interest topics at an easier level: see our page on high-interest, low-level stories.",
@@ -629,7 +628,7 @@ export const blueOceanGuides: LandingPageConfig[] = [
     faqs: [
       {
         q: "Is Time-2-Read good for ESL kids?",
-        a: "It can be a helpful practice tool: you set an easier English reading level, every page has an illustration, and any word can be tapped to hear it read aloud.",
+        a: "It can be a helpful practice tool: you set an easier English reading level, the story can be read aloud, and underlined words can be tapped to hear them.",
       },
       {
         q: "Are the stories available in other languages?",

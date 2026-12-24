@@ -97,7 +97,7 @@ export const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
       )}
       {error && !isDebugMode && !isUsingFallback && (
         <div className="absolute bottom-2 left-2 bg-background/90 border rounded px-2 py-1 text-xs text-muted-foreground">
-           {uiText("Picture coming soon")} </div>
+           {uiText("This picture did not load")} </div>
       )}
     </div>
   );

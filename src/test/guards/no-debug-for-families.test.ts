@@ -41,7 +41,10 @@ describe("no developer notices in the story", () => {
     const list = svc.slice(svc.indexOf("FALLBACK_IMAGES_BASE64 = ["), svc.indexOf("];", svc.indexOf("FALLBACK_IMAGES_BASE64 = [")));
     expect(list).toMatch(/"\/story-picture-placeholder\.svg"/);
     expect(list).not.toMatch(/images-not-working/);
-    expect(read("public/story-picture-placeholder.svg")).toMatch(/Picture coming soon/);
+    const art = read("public/story-picture-placeholder.svg");
+    expect(art).toMatch(/aria-label="A drawing of an open book"/);
+    // Pictures are off: the stand-in promises nothing and carries no words of its own.
+    expect(art).not.toMatch(/<text|coming soon|on its way/i);
     expect(read("src/components/ImageWithFallback.tsx")).toMatch(/\{isUsingFallback && devToolsAllowed\(\) && \(/);
     expect(read("src/components/CleanStoryDisplay.tsx")).not.toMatch(/title: "Images are down"/);
   });

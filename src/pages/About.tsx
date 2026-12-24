@@ -10,7 +10,7 @@ import { SITE_URL } from "@/config/site";
 
 export const ABOUT_TITLE = "About Time-2-Read: Personalized Reading Stories for Kids";
 export const ABOUT_DESCRIPTION =
-  "Who makes Time-2-Read, what it does and how it works: personalized illustrated stories with your child as the hero, read-aloud help and a reading timer.";
+  "Who makes Time-2-Read, what it does and how it works: personalized stories with your child as the hero, read-aloud help and a reading timer.";
 
 /** Who is behind Time-2-Read and what it does. Linked from the homepage and the site footer. */
 const About = () => {

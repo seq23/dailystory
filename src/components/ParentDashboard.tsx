@@ -735,7 +735,7 @@ export const ParentDashboard = ({ userInfo, isVisible, onClose }: ParentDashboar
                         <CardHeader><CardTitle>{uiText("Vocabulary")}</CardTitle></CardHeader>
                         <CardContent>
                           {progress.wordsLearned === 0 ? (
-                            <p className="text-muted-foreground text-sm">{uiText("No vocabulary words tracked yet. Tap highlighted words while reading to start!")}</p>
+                            <p className="text-muted-foreground text-sm">{uiText("No vocabulary words tracked yet. Tap underlined words while reading to start!")}</p>
                           ) : (
                             <div className="p-4 bg-accent/30 rounded-lg border-l-4 border-primary/60">
                               <h4 className="font-semibold text-foreground">{progress.wordsLearned} {uiText("Words Encountered")}</h4>

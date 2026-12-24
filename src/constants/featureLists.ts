@@ -8,8 +8,7 @@
 export const freeFeatures: string[] = [
   "3 free stories to try Time-2-Read",
   "Customize your story (Limited)",
-  "Reading sessions with images",
-  "Text-to-speech suite: Hear it, Explain it, phonetic breakdown, and precise word-by-word highlighting",
+  "Text-to-speech suite: Hear it, Explain it, and phonetic breakdown",
   "Audio Narration (Limited)",
   "Achievements, points, badges, and reading streaks (In session only)",
   "End-of-session report with milestones",
@@ -22,7 +21,7 @@ export const freeFeatures: string[] = [
 export const premiumFeatures: string[] = [
   "Customize your story",
   "Unlimited reading time",
-  "Text-to-speech suite: Hear it, Explain it, phonetic breakdown, and precise word-by-word highlighting",
+  "Text-to-speech suite: Hear it, Explain it, phonetic breakdown, and word highlighting from Pre-K to 4th grade",
   "Advanced audio narration",
   "Achievements, points, badges, and reading streaks",
   "End-of-session report with milestones",
@@ -33,7 +32,6 @@ export const premiumFeatures: string[] = [
 export const additionalOfferings: string[] = [
   "Personalized live story generation (Your story doesn't end until you decide!)",
   "Saved stories, favorites, and collections",
-  "Multiple child profiles",
   "Parent / Teacher dashboard with insights and analytics",
   "Vocabulary tracking and practice quizzes",
   "Comprehension questions after reading",
