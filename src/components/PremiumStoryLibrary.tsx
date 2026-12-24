@@ -314,7 +314,7 @@ export const PremiumStoryLibrary: React.FC<PremiumStoryLibraryProps> = ({
               <SelectContent className="z-50">
                 <SelectItem value="all">{uiText("Story level: any grade")}</SelectItem>
                 {GRADES.map((g) => (
-                  <SelectItem key={g} value={g}>{readsAtLabel(g)}</SelectItem>
+                  <SelectItem key={g} value={g}>{uiText("Reads at")} {g}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
