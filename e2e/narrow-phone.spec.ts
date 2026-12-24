@@ -80,3 +80,16 @@ for (const width of WIDTHS) {
     await expect(page.getByText(/^\s*(\d+h )?\d+m\s*$/)).toHaveCount(0);
   });
 }
+
+// Whole-page pictures at phone widths, each with no sideways scroll.
+async function wholePage(page: Page, width: number, path: string) {
+  await page.screenshot({ path, fullPage: true });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+}
+
+test('the whole California privacy page at 390px names the real delete screen, with no sideways scroll', async ({ page }, testInfo) => {
+  await open(page, 390, 'en', '/ccpa');
+  await expect(page.getByRole('heading', { name: 'How to Exercise Your Rights' })).toBeVisible();
+  await expect(page.getByText('open "Grown-up settings" and choose "Delete My Account"')).toBeVisible();
+  await wholePage(page, 390, testInfo.outputPath('ccpa-whole-en-390.png'));
+});
