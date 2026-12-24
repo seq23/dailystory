@@ -288,7 +288,7 @@ const collectionPages: LandingPageConfig[] = [
     slug: "books-for-4-year-olds",
     title: "Books for 4 Year Olds — Personalized | Time-2-Read",
     metaDescription:
-      "Gentle, personalized books for 4 year olds with read-aloud narration. Story time tuned to their level. Free to start.",
+      `Gentle, personalized books for 4 year olds with read-aloud narration, written at Pre-K level. Your first ${FREE_STORY_LIMIT} stories are free, no account needed.`,
     h1: "Books for 4 Year Olds",
     navLabel: "Books for 4 year olds",
     heroSubtitle: "Simple, joyful stories for 4 year olds — read aloud for pre-readers.",
@@ -402,7 +402,7 @@ const collectionPages: LandingPageConfig[] = [
     slug: "books-for-toddlers",
     title: "Books for Toddlers — Personalized & Narrated | Time-2-Read",
     metaDescription:
-      "Gentle, personalized books for toddlers with read-aloud narration. Free to start, no signup needed.",
+      `Short, gentle, personalized books for toddlers with read-aloud narration. Your first ${FREE_STORY_LIMIT} stories are free as a guest, with no account and no credit card.`,
     h1: "Books for Toddlers",
     navLabel: "Books for toddlers",
     heroSubtitle: "Sweet, simple stories for toddlers — read aloud and personalized just for them.",
