@@ -1,7 +1,9 @@
 import { subscriptionEndFrom, subscriptionGivesAccess, type StripeSubscriptionDates } from "./subscriptionEnd.ts";
+import { ACCOUNT_DELETED_COMMENT } from "./stopBilling.ts";
 
 interface Subscription extends StripeSubscriptionDates {
   customer: string | { id: string };
+  cancellation_details?: { comment?: string | null } | null;
   items?: { data: { current_period_end?: number | null; price?: { recurring?: { interval?: string } | null } }[] };
 }
 
@@ -26,6 +28,8 @@ export async function syncSubscriptionEvent(
   else if (interval === "year" || interval === "month") values.subscription_tier = interval === "year" ? "annual" : "monthly";
   const { error, count } = await db.from("subscribers").update(values, { count: 'exact' }).eq("stripe_customer_id", customer);
   if (error) throw new Error(`Subscription sync failed: ${error.message}`);
+  // Account deletion cancels first, so this event can arrive after the row is gone: nothing left to sync.
+  if (count === 0 && sub.status === "canceled" && sub.cancellation_details?.comment === ACCOUNT_DELETED_COMMENT) return true;
   // Stripe does not guarantee delivery order: checkout may still be linking this customer.
   // A 500 asks Stripe to retry instead of acknowledging and losing the lifecycle update.
   if (count !== 1) throw new Error('Subscription customer not linked to exactly one subscriber');

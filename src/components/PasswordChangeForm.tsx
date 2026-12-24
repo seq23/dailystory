@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { parentAuthMessage } from "@/lib/authMessages";
 import { Lock, Eye, EyeOff } from "lucide-react";
 
 export function PasswordChangeForm() {
@@ -24,9 +25,9 @@ export function PasswordChangeForm() {
   });
 
   const validatePassword = (password: string) => {
-    if (password.length < 8) return "Password must be at least 8 characters";
-    if (!/(?=.*[a-zA-Z])/.test(password)) return "Password must contain at least one letter";
-    if (!/(?=.*[0-9])/.test(password)) return "Password must contain at least one number";
+    if (password.length < 8) return uiText("Password must be at least 8 characters");
+    if (!/(?=.*[a-zA-Z])/.test(password)) return uiText("Password must contain at least one letter");
+    if (!/(?=.*[0-9])/.test(password)) return uiText("Password must contain at least one number");
     return null;
   };
 
@@ -73,7 +74,7 @@ export function PasswordChangeForm() {
     } catch (error: any) {
       toast({
         title: uiText("Failed to update password"),
-        description: error.message || "Please try again later.",
+        description: error.message ? parentAuthMessage(error.message) : uiText('Please try again later.'),
         variant: "destructive",
       });
     } finally {
@@ -104,6 +105,7 @@ export function PasswordChangeForm() {
               <Input
                 id="current-password"
                 type={showPasswords.current ? "text" : "password"}
+                className="pe-11"
                 value={formData.currentPassword}
                 onChange={(e) => setFormData(prev => ({ ...prev, currentPassword: e.target.value }))}
                 placeholder={uiText("Enter current password")}
@@ -113,7 +115,7 @@ export function PasswordChangeForm() {
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                className="absolute end-0 top-0 h-full px-3 py-2 hover:bg-transparent"
                 onClick={() => togglePasswordVisibility('current')}
               >
                 {showPasswords.current ? (
@@ -131,6 +133,7 @@ export function PasswordChangeForm() {
               <Input
                 id="new-password"
                 type={showPasswords.new ? "text" : "password"}
+                className="pe-11"
                 value={formData.newPassword}
                 onChange={(e) => setFormData(prev => ({ ...prev, newPassword: e.target.value }))}
                 placeholder={uiText("Enter new password")}
@@ -140,7 +143,7 @@ export function PasswordChangeForm() {
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                className="absolute end-0 top-0 h-full px-3 py-2 hover:bg-transparent"
                 onClick={() => togglePasswordVisibility('new')}
               >
                 {showPasswords.new ? (
@@ -161,6 +164,7 @@ export function PasswordChangeForm() {
               <Input
                 id="confirm-password"
                 type={showPasswords.confirm ? "text" : "password"}
+                className="pe-11"
                 value={formData.confirmPassword}
                 onChange={(e) => setFormData(prev => ({ ...prev, confirmPassword: e.target.value }))}
                 placeholder={uiText("Confirm new password")}
@@ -170,7 +174,7 @@ export function PasswordChangeForm() {
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                className="absolute end-0 top-0 h-full px-3 py-2 hover:bg-transparent"
                 onClick={() => togglePasswordVisibility('confirm')}
               >
                 {showPasswords.confirm ? (

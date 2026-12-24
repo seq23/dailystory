@@ -955,8 +955,8 @@ const handleImageFallbackUsed = useCallback((isUsingFallback: boolean) => {
       // Show new dismissible toast
       // Calm, not red: the story still works without its pictures.
       const toastResult = toast({
-        title: "Pictures are taking a break",
-        description: "The story still works. Keep reading; pictures come back on their own.",
+        title: uiText('Pictures are taking a break'),
+        description: uiText('The story still works. Keep reading; pictures come back on their own.'),
       });
       
       // Track the toast for potential dismissal
@@ -1329,7 +1329,7 @@ useEffect(() => {
       // A guest is never left on an error screen: show the backup story (27 Oct 2026).
       if (!isPremium) { startBackupStory(); return; }
       setIsLoading(false);
-      setError('Story setup is taking longer than usual. Please try again or check your connection.');
+      setError(uiText('Story setup is taking longer than usual. Please try again or check your connection.'));
     }, SAFETY_TIMEOUT_MS, 'CleanStoryDisplay');
     
     return () => {
@@ -2105,8 +2105,8 @@ const initializeStory = async () => {
         
         // Show small toast instead of blocking error
         toast({
-          title: "📖 System Recovery Mode",
-          description: "Reading backup content while our story magic recharges!",
+          title: uiText('📖 System Recovery Mode'),
+          description: uiText('Reading backup content while our story magic recharges!'),
           duration: 5000,
         });
         
@@ -2146,7 +2146,7 @@ const initializeStory = async () => {
         const gradeToShow = ExpertDifficultyManager.getCurrentGradeLevel(userInfo);
         toast({
           title: uiText("Reading Level"),
-          description: `Reading at ${gradeToShow} Grade Level`,
+          description: uiText('Reading at {{grade}} Grade Level', { grade: gradeToShow }),
           duration: 3000,
         });
       }
@@ -2224,7 +2224,7 @@ const initializeStory = async () => {
             const randomGrade = ExpertDifficultyManager.getRandomGradeLevel();
             toast({
               title: uiText("Reading Level"),
-              description: `You're reading a ${randomGrade} Grade story today!`,
+              description: uiText("You're reading a {{grade}} Grade story today!", { grade: randomGrade }),
               duration: 4000,
             });
           }
@@ -2270,8 +2270,8 @@ const initializeStory = async () => {
       if (!effectiveUser.avatar?.type) {
         DebugLogger.error('story', '[CRITICAL] Avatar type is missing! This will cause pronoun issues.');
         toast({
-          title: "Character Error",
-          description: "Avatar information is missing. Please refresh and select your character again.",
+          title: uiText('Character Error'),
+          description: uiText('Avatar information is missing. Please refresh and select your character again.'),
           variant: "destructive"
         });
         return;
@@ -2316,8 +2316,8 @@ const initializeStory = async () => {
         
         // Show friendly toast instead of blocking error
         toast({
-          title: "📖 System Recovery Mode",
-          description: "Reading backup content while our story magic recharges!",
+          title: uiText('📖 System Recovery Mode'),
+          description: uiText('Reading backup content while our story magic recharges!'),
           duration: 5000,
         });
         
@@ -2394,7 +2394,7 @@ const initializeStory = async () => {
         const randomGrade = ExpertDifficultyManager.getRandomGradeLevel();
         toast({
           title: uiText("Reading Level"),
-          description: `You're reading a ${randomGrade} Grade story today!`,
+          description: uiText("You're reading a {{grade}} Grade story today!", { grade: randomGrade }),
           duration: 4000,
         });
       }
@@ -2444,7 +2444,7 @@ const initializeStory = async () => {
     
   } catch (error) {
     DebugLogger.error('story', 'Story initialization failed', error);
-    setError('Failed to create your story. Please try again.');
+    setError(uiText('Failed to create your story. Please try again.'));
   } finally {
     // Always clear initialization guard
     isInitializingRef.current = false;
@@ -2544,7 +2544,7 @@ const initializeStory = async () => {
       return result;
     } catch (error) {
       DebugLogger.error('story', '💥 Premium Live Generation: Exception in generateNextPage', error);
-      setError('Failed to continue the story. Please try again.');
+      setError(uiText('Failed to continue the story. Please try again.'));
       return;
     } finally {
       pageGenerationLock.current = false;
@@ -2643,7 +2643,7 @@ const initializeStory = async () => {
 
     } catch (error) {
       DebugLogger.error('story', '💥 Premium: Exception in handleGenerateNextPageAndAdvance', error);
-      setError('Failed to generate next page. Please try again.');
+      setError(uiText('Failed to generate next page. Please try again.'));
     }
   }, [isPremium, isLoadingNextPage, currentPage, story.length, liveContext, generateNextPage, setStory, setLiveContext, setCurrentPage, setIsStoryComplete, setError]);
 
@@ -3082,7 +3082,7 @@ const initializeStory = async () => {
     }
     
     setIsBatchGenerating(false);
-    try { toast({ title: 'Illustrations ready', duration: 3000 }); } catch {}
+    try { toast({ title: uiText('Illustrations ready'), duration: 3000 }); } catch {}
   };
 
   const countWords = (text: string) => {
@@ -3316,14 +3316,14 @@ const handleDockCoach = () => {
           if (stepped.expertGrade) setExpertGradeLevel(stepped.expertGrade);
           toast({
             title: "🎉 Congratulations!",
-            description: `Advanced to ${stepped.label}! Your next story starts there.`,
+            description: uiText('Advanced to {{level}}! Your next story starts there.', { level: stepped.label }),
             variant: "default",
             duration: 5000,
           });
         } else if (wpm < 80) {
           toast({
-            title: "Keep Practicing",
-            description: `Continue reading at ${readingStep(readGrade).label}`,
+            title: uiText('Keep Practicing'),
+            description: uiText('Continue reading at {{level}}', { level: readingStep(readGrade).label }),
             duration: 3000,
           });
         }
@@ -3674,7 +3674,7 @@ const handleRestartTimer = () => {
       }
     } catch (error) {
       DebugLogger.error('story', 'Failed to generate new story', error);
-      toast({ title: 'Magic Failed', description: 'Please try again in a moment.', variant: 'destructive' });
+      toast({ title: uiText('Magic Failed'), description: uiText('Please try again in a moment.'), variant: 'destructive' });
     } finally {
       setIsGeneratingNewStory(false);
       setIsGeneratingRewrite(false);
@@ -3891,8 +3891,8 @@ const handleRestartTimer = () => {
       // Never a dead button: at the top or bottom the tap says so.
       toast({
         title: direction === 'up'
-          ? `Already at the hardest level (${from.label})`
-          : `Already at the easiest level (${from.label})`,
+          ? uiText('Already at the hardest level ({{level}})', { level: from.label })
+          : uiText('Already at the easiest level ({{level}})', { level: from.label }),
         duration: 3000,
       });
       return;
@@ -3931,10 +3931,10 @@ const handleRestartTimer = () => {
     const inBackupMode = storySource === 'fallback';
     const nextPageNow = isPremium && !inBackupMode && !!liveContextRef.current && currentPage === story.length - 1;
     toast({
-      title: `Reading level: ${step.label}`,
+      title: uiText('Reading level: {{level}}', { level: step.label }),
       description: inBackupMode || !isPremium
-        ? `Starting a new story ${direction === 'up' ? 'a little harder' : 'a little easier'}.`
-        : `The next page will be ${direction === 'up' ? 'a little harder' : 'a little easier'}.`,
+        ? uiText('Starting a new story {{detail}}.', { detail: direction === 'up' ? 'a little harder' : 'a little easier' })
+        : uiText('The next page will be {{detail}}.', { detail: direction === 'up' ? 'a little harder' : 'a little easier' }),
       duration: 3000,
     });
 
@@ -4078,10 +4078,10 @@ const handleRestartTimer = () => {
           <p className="text-white text-xl font-medium mb-2">
             {(() => {
               const elapsed = Date.now() - loaderStartRef.current;
-              if (elapsed < 10000) return "Creating your magical story...";
-              if (elapsed < 20000) return "Our story wizards are working hard...";
-              if (elapsed < 40000) return "Almost there! Perfecting every detail...";
-              return "Putting the final touches...";
+              if (elapsed < 10000) return uiText("Creating your magical story...");
+              if (elapsed < 20000) return uiText("Our story wizards are working hard...");
+              if (elapsed < 40000) return uiText("Almost there! Perfecting every detail...");
+              return uiText("Putting the final touches...");
             })()}
           </p>
           <p className="text-white/70 text-sm">
@@ -4157,8 +4157,8 @@ const handleRestartTimer = () => {
           canIncrease={!lockDifficulty}
           canDecrease={!lockDifficulty}
           levelLabel={readingStep(readingGrade).label}
-          increaseHint={stepReadingGrade(readingGrade, 'up').atEdge ? `Already at the hardest level (${readingStep(readingGrade).label})` : `Make harder: ${stepReadingGrade(readingGrade, 'up').step.label}`}
-          decreaseHint={stepReadingGrade(readingGrade, 'down').atEdge ? `Already at the easiest level (${readingStep(readingGrade).label})` : `Make easier: ${stepReadingGrade(readingGrade, 'down').step.label}`}
+          increaseHint={stepReadingGrade(readingGrade, 'up').atEdge ? uiText('Already at the hardest level ({{level}})', { level: readingStep(readingGrade).label }) : uiText('Make harder: {{level}}', { level: stepReadingGrade(readingGrade, 'up').step.label })}
+          decreaseHint={stepReadingGrade(readingGrade, 'down').atEdge ? uiText('Already at the easiest level ({{level}})', { level: readingStep(readingGrade).label }) : uiText('Make easier: {{level}}', { level: stepReadingGrade(readingGrade, 'down').step.label })}
           onEndSession={() => setShowEndSessionConfirm(true)}
           onSaveStory={isPremium ? handleSaveStoryNow : undefined}
           isSaving={isSaving}
@@ -4308,7 +4308,7 @@ const handleRestartTimer = () => {
                         )}
                         <ImageWithFallback
                           src={displayImage}
-          alt={`Story illustration for page ${currentPage + 1}: ${displayedStory[safeCurrentPage]?.substring(0, 100)}...`}
+          alt={uiText('Story illustration for page {{page}}: {{text}}...', { page: currentPage + 1, text: displayedStory[safeCurrentPage]?.substring(0, 100) })}
                           className="w-full h-full object-contain rounded-lg"
                           containerClassName="bg-gradient-to-br from-muted/10 to-muted/30"
                           fallbackText={`📖 Page ${currentPage + 1}`}
@@ -4424,7 +4424,7 @@ const handleRestartTimer = () => {
                           <div className="relative w-full h-full">
                             <ImageWithFallback
                               src={displayImage}
-                              alt={`Story illustration for page ${currentPage + 1}: ${displayedStory[safeCurrentPage]?.substring(0, 100)}...`}
+                              alt={uiText('Story illustration for page {{page}}: {{text}}...', { page: currentPage + 1, text: displayedStory[safeCurrentPage]?.substring(0, 100) })}
                               fallbackText={`📖 Page ${currentPage + 1}`}
                               onLoadingChange={handleImageLoadingChange}
                               onFallbackUsed={handleImageFallbackUsed}
@@ -4502,8 +4502,8 @@ const handleRestartTimer = () => {
               </div>
 
               {/* Gate C1: Secondary navigation controls below story text — bigger, more prominent */}
-              <div className="mt-4 mb-6 px-2">
-                <div className="rounded-xl border border-border bg-card/40 backdrop-blur-sm shadow-sm py-3 px-4 [&_.navigation-button]:!h-12 [&_.navigation-button]:!text-base [&_.navigation-button]:!px-5 [&_.navigation-button]:!font-semibold">
+              <div className="mt-4 mb-6 px-0 min-[420px]:px-2">
+                <div className="rounded-xl border border-border bg-card/40 backdrop-blur-sm shadow-sm py-3 px-1 min-[420px]:px-4 [&_.navigation-button]:!h-12 [&_.navigation-button]:!text-sm min-[420px]:[&_.navigation-button]:!text-base [&_.navigation-button]:!px-2 min-[420px]:[&_.navigation-button]:!px-5 [&_.navigation-button]:!font-semibold">
                   <StoryNavigationControls
                     currentPage={currentPage}
                     totalPages={displayedStory.length}

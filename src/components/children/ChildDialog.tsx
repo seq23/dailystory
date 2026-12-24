@@ -38,7 +38,7 @@ export function ChildDialog() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="max-h-[100dvh] overflow-y-auto sm:max-w-lg" data-testid="child-dialog">
         <DialogHeader>
-          <DialogTitle>{child ? `Edit ${child.display_name}` : uiText("Add a child")}</DialogTitle>
+          <DialogTitle>{child ? uiText("Edit {{name}}", { name: child.display_name }) : uiText("Add a child")}</DialogTitle>
           <DialogDescription>
             {child ? uiText("Change their name, grade, age or picture.") : uiText("Each child gets stories at their own level.")}
           </DialogDescription>
@@ -49,7 +49,7 @@ export function ChildDialog() {
           onCancel={() => setOpen(false)}
           onSaved={(saved) => {
             setOpen(false);
-            toast.success(child ? `Saved: ${saved.display_name}'s profile` : `Saved: ${saved.display_name}. ${saved.display_name} is reading now.`);
+            toast.success(child ? uiText("Saved: {{name}}'s profile", { name: saved.display_name }) : uiText('Saved: {{name}}. {{reader}} is reading now.', { name: saved.display_name, reader: saved.display_name }));
           }}
         />
         {/* Remove a child: only when editing, only with another child left, and only after a second tap. */}
@@ -75,9 +75,9 @@ export function ChildDialog() {
                         const name = child.display_name;
                         await deleteChild(child.id);
                         setOpen(false);
-                        toast.success(`Removed: ${name}`);
+                        toast.success(uiText("Removed: {{name}}", { name }));
                       } catch (e: any) {
-                        toast.error(e?.message ?? "We couldn't remove that child just now. Please try again.");
+                        toast.error(e?.message ?? uiText("We couldn't remove that child just now. Please try again."));
                       } finally {
                         setRemoving(false);
                       }

@@ -38,11 +38,13 @@ jobs:
         # /subprocessors, the five long-form legal pages and the /schools, book companion and reading
         # log tables at 320/390 px (the site has one light
         # theme, so light only); /vendors moving to /subprocessors; the /schools doors and the
-        # sample class at 320/390/1280 px, on screen and on paper.
+        # sample class at 320/390/1280 px, on screen and on paper; "Read to a group" walked at
+        # 320/390/1280/1920 px, signed out and signed in; the two public school pages have their own
+        # title, description, canonical and sitemap row.
         run: |
           npx vite preview --port 4173 --strictPort &
           npx --yes wait-on@8.0.1 http://localhost:4173 --timeout 60000
-          PLAYWRIGHT_BASE_URL=http://localhost:4173 npx playwright test e2e/parent-journey.spec.ts e2e/story-choices.spec.ts e2e/story-endings.spec.ts e2e/story-voice.spec.ts e2e/start-here-chip.spec.ts e2e/pricing-voice.spec.ts e2e/header-phone.spec.ts e2e/subprocessors-phone.spec.ts e2e/legal-pages-phone.spec.ts e2e/tables-phone.spec.ts e2e/auth-phone.spec.ts e2e/read-aloud-phone.spec.ts e2e/sample-class.spec.ts e2e/school-account.spec.ts --project=chromium --retries=1
+          PLAYWRIGHT_BASE_URL=http://localhost:4173 npx playwright test e2e/parent-journey.spec.ts e2e/languages.spec.ts e2e/story-choices.spec.ts e2e/story-endings.spec.ts e2e/story-voice.spec.ts e2e/start-here-chip.spec.ts e2e/pricing-voice.spec.ts e2e/header-phone.spec.ts e2e/subprocessors-phone.spec.ts e2e/legal-pages-phone.spec.ts e2e/tables-phone.spec.ts e2e/auth-phone.spec.ts e2e/read-aloud-phone.spec.ts e2e/sample-class.spec.ts e2e/school-account.spec.ts e2e/group-read.spec.ts e2e/school-head.spec.ts --project=chromium --retries=1
       # The same school walk on a site built with the school switch on, so what she would be
       # switching on is seen before she does. Nothing that is deployed is built with it.
       - name: School walk with the school switch on

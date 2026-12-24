@@ -47,7 +47,7 @@ export const GUIDED_SETTINGS: GuidedChip[] = [
   { id: "farm", label: "Farm", emoji: "🚜", value: "a friendly farm" },
   { id: "space", label: "Space", emoji: "🚀", value: "outer space" },
   { id: "garden", label: "Garden", emoji: "🌻", value: "a sunny garden" },
-  { id: "school", label: "School", emoji: "🏫", value: "a cheerful school" },
+  { id: "school", label: "At school", emoji: "🏫", value: "a cheerful school" },
 ];
 
 export const GUIDED_VOCAB_PACKS: VocabPack[] = [

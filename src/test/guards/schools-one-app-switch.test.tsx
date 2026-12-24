@@ -1,4 +1,7 @@
 import { readFileSync } from "node:fs";
+import { render } from "@testing-library/react";
+import { ImageWithFallback } from "@/components/ImageWithFallback";
+import i18n from "@/i18n/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { schoolsOneAppOn } from "@/config/schoolsOneApp";
 import { ImageFallbackService } from "@/services/ImageFallbackService";
@@ -48,11 +51,26 @@ describe("the one-app-for-schools switch", () => {
     const shown = await picture({ success: false, skipped: "school-privacy" });
     expect(shown).toMatchObject({ url: OFF_FOR_SCHOOLS, isFallback: true });
     expect(ImageFallbackService.isFallbackImage(shown.url)).toBe(true);
-    // The words a person sees (the <text> lines), not the aria-label that repeats them.
+    // The picture draws no words (they would be English for everyone); the screen writes them.
     const svg = new DOMParser().parseFromString(readFileSync(`public${OFF_FOR_SCHOOLS}`, "utf8"), "image/svg+xml");
-    const words = [...svg.getElementsByTagName("text")].map((line) => line.textContent).join(" ");
-    expect(words).toBe("Pictures are off for school accounts and accounts linked to a class");
-    expect(svg.documentElement.getAttribute("aria-label")).toBe(words);
+    expect(svg.getElementsByTagName("path").length).toBeGreaterThan(5);
+    expect(svg.getElementsByTagName("text")).toHaveLength(0);
+    for (const [language, words] of [
+      ["en", "Pictures are off for school accounts and accounts linked to a class"],
+      ["es", "Las imágenes están desactivadas en las cuentas escolares y en las cuentas vinculadas a una clase"],
+      ["ar", "الصور متوقفة في الحسابات المدرسية والحسابات المرتبطة بصف"],
+    ]) {
+      await i18n.changeLanguage(language);
+      const drawn = render(<ImageWithFallback src={shown.url} alt="story picture" />);
+      expect((await drawn.findByTestId("pictures-off-words")).textContent).toBe(words);
+      drawn.unmount();
+    }
+    await i18n.changeLanguage("en");
+    // Any other picture carries no school wording.
+    const other = render(<ImageWithFallback src={COMING_SOON} alt="story picture" />);
+    await other.findByRole("img");
+    expect(other.queryByTestId("pictures-off-words")).toBeNull();
+    other.unmount();
   });
 
   it("an account the server could not check keeps the usual picture, never school wording", async () => {

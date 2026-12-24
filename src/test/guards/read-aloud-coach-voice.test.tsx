@@ -1,4 +1,4 @@
-// Read-aloud practice sends a child's voice to speech-to-text (voice-to-text → OpenAI).
+// Read-aloud practice sends a child's voice to speech-to-text (voice-to-text: OpenAI for home accounts, Workers AI for school and linked ones).
 // What the privacy page promises, proven here (src/pages/Privacy.tsx, Voice bullet):
 // - signed-out guests get no practice microphone (parental consent, risk rule R-KID-02);
 // - a practice clip with no speech in it is never sent.
@@ -155,6 +155,16 @@ describe('read-aloud practice and the child\'s voice', () => {
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: /Next sentence/ })); });
     expect(screen.getByTestId('coach-refused').textContent).toMatch(/5 free practice sentences are used up/);
     expect((startButton() as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  // A school or linked account has one hearing provider: when it fails the server says so, and
+  // the child is asked to read again, never stopped for the day.
+  it('when the server could not hear the clip, the child is asked to try again', async () => {
+    mocks.invoke.mockResolvedValue(refusedBy(503, 'HEARING_UNAVAILABLE'));
+    await practiseOnce();
+    expect(screen.getByTestId('coach-no-speech').textContent).toMatch(/didn.t hear you/i);
+    expect(screen.queryByTestId('coach-refused')).toBeNull();
+    expect((startButton() as HTMLButtonElement).disabled).toBe(false);
   });
 
   it('when the server cannot count, the child is told to try again (not stopped for the day)', async () => {

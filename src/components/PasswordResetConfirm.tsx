@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
+import { parentAuthMessage } from "@/lib/authMessages";
 import { Eye, EyeOff, Check, X } from "lucide-react";
 
 export const PasswordResetConfirm = () => {
@@ -56,7 +57,7 @@ export const PasswordResetConfirm = () => {
       });
 
       if (error) {
-        toast.error(error.message);
+        toast.error(parentAuthMessage(error.message));
       } else {
         toast.success(uiText("Password updated successfully! You can now sign in."));
         // Redirect to login after a short delay
@@ -97,13 +98,13 @@ export const PasswordResetConfirm = () => {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={uiText("Enter your new password")}
                   required
-                  className={passwordError && password ? "border-red-300" : ""}
+                  className={passwordError && password ? "pe-11 border-red-300" : "pe-11"}
                 />
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                  className="absolute end-0 top-0 h-full px-3 py-2 hover:bg-transparent"
                   onClick={() => setShowPassword(!showPassword)}
                 >
                   {showPassword ? (
@@ -136,13 +137,13 @@ export const PasswordResetConfirm = () => {
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder={uiText("Confirm your new password")}
                   required
-                  className={confirmPassword && !passwordsMatch ? "border-red-300" : ""}
+                  className={confirmPassword && !passwordsMatch ? "pe-11 border-red-300" : "pe-11"}
                 />
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                  className="absolute end-0 top-0 h-full px-3 py-2 hover:bg-transparent"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                 >
                   {showConfirmPassword ? (

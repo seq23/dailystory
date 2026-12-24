@@ -18,7 +18,7 @@ export const SITE_LINKS: { to: string; label: string }[] = [
   { to: "/ccpa", label: "California privacy (CCPA)" },
   { to: "/gdpr", label: "GDPR rights" },
   { to: "/ferpa", label: "FERPA for schools" },
-  { to: "/subprocessors", label: "Subprocessors" },
+  { to: "/subprocessors", label: "Our subprocessors" },
   { to: "/data-transfers", label: "International data transfers" },
 ];
 
@@ -34,7 +34,7 @@ export const SiteFooterNav = () => (
       </ul>
       <p className="mt-4 flex items-center gap-2 text-sm text-muted-foreground" data-testid="made-by">
         <img src="/icon-192.png" alt={uiText("Time-2-Read logo")} width={24} height={24} className="h-6 w-6" />
-        {MADE_BY_LINE}
+        {uiText(MADE_BY_LINE)}
       </p>
       <PageByline />
     </nav>

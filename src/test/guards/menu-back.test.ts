@@ -47,7 +47,7 @@ describe("← Back on the menu pages", () => {
     expect(app).toContain('useScreenHistory<AppView>("app", "stories")');
     expect(app).toContain('else setCurrentView("stories")');
     expect(app).not.toContain('viewTrailRef');
-    expect(app).toMatch(/<span aria-hidden>←<\/span> \{uiText\("Back"\)\}/);
+    expect(app).toMatch(/<span aria-hidden className="inline-block rtl:rotate-180">←<\/span> \{uiText\("Back"\)\}/);
   });
 });
 

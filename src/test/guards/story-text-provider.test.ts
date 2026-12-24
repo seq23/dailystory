@@ -369,7 +369,7 @@ describe("Backup Mode stays as designed, and is reported", () => {
   const netflix = read("src/services/NetflixStyleStoryService.ts");
 
   it("still shows pre-written stories with the same notice", () => {
-    expect(live).toContain('title: "⚠️ Using Pre-Written Content"');
+    expect(live).toContain("title: uiText('⚠️ Using Pre-Written Content')");
     expect(live).toMatch(/return this\.generateFallbackFirstPage\(userInfo, difficulty, 'unified_system_error'\)/);
   });
 

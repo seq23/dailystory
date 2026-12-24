@@ -49,7 +49,7 @@ export function DataExportButton() {
       setTimeout(() => setExportComplete(false), 3000);
     } catch (error: any) {
       console.error("Export error:", error);
-      toast.error(error.message || "Failed to export data. Please try again.");
+      toast.error(error.message || uiText('Failed to export data. Please try again.'));
     } finally {
       setIsExporting(false);
     }

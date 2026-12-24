@@ -74,7 +74,7 @@ export const PremiumProfileEditor = ({ userInfo, onSave, onCancel, onManageChild
 
   const handleCancel = () => {
     if (hasChanges) {
-      if (confirm("Are you sure? Your changes will be lost.")) {
+      if (confirm(uiText('Are you sure? Your changes will be lost.'))) {
         onCancel();
       }
     } else {

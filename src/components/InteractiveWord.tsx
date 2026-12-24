@@ -265,7 +265,7 @@ export const InteractiveWord = ({
       DebugLogger.error('audio', 'Charlotte hear word failed', error);
       toast({
         title: uiText("Audio Error"),
-        description: `Failed to pronounce "${cleanWord}"`,
+        description: uiText('Failed to pronounce "{{word}}"', { word: cleanWord }),
         variant: "destructive"
       });
     } finally {
@@ -584,8 +584,8 @@ export const InteractiveWord = ({
           audioPlayed = true;
         } catch (ttsError) {
           toast({
-            title: "⚠️ High Quality Audio Failed",
-            description: "Trying backup audio method...",
+            title: uiText('⚠️ High Quality Audio Failed'),
+            description: uiText('Trying backup audio method...'),
             duration: 2000,
           });
         }
@@ -638,8 +638,8 @@ export const InteractiveWord = ({
               
               utterance.onerror = (event) => {
                 toast({
-                  title: "❌ Speech Error",
-                  description: `Speech failed: ${event.error}. Check device volume and audio settings.`,
+                  title: uiText('❌ Speech Error'),
+                  description: uiText('Speech failed: {{reason}}. Check device volume and audio settings.', { reason: event.error }),
                   duration: 4000,
                 });
                 setIsPlaying(false);
@@ -654,8 +654,8 @@ export const InteractiveWord = ({
                   speechSynthesis.cancel();
                 }
                 toast({
-                  title: "⏰ Audio Timeout",
-                  description: "Audio took too long. Try again or check audio settings.",
+                  title: uiText('⏰ Audio Timeout'),
+                  description: uiText('Audio took too long. Try again or check audio settings.'),
                   duration: 3000,
                 });
                 setIsPlaying(false);
@@ -665,8 +665,8 @@ export const InteractiveWord = ({
             
           } catch (audioError) {
             toast({
-              title: "❌ Browser Audio Failed",
-              description: "Device doesn't support speech synthesis",
+              title: uiText('❌ Browser Audio Failed'),
+              description: uiText("Device doesn't support speech synthesis"),
               duration: 3000,
             });
           }
@@ -674,8 +674,8 @@ export const InteractiveWord = ({
 
         if (!audioPlayed && !('speechSynthesis' in window)) {
           toast({
-            title: "❌ No Audio Support",
-            description: "Your device doesn't support audio playback",
+            title: uiText('❌ No Audio Support'),
+            description: uiText("Your device doesn't support audio playback"),
             duration: 4000,
           });
         }
@@ -720,8 +720,8 @@ export const InteractiveWord = ({
     addVocabularyWord();
 
     toast({
-      title: "Word Saved! 📝",
-      description: `"${cleanWord}" has been added to your vocabulary collection.`,
+      title: uiText('Word Saved! 📝'),
+      description: uiText('"{{word}}" has been added to your vocabulary collection.', { word: cleanWord }),
       duration: 3000,
     });
   };
@@ -965,7 +965,7 @@ export const InteractiveWord = ({
                    DebugLogger.error('audio', 'Charlotte syllables failed', error);
                    toast({
                      title: uiText("Error"),
-                     description: "Could not play syllable breakdown. Please try again.",
+                     description: uiText('Could not play syllable breakdown. Please try again.'),
                      variant: "destructive",
                    });
                  } finally {
@@ -976,8 +976,8 @@ export const InteractiveWord = ({
                className="flex items-center gap-1 text-xs bg-purple-50 hover:bg-purple-100 active:bg-purple-200 border border-purple-200 px-2.5 py-2 rounded-md transition-colors touch-manipulation min-h-[36px] font-medium text-purple-700 shadow-sm disabled:opacity-50"
              >
                <Layers className="w-3 h-3" />
-               <span className="hidden xs:inline">{isPlayingPhonetics ? "Playing..." : uiText("Syllables")}</span>
-               <span className="xs:hidden">{isPlayingPhonetics ? "..." : "Syl"}</span>
+               <span className="hidden xs:inline">{isPlayingPhonetics ? uiText('Playing...') : uiText("Syllables")}</span>
+               <span className="xs:hidden">{isPlayingPhonetics ? "..." : uiText('Syl')}</span>
              </button>
            </div>
 
@@ -1364,8 +1364,8 @@ const MobileOptimizedInteractiveWord = (props: InteractiveWordProps) => {
         
         // Only show toast if no fallback worked
         toast({
-          title: "Audio temporarily unavailable",
-          description: "Please try again in a moment. All word features remain fully accessible.",
+          title: uiText('Audio temporarily unavailable'),
+          description: uiText('Please try again in a moment. All word features remain fully accessible.'),
           duration: 3000,
         });
       }
@@ -1646,8 +1646,8 @@ const MobileOptimizedInteractiveWord = (props: InteractiveWordProps) => {
       
       // Show generic error message - explanation features are available to all users
       toast({
-        title: "Service temporarily unavailable",
-        description: "Word explanation will be available shortly. All features are included in your access.",
+        title: uiText('Service temporarily unavailable'),
+        description: uiText('Word explanation will be available shortly. All features are included in your access.'),
         variant: "destructive"
       });
     } finally {
@@ -1689,7 +1689,7 @@ const MobileOptimizedInteractiveWord = (props: InteractiveWordProps) => {
       DebugLogger.error('audio', 'Charlotte syllables failed', error);
       toast({
         title: uiText("Error"),
-        description: "Could not play syllable breakdown. Please try again.",
+        description: uiText('Could not play syllable breakdown. Please try again.'),
         variant: "destructive",
       });
     } finally {
@@ -1845,8 +1845,8 @@ const MobileOptimizedInteractiveWord = (props: InteractiveWordProps) => {
                           const addVocabularyWord = getAddVocabularyWordMobile();
                           addVocabularyWord();
                           toast({
-                           title: "Word Saved! 📝",
-                           description: `"${cleanWord}" has been added to your vocabulary collection.`,
+                           title: uiText('Word Saved! 📝'),
+                           description: uiText('"{{word}}" has been added to your vocabulary collection.', { word: cleanWord }),
                            duration: 3000,
                          });
                        }
@@ -1864,7 +1864,7 @@ const MobileOptimizedInteractiveWord = (props: InteractiveWordProps) => {
             {/* User type indicator for transparency */}
             <div className="text-center mb-4">
               <span className="text-xs text-gray-500">
-                {props.isPremium ? "✨ Premium Features" : "🎁 Free Trial - All features available"}
+                {props.isPremium ? uiText('✨ Premium Features') : uiText('🎁 Free Trial - All features available')}
               </span>
             </div>
             

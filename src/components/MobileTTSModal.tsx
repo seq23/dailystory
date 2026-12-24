@@ -66,7 +66,7 @@ export const MobileTTSModal = ({
           {info && (
             <div className="rounded-lg border bg-muted/40 p-4 text-center" aria-live="polite">
               <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                {info.kind === "meaning" ? "What it means" : uiText("Syllables")}
+                {info.kind === "meaning" ? uiText('What it means') : uiText("Syllables")}
               </p>
               <p className={info.kind === "syllables" ? "mt-1 text-2xl font-semibold tracking-wide" : "mt-1 text-base"}>
                 {info.text}
@@ -81,7 +81,7 @@ export const MobileTTSModal = ({
             size="lg"
           >
             <Volume2 className="mr-3 h-5 w-5" />
-            {isPlaying ? "Playing..." : t('interactiveWord.hearIt', 'Hear It')}
+            {isPlaying ? uiText('Playing...') : t('interactiveWord.hearIt', 'Hear It')}
           </Button>
 
           {/* Explain Button */}

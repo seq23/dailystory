@@ -102,13 +102,13 @@ export const CookieConsent = () => {
                 <Link to="/privacy" className="text-primary underline">{uiText("Privacy")}</Link>
               </p>
               <div className="flex gap-2 shrink-0">
-                <Button size="sm" variant="outline" onClick={() => setShowCustomize(true)} className="min-h-10">
+                <Button size="sm" variant="outline" onClick={() => setShowCustomize(true)} className="min-h-10 !min-w-min !px-2 whitespace-normal leading-tight">
                   {uiText("Choices")}
                 </Button>
-                <Button size="sm" variant="outline" onClick={handleEssentialOnly} className="min-h-10">
+                <Button size="sm" variant="outline" onClick={handleEssentialOnly} className="min-h-10 !min-w-min !px-2 whitespace-normal leading-tight">
                   {uiText("Only needed")}
                 </Button>
-                <Button size="sm" onClick={handleAcceptAll} className="min-h-10">
+                <Button size="sm" onClick={handleAcceptAll} className="min-h-10 !min-w-min !px-2 whitespace-normal leading-tight">
                   {uiText("OK, allow all")}
                 </Button>
               </div>
@@ -175,9 +175,9 @@ export const CookieConsent = () => {
                 </div>
               </div>
 
-              <div className="flex gap-2 justify-between items-center">
+              <div className="flex flex-wrap gap-2 justify-between items-center">
                 <a href="/privacy" className="text-xs text-muted-foreground hover:underline">
-                  Privacy Policy · DPO: privacy@time-2-read.com
+                  {uiText('Privacy Policy · DPO: privacy@time-2-read.com')}
                 </a>
                 <div className="flex gap-2">
                   <Button variant="outline" size="sm" onClick={handleEssentialOnly}>

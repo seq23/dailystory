@@ -18,6 +18,7 @@
       "provider_model_ids": [
         "@cf/google/gemma-4-26b-a4b-it",
         "@cf/deepgram/aura-2-en",
+        "@cf/openai/whisper-large-v3-turbo",
         "gpt-6-luna",
         "gpt-image-1",
         "whisper-1",
@@ -138,6 +139,24 @@
         ],
         "on_failure": "No picture: the client shows its static drawing. OpenAI and every other route are never asked (storyTextProvider.ts `only`).",
         "names": "The reader's own name is replaced with a stand-in before the request; other names on the page go as written, and no name passes the word list on the way to Runware."
+      },
+      "speech_to_text": {
+        "decided": "2026-12-05",
+        "applies_to": "hearing a clip (voice-to-text): read-aloud practice and the story page's spoken commands",
+        "school_lane": {
+          "route": "workers-ai",
+          "model": "@cf/openai/whisper-large-v3-turbo",
+          "called": "directly on api.cloudflare.com/client/v4/accounts/*/ai/run/@cf/openai/whisper-large-v3-turbo, never through AI Gateway (supabase/functions/_shared/schoolSpeech.ts)",
+          "never": "OpenAI, on any attempt: a Workers AI failure or missing key answers \"try again\"",
+          "decided_by": "public.institution_ai_lane via supabase/functions/_shared/privacyLane.ts, failing closed to the school lane",
+          "why": "developers.cloudflare.com/workers-ai/models/whisper-large-v3-turbo/ and /workers-ai/platform/data-usage/, read 23 Dec 2026: zero data retention, no training on customer content",
+          "price": "$0.000513 per audio minute"
+        },
+        "family_lane": {
+          "route": "openai",
+          "model": "whisper-1",
+          "note": "unchanged"
+        }
       },
       "voice_chain": {
         "decided": "2026-12-05",

@@ -924,9 +924,7 @@ export default function Institutions() {
                   <ul className="list-disc pl-5 space-y-1" data-testid="school-ai-text">
                     {schoolsOneAppOn() && (
                       <li data-testid="schools-one-app">
-                        School and linked accounts use the same Time-2-Read app that families use,
-                        with the same reading levels and quizzes. Their privacy rules are stricter,
-                        and story pictures are turned off.
+                        {uiText("School and linked accounts use the same Time-2-Read app that families use, with the same reading levels and quizzes. Their privacy rules are stricter, and story pictures are turned off.")}
                       </li>
                     )}
                     <li>

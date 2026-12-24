@@ -9,6 +9,8 @@ import {
   READ_ALOUD_ZONE_CHANGE_DAYS,
 } from "../_shared/readAloudAllowance.ts";
 import { handleVoiceToText } from "../_shared/voiceToText.ts";
+import { privacyLaneForRequest } from "../_shared/privacyLane.ts";
+import { workersAiTranscribe } from "../_shared/schoolSpeech.ts";
 
 // The handler and its tests: ../_shared/voiceToText.ts. This file wires the live parts.
 const corsHeaders = {
@@ -52,6 +54,8 @@ serve(async (req) => {
         logCost(sb, { sessionId: "voice-to-text", provider: "openai", operationType: incident, modelUsed: "none", cost: 0, apiEndpoint: incident === "read_aloud_count_failed" ? "rpc/read_aloud_practice_hit" : "subscribers" });
       },
     }),
+    lane: privacyLaneForRequest,
+    schoolTranscribe: (clip) => workersAiTranscribe(clip, (name) => Deno.env.get(name)),
     transcribe: (form) => fetch("https://api.openai.com/v1/audio/transcriptions", {
       method: "POST",
       headers: { Authorization: `Bearer ${Deno.env.get("OPENAI_API_KEY")}` },

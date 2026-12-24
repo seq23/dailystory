@@ -108,7 +108,7 @@ export const ComprehensionQuiz = ({
       try { sessionStorage.setItem(cacheKey, JSON.stringify({ questions: quiz.questions, source: quiz.source })); } catch {}
     } catch (err: any) {
       DebugLogger.error('ui', 'Quiz could not be built', err);
-      setGenerationError(err?.message || 'Could not make a quiz for this story');
+      setGenerationError(err?.message || uiText('Could not make a quiz for this story'));
     } finally {
       setIsGeneratingQuestions(false);
     }
@@ -189,7 +189,7 @@ export const ComprehensionQuiz = ({
       }
     } catch (e: any) {
       DebugLogger.warn('ui', 'Quiz save failed', e);
-      toast({ title: t('postSession.saveFailed', 'Could not save'), description: e?.message || 'Unknown error' });
+      toast({ title: t('postSession.saveFailed', 'Could not save'), description: e?.message || uiText('Unknown error') });
     }
   };
 

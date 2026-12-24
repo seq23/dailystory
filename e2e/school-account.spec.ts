@@ -3,8 +3,9 @@
 // of the school lane is proved in src/test/edge/school-account-walk.test.ts; here the question is
 // what the browser itself asks for, and what the screen says. CI runs it twice: on the site as it
 // is built today (switch off), and on a site built with the school switch on. The switch changes the
-// sentence on /schools only.
+// sentence on /schools only. The stand-in's words follow the reader's language, so Arabic is walked too.
 // Every name and school here is invented test data. Nothing leaves the machine.
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page, type Request } from '@playwright/test';
 import { makeUser, mockSupabase, signInAs, SUPABASE_HOST } from './support/mockSupabase';
 
@@ -83,6 +84,7 @@ for (const width of [320, 390, 1280] as const) {
     await writeStory(page, width);
     // The picture was asked for, refused, and the page shows the stand-in, not a picture from anywhere else.
     await expect(picture(page, 'story-picture-off')).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByTestId('pictures-off-words').filter({ visible: true })).toHaveText('Pictures are off for school accounts and accounts linked to a class');
     // The other notice promises pictures "come back on their own". This account's never do while it is
     // linked, so it must not be said. Counted once, not retried: it closes by itself.
     await page.waitForTimeout(1_000);
@@ -110,5 +112,28 @@ for (const width of [320, 390, 1280] as const) {
     expect(broke).toEqual([]);
     expect(hosts).toContain(database);
     expect(hosts.filter((h) => h !== database && h !== 'localhost' && h !== '127.0.0.1')).toEqual([]);
+  });
+}
+
+const ARABIC = JSON.parse(readFileSync('src/i18n/locales/ar.json', 'utf8'));
+
+for (const width of [320, 390] as const) {
+  test(`a school account reading in Arabic is told pictures are off, in Arabic, at ${width} px`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width, height: 900 });
+    await schoolAccount(page);
+    await page.addInitScript(() => {
+      localStorage.setItem('i18nextLng', 'ar');
+      localStorage.setItem('cookie-consent-status', 'essential');
+    });
+    await page.goto('/');
+    await page.getByRole('button', { name: ARABIC.welcomeHero.ctaButtonNew }).first().click();
+    const dialog = page.getByTestId('new-story-dialog');
+    await dialog.getByRole('button', { name: /^\+ / }).first().click();
+    await dialog.getByTestId('write-story').click();
+    await expect(page.getByTestId('story-text-scroll-mobile')).toContainText('The little fox', { timeout: 20_000 });
+    await expect(picture(page, 'story-picture-off')).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByTestId('pictures-off-words').filter({ visible: true })).toHaveText(ARABIC.ui.pictures_are_off_for_school_accounts_and_accounts_linked_to_a_class);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await page.screenshot({ path: testInfo.outputPath(`school-story-ar-${width}.png`) });
   });
 }

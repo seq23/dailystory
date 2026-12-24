@@ -1,3 +1,4 @@
+import { uiText } from "@/i18n/uiText";
 // The reading level ladder behind the story page's "Make easier" / "Make harder"
 // buttons (26 Oct 2026). One step = one grade, Pre-K to 10th, from the one list in
 // ./grades. A step sets everything a story is written from: the grade the prompt
@@ -35,7 +36,7 @@ export function readingStep(grade: Grade): ReadingStep {
     grade,
     readingLevel: p.readingLevel,
     expertGrade: p.expertGrade,
-    label: grade === "PreK" || grade === "K" ? p.longLabel : `${p.shortLabel} grade`,
+    label: uiText(grade === "PreK" || grade === "K" ? p.longLabel : `${p.shortLabel} grade`),
   };
 }
 

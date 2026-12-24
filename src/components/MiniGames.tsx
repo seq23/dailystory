@@ -221,7 +221,7 @@ export const MiniGames = ({ userInfo, storyText, isVisible, onComplete, onClose 
       }
     } catch (e: any) {
       DebugLogger.warn('error', 'Games save failed', e);
-      toast({ title: t('postSession.saveFailed', 'Could not save'), description: e?.message || 'Unknown error' });
+      toast({ title: t('postSession.saveFailed', 'Could not save'), description: e?.message || uiText('Unknown error') });
     }
 
     onComplete(score);
@@ -255,8 +255,8 @@ export const MiniGames = ({ userInfo, storyText, isVisible, onComplete, onClose 
               {/* Game Title */}
               <div className="text-center">
                 <Badge className="mb-2">
-                  {currentGame.type === 'word-match' && 'Word Match'}
-                  {currentGame.type === 'character-emotion' && 'Emotion Game'}
+                  {currentGame.type === 'word-match' && uiText('Word Match')}
+                  {currentGame.type === 'character-emotion' && uiText('Emotion Game')}
                 </Badge>
               </div>
 
@@ -264,7 +264,7 @@ export const MiniGames = ({ userInfo, storyText, isVisible, onComplete, onClose 
               {currentGame.type === 'word-match' && (
                 <div className="space-y-3">
                   <div className="text-center">
-                    <h3 className="text-lg font-bold text-purple-600 mb-2">"{currentGame.word}"</h3>
+                    <h3 className="text-lg font-bold text-purple-600 mb-2" lang="en" dir="ltr">"{currentGame.word}"</h3>
                     <p className="text-sm text-gray-600"> {uiText("What does this word mean?")} </p>
                   </div>
                   
@@ -284,7 +284,7 @@ export const MiniGames = ({ userInfo, storyText, isVisible, onComplete, onClose 
                             : 'border-gray-200 hover:border-gray-300'
                         }`}
                       >
-                        {option}
+                        {uiText(option)}
                         {showResult && selectedAnswer === index && (
                           <span className="float-right">
                             {index === currentGame.correctIndex ? (
@@ -303,7 +303,7 @@ export const MiniGames = ({ userInfo, storyText, isVisible, onComplete, onClose 
               {currentGame.type === 'character-emotion' && (
                 <div className="space-y-3">
                   <div className="text-center">
-                    <p className="text-lg mb-4">{currentGame.scenario}</p>
+                    <p className="text-lg mb-4">{uiText(currentGame.scenario)}</p>
                   </div>
                   
                   <div className="grid grid-cols-2 gap-2">
@@ -328,7 +328,7 @@ export const MiniGames = ({ userInfo, storyText, isVisible, onComplete, onClose 
                           {emotion === 'Proud' && '😌'}
                           {emotion === 'Surprised' && '😮'}
                         </div>
-                        <div className="text-sm">{emotion}</div>
+                        <div className="text-sm">{uiText(emotion)}</div>
                       </button>
                     ))}
                   </div>
@@ -356,7 +356,7 @@ export const MiniGames = ({ userInfo, storyText, isVisible, onComplete, onClose 
                     )}
                   </div>
                   <p className="text-sm text-gray-500">
-                    {gamesCompleted < 2 ? 'Next game coming up...' : 'All games complete!'}
+                    {gamesCompleted < 2 ? uiText('Next game coming up...') : uiText('All games complete!')}
                   </p>
                 </div>
               )}
@@ -369,7 +369,7 @@ export const MiniGames = ({ userInfo, storyText, isVisible, onComplete, onClose 
               
               <div>
                 <h3 className="text-xl font-bold mb-2">
-                  {score === 3 ? uiText("Perfect!") : score >= 2 ? uiText("Great job!") : 'Good try!'}
+                  {score === 3 ? uiText("Perfect!") : score >= 2 ? uiText("Great job!") : uiText('Good try!')}
                 </h3>
                 <p className="text-gray-600"> {uiText("You scored")} {score}  {uiText("out of 3!")} </p>
               </div>

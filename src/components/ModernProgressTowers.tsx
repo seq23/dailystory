@@ -63,6 +63,9 @@ export const ModernProgressTowers: React.FC<ModernProgressTowersProps> = ({
 }) => {
   const { t } = useTranslation();
   const { isMobile, isTablet } = useIsMobile();
+  // Phones and tablets: the story fills the width, so a floating rail covers words and
+  // buttons. There the rail sits in the page, under the story, and can cover nothing.
+  const isDocked = isMobile || isTablet;
   const [isExpanded, setIsExpanded] = useState(false);
   const [activeAchievement, setActiveAchievement] = useState<any>(null);
   const [previousValues, setPreviousValues] = useState<Record<string, number>>({});
@@ -305,22 +308,25 @@ export const ModernProgressTowers: React.FC<ModernProgressTowersProps> = ({
   return (
     <>
       <div
+        data-testid="reading-tools-rail"
         className={cn(
           "fixed right-4 transform z-40",
           isExpanded ? "top-1/2 -translate-y-1/2" : "top-[60%] -translate-y-1/2",
           !isExpanded && isTablet && "top-[64%] -translate-y-1/2",
           !isExpanded && isMobile && "top-[68%] -translate-y-1/2",
           "transition-all duration-500 ease-out",
-          isMobile && "scale-75 right-1",
-          isTablet && "scale-75 right-1",
-          className
+          className,
+          // Last, so it beats the floating classes above and the caller's "fixed". z-0 keeps it
+          // under the bottom dock; the margins reuse the page's dock padding and clear the dock.
+          isDocked && "relative z-0 top-auto right-auto translate-y-0 ml-auto mr-2 w-fit max-w-[calc(100%-1rem)]",
+          isDocked && "-mt-[calc(env(safe-area-inset-bottom)+80px)] md:-mt-6 mb-[calc(env(safe-area-inset-bottom)+88px)]"
         )}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
       >
         {/* Main container */}
         {!enabled && (
-          <div className="relative">
+          <div className={cn("relative", isDocked && "h-12 w-12")}>
             <MobileOptimizedButton
               variant="ghost"
               size="icon"
@@ -339,6 +345,7 @@ export const ModernProgressTowers: React.FC<ModernProgressTowersProps> = ({
                 "group relative overflow-hidden",
                 "bottom-4 left-1/2 -translate-x-1/2",
                 isMobile && "w-9 h-9",
+                isDocked && "bottom-0 left-0 translate-x-0 bg-none bg-white",
                 sparkleMode && "animate-pulse shadow-primary/20",
                 shakeMode && "animate-achievement-shake",
                 celebrationMode && "ring-2 ring-primary/30 shadow-xl shadow-primary/10"
@@ -379,6 +386,8 @@ export const ModernProgressTowers: React.FC<ModernProgressTowersProps> = ({
           isExpanded ? "w-80 p-6" : "w-20 pt-8 pb-4 px-4",
           isMobile && !isExpanded && "w-14 pt-7 pb-2 px-2",
           isTablet && !isExpanded && "w-16 pt-7 pb-3 px-3",
+          isDocked && !isExpanded && "flex w-auto items-center gap-3 p-2",
+          isDocked && isExpanded && "max-w-full",
           celebrationMode && "animate-pulse ring-4 ring-amber-400/50",
           sparkleMode && "relative overflow-visible",
           !enabled && "hidden"
@@ -456,6 +465,7 @@ export const ModernProgressTowers: React.FC<ModernProgressTowersProps> = ({
               "group relative overflow-hidden touch-manipulation",
               isExpanded ? "top-4 right-4" : "top-5 left-1/2 -translate-x-1/2",
               isMobile && !isExpanded && "w-9 h-9",
+              isDocked && !isExpanded && "shrink-0 top-0 left-0 translate-x-0",
               // Remove auto-animations, only celebration mode spins
               celebrationMode && "animate-spin [animation-duration:1s] [animation-iteration-count:1]",
               sparkleMode && "ring-2 ring-amber-400/50"
@@ -698,7 +708,7 @@ export const ModernProgressTowers: React.FC<ModernProgressTowersProps> = ({
 
           {/* Collapsed state indicators - Adjusted spacing for new toggle position */}
           {!isExpanded && (
-            <div className="flex flex-col items-center gap-4 mt-12">
+            <div className={cn("flex flex-col items-center gap-4 mt-12", isDocked && "flex-row items-start gap-3 mt-0")}>
               {towers.slice(0, 3).map((tower, index) => {
                 const isActive = animatingTowers[tower.key] || false;
                 const currentValue = tower.getValue(userStats, currentValues);

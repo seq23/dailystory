@@ -51,7 +51,7 @@ export function StoryPaywall() {
                 </div>
                 <div className="mt-1 mb-4">
                   <span className="text-3xl font-bold">{price.label}</span>
-                  <span className="text-muted-foreground">{price.period}</span>
+                  <span className="text-muted-foreground">{uiText(price.period)}</span>
                 </div>
                 <ul className="space-y-2 text-sm mb-6 flex-1">
                   <li className="flex gap-2"><Check className="w-4 h-4 text-primary mt-0.5 shrink-0" />{uiText("Unlimited personalised stories")}</li>

@@ -1,6 +1,7 @@
 import { uiText } from "@/i18n/uiText";
 import React from 'react';
 import { useImageWithFallback } from '@/hooks/useImageWithFallback';
+import { ImageFallbackService } from '@/services/ImageFallbackService';
 import { devToolsAllowed } from '@/lib/devTools';
 import { useSmartObjectFit } from '@/hooks/useSmartObjectFit';
 import { DebugLogger } from '@/services/DebugLogger';
@@ -83,6 +84,12 @@ export const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
           }
         }}
       />
+      {/* The stand-in picture has no words of its own, so they can be in the reader's language. */}
+      {imageSrc === ImageFallbackService.PICTURES_OFF_FOR_SCHOOLS && (
+        <p data-testid="pictures-off-words" className="absolute inset-x-2 bottom-2 rounded-lg bg-card/95 px-3 py-1 text-center text-sm text-card-foreground">
+          {uiText("Pictures are off for school accounts and accounts linked to a class")}
+        </p>
+      )}
       {/* Developer label only; a family just sees the calm placeholder picture. */}
       {isUsingFallback && devToolsAllowed() && (
         <div className="absolute top-2 right-2 bg-background/80 rounded px-2 py-1 text-xs text-muted-foreground">

@@ -180,7 +180,7 @@ useEffect(() => {
     </div>
     <div hidden={currentView !== 'library'} className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-y-2">
         <div className="flex items-center gap-3">
           <div className="p-2 bg-gradient-primary/20 rounded-full">
             <BookOpen className="w-6 h-6 text-primary" />
@@ -188,15 +188,16 @@ useEffect(() => {
           <h1 className="text-2xl font-bold text-foreground">{uiText("My Stories")}</h1>
         </div>
         
-        <div className="flex items-center gap-2 -ml-11 sm:-ml-2">
+        <div className="flex items-center gap-2 ms-auto">
           <NewStoryCTA
             isPremium={isSubscriptionActive}
             iconOnly={false}
             onNewStory={() => setRequestDialogOpen(true)}
             onUpgrade={() => {}}
-            className="rounded-full pl-2 pr-3 sm:pl-3 sm:pr-4 md:px-6 hover-scale justify-start text-left shrink-0"
+            className="rounded-full ps-2 pe-3 sm:ps-3 sm:pe-4 md:px-6 hover-scale justify-start text-start shrink-0"
             size="md"
             wandPulse
+            coachEnd
             labelOverride={uiText("New Story")}
           />
         </div>

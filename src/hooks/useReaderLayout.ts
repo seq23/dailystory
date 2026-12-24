@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { DebugLogger } from "@/services/DebugLogger";
 
 export type ReaderLayout = "modern" | "classic" | "split";
@@ -84,7 +84,9 @@ export function useReaderLayout(): UseReaderLayoutResult {
     return () => window.removeEventListener("resize", onResize);
   }, [lowEnd]);
 
-  const fallbackToClassic = (why?: string) => {
+  // One identity for the life of the screen: the story passes it on to a picture's effect, and a new
+  // function on each render kept that effect (and so the render) going for ever.
+  const fallbackToClassic = useCallback((why?: string) => {
     try {
       localStorage.setItem("reader:layout:runtime", "classic");
     } catch {}
@@ -93,7 +95,7 @@ export function useReaderLayout(): UseReaderLayoutResult {
     setOverrideActive(true);
     // Minimal telemetry for debugging
     if (why) DebugLogger.log('ui', `ReaderLayout fallback to classic due to: ${why}`);
-  };
+  }, []);
 
   const overrideLayout = (newLayout: ReaderLayout | null) => {
     try {
