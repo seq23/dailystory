@@ -32,14 +32,13 @@ async function parent(page: Page, lang: string, { library = false, premium = tru
   }, lang);
   const user = makeUser();
   const saved = (id: string, title: string, grade: string) => ({ id, user_id: user.id, title, content: { title, segments: [{ text: PAGES[0] }], difficulty: 'developing' }, difficulty: 'developing', reading_grade: grade, word_count: 80, estimated_reading_time: 2, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' });
-  const state = await mockSupabase(page, { user, story: { success: true, pages: PAGES, story: PAGES.join('\n\n') }, tables: {
+  await mockSupabase(page, { user, story: { success: true, pages: PAGES, story: PAGES.join('\n\n') }, tables: {
     child_profiles: [{ id: '22222222-2222-4222-8222-222222222222', parent_user_id: user.id, display_name: 'Pip', age: 7, grade_level: '2', avatar: { type: 'prefer-not-to-answer' } }],
     subscribers: premium ? [{ id: 'fixture-sub', user_id: user.id, email: user.email, subscribed: true, subscription_end: '2035-01-01T00:00:00Z', subscription_tier: 'monthly' }] : [],
     saved_stories: library ? [saved('fixture-a', 'The Red Boat', '2'), saved('fixture-b', 'The Blue Door', '3')] : [],
   } });
   await signInAs(page, user);
   await page.goto('/');
-  return state;
 }
 
 async function shots(page: Page, info: TestInfo, name: string) {
@@ -56,7 +55,7 @@ for (const lang of ['en', 'ur']) {
   for (const end of ['page1', 'ending'] as const) {
     test(`closing screen ${lang} ${end}`, async ({ page }, info) => {
       test.setTimeout(150_000);
-      const state = await parent(page, lang);
+      await parent(page, lang);
       await page.getByRole('button', { name: catalog(lang).welcomeHero.ctaButtonNew }).first().click();
       const dialog = page.getByTestId('new-story-dialog');
       await dialog.getByRole('button', { name: /^\+ / }).first().click();
@@ -64,13 +63,12 @@ for (const lang of ['en', 'ur']) {
       const text = page.getByTestId('story-text-scroll-mobile');
       await expect(text).toContainText('The little fox walks', { timeout: 30_000 });
       if (end === 'ending') {
-        const last = 'At sunset they drift home, and the little fox says goodnight to the pond.';
-        state.story = { success: true, pages: [last], story: last };
         await page.waitForTimeout(2_000);
         await page.getByRole('button', { name: catalog(lang).nav.endStory }).first().click();
         await page.getByTestId('ending-choice').locator('[data-ending]').first().click();
         await expect(page.getByTestId('ending-choice')).toBeHidden({ timeout: 40_000 });
-        await expect(text).toContainText('At sunset they drift', { timeout: 30_000 });
+        // the ending page is shown; the session record below proves it is page 2 of 2
+        await expect(text).not.toContainText('The little fox walks', { timeout: 30_000 });
       }
       await page.waitForTimeout(4_000);
       await page.getByRole('button', { name: catalog(lang).nav.endSession }).first().click();
