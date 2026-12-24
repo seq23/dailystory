@@ -6,6 +6,7 @@ import { DifficultyLevelMapper } from '../_shared/DifficultyLevelMapper.ts';
 import { getPerPageTokenLimit, getStoryPrompt, formatUserPrompt, resolvePromptPlaceholders } from '../_shared/storyPrompts.ts';
 import { ENHANCED_LEVEL_0_VOCABULARY } from '../_shared/vocabulary/dolchPrePrimer.ts';
 import { handleStreamlinedGeneration } from './streamlined-handler.ts';
+import { groupStoryResponse } from '../_shared/groupStory.ts';
 import { privacyLaneForRequest, withPrivacyLane } from '../_shared/privacyLane.ts';
 import { checkFreeStoryAllowance, freeLimitResponse } from '../_shared/freeStoryAllowance.ts';
 import { paidCallRefusal, adminUserIds, identifyCaller, chargeCall } from "../_shared/paidCallGuardDeno.ts";
@@ -394,7 +395,16 @@ serve(async (req) => {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       });
     }
-    
+
+    // "Read to a group" (/schools/read): the server builds the whole prompt from a topic and a
+    // grade, and applies the same free-story allowance to a body of its own (../_shared/groupStory.ts).
+    if (requestBody.group !== undefined) {
+      return await groupStoryResponse(requestBody, corsHeaders, {
+        allowance: (body) => checkFreeStoryAllowance(req, body),
+        refuse: (refused) => freeLimitResponse(refused as Parameters<typeof freeLimitResponse>[0], corsHeaders),
+      });
+    }
+
     // PAYWALL: a signed-in account without a subscription gets 3 free stories in total.
     const allowance = await checkFreeStoryAllowance(req, requestBody);
     if (!allowance.allowed) {

@@ -1,0 +1,150 @@
+/* "Read to a group": read from the back of a room on a projector, and on a phone. Existing tokens. */
+.group-read {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding: 1rem clamp(1rem, 4vw, 4rem);
+  color: hsl(var(--foreground));
+  background: hsl(var(--background));
+  overflow-wrap: break-word;
+}
+.group-read h1 {
+  font-size: clamp(1.8rem, 4vw, 2.7rem);
+  font-weight: 700;
+}
+.group-read :focus-visible {
+  outline: 3px solid hsl(var(--primary));
+  outline-offset: 3px;
+}
+.group-back a {
+  display: inline-block;
+  min-height: 44px;
+  line-height: 44px;
+  color: hsl(var(--primary));
+  text-decoration: underline;
+}
+.group-choose {
+  width: 100%;
+  max-width: 52rem;
+  margin: 0 auto;
+}
+.group-choose fieldset { margin: 0.75rem 0; min-width: 0; }
+.group-choose legend,
+.group-level span {
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+.group-topics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+@media (min-width: 640px) {
+  .group-topics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.group-topics label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid hsl(var(--border));
+  border-radius: var(--radius);
+  background: hsl(var(--card));
+  cursor: pointer;
+}
+.group-topics label:focus-within { border-color: hsl(var(--primary)); }
+.group-topics label:has(input:checked) {
+  border-color: hsl(var(--primary));
+  background: hsl(var(--secondary));
+}
+.group-level {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.group-level span { margin: 0; }
+.group-level select {
+  min-height: 48px;
+  padding: 0 0.75rem;
+  border: 2px solid hsl(var(--border));
+  border-radius: var(--radius);
+  background: hsl(var(--card));
+}
+#group-level-hint {
+  margin: 0.4rem 0 1rem;
+  color: hsl(var(--muted-foreground));
+}
+.group-read button.group-start {
+  min-height: 56px;
+  min-width: 12rem;
+  font-size: 1.25rem;
+}
+
+.group-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  min-height: 44px;
+}
+.group-read .group-top button { height: auto; min-height: 44px; }
+.group-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 1rem 0;
+  font-family: Fredoka, system-ui, sans-serif;
+}
+.group-text:focus:not(:focus-visible) { outline: none; }
+.group-text h1 {
+  max-width: 24ch;
+  font-size: clamp(2rem, 5.5vw, 5rem);
+  line-height: 1.25;
+  text-align: center;
+}
+.group-note {
+  margin-top: 1rem;
+  text-align: center;
+  color: hsl(var(--muted-foreground));
+  font-size: 1.1rem;
+}
+.group-page {
+  max-width: 60ch;
+  margin: 0;
+  font-size: 1.4rem;
+  line-height: 1.65;
+}
+@media (min-width: 1000px) {
+  .group-page { font-size: clamp(40px, 3.1vw, 60px); line-height: 1.5; }
+  .group-note { font-size: 1.75rem; }
+}
+.group-text .is-sentence { background: hsl(var(--accent) / 0.35); }
+.group-text .is-word {
+  border-radius: 0.2em;
+  background: hsl(var(--accent));
+  color: hsl(var(--accent-foreground));
+  box-shadow: 0 0 0 0.1em hsl(var(--accent));
+}
+.group-controls {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0 1rem;
+}
+.group-read .group-controls button {
+  flex: 1 1 0;
+  max-width: 20rem;
+  height: auto;
+  min-height: 56px;
+  padding: 0.5rem;
+  white-space: normal;
+  font-size: 1.05rem;
+}
+@media (min-width: 1000px) {
+  .group-read .group-controls { gap: 1rem; }
+  .group-read .group-controls button { min-height: 72px; font-size: 1.6rem; }
+}

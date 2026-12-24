@@ -1,13 +1,44 @@
 {
   "schoolDoors": {
     "back": "Retour à la lecture",
-    "title": "Voyez à quoi ressemble une classe. Sans compte, sans noms.",
-    "who": "Pour les enseignants, les coopératives de familles, les bibliothèques et les groupes.",
+    "title": "Une histoire pour toute la salle. Sans compte et sans noms.",
+    "who": "Pour les enseignants, les coopératives de familles, les bibliothèques et les groupes. Choisissez un thème et un niveau, puis appuyez sur Commencer.",
     "doors": "Commencez ici",
     "sampleDoor": "Voir une classe d’exemple",
     "sampleDoorNote": "Huit enfants inventés et le type de relevés qu’une école consulte. Rien de ce que vous y faites n’est enregistré.",
     "noRecords": "Aucun relevé scolaire n’est lié à ce compte. Les écoles obtiennent leur espace de travail dans le cadre d’un accord signé. Écrivez-nous :",
     "signIn": "Connexion des écoles"
+  },
+  "groupRead": {
+    "door": "Lire à un groupe",
+    "doorNote": "Une histoire sur un écran partagé, lue par vous ou à voix haute.",
+    "back": "Retour aux écoles",
+    "topic": "Choisissez un thème",
+    "level": "Niveau de lecture",
+    "levelHint": "Âges mélangés : lisez au niveau de la 2e à la 3e année",
+    "start": "Commencer",
+    "writing": "Écriture de l’histoire…",
+    "keptReady": "Voici une histoire de l’Équipe Lecture que nous gardons prête.",
+    "startReading": "Commencer la lecture",
+    "readAloud": "Lire à voix haute",
+    "pause": "Mettre en pause",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "pageOf": "Page {{n}} sur {{total}}",
+    "done": "Terminer",
+    "another": "Une autre histoire",
+    "end": "C’est fini pour aujourd’hui. À votre avis, que va-t-il se passer ?",
+    "controls": "Commandes de l’histoire",
+    "topics": {
+      "animals": "Les animaux",
+      "space": "L’espace",
+      "ocean": "L’océan",
+      "garden": "Un jardin",
+      "weather": "La météo",
+      "friendship": "L’amitié",
+      "mystery": "Un petit mystère",
+      "inventions": "Les inventions"
+    }
   },
   "sampleClass": {
     "banner": "Classe d’exemple, enfants inventés",
