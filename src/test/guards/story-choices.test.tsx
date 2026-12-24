@@ -65,15 +65,19 @@ describe('three choices from the same page answer', () => {
     expect(read('src/services/storyGenerationService.ts')).toMatch(/selectedChoice: config\.selectedChoice/);
     expect(read('src/services/storyGenerationService.ts')).toMatch(/choices: data\.choices/);
     const journey = read('.github/workflows/journey.yml');
-    // One Playwright call runs every journey spec (a second call wipes test-results/ and the
-    // first call's captures with it), and one upload step carries those captures.
-    const runs = journey.match(/npx playwright test [^\n]*/g) ?? [];
-    expect(runs).toHaveLength(1);
+    // The first Playwright call runs every journey spec into test-results/. A later call would wipe
+    // that folder and the captures with it, so it must name its own, and the one upload step
+    // carries every folder that is written.
+    const [first, ...later] = journey.match(/npx playwright test [^\n]*/g) ?? [];
     for (const spec of ['parent-journey', 'story-choices', 'story-voice', 'start-here-chip', 'pricing-voice']) {
-      expect(runs[0]).toContain(`e2e/${spec}.spec.ts`);
+      expect(first).toContain(`e2e/${spec}.spec.ts`);
     }
+    expect(first).not.toContain('--output');
+    const written = ['test-results/', ...later.map((run) => `${run.match(/--output=(test-results-[\w-]+)/)?.[1]}/`)];
+    expect(new Set(written).size).toBe(written.length);
     expect(journey.match(/uses: actions\/upload-artifact@/g)).toHaveLength(1);
-    expect(journey).toMatch(/- if: always\(\)\n\s+uses: actions\/upload-artifact@v4\n\s+with:\n\s+name: journey-captures\n\s+path: test-results\//);
+    const upload = journey.match(/- if: always\(\)\n\s+uses: actions\/upload-artifact@v4\n\s+with:\n\s+name: journey-captures\n\s+path: \|\n((?: +test-results[\w-]*\/\n)+)/);
+    expect(upload?.[1].trim().split(/\n\s*/)).toEqual(written);
   });
 });
 

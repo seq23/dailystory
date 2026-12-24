@@ -1,6 +1,6 @@
-// voice-to-text run as deployed (./harness.ts): who hears a child's clip. A school or
-// linked-class account: Workers AI only, never OpenAI (her ruling 5 Dec 2026), also when
-// Workers AI or the account lookup fails. A family account: OpenAI, as before. Guests: refused.
+// voice-to-text run as deployed (./harness.ts): who hears a reader's clip. Every account
+// (home, school, linked class, or one the lookup cannot confirm): Workers AI only, never
+// OpenAI or anyone else, also when Workers AI fails. Guests: refused.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GUEST_PASS_HEADER, issueGuestPass } from "../../../supabase/functions/_shared/paidCallGuard";
 import { edgeState } from "./state";
@@ -27,17 +27,13 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-interface World { cf?: () => Response; openai?: () => Response }
+interface World { cf?: (init?: RequestInit) => Response | Promise<Response> }
 
 async function send(body: Record<string, unknown>, world: World = {}, token = USER_TOKEN, extra: Record<string, string> = {}) {
   const forms: FormData[] = [];
   const route: Route = (url, init) => {
     const host = new URL(url).hostname;
-    if (host === "api.cloudflare.com") return (world.cf ?? cloudflare())();
-    if (host === "api.openai.com") {
-      forms.push(init?.body as FormData);
-      return (world.openai ?? (() => json({ text: SAID, segments: [{ avg_logprob: -0.1 }] })))();
-    }
+    if (host === "api.cloudflare.com") return (world.cf ?? cloudflare())(init);
     if (url.includes("/auth/v1/user")) return json({ id: "user-1", aud: "authenticated" });
     return undefined;
   };
@@ -50,42 +46,46 @@ async function send(body: Record<string, unknown>, world: World = {}, token = US
   return {
     ...run,
     body: JSON.parse(run.text),
-    forms,
-    openai: run.outbound.filter((o) => new URL(o.url).hostname === "api.openai.com"),
+    // Every host the function called, apart from our own database and sign-in.
+    sentTo: run.outbound.map((o) => new URL(o.url).hostname).filter((h) => h !== "project.supabase.test"),
     cf: run.outbound.filter((o) => new URL(o.url).hostname === "api.cloudflare.com"),
   };
 }
 
 const costRows = () => (edgeState().inserts ?? []).filter((i) => i.table === "cost_tracking").map((i) => i.row);
 
-describe("a school or linked-class account is heard by Workers AI only", () => {
-  it("read-aloud practice: one Workers AI call, nothing to OpenAI", async () => {
+// What institution_ai_lane can answer. None of it may change who hears the clip.
+const ACCOUNTS: Array<[string, unknown]> = [
+  ["a home account", "family"],
+  ["a school or linked-class account", "school"],
+  ["an account whose lookup errors", new Error("database down")],
+  ["an account whose lookup answers nothing", null],
+];
+const RUN = "https://api.cloudflare.com/client/v4/accounts/cf-account/ai/run/@cf/openai/whisper-large-v3-turbo";
+
+describe.each(ACCOUNTS)("%s is heard by Workers AI only", (_who, account) => {
+  beforeEach(() => {
+    edgeState().rpc.institution_ai_lane = account;
+  });
+
+  it("read-aloud practice: one Workers AI call, nobody else", async () => {
     const r = await send({ sentence: "The fox runs." });
-    expect(r.openai).toEqual([]);
-    expect(r.cf.map((o) => o.url)).toEqual([
-      "https://api.cloudflare.com/client/v4/accounts/cf-account/ai/run/@cf/openai/whisper-large-v3-turbo",
-    ]);
+    expect(r.sentTo).toEqual(["api.cloudflare.com"]);
+    expect(r.cf.map((o) => o.url)).toEqual([RUN]);
     expect(JSON.parse(r.cf[0].body)).toEqual({ audio: CLIP, task: "transcribe" });
     expect(r.response.status).toBe(200);
     expect(r.body).toMatchObject({ text: SAID, originalText: SAID, practice: { used: 1, limit: 5 } });
+    expect(r.body.segments).toEqual([{ avg_logprob: -0.2, words: [] }]);
     expect(r.body.confidence).toBeCloseTo(Math.exp(-0.2));
   });
 
   it("a spoken command: the language and prompt go with it, and only a command comes back", async () => {
     const r = await send({ mode: "command", language: "es" }, { cf: cloudflare("siguiente") });
-    expect(r.openai).toEqual([]);
+    expect(r.sentTo).toEqual(["api.cloudflare.com"]);
     expect(JSON.parse(r.cf[0].body)).toMatchObject({ language: "es", initial_prompt: expect.any(String) });
     expect(r.body.text).not.toBe("");
     expect(r.body).not.toHaveProperty("segments");
-  });
-
-  it("nothing but a cost record is written, with no words in it", async () => {
-    const r = await send({ sentence: "The fox runs." });
-    expect((edgeState().inserts ?? []).map((i) => i.table)).toEqual(["cost_tracking"]);
-    expect(JSON.stringify(costRows())).toContain('"workers-ai"');
-    expect(JSON.stringify(costRows())).not.toContain(SAID);
-    expect(r.logs.join("\n")).not.toContain(SAID);
-    expect(r.logs.join("\n")).not.toContain(CLIP);
+    expect(r.body.practice).toBeNull();
   });
 
   const echo = "ECHOED-CLIP-DETAIL";
@@ -97,67 +97,66 @@ describe("a school or linked-class account is heard by Workers AI only", () => {
     ["Workers AI answers with a page, not JSON", () => new Response(`<html>${echo}</html>`, { status: 200 })],
     ["the request never gets there", () => { throw new TypeError(echo); }],
     ["the Cloudflare token is missing", cloudflare(), () => { delete edgeState().env.CLOUDFLARE_WORKERS_AI_TOKEN; }],
+    ["the Cloudflare account id is missing", cloudflare(), () => { delete edgeState().env.CLOUDFLARE_ACCOUNT_ID; }],
   ];
-  it.each(failures)("%s: 'try again', and OpenAI is not tried", async (_name, cf, arrange) => {
+  it.each(failures)("%s: 'try again', and nobody else is tried", async (_name, cf, arrange) => {
     arrange?.();
     for (const body of [{ sentence: "The fox runs." }, { mode: "command", language: "en" }]) {
       const r = await send(body, { cf });
-      expect(r.openai).toEqual([]);
+      expect(r.sentTo.filter((h) => h !== "api.cloudflare.com")).toEqual([]);
       expect(r.response.status).toBe(503);
       expect(r.body).toEqual({ error: "We couldn't hear that clip. Please try again in a minute.", code: "HEARING_UNAVAILABLE" });
       expect(r.response.headers.get("Retry-After")).toBe("60");
       expect(costRows()).toEqual([]);
     }
   });
-
-  it.each([
-    ["the lane lookup errors", new Error("database down")],
-    ["the lane lookup answers nothing", null],
-    ["the lane lookup answers something unknown", "maybe"],
-  ])("%s: treated as a school account", async (_name, answer) => {
-    edgeState().rpc.institution_ai_lane = answer;
-    const up = await send({ sentence: "The fox runs." });
-    expect(up.openai).toEqual([]);
-    expect(up.cf).toHaveLength(1);
-    const down = await send({ sentence: "The fox runs." }, { cf: () => new Response("down", { status: 503 }) });
-    expect(down.openai).toEqual([]);
-    expect(down.response.status).toBe(503);
-  });
 });
 
-describe("unchanged", () => {
+describe("what a caller cannot change, and what is kept", () => {
+  it("claiming to be a home account, or naming a provider, changes nothing", async () => {
+    const r = await send({ sentence: "The fox runs.", lane: "family", provider: "openai", model: "whisper-1" });
+    expect(r.sentTo).toEqual(["api.cloudflare.com"]);
+    expect(JSON.parse(r.cf[0].body)).toEqual({ audio: CLIP, task: "transcribe" });
+  });
+
+  it("a clip over the 8 MB cap is refused before anything hears it", async () => {
+    const r = await send({ sentence: "The fox runs.", audio: "A".repeat(9 * 1024 * 1024), lane: "family" });
+    expect(r.response.status).toBe(413);
+    expect(r.sentTo).toEqual([]);
+  });
+
+  it("Workers AI hangs: given up after 20 seconds, then 'try again'", async () => {
+    const real = AbortSignal.timeout.bind(AbortSignal);
+    const timeout = vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => real(ms === 20_000 ? 20 : ms));
+    const r = await send({ sentence: "The fox runs." }, {
+      cf: (init) => new Promise<Response>((_, reject) => {
+        init!.signal!.addEventListener("abort", () => reject(init!.signal!.reason));
+      }),
+    });
+    expect(timeout).toHaveBeenCalledWith(20_000);
+    expect(r.response.status).toBe(503);
+    expect(r.body.code).toBe("HEARING_UNAVAILABLE");
+    expect(r.sentTo).toEqual(["api.cloudflare.com"]);
+    timeout.mockRestore();
+  });
+
+  it("nothing but a cost record is written, with no words in it", async () => {
+    const r = await send({ sentence: "The fox runs." });
+    expect((edgeState().inserts ?? []).map((i) => i.table)).toEqual(["cost_tracking"]);
+    expect(costRows()).toHaveLength(1);
+    expect(JSON.stringify(costRows())).toContain('"workers-ai"');
+    expect(JSON.stringify(costRows())).not.toContain(SAID);
+    expect(r.logs.join("\n")).not.toContain(SAID);
+    expect(r.logs.join("\n")).not.toContain(CLIP);
+  });
+
   it("a guest is refused, with or without a guest pass, and nothing hears the clip", async () => {
     const { pass } = await issueGuestPass(ENV.SUPABASE_SERVICE_ROLE_KEY);
     for (const headers of [{}, { [GUEST_PASS_HEADER]: pass }]) {
       const r = await send({ sentence: "The fox runs." }, {}, ANON, headers);
       expect(r.response.status).toBe(401);
       expect(r.body.code).toBe("SIGN_IN_REQUIRED");
-      expect([...r.openai, ...r.cf]).toEqual([]);
+      expect(r.sentTo).toEqual([]);
     }
-  });
-
-  it("a family account's read-aloud clip goes to OpenAI twice, as before", async () => {
-    edgeState().rpc.institution_ai_lane = "family";
-    const r = await send({ sentence: "The fox runs." });
-    expect(r.cf).toEqual([]);
-    expect(r.openai.map((o) => o.url)).toEqual(Array(2).fill("https://api.openai.com/v1/audio/transcriptions"));
-    expect(r.forms.map((f) => [f.get("model"), f.get("response_format")])).toEqual([["whisper-1", null], ["whisper-1", "verbose_json"]]);
-    expect(r.body).toMatchObject({ text: SAID, practice: { used: 1, limit: 5 } });
-    expect(r.body.confidence).toBeCloseTo(Math.exp(-0.1));
-  });
-
-  it("a family account's command goes to OpenAI once, with its language and prompt", async () => {
-    edgeState().rpc.institution_ai_lane = "family";
-    const r = await send({ mode: "command", language: "fr" });
-    expect(r.cf).toEqual([]);
-    expect(r.forms).toHaveLength(1);
-    expect(r.forms[0].get("language")).toBe("fr");
-    expect(String(r.forms[0].get("prompt")).length).toBeGreaterThan(0);
-  });
-
-  it("a family account still works when Workers AI is down", async () => {
-    edgeState().rpc.institution_ai_lane = "family";
-    const r = await send({ mode: "command", language: "en" }, { cf: () => new Response("down", { status: 503 }) });
-    expect(r.response.status).toBe(200);
   });
 });

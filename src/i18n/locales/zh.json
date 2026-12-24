@@ -1317,6 +1317,8 @@
     }
   },
   "ui": {
+    "pictures_are_off_for_school_accounts_and_accounts_linked_to_a_class": "学校账户和关联到班级的账户不显示图片",
+    "school_and_linked_accounts_use_the_same_app_that_families_use": "学校账户和关联账户使用与家庭相同的 Time-2-Read 应用，阅读级别和测验也相同。它们的隐私规则更严格，故事图片处于关闭状态。",
     "heygetonmylevel": "HeyGetOnMyLevel",
     "email_verification_required": "需要验证邮箱：",
     "your_90_day_grace_period_has_expired_please_verify_your_email_address_to_continue_using_yo": "90天宽限期已结束。请验证邮箱，以继续使用账户。",

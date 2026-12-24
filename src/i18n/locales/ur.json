@@ -1293,6 +1293,8 @@
     }
   },
   "ui": {
+    "pictures_are_off_for_school_accounts_and_accounts_linked_to_a_class": "اسکول کے اکاؤنٹس اور کسی کلاس سے منسلک اکاؤنٹس میں تصاویر بند ہیں",
+    "school_and_linked_accounts_use_the_same_app_that_families_use": "اسکول اور منسلک اکاؤنٹس وہی Time-2-Read ایپ استعمال کرتے ہیں جو خاندان استعمال کرتے ہیں، انہی پڑھنے کی سطحوں اور کوئز کے ساتھ۔ ان کے رازداری کے اصول زیادہ سخت ہیں، اور کہانی کی تصاویر بند ہیں۔",
     "heygetonmylevel": "HeyGetOnMyLevel",
     "email_verification_required": "ای میل کی تصدیق ضروری ہے:",
     "your_90_day_grace_period_has_expired_please_verify_your_email_address_to_continue_using_yo": "90 دن کی مدت ختم ہو گئی۔ اکاؤنٹ استعمال کرتے رہنے کے لیے ای میل کی تصدیق کریں۔",

@@ -176,9 +176,9 @@ describe('read-aloud practice and the child\'s voice', () => {
 });
 
 describe('the privacy pages say what happens to a voice clip', () => {
-  // Safety text, not wording: OpenAI's API data-controls page
-  // (developers.openai.com/api/docs/guides/your-data, read 22 Nov 2026) lists
-  // /v1/audio/transcriptions with abuse-monitoring retention "None".
+  // Safety text, not wording: since 24 Dec 2026 every account's clip is heard by Cloudflare
+  // Workers AI, whose data-usage page (developers.cloudflare.com/workers-ai/platform/data-usage/)
+  // is the basis for what is said about training and keeping.
   const { readFileSync } = require('node:fs') as typeof import('node:fs');
   const { join } = require('node:path') as typeof import('node:path');
   const root = join(__dirname, '../../..');
@@ -187,15 +187,20 @@ describe('the privacy pages say what happens to a voice clip', () => {
     .split(/(?<=[.;|])\s+|<li>|\|/).map((text) => ({ f, text })))
     .filter(({ text }) => /voice clip|speech-to-text|transcription|a clip|the clip|no speech/i.test(text));
 
-  it('no voice line claims a retention period OpenAI does not list, or that every silent tap is dropped', () => {
+  it('no voice line gives a clip to OpenAI, gives it a retention period, or says every silent tap is dropped', () => {
     expect(sentences.length).toBeGreaterThanOrEqual(8);
     for (const { f, text } of sentences) {
       expect(text, f).not.toMatch(/\b30[- ]days?\b/i);
       expect(text, f).not.toMatch(/a tap with no speech sends nothing/i);
+      expect(text, f).not.toMatch(/abuse-monitoring|audio\/transcriptions/i);
+      // A voice sentence that names OpenAI says the clip does not go there, or is about before.
+      if (/OpenAI/.test(text)) expect(text, f).toMatch(/not (sent )?(to )?OpenAI|never (to )?OpenAI|[Uu]ntil (that day|December 24, 2026)/);
     }
-    const retention = sentences.filter(({ text }) => /abuse-monitoring retention/i.test(text));
-    expect(retention.map(({ f }) => f).sort()).toEqual(['docs/privacy/data-inventory.md', 'src/data/subprocessors.ts', 'src/pages/Privacy.tsx']);
-    for (const { text } of retention) expect(text).toMatch(/developers\.openai\.com\/api\/docs\/guides\/your-data/);
+    // Where we say what Cloudflare does with a clip, its own page is linked.
+    for (const f of ['src/pages/Privacy.tsx', 'docs/privacy/data-inventory.md']) {
+      const line = readFileSync(join(root, f), 'utf8').split('\n').find((l) => /Voice clips/.test(l) && /Cloudflare/.test(l));
+      expect(line, f).toMatch(/developers\.cloudflare\.com\/workers-ai\/platform\/data-usage\//);
+    }
   });
 
   it('the consent basis is stated only for signed-in accounts, which is what the code enforces', () => {

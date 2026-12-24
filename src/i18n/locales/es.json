@@ -1303,6 +1303,8 @@
     }
   },
   "ui": {
+    "pictures_are_off_for_school_accounts_and_accounts_linked_to_a_class": "Las imágenes están desactivadas en las cuentas escolares y en las cuentas vinculadas a una clase",
+    "school_and_linked_accounts_use_the_same_app_that_families_use": "Las cuentas escolares y vinculadas usan la misma aplicación Time-2-Read que usan las familias, con los mismos niveles de lectura y los mismos cuestionarios. Sus reglas de privacidad son más estrictas y las imágenes de los cuentos están desactivadas.",
     "heygetonmylevel": "HeyGetOnMyLevel",
     "email_verification_required": "Verificación de correo necesaria:",
     "your_90_day_grace_period_has_expired_please_verify_your_email_address_to_continue_using_yo": "Han pasado los 90 días de plazo. Verifica tu correo para seguir usando tu cuenta.",

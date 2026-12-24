@@ -1293,6 +1293,8 @@
     }
   },
   "ui": {
+    "pictures_are_off_for_school_accounts_and_accounts_linked_to_a_class": "الصور متوقفة في الحسابات المدرسية والحسابات المرتبطة بصف",
+    "school_and_linked_accounts_use_the_same_app_that_families_use": "تستخدم الحسابات المدرسية والمرتبطة تطبيق Time-2-Read نفسه الذي تستخدمه العائلات، بمستويات القراءة والاختبارات نفسها. قواعد الخصوصية فيها أكثر صرامة، وصور القصص متوقفة.",
     "heygetonmylevel": "HeyGetOnMyLevel",
     "email_verification_required": "يلزم تأكيد البريد الإلكتروني:",
     "your_90_day_grace_period_has_expired_please_verify_your_email_address_to_continue_using_yo": "انتهت مهلة الـ90 يومًا. أكّد بريدك الإلكتروني لمواصلة استخدام حسابك.",
