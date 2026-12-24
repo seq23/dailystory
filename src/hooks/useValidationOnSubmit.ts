@@ -3,7 +3,7 @@ import { validateTheme } from '@/utils/themeValidation';
 import { InputSanitizer } from '@/utils/inputSanitizer';
 import { useIncidentLogger } from './useIncidentLogger';
 import { useChildProfiles } from './useChildProfiles';
-import { DebugLogger } from '@/services/DebugLogger';
+import type { IncidentKind } from '../../supabase/functions/_shared/incidentFields';
 
 interface ValidationState {
   isValid: boolean;
@@ -27,6 +27,7 @@ export const useValidationOnSubmit = () => {
   const validateField = useCallback((value: string, field: string, context: 'name' | 'interest' | 'theme' | 'general' = 'general') => {
     let errors: string[] = [];
     let hasCoppaViolation = false;
+    let kinds: IncidentKind[] = [];
 
     if (field === 'theme' && value) {
       // Use theme validation for themes
@@ -40,6 +41,7 @@ export const useValidationOnSubmit = () => {
       const validation = InputSanitizer.validateChildSafeInput(value, context);
       if (!validation.isValid) {
         errors = validation.issues;
+        kinds = validation.kinds ?? [];
         // Check if it's a COPPA violation based on issue content
         hasCoppaViolation = validation.issues.some(issue => 
           issue.includes('personal') || 
@@ -54,7 +56,8 @@ export const useValidationOnSubmit = () => {
     return { 
       isValid: errors.length === 0, 
       errors, 
-      hasCoppaViolation 
+      hasCoppaViolation,
+      kinds
     };
   }, []);
 
@@ -95,11 +98,10 @@ export const useValidationOnSubmit = () => {
               error.includes('address')
             ));
             
-            // Log incident for real-time tracking
+            // Log incident for real-time tracking: the kind and the field, never the text.
             await logIncident({
               childProfileId: activeChild?.id,
-              violationType: validation.errors.join(', '),
-              detectedContent: String(value),
+              violationType: validation.kinds.join(', ') || 'personal_info',
               contextField: key
             });
           }
@@ -114,18 +116,6 @@ export const useValidationOnSubmit = () => {
       hasTriedSubmit: true,
       hasCoppaViolation
     });
-
-    // Send COPPA notification using authenticated user data
-    if (hasCoppaViolation && allErrors.length > 0) {
-      const childName = activeChild?.display_name || 'Child';
-      
-      // For security, parent email is accessed through auth system, not stored in child profile
-      DebugLogger.log('auth', 'COPPA violation detected for child:', childName);
-      DebugLogger.warn('auth', 'Parent notification system would need to be implemented using authenticated user email');
-      
-      // TODO: Implement secure parent notification using auth.user.email instead of stored parent_email
-      // This ensures privacy and security compliance
-    }
 
     return allErrors.length === 0;
   }, [validateField, logIncident, activeChild]);

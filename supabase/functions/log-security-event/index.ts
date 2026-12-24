@@ -1,8 +1,12 @@
 // Clean Deploy: 2025-01-30T12:00:00Z - Force GitHub refresh
 import { serve } from "../_shared/serve.ts";
 import { clientIp } from "../_shared/paidCallGuard.ts";
+// The real SDK, pinned and bundled at deploy. The loader's stand-in client has no `auth`,
+// so getUser() threw and every signed-in caller was refused.
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4?target=deno";
 
 import { handleHealthAndCors } from "../_shared/healthCors.ts";
+import { eventDetails } from "../_shared/incidentFields.ts";
 
 
 const corsHeaders = {
@@ -14,8 +18,8 @@ const corsHeaders = {
 };
 
 interface SecurityEventRequest {
-  eventType: string;
-  details: any;
+  eventType?: unknown;
+  details?: unknown;
 }
 
 interface AuthenticatedUser {
@@ -28,6 +32,14 @@ function getClientIP(req: Request): string {
   return clientIp(req);
 }
 
+function serviceClient() {
+  return createClient(
+    Deno.env.get("SUPABASE_URL") ?? "",
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+    { auth: { persistSession: false } }
+  );
+}
+
 // Helper function to validate JWT and get user
 async function validateAuth(req: Request): Promise<AuthenticatedUser | null> {
   try {
@@ -38,14 +50,7 @@ async function validateAuth(req: Request): Promise<AuthenticatedUser | null> {
 
     const token = authHeader.replace('Bearer ', '');
 
-    const { memoizedImport } = await import("../_shared/resilientLoader.ts");
-    const { createClient } = await memoizedImport('@supabase/supabase-js');
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
-    );
-
-    const { data: { user }, error } = await supabase.auth.getUser(token);
+    const { data: { user }, error } = await serviceClient().auth.getUser(token);
     if (error || !user) {
       return null;
     }
@@ -80,7 +85,9 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    const { eventType, details }: SecurityEventRequest = await req.json();
+    // A parse error quotes the body it could not read, so it is not passed on.
+    const body: SecurityEventRequest | null = await req.json().catch(() => null);
+    const eventType = body?.eventType;
 
     // Validate event type
     const allowedEventTypes = [
@@ -96,13 +103,14 @@ const handler = async (req: Request): Promise<Response> => {
       'premium_required'
     ];
 
-    if (!allowedEventTypes.includes(eventType)) {
+    if (typeof eventType !== 'string' || !allowedEventTypes.includes(eventType)) {
       throw new Error('Invalid event type');
     }
 
     // Enhanced details with server-side information
     const enhancedDetails = {
-      ...details,
+      // Only listed words, numbers and times from the browser: never its text.
+      ...eventDetails(body?.details),
       server_timestamp: new Date().toISOString(),
       ip_address: getClientIP(req),
       user_agent: req.headers.get('User-Agent'),
@@ -110,16 +118,8 @@ const handler = async (req: Request): Promise<Response> => {
       origin: req.headers.get('Origin')
     };
 
-// Create Supabase client via resilient loader
-const { memoizedImport } = await import("../_shared/resilientLoader.ts");
-const { createClient } = await memoizedImport('@supabase/supabase-js');
-const supabase = createClient(
-  Deno.env.get("SUPABASE_URL") ?? "",
-  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
-);
-
 // Log the security event to the database
-const { data: logEntry, error: insertError } = await supabase
+const { data: logEntry, error: insertError } = await serviceClient()
   .from('security_audit_log')
   .insert({
     event_type: eventType,
@@ -133,7 +133,8 @@ const { data: logEntry, error: insertError } = await supabase
   .single();
 
     if (insertError) {
-      throw new Error(`Failed to log security event: ${insertError.message}`);
+      console.error("Security event insert failed:", insertError.code);
+      throw new Error('Failed to log security event');
     }
 
     // For critical events, also log to console for immediate attention
@@ -154,10 +155,11 @@ const { data: logEntry, error: insertError } = await supabase
       { status: 200, headers: corsHeaders }
     );
 
-  } catch (error: any) {
-    console.error("Error in log-security-event function:", error);
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : 'Failed to log security event';
+    console.error("Error in log-security-event function:", reason);
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ error: reason }),
       { status: 500, headers: corsHeaders }
     );
   }
