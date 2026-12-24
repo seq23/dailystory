@@ -10,7 +10,7 @@ const corsHeaders = {
 };
 
 const FROM = "Time-2-Read <hello@time-2-read.com>";
-const REPLY_TO = "st@time-2-read.com";
+const REPLY_TO = "privacy@time-2-read.com";
 
 serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });

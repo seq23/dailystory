@@ -43,7 +43,7 @@ Five emails to the account holder, approved by Sequoia on 1 Nov 2026 (copy word 
 - **Secrets:** `LIFECYCLE_MAILING_ADDRESS` (the CAN-SPAM postal address, copied from Boss OS's outreach
   setting; never committed) and `LIFECYCLE_CRON_SECRET` are GitHub repo secrets, copied to the
   project by `sync-edge-secrets.yml`. A missing address is a named stop: nothing is sent.
-- **Sender:** `Time-2-Read <hello@time-2-read.com>`, Reply-To `st@time-2-read.com`. Resend refuses
+- **Sender:** `Time-2-Read <hello@time-2-read.com>`, Reply-To `privacy@time-2-read.com`. Resend refuses
   it until time-2-read.com is verified in the app's Resend team; the sweep reports that as the
   named stop `SENDER_DOMAIN_UNVERIFIED` and retries every hour.
 - **Billing links** in the trial-ending email open My Account (`/?billing=keep|yearly|cancel`);

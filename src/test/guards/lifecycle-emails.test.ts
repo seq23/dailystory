@@ -129,7 +129,7 @@ describe('sending: school, test, opted-out and once-only for each trigger', () =
     expect(sent).toHaveLength(1);
     expect(sent[0].to).toBe('u@family.net');
     expect(sent[0].from).toBe('Time-2-Read <hello@time-2-read.com>');
-    expect(sent[0].reply_to).toBe('st@time-2-read.com');
+    expect(sent[0].reply_to).toBe('privacy@time-2-read.com');
     expect(sent[0].headers['List-Unsubscribe-Post']).toBe('List-Unsubscribe=One-Click');
     expect(sent[0].html).toContain(ADDRESS);
   });
@@ -264,7 +264,7 @@ describe('billing links from the trial-ending email', () => {
 describe('wiring, senders and the database', () => {
   it('the approved sender', () => {
     expect(LIFECYCLE_FROM).toBe('Time-2-Read <hello@time-2-read.com>');
-    expect(LIFECYCLE_REPLY_TO).toBe('st@time-2-read.com');
+    expect(LIFECYCLE_REPLY_TO).toBe('privacy@time-2-read.com');
   });
   it('every From address in the edge functions is on time-2-read.com (or Resend\'s own test domain)', () => {
     const dir = join(root, 'supabase/functions');
