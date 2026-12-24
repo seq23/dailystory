@@ -107,7 +107,7 @@
 - [x] Lists ALL third-party tools:
   - [x] Supabase (Database & Auth)
   - [x] Cloudflare Workers AI (AI Story Generation)
-  - [x] OpenAI (AI story text only when Workers AI fails or gives an unusable answer; Speech-to-text)
+  - [x] OpenAI (AI story text only when Workers AI fails or gives an unusable answer; Speech-to-text for home accounts)
   - [x] Runware (AI Image Generation)
   - [x] ElevenLabs (No reader feature since December 2026; administrators’ voice tools only)
   - [x] Stripe (Payments)
