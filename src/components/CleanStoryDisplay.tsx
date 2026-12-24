@@ -141,6 +141,7 @@ import { DifficultyLevelMapper } from "@/services/DifficultyLevelMapper";
 import { UnifiedValidator } from "@/utils/unifiedValidator";
 
 import { StoryImageService } from "@/services/StoryImageService";
+import { isStillThePage } from "@/utils/isStillThePage";
 import { ImageFallbackService } from "@/services/ImageFallbackService";
 import { ImageWithFallback } from "@/components/ImageWithFallback";
 import { ImageMixingLoading } from "@/components/ImageMixingLoading";
@@ -467,6 +468,9 @@ const CleanStoryDisplay: React.FC<CleanStoryDisplayProps> = ({
   // For free users, limit displayed pages to 6 maximum
   const safeStory = Array.isArray(story) ? story : [];
   const displayedStory = !isPremium ? safeStory.slice(0, 6) : safeStory;
+  // The words on screen now, for pictures that arrive after the story moved on.
+  const storyNowRef = useRef<string[]>(displayedStory);
+  storyNowRef.current = displayedStory;
 
   // THE reading counter (src/lib/lastReadStory.ts pagesReadCount): a page counts once it
   // has been shown. Towers, session-ended, reading_sessions and Progress all read it.
@@ -1544,7 +1548,9 @@ useEffect(() => {
   // Listen for auto-generated images - FIXED ASYNC RACE CONDITION
   useEffect(() => {
     const handleImageGenerated = async (event: CustomEvent) => {
-      const { pageIndex, imageUrl } = event.detail;
+      const { pageIndex, imageUrl, pageText } = event.detail;
+      // A picture that arrives late lands only beside the words it was drawn for.
+      if (!isStillThePage(storyNowRef.current, pageIndex, pageText)) return;
       DebugLogger.log('image', 'Auto-generated image received:', { pageIndex, imageUrl });
       
       setPageImages(prev => {
@@ -2885,6 +2891,7 @@ const initializeStory = async () => {
           DebugLogger.warn('image', 'Generated image failed to load', { currentPage, url: result.url });
           return;
         }
+        if (!isStillThePage(storyNowRef.current, currentPage, pageText)) return;
         
         setPageImages(prev => {
           const updatedImages = {
@@ -3030,7 +3037,7 @@ const initializeStory = async () => {
         sessionId,
         index + 1
       );
-      if (result.success && result.url) {
+      if (result.success && result.url && isStillThePage(storyNowRef.current, index, storyText)) {
         const nextMap = { ...pageImages, [index]: result.url } as Record<number, string>;
         setPageImages(nextMap);
         

@@ -7,6 +7,18 @@ import { ENV, runFunction, tokenFor, type Route, type Run } from "./harness";
 import { issueGuestPass } from "../../../supabase/functions/_shared/paidCallGuard";
 import { checkRunware } from "../../../supabase/functions/_shared/runwareHealth";
 
+// The picture records are written by the real database client, so the fake database below answers
+// it as PostgREST does. The shared guards pass client options and keep the usual stand-in.
+vi.mock("https://esm.sh/@supabase/supabase-js@2.57.4?target=deno", async (standIn) => {
+  const guards = await standIn<typeof import("./stub-supabase")>();
+  const real = await import("@supabase/supabase-js");
+  return {
+    ...guards,
+    createClient: (url: string, key: string, options?: unknown) =>
+      options ? (guards.createClient as (...a: unknown[]) => unknown)(url, key, options) : real.createClient(url, key),
+  };
+});
+
 const CHILD = "Zephyrine";
 const SIBLING = "Quillon";
 const FRIEND = "Ottoline Vasquine";
@@ -65,7 +77,11 @@ const route = (w: World): Route => {
     return read(w.stories ?? []);
   }
   if (url.includes("/rest/v1/") && method === "DELETE") return new Response(null, { status: 204 });
-  if (url.includes("/rest/v1/") && method === "POST") return w.insert?.() ?? json([{ id: "row-1" }], 201);
+  if (url.includes("/rest/v1/") && method === "POST") {
+    // PostgREST hands a written row back only when asked to.
+    const wanted = String(new Headers(init?.headers).get("Prefer")).includes("return=representation");
+    return w.insert?.() ?? (wanted ? json([{ id: "row-1" }], 201) : new Response(null, { status: 201 }));
+  }
   return undefined;
   };
 };

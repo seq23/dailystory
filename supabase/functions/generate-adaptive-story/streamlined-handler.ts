@@ -29,6 +29,7 @@ import {
 } from "../_shared/validation-utils.ts";
 import { resolveAllPlaceholders } from '../_shared/placeholderResolver.ts';
 import { UnifiedValidator, type ValidationConfig } from '../_shared/unifiedValidator.ts';
+import { childLook } from "../_shared/imagePrompt.ts";
 import { safeErrorMessage, safePropertyAccess, safeModelAccess } from '../_shared/errorPatterns.ts';
 import { DifficultyLevelMapper } from '../_shared/DifficultyLevelMapper.ts';
 import { classifyError, getRetryEnhancement, ErrorCategory } from './errorClassification.ts';
@@ -903,9 +904,11 @@ async function generateStoryText(prompt: { systemPrompt: string; userPrompt: str
     // ReferenceError was swallowed below, so hair colour and pronouns never reached the prompt.
     const avatarInfo = processAvatarIdentityFromCache(completeAvatarInfo, sessionId);
     
-    // Universal hair color enhancement (no language restriction)
-    if (avatarInfo && avatarInfo.hairColor && avatarInfo.name) {
-      enhancedUserPrompt += `\nPhysical description: ${avatarInfo.name} has ${avatarInfo.hairColor}.`;
+    // The words and the pictures describe one child: the same look, from the same settings.
+    const reader = userInfo as { name?: string; age?: number; nativeLanguage?: string; favoriteColor?: string; avatarType?: string; avatar?: { skinTone?: string; type?: string } };
+    if (reader.name) {
+      const look = childLook({ ...reader, avatar: { skinTone: reader.avatar?.skinTone, type: reader.avatarType || reader.avatar?.type } });
+      enhancedUserPrompt += `\nPhysical description (if you describe ${reader.name}'s hair or clothes, use exactly this): ${reader.name} has ${look.hair} and wears ${look.outfit}.`;
     }
     
     // Universal gender/pronoun enhancement  

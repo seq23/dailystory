@@ -109,7 +109,8 @@ export class ImageGenerationTrigger {
         options.pageText,
         options.userInfo as Record<string, unknown>,
         sessionId,
-        options.currentPage
+        // Pictures are numbered from 1, as on the reading screen: the same page is asked once.
+        options.currentPage + 1
       );
       
       if (result.success && result.url) {
@@ -121,7 +122,8 @@ export class ImageGenerationTrigger {
         const event = new CustomEvent('image:generated', {
           detail: {
             pageIndex: options.currentPage,
-          imageUrl: result.url,
+            pageText: options.pageText,
+            imageUrl: result.url,
             provider: 'runware',
             sessionId,
             contentHash: this.generateContentHash(options.pageText)

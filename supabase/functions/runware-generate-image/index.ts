@@ -39,10 +39,12 @@ const corsHeaders = {
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
 };
 
-const PROMPT_BUILD = 'ancestry-locks-v3-ur';
-const RUNWARE_MODEL = 'runware:100@1';
+const PROMPT_BUILD = 'klein-directed-v1';
+// FLUX.2 [klein] 4B. A distilled model: it takes no negative prompt and keeps its own steps.
+const RUNWARE_MODEL = 'runware:400@4';
 const RUNWARE_TIMEOUT_MS = 25000;
-const COST_PER_IMAGE_USD = 0.0013;
+/** Used only when Runware does not say what a picture cost. */
+const COST_PER_IMAGE_USD = 0.0011;
 
 /**
  * The health URL is public, so one answer is reused for a short while. A failure is kept
@@ -151,9 +153,8 @@ interface RequestPayload {
 
 async function callRunware(
   positivePrompt: string,
-  negativePrompt: string,
   seed: number,
-): Promise<string> {
+): Promise<{ url: string; cost: number }> {
   const apiKey = Deno.env.get('RUNWARE_API_KEY');
   if (!apiKey) throw new RunwareFailure('no-key');
 
@@ -175,15 +176,13 @@ async function callRunware(
             taskType: 'imageInference',
             taskUUID: crypto.randomUUID(),
             positivePrompt,
-            negativePrompt,
             width: 1024,
             height: 1024,
             model: RUNWARE_MODEL,
             numberResults: 1,
             outputFormat: 'WEBP',
-            steps: 25,
-            CFGScale: 8,
             seed,
+            includeCost: true,
           },
         ]),
       });
@@ -195,7 +194,8 @@ async function callRunware(
 
       if (!image?.imageURL) throw new RunwareFailure('provider-empty');
 
-      return image.imageURL as string;
+      const cost = typeof image.cost === 'number' && image.cost > 0 ? image.cost : COST_PER_IMAGE_USD;
+      return { url: image.imageURL as string, cost };
     } catch (error) {
       lastError = asRunwareFailure(error);
       console.warn(`Runware attempt ${attempt} failed: ${lastError.message}`);
@@ -213,8 +213,9 @@ async function callRunware(
 
 async function getServiceClient(): Promise<any | null> {
   try {
+    // The real client: the records need each written row handed back.
     const { createClient } = await import(
-      '../_vendor/supabase-js@2.57.4.bundle.mjs'
+      'https://esm.sh/@supabase/supabase-js@2.57.4?target=deno'
     );
     return createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
@@ -244,6 +245,7 @@ async function logAttempt(entry: {
   success: boolean;
   failureReason?: string;
   processingTimeMs: number;
+  costUsd?: number;
   sceneSource?: string;
   sceneFault?: string;
 }): Promise<void> {
@@ -273,14 +275,14 @@ async function logAttempt(entry: {
         user_id: entry.userId,
         input_tokens: 0,
         output_tokens: 0,
-        cost: COST_PER_IMAGE_USD,
+        cost: entry.costUsd ?? COST_PER_IMAGE_USD,
         model_used: RUNWARE_MODEL,
         operation_type: 'image_generation',
         provider: 'runware',
         api_endpoint: 'v1/imageInference',
         pricing_model: 'images',
         quantity_used: 1,
-        unit_cost: COST_PER_IMAGE_USD,
+        unit_cost: entry.costUsd ?? COST_PER_IMAGE_USD,
       });
       reportLost('cost_tracking', cost?.error);
     }
@@ -376,11 +378,7 @@ serve(async (req) => {
     // The scene's length only: page text can hold a child's name (R-KID-01).
     console.log(`[image] page ${pageNumber} scene(${built.sceneSource}): ${built.scene.length} chars`);
 
-    const imageURL = await callRunware(
-      built.positivePrompt,
-      built.negativePrompt,
-      built.seed,
-    );
+    const picture = await callRunware(built.positivePrompt, built.seed);
 
     await logAttempt({
       sessionId,
@@ -388,13 +386,14 @@ serve(async (req) => {
       pageNumber,
       success: true,
       processingTimeMs: Date.now() - startedAt,
+      costUsd: picture.cost,
       sceneSource: built.sceneSource,
       sceneFault: built.sceneFault,
     });
 
     return json({
       success: true,
-      imageURL,
+      imageURL: picture.url,
       scene: built.scene,
       sceneSource: built.sceneSource,
       seed: built.seed,
