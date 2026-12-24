@@ -83,7 +83,7 @@ describe("billing functions", () => {
 
 describe("a mail refusal that quotes the address", () => {
   const refused: Route = (url) =>
-    url.includes("api.resend.com")
+    new URL(url).hostname === "api.resend.com"
       ? new Response(JSON.stringify({ message: `Invalid to field: ${PARENT}` }), { status: 422 })
       : undefined;
 
