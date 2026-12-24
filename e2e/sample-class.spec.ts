@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { makeUser, mockSupabase, signInAs, SUPABASE_HOST } from './support/mockSupabase';
+import { nothingCut } from './support/nothingCut';
 
 const BANNER = 'Sample class, invented children';
 const SCHOOL_REQUEST = /institution|\/rest\/v1\/rpc\//i;
@@ -21,7 +22,6 @@ async function fits(page: Page, where: string) {
   const bad = await page.evaluate(() => {
     const out: string[] = [];
     const root = document.documentElement;
-    if (root.scrollWidth > root.clientWidth) out.push(`page scrolls sideways by ${root.scrollWidth - root.clientWidth}`);
     for (const el of document.querySelectorAll<HTMLElement>('main th, main td, main h1, main p, main a')) {
       const box = el.getBoundingClientRect();
       // On a phone a stacked table hides its header row on purpose (index.css .stack-on-phone).
@@ -34,6 +34,7 @@ async function fits(page: Page, where: string) {
     return out;
   });
   expect(bad, `${where}: nothing clipped`).toEqual([]);
+  await nothingCut(page);
 }
 
 /** Scroll to the bottom in steps, as a person does; the banner stays on screen all the way. */

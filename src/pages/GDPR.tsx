@@ -251,7 +251,7 @@ export default function GDPR() {
 
         {/* Last Updated */}
         <p className="text-xs text-muted-foreground mt-8 text-center">
-          Last updated: January 22, 2026
+          Last updated: December 24, 2026
         </p>
       </main>
       <SiteFooterNav />

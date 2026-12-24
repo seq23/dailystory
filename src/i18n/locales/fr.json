@@ -102,6 +102,7 @@
     "signInTooltip": "Connectez-vous ou créez un compte pour des histoires illimitées, des images IA et des fonctionnalités premium !",
     "safetyNote": "Contenu sûr et éducatif pour tous les enfants.",
     "footer": {
+      "fullStop": ".",
       "companyName": "Time-2-Read",
       "description": "Rendre la lecture amusante et accessible pour chaque enfant.",
       "copyright": "Tous droits réservés.",

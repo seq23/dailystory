@@ -8,6 +8,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page, type Request } from '@playwright/test';
 import { makeUser, mockSupabase, signInAs, SUPABASE_HOST } from './support/mockSupabase';
+import { nothingCut } from './support/nothingCut';
 
 const ON = process.env.VITE_SCHOOLS_ONE_APP === 'on';
 
@@ -90,7 +91,7 @@ for (const width of [320, 390, 1280] as const) {
     await page.waitForTimeout(1_000);
     expect(await takingABreak(page).count()).toBe(0);
     expect(asked.some((u) => u.endsWith('/functions/v1/runware-generate-image'))).toBe(true);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await nothingCut(page);
     await page.screenshot({ path: testInfo.outputPath(`school-story-${width}.png`) });
 
     await page.goto('/schools');
@@ -99,7 +100,7 @@ for (const width of [320, 390, 1280] as const) {
     await expect(list.locator('li')).toHaveCount(ON ? 8 : 7);
     // Switched off: the page says nothing yet about one app for schools.
     await expect(page.getByTestId('schools-one-app')).toHaveCount(ON ? 1 : 0);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await nothingCut(page);
     await list.scrollIntoViewIfNeeded();
     await page.screenshot({ path: testInfo.outputPath(`school-page-${width}.png`) });
 
@@ -133,7 +134,7 @@ for (const width of [320, 390] as const) {
     await expect(page.getByTestId('story-text-scroll-mobile')).toContainText('The little fox', { timeout: 20_000 });
     await expect(picture(page, 'story-picture-off')).toBeVisible({ timeout: 20_000 });
     await expect(page.getByTestId('pictures-off-words').filter({ visible: true })).toHaveText(ARABIC.ui.pictures_are_off_for_school_accounts_and_accounts_linked_to_a_class);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await nothingCut(page);
     await page.screenshot({ path: testInfo.outputPath(`school-story-ar-${width}.png`) });
   });
 }
