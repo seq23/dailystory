@@ -1,10 +1,10 @@
 import { StrictMode, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
-import './fonts'
+import { loadScriptFonts } from './fonts'
 import './index.css'
 
-import './i18n/config'
+import i18n from './i18n/config'
 import './services/simpleAudioCoordinator'
 // Import enhanced error suppression FIRST to catch all errors early
 import './utils/errorSuppressionManager'
@@ -22,6 +22,20 @@ if (typeof window !== 'undefined') {
   (window as any).__CharlotteVoiceService = charlotteVoiceService;
   (window as any).SmartElevenLabsTTS = SmartElevenLabsTTS;
 }
+
+i18n.on('languageChanged', loadScriptFonts);
+loadScriptFonts(i18n.resolvedLanguage || i18n.language || 'en');
+
+// A screen's code is fetched when it is first opened. After a new publish an open tab can ask
+// for a file that is gone; reload once to get the new build (never in a loop).
+// https://v6.vite.dev/guide/build#load-error-handling
+window.addEventListener('vite:preloadError', (event) => {
+  const last = Number(sessionStorage.getItem('t2r_chunk_reload') || 0);
+  if (Date.now() - last < 60_000) return;
+  sessionStorage.setItem('t2r_chunk_reload', String(Date.now()));
+  event.preventDefault();
+  window.location.reload();
+});
 
 // Tells the start-up watchdog in index.html that the app is running, so it never shows
 // "Something stopped Time-2-Read from loading" over a working page.

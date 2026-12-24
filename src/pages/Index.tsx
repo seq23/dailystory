@@ -68,7 +68,10 @@ const Index = () => {
 
   return (
     <div className="homepage">
-      <AuthWrapper />
+      {/* Holds the screen while the app loads, so the text below never moves when it arrives. */}
+      <div className="min-h-[100dvh]">
+        <AuthWrapper />
+      </div>
       {/* Marketing text is for visitors and crawlers (prerendered signed out);
           a signed-in family reading a story never scrolls into it, and neither does a
           visitor on the sign-in/sign-up screen or a guest story (onPlainHomepage). */}

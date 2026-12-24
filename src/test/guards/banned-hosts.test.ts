@@ -61,7 +61,7 @@ describe("banned hosts", () => {
 describe("self-hosted fonts", () => {
   it("every font family a style names is bundled from @fontsource, in the weights Google served", () => {
     const fonts = readFileSync(join(root, "src/fonts.ts"), "utf8");
-    const bundled = new Set([...fonts.matchAll(/^import "@fontsource\/([a-z-]+)\/(\d+)\.css";$/gm)].map((m) => `${m[1]} ${m[2]}`));
+    const bundled = new Set([...fonts.matchAll(/import[ (]"@fontsource\/([a-z-]+)\/(\d+)\.css"/g)].map((m) => `${m[1]} ${m[2]}`));
     const slug = (family: string) => family.toLowerCase().replace(/\s+/g, "-");
     const tailwind = readFileSync(join(root, "tailwind.config.ts"), "utf8").split("fontFamily: {")[1].split("}")[0];
     const named = new Set([...tailwind.matchAll(/'([A-Z][A-Za-z ]+)'/g)].map((m) => m[1]));

@@ -73,7 +73,7 @@ describe('three choices from the same page answer', () => {
       expect(runs[0]).toContain(`e2e/${spec}.spec.ts`);
     }
     expect(journey.match(/uses: actions\/upload-artifact@/g)).toHaveLength(1);
-    expect(journey).toMatch(/- if: always\(\)\n\s+uses: actions\/upload-artifact@v4\n\s+with:\n\s+name: journey-captures\n\s+path: test-results\//);
+    expect(journey).toMatch(/- if: always\(\)\n\s+uses: actions\/upload-artifact@v4\n\s+with:\n\s+name: journey-captures-\$\{\{ matrix\.shard \}\}\n\s+path: test-results\//);
   });
 });
 
