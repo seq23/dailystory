@@ -87,7 +87,7 @@ export default function GDPR() {
               </Button>
             </Link>
             <div className="flex items-center gap-2">
-              <Shield className="w-6 h-6 text-primary" />
+              <Shield className="w-6 h-6 shrink-0 text-primary" />
               <h1 className="text-xl font-bold text-foreground">GDPR Rights</h1>
             </div>
           </div>

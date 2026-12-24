@@ -54,7 +54,7 @@ const Accessibility = () => {
           </Button>
         </Link>
         <div className="flex items-center gap-3 mb-2">
-          <AccessibilityIcon className="w-8 h-8 text-primary" />
+          <AccessibilityIcon className="w-8 h-8 shrink-0 text-primary" />
           <h1 className="text-3xl md:text-4xl font-bold">Accessibility Statement</h1>
         </div>
         <p className="text-muted-foreground mt-2">
@@ -84,7 +84,7 @@ const Accessibility = () => {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Eye className="w-5 h-5 text-blue-500" />
+                  <Eye className="w-5 h-5 shrink-0 text-blue-500" />
                   Visual Accessibility
                 </CardTitle>
               </CardHeader>
@@ -100,7 +100,7 @@ const Accessibility = () => {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Keyboard className="w-5 h-5 text-green-500" />
+                  <Keyboard className="w-5 h-5 shrink-0 text-green-500" />
                   Keyboard Navigation
                 </CardTitle>
               </CardHeader>
@@ -117,7 +117,7 @@ const Accessibility = () => {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Volume2 className="w-5 h-5 text-purple-500" />
+                  <Volume2 className="w-5 h-5 shrink-0 text-purple-500" />
                   Audio Features
                 </CardTitle>
               </CardHeader>
@@ -134,7 +134,7 @@ const Accessibility = () => {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Monitor className="w-5 h-5 text-orange-500" />
+                  <Monitor className="w-5 h-5 shrink-0 text-orange-500" />
                   Screen Reader Support
                 </CardTitle>
               </CardHeader>
@@ -209,7 +209,7 @@ const Accessibility = () => {
           <Card className="my-6 not-prose">
             <CardContent className="pt-6">
               <div className="flex items-start gap-3">
-                <Mail className="w-5 h-5 text-primary mt-1" />
+                <Mail className="w-5 h-5 shrink-0 text-primary mt-1" />
                 <div>
                   <p className="font-medium">Report an Accessibility Issue</p>
                   <p className="text-sm text-muted-foreground mt-1">

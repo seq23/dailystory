@@ -314,7 +314,7 @@ const getDifficultyLabel = (level: ReadingLevel | null) => {
           {!userIsPremium && (
             <div className="bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-200 rounded-lg p-6 space-y-4">
               <div className="flex items-center justify-center gap-2">
-                <Crown className="w-6 h-6 text-amber-600" />
+                <Crown className="w-6 h-6 shrink-0 text-amber-600" />
                 <h3 className="text-lg font-bold text-amber-700">{t("sessionEnded.unlockPremium", "Premium benefits")}</h3>
               </div>
                <div className="space-y-2 text-sm text-amber-600">
@@ -428,7 +428,7 @@ const getDifficultyLabel = (level: ReadingLevel | null) => {
             <div className="space-y-4 mt-6">
               <div className="text-center">
                 <h3 className="text-lg font-bold text-gray-800 flex items-center justify-center gap-2">
-                  <Trophy className="w-5 h-5 text-amber-600" />
+                  <Trophy className="w-5 h-5 shrink-0 text-amber-600" />
                   {t("sessionEnded.badgeCollection", "Badge Collection")}
                 </h3>
                 <p className="text-sm text-gray-600">
@@ -468,7 +468,7 @@ const getDifficultyLabel = (level: ReadingLevel | null) => {
           {sessionAchievements.length > 0 && (
             <div className="bg-gradient-to-br from-yellow-50 to-amber-50 border-2 border-yellow-200 rounded-lg p-6 space-y-4">
               <div className="flex items-center justify-center gap-2">
-                <Star className="w-6 h-6 text-yellow-600" />
+                <Star className="w-6 h-6 shrink-0 text-yellow-600" />
                 <h3 className="text-lg font-bold text-yellow-700">
                   {t("sessionEnded.achievementsEarned", "Achievements Earned This Session!")}
                 </h3>
