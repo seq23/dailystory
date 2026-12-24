@@ -249,7 +249,7 @@ The guard checks that each line below still holds the named symbol.
 | src/services/LiveGenerationService.ts:88 | DifficultyLevelMapper.toBackend(frontendDifficulty) | userInfo level → config.difficulty |
 | supabase/functions/generate-adaptive-story/streamlined-handler.ts:184 | DifficultyLevelMapper.fromBackendValue(originalDifficulty) | config.difficulty read backend-first |
 | supabase/functions/template-service/index.ts:177 | DifficultyLevelMapper.fromBackendValue(difficulty) | `difficulty` read backend-first |
-| src/components/ParentDashboard.tsx:913 | minimumGradeForGuardrail(guardrails.minDifficulty, guardrails.minExpertGrade, guardrails.minReadingGrade) | stored minimum → "Never easier than" grade |
+| src/components/ParentDashboard.tsx:917 | minimumGradeForGuardrail(guardrails.minDifficulty, guardrails.minExpertGrade, guardrails.minReadingGrade) | stored minimum → "Never easier than" grade |
 | src/components/CleanStoryDisplay.tsx:1360 | const minGrade = minimumGradeForGuardrail | lock clamp compares grades |
 | src/lib/readingLevelMap.ts:103 | normalizeStoredLevel | any stored column value → grade |
 <!-- converters:end -->

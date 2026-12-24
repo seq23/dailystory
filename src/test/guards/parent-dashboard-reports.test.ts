@@ -12,7 +12,7 @@ describe("parent dashboard has the Reports it promises", () => {
     const d = read("src/components/ParentDashboard.tsx");
     expect(read("src/components/PremiumSidebar.tsx")).toMatch(/description: uiText\("Reports, word lists, controls"\)/);
     expect(d).toMatch(/<SelectItem value="insights">\{uiText\("Reports"\)\}<\/SelectItem>/);
-    expect(d).toMatch(/Show section \(tap to choose\):/);
+    expect(d).toMatch(/<Label[^>]*>\{uiText\("Show section \(tap to choose\):"\)\}<\/Label>/);
   });
   it("a saved Advanced minimum shows as selected (as its grade)", () => {
     const d = read("src/components/ParentDashboard.tsx");
