@@ -1,6 +1,5 @@
 -- A safety ceiling on written story pages (24 Dec 2026). Additive only; safe to reapply.
 -- Code: supabase/functions/_shared/freeStoryAllowance.ts.
--- Guard: src/test/edge/story-pages.test.ts.
 
 create table if not exists public.free_story_pages (
   user_id uuid not null references auth.users (id) on delete cascade,
