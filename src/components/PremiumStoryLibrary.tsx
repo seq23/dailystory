@@ -308,7 +308,7 @@ export const PremiumStoryLibrary: React.FC<PremiumStoryLibraryProps> = ({
               />
             </div>
             <Select value={selectedDifficulty} onValueChange={(value) => setSelectedDifficulty(value)}>
-              <SelectTrigger className="h-auto min-h-10 w-full text-start lg:w-44 [&>span]:line-clamp-none" data-testid="library-reads-at">
+              <SelectTrigger className="h-auto min-h-10 w-full text-start lg:w-44 " data-testid="library-reads-at">
                 <SelectValue placeholder={uiText("Story level: any grade")} />
               </SelectTrigger>
               <SelectContent className="z-50">
