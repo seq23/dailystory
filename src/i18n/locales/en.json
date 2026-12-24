@@ -38,7 +38,9 @@
       "friendship": "Friendship",
       "mystery": "A gentle mystery",
       "inventions": "Inventions"
-    }
+    },
+    "metaTitle": "Read to a group: one story, no sign-in | Time-2-Read",
+    "metaDescription": "One story on a shared screen for a classroom, co-op or library. Pick a topic and a level and press Start. No sign-in and no names."
   },
   "sampleClass": {
     "banner": "Sample class, invented children",
@@ -77,7 +79,9 @@
       "definitions": "Definitions",
       "context": "Context",
       "inference": "Inference"
-    }
+    },
+    "metaTitle": "Sample class: what a school sees | Time-2-Read",
+    "metaDescription": "See a sample class in Time-2-Read: eight invented children with invented records, showing what a school sees under a signed agreement."
   },
   "welcomeHero": {
     "title": "Where Every Story is Made",

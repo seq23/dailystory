@@ -38,7 +38,9 @@
       "friendship": "L’amitié",
       "mystery": "Un petit mystère",
       "inventions": "Les inventions"
-    }
+    },
+    "metaTitle": "Lire à un groupe : une histoire sans compte | Time-2-Read",
+    "metaDescription": "Une histoire sur un écran partagé pour une classe, un groupe ou une bibliothèque. Choisissez un thème et un niveau. Sans compte et sans noms."
   },
   "sampleClass": {
     "banner": "Classe d’exemple, enfants inventés",
@@ -77,7 +79,9 @@
       "definitions": "Définitions",
       "context": "Contexte",
       "inference": "Inférence"
-    }
+    },
+    "metaTitle": "Classe d’exemple : ce que voit une école | Time-2-Read",
+    "metaDescription": "Voyez une classe d’exemple dans Time-2-Read : huit enfants inventés aux dossiers inventés, tels qu’une école les voit avec un accord signé."
   },
   "welcomeHero": {
     "title": "Créez Votre Propre",

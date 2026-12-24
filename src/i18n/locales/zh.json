@@ -38,7 +38,9 @@
       "friendship": "友谊",
       "mystery": "温和的谜团",
       "inventions": "发明"
-    }
+    },
+    "metaTitle": "给小组朗读：无需登录的一个故事 | Time-2-Read",
+    "metaDescription": "在共享屏幕上为课堂、互助学习小组或图书馆朗读一个故事。选择主题和级别，然后按“开始”。无需登录，也不需要任何姓名。适合老师、家长和图书馆员带领孩子们一起阅读。"
   },
   "sampleClass": {
     "banner": "示例班级，儿童均为虚构",
@@ -77,7 +79,9 @@
       "definitions": "释义",
       "context": "语境",
       "inference": "推理"
-    }
+    },
+    "metaTitle": "示例班级：学校能看到什么 | Time-2-Read",
+    "metaDescription": "查看 Time-2-Read 的示例班级：八名虚构的儿童和虚构的记录，展示学校在签署协议后能够看到哪些内容，包括阅读水平、读过的故事、阅读分钟数和测验成绩。"
   },
   "welcomeHero": {
     "companyTagline": "为每个孩子提供个性化阅读助手",

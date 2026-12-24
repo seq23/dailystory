@@ -38,7 +38,9 @@
       "friendship": "A amizade",
       "mystery": "Um mistério leve",
       "inventions": "Invenções"
-    }
+    },
+    "metaTitle": "Ler para um grupo: uma história sem conta | Time-2-Read",
+    "metaDescription": "Uma história numa tela compartilhada para uma turma, um grupo ou uma biblioteca. Escolha um tema e um nível. Sem conta e sem nomes."
   },
   "sampleClass": {
     "banner": "Turma de exemplo, crianças inventadas",
@@ -77,7 +79,9 @@
       "definitions": "Definições",
       "context": "Contexto",
       "inference": "Inferência"
-    }
+    },
+    "metaTitle": "Turma de exemplo: o que a escola vê | Time-2-Read",
+    "metaDescription": "Veja uma turma de exemplo no Time-2-Read: oito crianças inventadas com registros inventados, como uma escola os vê com um acordo assinado."
   },
   "welcomeHero": {
     "companyTagline": "Um Assistente de Leitura Personalizado para Cada Criança",

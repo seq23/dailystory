@@ -64,6 +64,7 @@ function RealThing() {
 export default function SampleClass() {
   const { t, i18n } = useTranslation();
   const [params] = useSearchParams();
+  usePageHead("/schools/sample", t("sampleClass.metaTitle"), t("sampleClass.metaDescription"));
   const student = SAMPLE_STUDENTS.find((s) => s.id === params.get("child"));
   const heading = useRef<HTMLHeadingElement>(null);
   const firstView = useRef(true);
@@ -187,6 +188,7 @@ export default function SampleClass() {
           </section>
         )}
         <RealThing />
+        <PageByline />
       </div>
     </main>
   );
