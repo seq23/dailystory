@@ -246,7 +246,7 @@ export default function GDPR() {
                     href="mailto:privacy@time-2-read.com" 
                     className="inline-flex items-center gap-2 text-primary hover:underline"
                   >
-                    <Mail className="w-4 h-4" />
+                    <Mail className="w-4 h-4 shrink-0" />
                     privacy@time-2-read.com
                   </a>
                 </div>
