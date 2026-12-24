@@ -136,6 +136,10 @@ async function look(page: Page, info: TestInfo, lang: string, screen: string, pr
   if (['ar', 'ur'].includes(lang)) {
     const latinComma = await page.evaluate(() => document.body.innerText.split('\n').filter((line) => /[\u0600-\u06FF]\s*,|,\s*[\u0600-\u06FF]/.test(line)));
     for (const line of latinComma) problems.push(`${screen}: Latin comma in "${line}"`);
+    // no part of the page that carries Arabic or Urdu words is laid out left to right (Radix tabs and menus default to it)
+    const leftToRight = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('body [dir="ltr"]')]
+      .filter((part) => /[\u0600-\u06FF]/.test(part.innerText)).map((part) => part.innerText.split('\n')[0]));
+    for (const line of leftToRight) problems.push(`${screen}: laid out left to right "${line}"`);
     // "back" points to the right where the page reads right to left
     if (screen === 'auth') {
       const arrows = await page.evaluate(() => [...document.querySelectorAll('.lucide-arrow-left')].map((arrow) => getComputedStyle(arrow).transform));
