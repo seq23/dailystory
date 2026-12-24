@@ -102,7 +102,7 @@ async function chargeFreeAccount(admin: any, user: any, body: any, limit: number
   if (soFar > 0 && soFar < FREE_STORY_TRIES) {
     tries[retryKey] = soFar + 1;
   } else {
-    if (used >= limit) return { allowed: false, reason: "limit", used, limit };
+    if (used > limit) return { allowed: false, reason: "limit", used, limit };
     if (!(await hit(`freenew:${user.id}`, NEW_STORY_GAP_SECONDS, 1))) return { allowed: false, reason: "busy", used, limit };
     next = [...keys, crypto.randomUUID()];
     if (retryKey) tries[retryKey] = 1;
