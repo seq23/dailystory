@@ -101,7 +101,8 @@ test('the new-story box refuses an address and sends an ordinary wish', async ({
   await box.fill('a dragon who is 7');
   await dialog.getByTestId('write-story').click();
   await expect(page.getByTestId('story-text-scroll-mobile')).toContainText('The little dragon wakes up', { timeout: 20_000 });
-  expect(JSON.stringify(generated().map(c => c.body))).toContain('a dragon who is 7');
+  // The app sends a wish on as theme keywords, so "dragon" is what reaches the story.
+  expect(JSON.stringify(generated().map(c => c.body))).toContain('keywords: dragon');
   expect(JSON.stringify(generated().map(c => c.body))).not.toContain('Oak');
 });
 
