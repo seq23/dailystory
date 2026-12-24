@@ -1,0 +1,156 @@
+[
+ [
+  "ownership filter dropped on the read",
+  "supabase/functions/delete-child/index.ts",
+  ".eq(\"id\", childId).eq(\"parent_user_id\", user.id).maybeSingle()",
+  ".eq(\"id\", childId).maybeSingle()",
+  "src/test/edge/delete-child.test.ts"
+ ],
+ [
+  "ownership filter dropped on the delete",
+  "supabase/functions/delete-child/index.ts",
+  ".delete().eq(\"id\", childId).eq(\"parent_user_id\", user.id)",
+  ".delete().eq(\"id\", childId)",
+  "src/test/edge/delete-child.test.ts"
+ ],
+ [
+  "a bad token is let through",
+  "supabase/functions/delete-child/index.ts",
+  "if (userError || !user) return",
+  "if (false) return",
+  "src/test/edge/delete-child.test.ts"
+ ],
+ [
+  "the child id is not checked",
+  "supabase/functions/delete-child/index.ts",
+  "typeof childId !== \"string\" || !UUID.test(childId)",
+  "false",
+  "src/test/edge/delete-child.test.ts"
+ ],
+ [
+  "a failed profile read is ignored",
+  "supabase/functions/delete-child/index.ts",
+  "if (own.error) {",
+  "if (false) {",
+  "src/test/edge/delete-child.test.ts"
+ ],
+ [
+  "the audio sweep before the delete removed",
+  "supabase/functions/delete-child/index.ts",
+  "if (!(await eraseAccountAudio(admin, user.id))) return notRemoved();",
+  "",
+  "src/test/edge/delete-child.test.ts"
+ ],
+ [
+  "a delete of no row counts as removed",
+  "supabase/functions/delete-child/index.ts",
+  "removed.error || !removed.data?.length",
+  "removed.error",
+  "src/test/edge/delete-child.test.ts"
+ ],
+ [
+  "the second audio sweep removed",
+  "supabase/functions/delete-child/index.ts",
+  "if (!(await eraseAccountAudio(admin, user.id))) console.error(",
+  "if (false) console.error(",
+  "src/test/edge/delete-child.test.ts"
+ ],
+ [
+  "the app no longer asks delete-child",
+  "src/hooks/useChildProfiles.ts",
+  "invoke(\"delete-child\"",
+  "invoke(\"delete-child-gone\"",
+  "src/test/unit/remove-child.test.tsx"
+ ],
+ [
+  "the app ignores a refusal",
+  "src/hooks/useChildProfiles.ts",
+  "if (error || !data?.success) {",
+  "if (error) {",
+  "src/test/unit/remove-child.test.tsx"
+ ],
+ [
+  "checkout logs the address again",
+  "supabase/functions/create-checkout/index.ts",
+  "{ userId: user.id });",
+  "{ userId: user.id, email: user.email });",
+  "src/test/edge/no-email-in-logs.test.ts"
+ ],
+ [
+  "billing screen logs the address again",
+  "supabase/functions/customer-portal/index.ts",
+  "{ userId: user.id });",
+  "{ userId: user.id, email: user.email });",
+  "src/test/edge/no-email-in-logs.test.ts"
+ ],
+ [
+  "subscription check logs the address again",
+  "supabase/functions/sync-subscription-status/index.ts",
+  "\"Syncing subscription for user\", { userId }",
+  "\"Syncing subscription for user\", { email: userEmail }",
+  "src/test/edge/no-email-in-logs.test.ts"
+ ],
+ [
+  "finished checkout logs the address again",
+  "supabase/functions/stripe-webhook/index.ts",
+  "{ userId, plan, stripeCustomerId }",
+  "{ userId, plan, customerEmail, stripeCustomerId }",
+  "src/test/edge/no-email-in-logs.test.ts"
+ ],
+ [
+  "checkout log helper unmasked",
+  "supabase/functions/create-checkout/index.ts",
+  "console.log(maskEmails(`[CREATE-CHECKOUT] ${step}${detailsStr}`));",
+  "console.log(`[CREATE-CHECKOUT] ${step}${detailsStr}`);",
+  "src/test/edge/no-email-in-logs.test.ts"
+ ],
+ [
+  "billing screen log helper unmasked",
+  "supabase/functions/customer-portal/index.ts",
+  "console.log(maskEmails(`[CUSTOMER-PORTAL] ${step}${detailsStr}`));",
+  "console.log(`[CUSTOMER-PORTAL] ${step}${detailsStr}`);",
+  "src/test/edge/no-email-in-logs.test.ts"
+ ],
+ [
+  "webhook log helper unmasked",
+  "supabase/functions/stripe-webhook/index.ts",
+  "console.log(maskEmails(`[STRIPE-WEBHOOK] ${step}${d}`));",
+  "console.log(`[STRIPE-WEBHOOK] ${step}${d}`);",
+  "src/test/edge/no-email-in-logs.test.ts"
+ ],
+ [
+  "subscription check log helper unmasked",
+  "supabase/functions/sync-subscription-status/index.ts",
+  "console.log(maskEmails(`[SYNC-SUBSCRIPTION] ${step}${detailsStr}`));",
+  "console.log(`[SYNC-SUBSCRIPTION] ${step}${detailsStr}`);",
+  "src/test/edge/no-email-in-logs.test.ts"
+ ],
+ [
+  "consent email refusal unmasked",
+  "supabase/functions/verify-parental-consent/index.ts",
+  "maskEmails(await res.text())",
+  "(await res.text())",
+  "src/test/edge/no-email-in-logs.test.ts"
+ ],
+ [
+  "feedback email refusal unmasked",
+  "supabase/functions/send-feedback-notification/index.ts",
+  "maskEmails(await res.text())",
+  "(await res.text())",
+  "src/test/edge/no-email-in-logs.test.ts"
+ ],
+ [
+  "trial and renewal email result unmasked",
+  "supabase/functions/_shared/lifecycleEmail/deps.ts",
+  "maskEmails(body).slice",
+  "body.slice",
+  "src/test/edge/no-email-in-logs.test.ts"
+ ],
+ [
+  "cost report refusal unmasked",
+  "supabase/functions/cost-report/index.ts",
+  "maskEmails(emailBody)",
+  "emailBody",
+  "src/test/edge/no-email-in-logs.test.ts"
+ ]
+]
