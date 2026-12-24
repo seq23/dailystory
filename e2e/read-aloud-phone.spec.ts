@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { makeUser, mockSupabase, signInAs } from './support/mockSupabase';
+import { nothingCut } from './support/nothingCut';
 
 // A paid reader on a phone taps Read: the page text, first name included, goes to the
 // app's own voice function (Cloudflare Workers AI behind it) and the answer plays; when
@@ -79,7 +80,7 @@ async function expectClean(page: Page, calls: { fn: string }[], outside: string[
   expect(calls.filter((c) => c.fn === 'elevenlabs-agent-signed-url')).toEqual([]);
   expect(outside).toEqual([]);
   await expect(page.getByText(/connection failed/i)).toHaveCount(0);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await nothingCut(page);
 }
 
 for (const colorScheme of ['light', 'dark'] as const) {

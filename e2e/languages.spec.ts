@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page, type Route, type TestInfo } from '@playwright/test';
 import { makeUser, mockSupabase, signInAs } from './support/mockSupabase';
+import { cutOff } from './support/nothingCut';
 
 // A family using Time-2-Read in any of its languages never meets an English phrase. Each
 // language is walked on a 390 px and a 320 px phone (Arabic and Urdu also on a desktop), every
@@ -244,8 +245,7 @@ async function look(page: Page, info: TestInfo, lang: string, screen: string, pr
   });
   if (screen.includes('pricing') && !prices.seen) problems.push(`${screen}: no price seen`);
   for (const text of prices.backwards) problems.push(`${screen}: price drawn backwards "${text}"`);
-  const { scroll, width } = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, width: window.innerWidth }));
-  if (scroll > width + 1) problems.push(`${screen}: scrolls sideways (${scroll} of ${width})`);
+  for (const item of await cutOff(page)) problems.push(`${screen}: past the screen edge: ${item}`);
 }
 
 // a short message that leaves by itself: read while it is still up, or the walk has read nothing

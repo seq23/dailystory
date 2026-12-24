@@ -5,6 +5,7 @@
 // each row a card, each cell showing its column name. The captures are kept for review.
 import { expect, test, type Page } from '@playwright/test';
 import { makeUser, mockSupabase, signInAs } from './support/mockSupabase';
+import { nothingCut } from './support/nothingCut';
 
 const USER = makeUser('teacher@example.test');
 const SCHOOL = 'aaaaaaaa-0000-4000-8000-000000000001';
@@ -90,7 +91,7 @@ for (const width of [320, 390] as const) {
       if (open) await open(page);
       // Each table is there: a check that passes on an empty page proves nothing.
       await expect(page.locator('table')).toHaveCount(tables);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth), `${path} fits ${width} px`).toBeLessThanOrEqual(width);
+      await nothingCut(page);
       // A cell whose text is wider than the cell, or a cell reaching past the screen (including one
       // inside a sideways-scrolling box), is clipped. A stacked table's header row is hidden for
       // screen readers only (a 1 px box), so its cells are not cells anyone sees.

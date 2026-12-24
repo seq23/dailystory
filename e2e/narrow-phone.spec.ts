@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { makeUser, mockSupabase, signInAs } from './support/mockSupabase';
+import { nothingCut } from './support/nothingCut';
 
 // The narrowest phones we support (320 and 390 px): nothing squeezed into slivers, no example cut off.
 
@@ -22,25 +23,6 @@ async function open(page: Page, width: number, lang: string, path: string) {
   await page.goto(path);
 }
 
-// Nothing a person reads or presses reaches past the screen. The page itself never scrolls sideways
-// (the mobile wrapper hides the overflow), so a too-wide block is silently cut off: measure the edges.
-async function nothingCut(page: Page, width: number) {
-  const cut = await page.evaluate((w) => [...document.querySelectorAll('body *')]
-    .filter((el) => {
-      const ownText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim());
-      if (!ownText && !el.matches('a, button, input, select, textarea, img')) return false;
-      const box = el.getBoundingClientRect();
-      if (box.width <= 1 || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
-      // a row that is meant to be swiped keeps its items off screen
-      for (let up = el.parentElement; up; up = up.parentElement) {
-        if (/auto|scroll/.test(getComputedStyle(up).overflowX) && up.scrollWidth > up.clientWidth) return false;
-      }
-      return box.left < -1 || box.right > w + 1;
-    })
-    .map((el) => `${el.tagName} ${Math.round(el.getBoundingClientRect().left)}..${Math.round(el.getBoundingClientRect().right)}: ${(el.textContent ?? '').trim().slice(0, 40)}`), width);
-  expect(cut, `cut off at ${width} px`).toEqual([]);
-}
-
 for (const width of WIDTHS) {
   for (const lang of ['en', 'ur']) {
     test(`the home footer at ${width}px in ${lang} is not squeezed into columns`, async ({ page }, testInfo) => {
@@ -55,11 +37,14 @@ for (const width of WIDTHS) {
           const range = document.createRange();
           range.selectNodeContents(node);
           const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top)));
-          return lines.size > 1 && node.getBoundingClientRect().width < 200;
+          // A link inside a sentence has no width of its own to wrap in: its sentence's box does.
+          let room = node;
+          while (getComputedStyle(room).display === 'inline') room = room.parentElement!;
+          return lines.size > 1 && room.getBoundingClientRect().width < 200;
         })
         .map((node) => `${Math.round(node.getBoundingClientRect().width)}px: ${node.textContent!.trim().slice(0, 40)}`));
       expect(slivers).toEqual([]);
-      await nothingCut(page, width);
+      await nothingCut(page);
     });
 
     test(`the sign-up code example at ${width}px in ${lang} is whole`, async ({ page }, testInfo) => {
@@ -103,7 +88,7 @@ for (const width of WIDTHS) {
 // Whole-page pictures at phone widths, each with nothing cut off at the side.
 async function wholePage(page: Page, width: number, path: string) {
   await page.screenshot({ path, fullPage: true });
-  await nothingCut(page, width);
+  await nothingCut(page);
 }
 
 test('the whole California privacy page at 390px names the real delete screen, with nothing cut off', async ({ page }, testInfo) => {
@@ -138,3 +123,40 @@ test('the classroom first step at 320px offers the home plan with nothing cut of
   await expect(page.getByRole('link', { name: 'Reading at home? Start a free week' })).toBeVisible();
   await wholePage(page, 320, testInfo.outputPath('classroom-first-en-320.png'));
 });
+
+// ". Schools:" once started a line of its own (24 Dec 2026). Each language ends with its own stop.
+const STOPS: Record<string, string> = { en: '.', es: '.', fr: '.', pt: '.', ar: '.', ur: '۔', hi: '।', zh: '。' };
+
+for (const [lang, stop] of Object.entries(STOPS)) {
+  test(`the home footer sentence at 320px in ${lang} never starts a line with a stop or colon`, async ({ page }) => {
+    await open(page, 320, lang, '/');
+    const pitch = page.getByTestId('footer-pitch');
+    await pitch.scrollIntoViewIfNeeded();
+    const strays = await pitch.evaluate((el) => {
+      const out: string[] = [];
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      let before: number | null = null;
+      let spaced = false;
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const text = node.textContent!;
+        for (let i = 0; i < text.length; i += 1) {
+          if (/\s/.test(text[i])) { spaced = true; continue; }
+          const range = document.createRange();
+          range.setStart(node, i);
+          range.setEnd(node, i + 1);
+          const box = range.getClientRects()[0];
+          if (!box) continue;
+          const newLine = before !== null && Math.abs(box.top - before) > box.height / 2;
+          if (/[.:。：۔।]/.test(text[i]) && newLine) out.push(`a line starts with "${text.slice(i, i + 12)}"`);
+          if (/[.。۔।]/.test(text[i]) && spaced) out.push(`a space before "${text.slice(i, i + 12)}"`);
+          before = box.top;
+          spaced = false;
+        }
+      }
+      return out;
+    });
+    expect(strays).toEqual([]);
+    expect((await pitch.textContent())!.endsWith(stop)).toBe(true);
+    await expect(pitch.getByRole('link')).toHaveCount(2);
+  });
+}
