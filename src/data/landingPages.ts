@@ -1,3 +1,4 @@
+import { FREE_STORY_LIMIT } from "@/lib/freeStoryAllowance";
 import heroDiverse from "@/assets/hero-image-diverse-clear.jpg";
 import homeReading from "@/assets/carousel-2-home-reading.jpg";
 import outdoorReading from "@/assets/carousel-3-outdoor-reading.jpg";
@@ -47,12 +48,12 @@ export interface LandingSource {
 
 const ageFaq = (age: string): LandingFaq => ({
   q: `Is Time-2-Read good for ${age}?`,
-  a: `Yes. Time-2-Read adapts every story to your child's reading level — from pre-readers who listen along with built-in narration to confident readers who want a challenge. You set the level and the AI does the rest.`,
+  a: `Yes. Time-2-Read writes every story for the reading level you choose, from pre-readers who listen along with built-in narration to confident readers who want a challenge. You set the level and your child's age, and can change the level whenever a story feels too easy or too hard.`,
 });
 
 const freeFaq: LandingFaq = {
   q: "Is it really free to start?",
-  a: "Yes. You can start reading instantly as a guest — no credit card required. Premium unlocks unlimited stories, saving to your library, and longer adventures.",
+  a: `Yes. Your first ${FREE_STORY_LIMIT} stories are free, and you can start reading as a guest with no account and no credit card. Each free story has a picture on every page and read-aloud narration. Premium unlocks unlimited stories, a saved library to come back to, and longer adventures.`,
 };
 
 const collectionPages: LandingPageConfig[] = [
@@ -93,7 +94,7 @@ const collectionPages: LandingPageConfig[] = [
         ],
       },
     ],
-    faqs: [freeFaq, ageFaq("kindergarten kids"), { q: "Do the books have pictures?", a: "Every page has its own AI-generated illustration that matches the story, keeping young readers engaged." }],
+    faqs: [freeFaq, ageFaq("kindergarten kids"), { q: "Do the books have pictures?", a: "Yes. Every page has its own AI-generated illustration drawn to match the words on that page. A kindergartener who cannot read a sentence yet can use the picture to follow what is happening, talk about it with you, and guess what the hero will do next." }],
   },
   {
     slug: "kindergarten-sight-words",
@@ -127,8 +128,8 @@ const collectionPages: LandingPageConfig[] = [
       },
     ],
     faqs: [
-      { q: "What are kindergarten sight words?", a: "Sight words are common words like 'the', 'and', 'is', and 'you' that kids should recognize instantly. They make up a huge share of everyday reading." },
-      { q: "Can I type my child's own sight words into a Time-2-Read story?", a: "Not at the moment. Choose a beginner reading level: those stories are written mostly with Dolch sight words. Keep practicing your class list with the printable list on this page." },
+      { q: "What are kindergarten sight words?", a: "Sight words are very common words, such as 'the', 'and', 'is' and 'you', that children learn to recognise at a glance instead of sounding out. They make up a large share of everyday reading, so knowing them lets a kindergartener spend more effort on the harder words and on the story." },
+      { q: "Can I type my child's own sight words into a Time-2-Read story?", a: "Not at the moment. Choose a beginner reading level instead: those stories are written mostly with Dolch sight words, so your child meets many common words again and again. Keep practising your class list with the printable list on this page, and ask your child to point out any they spot in a story." },
       freeFaq,
     ],
     variant: "sightWords",
@@ -169,7 +170,7 @@ const collectionPages: LandingPageConfig[] = [
         ],
       },
     ],
-    faqs: [ageFaq("toddlers"), freeFaq, { q: "Can my toddler use it without reading yet?", a: "Absolutely — the read-aloud narration and illustrations are designed for pre-readers to enjoy on their own." }],
+    faqs: [ageFaq("toddlers"), freeFaq, { q: "Can my toddler use it without reading yet?", a: "Yes. A toddler does not need to know any words. The narration reads each page aloud and every page has a picture to look at and point to. For a two or three year old, sit together and treat it as a shared picture book rather than something they use alone." }],
   },
   {
     slug: "books-for-kindergarten",
@@ -205,7 +206,7 @@ const collectionPages: LandingPageConfig[] = [
         ],
       },
     ],
-    faqs: [ageFaq("kindergarteners"), freeFaq, { q: "Can I adjust the difficulty?", a: "Yes — you can set the reading level so stories grow with your child." }],
+    faqs: [ageFaq("kindergarteners"), freeFaq, { q: "Can I adjust the difficulty?", a: "Yes. You choose the reading level, and the grade level sets the words and sentence length in each story. If a story is too hard, step down a level; if your kindergartener reads it without help, step up. The next story you make follows the new level." }],
   },
   {
     slug: "first-grade-books",
@@ -243,7 +244,7 @@ const collectionPages: LandingPageConfig[] = [
         ],
       },
     ],
-    faqs: [ageFaq("first graders"), freeFaq, { q: "Are the stories longer than kindergarten books?", a: "You control the length and level, so stories can grow right alongside your first grader." }],
+    faqs: [ageFaq("first graders"), freeFaq, { q: "Are the stories longer than kindergarten books?", a: "First grade stories are written at an early-reader level, with more sentences on a page and more words to decode than kindergarten stories, and a plot that runs across several pages. You control the length and level, so you can start short and move up as your first grader reads more smoothly." }],
   },
   {
     slug: "books-for-5-year-olds",
@@ -281,7 +282,7 @@ const collectionPages: LandingPageConfig[] = [
         ],
       },
     ],
-    faqs: [ageFaq("5 year olds"), freeFaq, { q: "Does my child need to read already?", a: "No — narration and illustrations make every story enjoyable for pre-readers too." }],
+    faqs: [ageFaq("5 year olds"), freeFaq, { q: "Does my child need to read already?", a: "No. Narration reads every story aloud and each page has a picture, so a five year old who is not reading yet can listen and look along. A child who already reads can read a page first and use the narration to check, then move up a level when that feels easy." }],
   },
   {
     slug: "books-for-4-year-olds",
@@ -319,7 +320,7 @@ const collectionPages: LandingPageConfig[] = [
         ],
       },
     ],
-    faqs: [ageFaq("4 year olds"), freeFaq, { q: "Is this good for pre-readers?", a: "Yes — it's built for them, with narration and pictures on every page." }],
+    faqs: [ageFaq("4 year olds"), freeFaq, { q: "Is this good for pre-readers?", a: "Yes. The Pre-K level is written as a read-aloud picture-book level: a grown-up or the narration reads while your child follows the pictures. Four year olds are not expected to read the words yet, so ask what they see and let them guess what happens on the next page." }],
   },
   {
     slug: "books-for-6-year-olds",
@@ -357,7 +358,7 @@ const collectionPages: LandingPageConfig[] = [
         ],
       },
     ],
-    faqs: [ageFaq("6 year olds"), freeFaq, { q: "Can it challenge a strong reader?", a: "Yes — raise the reading level for more advanced vocabulary and longer stories." }],
+    faqs: [ageFaq("6 year olds"), freeFaq, { q: "Can it challenge a strong reader?", a: "Yes. Raise the reading level for richer vocabulary and longer sentences. Each story can be written for a school grade from Pre-K to 10th grade, while the age you enter keeps the themes right for your child. A strong six year old can therefore read harder words without reading an older child's story." }],
   },
   {
     slug: "read-aloud-books-for-kindergarten",
@@ -395,7 +396,7 @@ const collectionPages: LandingPageConfig[] = [
         ],
       },
     ],
-    faqs: [ageFaq("kindergarten read-aloud time"), freeFaq, { q: "Can the class listen together?", a: "Yes — play the narration aloud so the whole class can follow along on screen." }],
+    faqs: [ageFaq("kindergarten read-aloud time"), freeFaq, { q: "Can the class listen together?", a: "Yes. Play the narration aloud on a shared screen so the whole class can follow along. You can let the class vote on the hero's name and the adventure before you make the story, then stop before the last page and ask them to predict how it ends." }],
   },
   {
     slug: "books-for-toddlers",
@@ -433,7 +434,7 @@ const collectionPages: LandingPageConfig[] = [
         ],
       },
     ],
-    faqs: [ageFaq("toddlers"), freeFaq, { q: "Are the stories calming for bedtime?", a: "Yes — gentle stories and soft narration make a cozy bedtime routine." }],
+    faqs: [ageFaq("toddlers"), freeFaq, { q: "Are the stories calming for bedtime?", a: "They can be. Pick a quiet subject such as a sleepy puppy, a night sky or a favourite blanket, keep the story short, and play the narration softly with the screen turned down. Reading the same gentle story again is fine; toddlers often settle more easily when they know what comes next." }],
   },
   {
     slug: "books-for-preschoolers",
@@ -470,7 +471,7 @@ const collectionPages: LandingPageConfig[] = [
         ],
       },
     ],
-    faqs: [ageFaq("preschoolers"), freeFaq, { q: "Will it help prepare for kindergarten?", a: "Yes — daily story time builds vocabulary and print awareness that set kids up for kindergarten." }],
+    faqs: [ageFaq("preschoolers"), freeFaq, { q: "Will it help prepare for kindergarten?", a: "Daily story time gives practice with the early skills kindergarten builds on: hearing new words, noticing that print carries meaning, and retelling a beginning, middle and end. It does not replace a preschool programme or reading together, but one short story a day is an easy habit to keep." }],
   },
   {
     slug: "leveled-readers",
@@ -508,9 +509,9 @@ const collectionPages: LandingPageConfig[] = [
       },
     ],
     faqs: [
-      { q: "What reading levels are available?", a: "Time-2-Read spans five levels from pre-K through grade school, so you can match your child precisely." },
+      { q: "What reading levels are available?", a: "There are five levels: pre-reader, beginner, developing, independent and advanced. Each story is also written for a school grade from Pre-K to 10th grade, which sets the words and sentence length. The age you enter keeps themes suitable, so a child reading below grade does not get a babyish story." },
       freeFaq,
-      { q: "Can siblings at different levels use it?", a: "Yes — set up profiles at different levels and each child gets level-appropriate stories." },
+      { q: "Can siblings at different levels use it?", a: "Yes. Set up a profile for each child at their own reading level, and each one gets stories written for that level with their own name and interests. You can change one child's level without touching the other's, which helps when one is moving ahead faster." },
     ],
   },
   {
@@ -549,7 +550,7 @@ const collectionPages: LandingPageConfig[] = [
         ],
       },
     ],
-    faqs: [ageFaq("bedtime story time"), freeFaq, { q: "Can I get a new story every night?", a: "Yes — stories are generated on demand, so bedtime never gets repetitive." }],
+    faqs: [ageFaq("bedtime story time"), freeFaq, { q: "Can I get a new story every night?", a: "Yes. Stories are made when you ask, so your child can have a new one each night without repeating. Your first free stories let you try it, and Premium unlocks unlimited stories and a saved library, so a bedtime favourite can be read again when your child asks for it." }],
   },
 ];
 

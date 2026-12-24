@@ -7,6 +7,23 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Separator } from "@/components/ui/separator";
 import { SITE_URL } from "@/config/site";
 import { SiteFooterNav } from "@/components/SiteFooterNav";
+import { PageFaq } from "@/components/PageFaq";
+
+// Each answer only restates what this page already says.
+const FAQS = [
+  {
+    q: "Do I need an account to make a GDPR request?",
+    a: "No. You can email privacy@time-2-read.com to use any of your GDPR rights or to ask about our data practices. If you do have an account, its settings also let you download your data, freeze the account to restrict processing, withdraw consent or delete the account.",
+  },
+  {
+    q: "How long does a GDPR request take?",
+    a: "We respond to data rights requests within 30 days of receiving them. Some requests are more complex and need longer. If yours does, we tell you within those first 30 days that we are extending the time and explain the reason, so you are not left waiting without an answer.",
+  },
+  {
+    q: "Who can use the rights on this page?",
+    a: "The GDPR rights described here apply if you are in the European Economic Area, the United Kingdom or Switzerland. If you believe we have not handled your data properly, you can complain to your local data protection supervisory authority, though we encourage you to contact us first.",
+  },
+];
 
 export default function GDPR() {
   useEffect(() => {
@@ -223,6 +240,13 @@ export default function GDPR() {
             </CardContent>
           </Card>
         </section>
+
+        <PageFaq
+          heading="What do people ask about GDPR requests?"
+          className="mb-8"
+          url={`${SITE_URL}/gdpr`}
+          faqs={FAQS}
+        />
 
         {/* Related Links */}
         <section>
