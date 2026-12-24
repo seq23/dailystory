@@ -1,5 +1,6 @@
 import DOMPurify from 'dompurify';
 import { LeanSecurity } from './LeanSecurity';
+import type { IncidentKind } from '../../supabase/functions/_shared/incidentFields';
 
 export class InputSanitizer {
   private static config = {
@@ -94,9 +95,9 @@ export class InputSanitizer {
     { pattern: /\b(bad|hot|sexy|fine|nasty)\s+(hoe?s?|girl?s?|boy?s?|bitch|chick?s?)\b/gi, reason: 'inappropriate description' },
     { pattern: /\b(big|huge|small|tiny)\s+(boob?s?|tit?s?|butt?s?|ass|dick?s?|penis|vagina)\b/gi, reason: 'inappropriate body reference' },
     { pattern: /\b(having|want|need|like)\s+(sex|intercourse|coitus|fucking|mating)\b/gi, reason: 'inappropriate sexual content' },
-    { pattern: /\b(my|our|the)\s+(house|home|address|location)\s+(at|on|is)\s+\d/gi, reason: 'personal location information' },
-    { pattern: /\b(born|birthday|bday)\s+(on|at|in)?\s*\d+[\/\-\.]\d+/gi, reason: 'personal birth information' },
-    { pattern: /\b(call|text|email|contact)\s+me\s+(at|on)?\s*[\d\-\(\)]/gi, reason: 'personal contact request' }
+    { pattern: /\b(my|our|the)\s+(house|home|address|location)\s+(at|on|is)\s+\d/gi, reason: 'personal location information', kind: 'address' as IncidentKind },
+    { pattern: /\b(born|birthday|bday)\s+(on|at|in)?\s*\d+[\/\-\.]\d+/gi, reason: 'personal birth information', kind: 'birth_date' as IncidentKind },
+    { pattern: /\b(call|text|email|contact)\s+me\s+(at|on)?\s*[\d\-\(\)]/gi, reason: 'personal contact request', kind: 'contact' as IncidentKind }
   ];
 
   /**
@@ -123,6 +124,8 @@ export class InputSanitizer {
     isValid: boolean;
     issues: string[];
     suggestions?: string[];
+    /** Which kinds of personal information were found. Never the text. */
+    kinds?: IncidentKind[];
   } {
     if (!input || typeof input !== 'string') {
       return { isValid: false, issues: ['Input is required'] };
@@ -140,6 +143,7 @@ export class InputSanitizer {
     const normalized = this.normalizeText(cleaned);
     const issues: string[] = [];
     const suggestions: string[] = [];
+    const kinds = new Set<IncidentKind>();
 
     // Pass 1: Check content using lean security
     const unsafeLanguage = /\b(stupid|stopid|hell|heck|sucks?|hate|violen(?:ce|t)|fight(?:ing)?|war|weapons?)\b/i;
@@ -159,12 +163,13 @@ export class InputSanitizer {
     }
 
     // Pass 2: Check semantic context patterns for inappropriate combinations
-    for (const { pattern, reason } of this.semanticPatterns) {
+    for (const { pattern, reason, kind } of this.semanticPatterns) {
       pattern.lastIndex = 0;
       const matchesNormalized = pattern.test(normalized);
       pattern.lastIndex = 0;
       if (matchesNormalized || pattern.test(cleaned)) {
         issues.push(`Contains ${reason} not suitable for children`);
+        if (kind) kinds.add(kind);
         suggestions.push('Please rephrase using child-friendly language');
       }
     }
@@ -191,11 +196,23 @@ export class InputSanitizer {
     };
 
     const checksToRun = contextChecks[context] || contextChecks.general;
+    const kindOf: Record<keyof typeof personalInfoPatterns, IncidentKind> = {
+      contact: 'contact',
+      personal: 'personal_detail',
+      personalInfo: 'phone_number',
+      addresses: 'address',
+      birthdays: 'birth_date',
+      myHouse: 'address',
+      school: 'school',
+      spokenPhone: 'phone_number',
+      name: 'full_name',
+    };
     
     for (const checkType of checksToRun) {
       const pattern = personalInfoPatterns[checkType as keyof typeof personalInfoPatterns];
       if (pattern.test(cleaned) || pattern.test(normalized)) {
         issues.push(`Contains personal information that shouldn't be shared (${checkType})`);
+        kinds.add(kindOf[checkType as keyof typeof personalInfoPatterns]);
         
         if (context === 'name') {
           suggestions.push('Please use only your child\'s first name');
@@ -208,19 +225,22 @@ export class InputSanitizer {
     // URL or email detection
     if (/[@.]/.test(cleaned) && (cleaned.includes('.com') || cleaned.includes('@'))) {
       issues.push('Personal contact information detected');
+      kinds.add('email');
       suggestions.push('Please remove any email addresses or websites');
     }
 
     // Number sequences (potential phone numbers)
     if (/\d{3,}/.test(cleaned.replace(/\s/g, ''))) {
       issues.push('Number sequences detected - avoid sharing personal numbers');
+      kinds.add('number_sequence');
       suggestions.push('Please remove any phone numbers or personal identifiers');
     }
 
     return {
       isValid: issues.length === 0,
       issues,
-      suggestions: suggestions.length > 0 ? suggestions : undefined
+      suggestions: suggestions.length > 0 ? suggestions : undefined,
+      kinds: [...kinds]
     };
   }
 

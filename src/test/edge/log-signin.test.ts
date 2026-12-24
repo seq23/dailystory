@@ -4,6 +4,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ENV, runFunction, tokenFor, type Route } from "./harness";
 import { edgeState } from "./state";
+import { INCIDENT_KINDS } from "../../../supabase/functions/_shared/incidentFields";
 
 vi.mock("./stub-supabase", async () => await vi.importActual("@supabase/supabase-js"));
 
@@ -12,6 +13,8 @@ beforeEach(() => {
 });
 
 const USER = "user-1";
+const MINE = "00000000-0000-4000-8000-00000000000a";
+const THEIRS = "00000000-0000-4000-8000-00000000000b";
 const GOOD = tokenFor("authenticated", USER);
 
 const json = (body: unknown, status = 200) =>
@@ -47,8 +50,8 @@ const route = (w: World): Route => (url, init) => {
   }
   if (table === "child_profiles") {
     const q = new URL(url).searchParams;
-    return q.get("id") === "eq.mine" && q.get("parent_user_id") === `eq.${USER}`
-      ? json({ id: "mine" })
+    return q.get("id") === `eq.${MINE}` && q.get("parent_user_id") === `eq.${USER}`
+      ? json({ id: MINE })
       : json({ code: "PGRST116", message: "no rows" }, 406);
   }
   return json([]);
@@ -65,7 +68,7 @@ const FUNCTIONS = [
   {
     name: "log-personal-info-incident",
     table: "personal_info_incidents",
-    body: { childProfileId: "mine", violationType: "phone_number", detectedContent: "made up", contextField: "prompt", ...forged },
+    body: { childProfileId: MINE, violationType: "phone_number", contextField: "specialRequest", ...forged },
   },
 ];
 
@@ -125,8 +128,128 @@ describe.each(FUNCTIONS)("$name sign-in", ({ name, table, body }) => {
 describe("log-personal-info-incident ownership", () => {
   it("writes no incident against another family's child", async () => {
     const [, incident] = FUNCTIONS;
-    const { response, w } = await call(incident.name, `Bearer ${GOOD}`, { ...incident.body, childProfileId: "theirs" });
+    const { response, w } = await call(incident.name, `Bearer ${GOOD}`, { ...incident.body, childProfileId: THEIRS });
     expect(response.status).toBe(500);
     expect(w.rows.filter((r) => r.table === incident.table)).toEqual([]);
+  });
+});
+
+// What a child typed reaches the server from an old cached page, or from anyone who calls it.
+// None of it may reach the row, the database request, the answer or a log. All made up.
+const PHONE = "555-010-4477";
+const ADDRESS = "48 Juniper Lane";
+const NAME = "Wilhelmina Featherstone";
+const TYPED = `my name is ${NAME}, I live at ${ADDRESS}, call ${PHONE}`;
+const PIECES = [PHONE, ADDRESS, NAME, "Wilhelmina", "Juniper"];
+
+describe("a child's words are not kept", () => {
+  /** Calls a function and returns everything it wrote, asked for, answered or logged. */
+  const everything = async (name: string, body: unknown) => {
+    const spies = (["log", "info", "warn", "error", "debug"] as const).map((level) =>
+      vi.spyOn(console, level).mockImplementation(() => {}),
+    );
+    const sent: string[] = [];
+    const w: World = { asked: [], rows: [] };
+    const inner = route(w);
+    const req = new Request(`https://project.supabase.test/functions/v1/${name}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${GOOD}` },
+      body: typeof body === "string" ? body : JSON.stringify(body),
+    });
+    const res = await runFunction(name, req, "routed", (url, init) => {
+      sent.push(decodeURIComponent(url.replace(/\+/g, " ")), String(init?.body ?? ""));
+      return inner(url, init);
+    });
+    const logged = spies.flatMap((spy) => spy.mock.calls).map((args) =>
+      args.map((a) => (a instanceof Error ? `${a.message} ${a.stack}` : JSON.stringify(a))).join(" "),
+    );
+    spies.forEach((spy) => spy.mockRestore());
+    const out = [...sent, ...logged, JSON.stringify(res.body), JSON.stringify(w.rows)].join("\n");
+    return { ...res, w, logged, out };
+  };
+
+  const expectNone = (out: string) => {
+    for (const piece of PIECES) expect(out).not.toContain(piece);
+  };
+
+  it.each([
+    ["an old cached page", { violationType: "Contains personal information that shouldn't be shared (addresses)", detectedContent: TYPED, contextField: "specialRequest" }, "personal_info", "specialRequest"],
+    ["text in the kind and the field", { violationType: TYPED, detectedContent: TYPED, contextField: TYPED, userAgent: TYPED, note: TYPED }, "personal_info", "other"],
+    ["text beside a listed kind", { violationType: `address, ${NAME}, phone_number`, contextField: NAME }, "address, phone_number", "other"],
+  ])("writes the incident without the text of %s", async (_what, body, kinds, field) => {
+    const { response, w, out, logged } = await everything("log-personal-info-incident", { childProfileId: MINE, ...body });
+    expect(response.status).toBe(200);
+    const rows = w.rows.filter((r) => r.table === "personal_info_incidents");
+    expect(rows).toHaveLength(1);
+    expect(rows[0].row).toMatchObject({
+      user_id: USER,
+      child_profile_id: MINE,
+      violation_type: kinds,
+      detected_content: `[not stored] ${kinds}`,
+      context_field: field,
+      email_notification_sent: false,
+    });
+    expect(logged.length).toBeGreaterThan(0);
+    expectNone(out);
+  });
+
+  it("keeps every listed kind, and counts the incident", async () => {
+    const { response, w } = await everything("log-personal-info-incident", {
+      violationType: INCIDENT_KINDS.join(", "),
+      contextField: "hobbies",
+    });
+    expect(response.status).toBe(200);
+    expect(w.rows.find((r) => r.table === "personal_info_incidents")?.row.violation_type).toBe(INCIDENT_KINDS.join(", "));
+    const answer = (await response.clone().json()) as Record<string, unknown>;
+    expect(answer).toMatchObject({ success: true, recentIncidentCount: 1, shouldTriggerEmail: true });
+  });
+
+  it.each([
+    ["a child id that is text", "log-personal-info-incident", { childProfileId: TYPED, violationType: "address" }],
+    ["a body that is not JSON", "log-personal-info-incident", `${NAME} ${ADDRESS} ${PHONE}`],
+    ["a body that is not JSON", "log-security-event", `${NAME} ${ADDRESS} ${PHONE}`],
+    ["an event type that is text", "log-security-event", { eventType: TYPED }],
+  ])("refuses %s (%s) without repeating it", async (_what, name, body) => {
+    const { response, w, out } = await everything(name, body);
+    expect(response.status).toBeGreaterThanOrEqual(400);
+    expect(w.rows.filter((r) => r.row.event_type !== "function_access")).toEqual([]);
+    expectNone(out);
+  });
+
+  // suspicious_activity is one of the types the function also prints to its log.
+  it.each(["incident_logging_error", "suspicious_activity"])("writes a %s event with listed details only", async (eventType) => {
+    const { response, w, out } = await everything("log-security-event", {
+      eventType,
+      details: {
+        error: TYPED,
+        url: `https://time-2-read.com/?q=${TYPED}`,
+        violationType: TYPED,
+        contextField: TYPED,
+        context: TYPED,
+        errors: [TYPED],
+        riskLevel: TYPED,
+        inputLength: TYPED,
+        client_timestamp: TYPED,
+        [NAME]: ADDRESS,
+      },
+    });
+    expect(response.status).toBe(200);
+    const row = w.rows.find((r) => r.table === "security_audit_log")!.row;
+    expect(row.details).toMatchObject({ violationType: "personal_info", contextField: "other" });
+    expectNone(out);
+  });
+
+  it("keeps the listed details of a real failure event", async () => {
+    const { w } = await everything("log-security-event", {
+      eventType: "incident_logging_failure",
+      details: { violationType: "address, school", contextField: "hobbies", riskLevel: "high", inputLength: 12, client_timestamp: "2026-12-24T20:00:00.000Z" },
+    });
+    expect(w.rows.find((r) => r.table === "security_audit_log")?.row.details).toMatchObject({
+      violationType: "address, school",
+      contextField: "hobbies",
+      riskLevel: "high",
+      inputLength: 12,
+      client_timestamp: "2026-12-24T20:00:00.000Z",
+    });
   });
 });

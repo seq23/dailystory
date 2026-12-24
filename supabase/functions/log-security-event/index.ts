@@ -6,6 +6,7 @@ import { clientIp } from "../_shared/paidCallGuard.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4?target=deno";
 
 import { handleHealthAndCors } from "../_shared/healthCors.ts";
+import { eventDetails } from "../_shared/incidentFields.ts";
 
 
 const corsHeaders = {
@@ -17,8 +18,8 @@ const corsHeaders = {
 };
 
 interface SecurityEventRequest {
-  eventType: string;
-  details: any;
+  eventType?: unknown;
+  details?: unknown;
 }
 
 interface AuthenticatedUser {
@@ -84,7 +85,9 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    const { eventType, details }: SecurityEventRequest = await req.json();
+    // A parse error quotes the body it could not read, so it is not passed on.
+    const body: SecurityEventRequest | null = await req.json().catch(() => null);
+    const eventType = body?.eventType;
 
     // Validate event type
     const allowedEventTypes = [
@@ -100,13 +103,14 @@ const handler = async (req: Request): Promise<Response> => {
       'premium_required'
     ];
 
-    if (!allowedEventTypes.includes(eventType)) {
+    if (typeof eventType !== 'string' || !allowedEventTypes.includes(eventType)) {
       throw new Error('Invalid event type');
     }
 
     // Enhanced details with server-side information
     const enhancedDetails = {
-      ...details,
+      // Only listed words, numbers and times from the browser: never its text.
+      ...eventDetails(body?.details),
       server_timestamp: new Date().toISOString(),
       ip_address: getClientIP(req),
       user_agent: req.headers.get('User-Agent'),
@@ -129,7 +133,8 @@ const { data: logEntry, error: insertError } = await serviceClient()
   .single();
 
     if (insertError) {
-      throw new Error(`Failed to log security event: ${insertError.message}`);
+      console.error("Security event insert failed:", insertError.code);
+      throw new Error('Failed to log security event');
     }
 
     // For critical events, also log to console for immediate attention
@@ -150,10 +155,11 @@ const { data: logEntry, error: insertError } = await serviceClient()
       { status: 200, headers: corsHeaders }
     );
 
-  } catch (error: any) {
-    console.error("Error in log-security-event function:", error);
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : 'Failed to log security event';
+    console.error("Error in log-security-event function:", reason);
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ error: reason }),
       { status: 500, headers: corsHeaders }
     );
   }
