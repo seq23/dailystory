@@ -3343,7 +3343,6 @@ const handleDockCoach = () => {
       saveLastReadStory({ text: displayedStory.join(' '), title: storyTitle || '', pagesRead, wordsRead: totalWordsRead, grade: levelRef.current.grade, readingLevel: levelRef.current.readingLevel, practiceWords });
     }
     // Ended means ended: a reload, Back or going home must not bring this story back.
-    forgetStory();
     onSessionEnded(sessionStats);
   };
 
