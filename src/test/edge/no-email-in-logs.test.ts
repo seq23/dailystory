@@ -109,6 +109,22 @@ describe("a mail refusal that quotes the address", () => {
     const sent = await deps.send({ from: "a@example.test", to: PARENT, reply_to: "b@example.test", subject: "TEST", html: "", text: "", headers: {} });
     expect(sent).toMatchObject({ ok: false, status: 422, error: "Invalid to field: [email]" });
   });
+
+  it("is masked when the cost report email is refused", async () => {
+    edgeState().env!.OPS_CRON_SECRET = "test-ops-secret";
+    const run = await post("cost-report", {}, { "x-ops-secret": "test-ops-secret" }, refused);
+    expectNoAddress(run.logs, "SEND_FAILED");
+  });
+});
+
+// These helpers print whatever a caller hands them, an error message included.
+describe("a billing log helper", () => {
+  it.each(["create-checkout", "customer-portal", "stripe-webhook", "sync-subscription-status"])("in %s masks what it prints", (name) => {
+    const source = readFileSync(join(process.cwd(), "supabase/functions", name, "index.ts"), "utf8");
+    const printed = [...source.matchAll(/console\.log\((.*)\);/g)].map((m) => m[1]).filter((arg) => arg.includes("${step}"));
+    expect(printed).toHaveLength(1);
+    expect(printed[0]).toMatch(/^maskEmails\(/);
+  });
 });
 
 describe("every server log call", () => {
