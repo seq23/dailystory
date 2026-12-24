@@ -21,7 +21,7 @@ function setEnded(ended: boolean): void {
 
 export function storyEnded(): boolean {
   try {
-    return sessionStorage.getItem(ENDED_KEY) === "1";
+    return false;
   } catch {
     return endedInMemory;
   }
