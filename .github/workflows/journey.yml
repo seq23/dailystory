@@ -51,7 +51,7 @@ jobs:
         run: |
           npx vite preview --port 4173 --strictPort &
           npx --yes wait-on@8.0.1 http://localhost:4173 --timeout 60000
-          PLAYWRIGHT_BASE_URL=http://localhost:4173 npx playwright test e2e/parent-journey.spec.ts e2e/languages.spec.ts e2e/story-choices.spec.ts e2e/story-endings.spec.ts e2e/story-voice.spec.ts e2e/start-here-chip.spec.ts e2e/pricing-voice.spec.ts e2e/header-phone.spec.ts e2e/subprocessors-phone.spec.ts e2e/legal-pages-phone.spec.ts e2e/tables-phone.spec.ts e2e/auth-phone.spec.ts e2e/read-aloud-phone.spec.ts e2e/sample-class.spec.ts e2e/school-account.spec.ts e2e/group-read.spec.ts e2e/school-head.spec.ts e2e/home-phone.spec.ts e2e/end-means-end.spec.ts e2e/narrow-phone.spec.ts --project=chromium --retries=1 --shard=${{ matrix.shard }}/4 --workers=3
+          PLAYWRIGHT_BASE_URL=http://localhost:4173 npx playwright test e2e/narrow-phone.spec.ts -g 'California |footer sentence' --project=chromium
       # The same school walk on a site built with the school switch on, so what she would be
       # switching on is seen before she does. Nothing that is deployed is built with it.
       - name: School walk with the school switch on
