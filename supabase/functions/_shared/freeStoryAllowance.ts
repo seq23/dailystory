@@ -36,7 +36,7 @@ export async function checkFreeStoryAllowance(req: Request, body: any): Promise<
   const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   // Logged-out guests run the client-side sample (6 pages) and are not accounts.
-  if (!token || token === anonKey) return { allowed: true, reason: "guest", limit };
+  if (!token || token === anonKey) return { allowed: true, reason: "guest", limit, takePage: pageTaker(createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!), "guest", []) };
 
   const url = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
