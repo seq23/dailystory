@@ -32,7 +32,7 @@ interface FormStep3PersonalizationProps {
   onUpdate: (data: Partial<UserInfo>) => void;
   onComplete: (data: Partial<UserInfo>) => void;
   onBack: () => void;
-  onSubmit: () => void;
+  onSubmit: () => void | Promise<void>;
   isPremium?: boolean;
 }
 
@@ -48,6 +48,26 @@ export const FormStep3Personalization = ({
   const [appearanceOpen, setAppearanceOpen] = useState(true);
   const [interestsOpen, setInterestsOpen] = useState(true);
   const { validationState, validateFormOnSubmit, resetValidation } = useValidationOnSubmit();
+
+  // A second tap while the check runs is ignored.
+  const checkingRef = useRef(false);
+  const handleCreate = async () => {
+    if (checkingRef.current) return;
+    checkingRef.current = true;
+    try {
+      const isValid = await validateFormOnSubmit({
+        specialRequest: formData.specialRequest || "",
+        hobbies: formData.hobbies || "",
+        favoriteAnimal: formData.favoriteAnimal || "",
+        favoriteFood: formData.favoriteFood || ""
+      });
+      if (isValid) {
+        await onSubmit();
+      }
+    } finally {
+      checkingRef.current = false;
+    }
+  };
 
   // Guided Mode state (default ON for Pre-Reader/Beginner/Easy grades).
   const [guidedEnabled, setGuidedEnabled] = useState<boolean>(
@@ -264,7 +284,7 @@ export const FormStep3Personalization = ({
       const validatedFields = ['specialRequest', 'hobbies', 'favoriteAnimal', 'favoriteFood', 'targetVocabulary'];
       if (validatedFields.includes(field) && value.trim()) {
         const contextMap: Record<string, 'name' | 'interest' | 'theme' | 'general'> = {
-          'specialRequest': 'theme',
+          'specialRequest': 'general',
           'hobbies': 'interest',
           'favoriteAnimal': 'interest',
           'favoriteFood': 'interest',
@@ -661,7 +681,7 @@ export const FormStep3Personalization = ({
                   placeholder={uiText('Theme: underwater adventure AND friendship → Enter Characters: brave princess AND talking dragon → Enter Setting: magical forest AND cozy cottage → Enter')}
                   className="w-full"
                   supportStructured={true}
-                  validateInput={(text) => InputSanitizer.validateChildSafeInput(text, 'theme')}
+                  validateInput={(text) => InputSanitizer.validateChildSafeInput(text, 'general')}
                   validationError={validationErrors.specialRequest}
                 />
                 
@@ -814,18 +834,7 @@ export const FormStep3Personalization = ({
         </MobileOptimizedButton>
 
         <MobileOptimizedButton
-          onClick={() => {
-            const isValid = validateFormOnSubmit({
-              specialRequest: formData.specialRequest || "",
-              hobbies: formData.hobbies || "",
-              favoriteAnimal: formData.favoriteAnimal || "",
-              favoriteFood: formData.favoriteFood || ""
-            });
-            
-            if (isValid) {
-              onSubmit();
-            }
-          }}
+          onClick={handleCreate}
           className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground font-medium py-3"
         >
           <Heart className="w-4 h-4 mr-2" />

@@ -77,7 +77,6 @@ export const useValidationOnSubmit = () => {
       }
       if (value) {
         const context = key === 'displayName' ? 'name' : 
-                      key === 'interests' || key === 'hobbies' ? 'interest' :
                       key === 'themes' ? 'theme' : 'general';
         
         const validation = validateField(String(value), key, context);
@@ -99,11 +98,12 @@ export const useValidationOnSubmit = () => {
             ));
             
             // Log incident for real-time tracking: the kind and the field, never the text.
-            await logIncident({
+            // Not awaited: a slow or failed log must not delay the refusal or change it.
+            void logIncident({
               childProfileId: activeChild?.id,
               violationType: validation.kinds.join(', ') || 'personal_info',
               contextField: key
-            });
+            }).catch(() => {});
           }
         }
       }
@@ -111,7 +111,7 @@ export const useValidationOnSubmit = () => {
 
     setValidationState({
       isValid: allErrors.length === 0,
-      errors: allErrors,
+      errors: [...new Set(allErrors)], // the dialog checks the wish twice (as typed and composed)
       warnings: [],
       hasTriedSubmit: true,
       hasCoppaViolation
