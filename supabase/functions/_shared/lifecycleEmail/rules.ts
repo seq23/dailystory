@@ -9,7 +9,7 @@ export const REQUIRED_KINDS: readonly EmailKind[] = ["annual_renewal"];
 
 /** The sender. Approved From and Reply-To; the From domain must be time-2-read.com (guarded). */
 export const LIFECYCLE_FROM = "Time-2-Read <hello@time-2-read.com>";
-export const LIFECYCLE_REPLY_TO = "st@time-2-read.com";
+export const LIFECYCLE_REPLY_TO = "privacy@time-2-read.com";
 export const SITE_URL = "https://time-2-read.com";
 
 const DAY = 86_400_000;
