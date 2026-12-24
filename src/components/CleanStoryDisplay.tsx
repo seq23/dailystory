@@ -3343,7 +3343,6 @@ const handleDockCoach = () => {
       saveLastReadStory({ text: displayedStory.join(' '), title: storyTitle || '', pagesRead, wordsRead: totalWordsRead, grade: levelRef.current.grade, readingLevel: levelRef.current.readingLevel, practiceWords });
     }
     // Ended means ended: a reload, Back or going home must not bring this story back.
-    forgetStory();
     onSessionEnded(sessionStats);
   };
 
@@ -4929,7 +4928,7 @@ const handleRestartTimer = () => {
             onVoiceCommand={isPremium ? handleDockVoiceCommand : undefined}
             onCoach={handleDockCoach}
             onSave={isPremium ? handleSaveStoryNow : undefined}
-            onEnd={isPremium ? () => setShowEndSessionConfirm(true) : () => guestEnd.tap(handleEndSession)}
+            onEnd={isPremium ? () => setShowEndSessionConfirm(true) : undefined}
             endArmed={!isPremium && guestEnd.armed}
             isSaving={isSaving}
             isAudioPlaying={isAudioPlaying}
@@ -4970,7 +4969,7 @@ const handleRestartTimer = () => {
             <h3 id="endsession-title" className="text-xl font-bold mb-2">{t('nav.endSessionConfirm.title', 'End session?')}</h3>
             <p id="endsession-desc" className="text-sm text-muted-foreground mb-5">{isPremium ? t('nav.endSessionConfirm.desc', 'This will end this session. You will have the option to save this story as is.') : t('floatingTimer.confirmEnd.desc', "This will end your reading session and clear your progress. You'll need to start over with a new story.")}</p>
             <div className="flex flex-col sm:flex-row gap-3 justify-end">
-              {isPremium && <MobileOptimizedButton onClick={async () => { await handleSaveStoryNow(); setShowEndSessionConfirm(false); handleEndSession(); }} longPressDuration={500} mobileSize="default">{t('nav.endSessionConfirm.saveAndEnd', 'Save story and end')}</MobileOptimizedButton>}
+              {<MobileOptimizedButton onClick={async () => { await handleSaveStoryNow(); setShowEndSessionConfirm(false); handleEndSession(); }} longPressDuration={500} mobileSize="default">{t('nav.endSessionConfirm.saveAndEnd', 'Save story and end')}</MobileOptimizedButton>}
               <MobileOptimizedButton variant="destructive" onClick={() => { setShowEndSessionConfirm(false); handleEndSession(); }} longPressDuration={500} mobileSize="default">{t('nav.endSessionConfirm.endWithoutSaving', 'End without saving')}</MobileOptimizedButton>
               <MobileOptimizedButton variant="ghost" onClick={() => setShowEndSessionConfirm(false)} longPressDuration={500} mobileSize="default">{t('common.cancel', 'Cancel')}</MobileOptimizedButton>
             </div>
