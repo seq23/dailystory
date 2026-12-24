@@ -97,6 +97,16 @@ describe("two choices, then Start", () => {
     });
     expect(db.invoke).toHaveBeenCalledTimes(1);
   });
+
+  it("the second click of a double press does nothing on the screen that replaced Start", async () => {
+    show();
+    await press(words.start);
+    const done = () => screen.getByRole("button", { name: words.done });
+    fireEvent.click(done(), { detail: 2 });
+    expect(shown()).toContain(made.data.title);
+    fireEvent.click(done(), { detail: 1 });
+    expect(screen.getByText("Schools front")).toBeTruthy();
+  });
 });
 
 describe("the story", () => {

@@ -50,6 +50,16 @@ function Words({ text, spoken }: { text: string; spoken: Spoken }) {
   );
 }
 
+/**
+ * Start gives way to the next screen under the same finger or cursor, so the second click of a
+ * double press would land on whatever is there now (Done, on a small phone). It does nothing.
+ */
+const ignoreSecondClick = (event: MouseEvent) => {
+  if (event.detail < 2) return;
+  event.preventDefault();
+  event.stopPropagation();
+};
+
 export default function GroupRead() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -172,7 +182,7 @@ export default function GroupRead() {
 
   if (writing) {
     return (
-      <main className="group-read">
+      <main className="group-read" onClickCapture={ignoreSecondClick}>
         <div className="group-text" role="status">
           <h1>{t("groupRead.writing")}</h1>
         </div>
@@ -238,7 +248,7 @@ export default function GroupRead() {
   );
 
   return (
-    <main className="group-read">
+    <main className="group-read" onClickCapture={page === 0 ? ignoreSecondClick : undefined}>
       <div className="group-top">
         <span>{onStoryPage && t("groupRead.pageOf", { n: page, total: story.pages.length })}</span>
         {page < last && (
