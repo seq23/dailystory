@@ -11,7 +11,6 @@ import { identifyCaller, chargeCall } from "../_shared/paidCallGuardDeno.ts";
 import { keepSavedAudio, readSavedAudio } from "../_shared/accountAudio.ts";
 import { privacyLaneForRequest } from "../_shared/privacyLane.ts";
 import { SCHOOL_VOICE, SCHOOL_VOICE_USD_PER_CHAR, VOICE_ROUTE, speakForSchool, toBase64, voiceFetch } from "../_shared/readAloudVoice.ts";
-import { refuseServerVoice } from "../_shared/voiceAccess.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-t2r-guest',
@@ -114,8 +113,6 @@ async function handle(req: Request): Promise<Response> {
   // Paid call: a signed-in user or a guest pass, never the anon key alone.
   const caller = await identifyCaller(req, { signInFor: 'to hear the reading voice' });
   if (caller instanceof Response) return caller;
-  const refused = await refuseServerVoice(caller);
-  if (refused) return refused;
 
   try {
     console.log('ElevenLabs TTS function called');
