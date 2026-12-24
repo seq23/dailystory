@@ -299,7 +299,8 @@ export class EnhancedSecurityValidator {
         }
       });
     } catch (error) {
-      console.error('Failed to log security event:', error);
+      // The name only: a thrown message can quote what was being sent.
+      console.error('Failed to log security event:', error instanceof Error ? error.name : 'unknown');
     }
   }
 }
