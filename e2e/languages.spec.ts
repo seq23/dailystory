@@ -365,8 +365,10 @@ for (const lang of LANGUAGES) {
       }
     }
 
-    // the feedback box, sent empty
-    await open('Grown-up settings');
+    // the feedback box, sent empty. Loaded from a page of its own: after a story, a phone hides
+    // the feedback button on every screen that still has the reader behind it
+    await page.goto('/cancel');
+    await page.waitForLoadState('networkidle');
     await page.getByRole('button', { name: catalog(lang).feedback.tooltip }).click();
     await page.getByRole('dialog').locator('button[type="submit"]').click();
     await look(page, info, lang, 'feedback-empty', problems);
