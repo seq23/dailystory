@@ -3257,8 +3257,8 @@ const handleDockCoach = () => {
     // to quiz on. Start a fresh session for the new story instead.
     if (displayedStory.length === 0 && isLoading) {
       DebugLogger.log('performance', 'Session end deferred: a new story is being written');
-      setTimeRemaining(20 * 60);
       addedSecondsRef.current = 0;
+      setTimeRemaining(20 * 60);
       return;
     }
     const timeSpent = Math.max(0, 20 * 60 + addedSecondsRef.current - timeRemaining) * 1000; // Convert to milliseconds

@@ -56,7 +56,8 @@ describe("the closing screen shows only what this session did", () => {
 
   it("shows no accuracy, vocabulary or worked-out page figure, even when the address carries one", () => {
     const text = show({ ...ONE_PAGE, accuracy: 100 });
-    expect(text()).not.toMatch(/accuracy|100%|vocabulary|pages read|level up|reads at/i);
+    expect(text()).not.toMatch(/accuracy|100%|pages read|level up|reads at/i);
+    expect(screen.queryByText(/^Vocabulary$/)).toBeNull(); // the Premium benefit line may name it
   });
 
   it("draws no page bar when the story's page total is unknown", () => {

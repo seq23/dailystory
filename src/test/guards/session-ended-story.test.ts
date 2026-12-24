@@ -66,7 +66,7 @@ describe("words read and the level card", () => {
     expect(page).toMatch(/currentDifficulty: levelRef\.current\.readingLevel,\s*readingGrade: levelRef\.current\.grade,/);
   });
   it("the card shows the level from @/lib/grades, never the placeholder when a level is known", () => {
-    expect(ended).toMatch(/\{endLevel \? getDifficultyLabel\(endLevel\) : t\("sessionEnded\.readingLevel"/);
+    expect(ended).toMatch(/\{endLevel && \(\s*<p [^>]*data-testid="story-level">\s*\{getDifficultyLabel\(endLevel\)\}/);
     // the old hand-written switch mapped "easy" to Pre-Reader
     expect(ended).not.toMatch(/case "easy": return/);
   });
