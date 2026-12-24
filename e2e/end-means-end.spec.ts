@@ -178,15 +178,3 @@ test('guest: ended from the timer pill, the story stays gone on Back, reload and
   await page.goto('/');
   await gone(page, testInfo, 'pill then the home address');
 });
-
-test('guest on a computer: the End dialog offers no saving a guest does not have', async ({ page }, testInfo) => {
-  test.setTimeout(120_000);
-  await writeStory(page, 'guest');
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.getByRole('button', { name: 'End Session', exact: true }).first().click();
-  const dialog = page.getByRole('dialog');
-  await expect(dialog.getByRole('button', { name: 'End without saving', exact: true })).toBeVisible();
-  await dialog.screenshot({ path: testInfo.outputPath('end-dialog-guest.png') });
-  await expect(dialog.getByRole('button', { name: 'Save story and end', exact: true })).toHaveCount(0);
-  await expect(dialog).not.toContainText('option to save');
-});

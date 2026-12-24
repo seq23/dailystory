@@ -4968,9 +4968,9 @@ const handleRestartTimer = () => {
           <div className="absolute inset-0 bg-background/70 backdrop-blur-sm" />
           <div className="relative z-[111] bg-background border border-border rounded-2xl shadow-2xl w-[92vw] max-w-xl p-6 animate-scale-in" role="dialog" aria-labelledby="endsession-title" aria-describedby="endsession-desc">
             <h3 id="endsession-title" className="text-xl font-bold mb-2">{t('nav.endSessionConfirm.title', 'End session?')}</h3>
-            <p id="endsession-desc" className="text-sm text-muted-foreground mb-5">{isPremium ? t('nav.endSessionConfirm.desc', 'This will end this session. You will have the option to save this story as is.') : t('floatingTimer.confirmEnd.desc', "This will end your reading session and clear your progress. You'll need to start over with a new story.")}</p>
+            <p id="endsession-desc" className="text-sm text-muted-foreground mb-5">{t('nav.endSessionConfirm.desc', 'This will end this session. You will have the option to save this story as is.')}</p>
             <div className="flex flex-col sm:flex-row gap-3 justify-end">
-              {isPremium && <MobileOptimizedButton onClick={async () => { await handleSaveStoryNow(); setShowEndSessionConfirm(false); handleEndSession(); }} longPressDuration={500} mobileSize="default">{t('nav.endSessionConfirm.saveAndEnd', 'Save story and end')}</MobileOptimizedButton>}
+              <MobileOptimizedButton onClick={async () => { await handleSaveStoryNow(); setShowEndSessionConfirm(false); handleEndSession(); }} longPressDuration={500} mobileSize="default">{t('nav.endSessionConfirm.saveAndEnd', 'Save story and end')}</MobileOptimizedButton>
               <MobileOptimizedButton variant="destructive" onClick={() => { setShowEndSessionConfirm(false); handleEndSession(); }} longPressDuration={500} mobileSize="default">{t('nav.endSessionConfirm.endWithoutSaving', 'End without saving')}</MobileOptimizedButton>
               <MobileOptimizedButton variant="ghost" onClick={() => setShowEndSessionConfirm(false)} longPressDuration={500} mobileSize="default">{t('common.cancel', 'Cancel')}</MobileOptimizedButton>
             </div>
