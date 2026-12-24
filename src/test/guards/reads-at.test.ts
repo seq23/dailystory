@@ -101,16 +101,24 @@ describe("words from Reads at, themes from the child's real age", () => {
 });
 
 describe("saved stories show the grade they were written at", () => {
-  it("new saves store reading_grade; cards say Reads at …; old saves show their band", () => {
+  it("new saves store reading_grade; cards say Story level …; old saves show their band", () => {
     expect(read("src/components/CleanStoryDisplay.tsx")).toMatch(/readingGrade: levelRef\.current\.grade,/);
     expect(read("src/services/premiumStoryManager.ts")).toMatch(/reading_grade: \(story as \{ readingGrade\?: string \}\)\.readingGrade \?\? null,/);
-    expect(readsAtLabel("3")).toBe("Reads at 3rd grade");
-    expect(readsAtLabel(null, "developing")).toBe("Reads at 3rd–4th grade");
-    expect(readsAtLabel(null, "pre-reader")).toBe("Reads at Pre-K–K");
+    expect(readsAtLabel("3")).toBe("Story level: 3rd grade");
+    expect(readsAtLabel(null, "developing")).toBe("Story level: 3rd–4th grade");
+    expect(readsAtLabel(null, "pre-reader")).toBe("Story level: Pre-K–K");
     expect(storyGrades(null, "advanced")).toEqual(["6", "7", "8", "9", "10"]);
     const lib = read("src/components/PremiumStoryLibrary.tsx");
     expect(lib).toMatch(/readsAtLabel\(story\.readingGrade, story\.difficulty\)/);
-    expect(lib).toMatch(/Reads at: any grade/);
+    expect(lib).toMatch(/Story level: any grade/);
+  });
+  it("the library filter says Story level on every item and placeholder, never Reads at", () => {
+    const lib = read("src/components/PremiumStoryLibrary.tsx");
+    expect(lib).toMatch(/placeholder=\{uiText\("Story level: any grade"\)\}/);
+    expect(lib).toMatch(/<SelectItem key=\{g\} value=\{g\}>\{readsAtLabel\(g\)\}<\/SelectItem>/);
+    expect(lib).not.toMatch(/uiText\("Reads at"\)/);
+    // The longer wording wraps inside the closed filter instead of being cut off at 320 px
+    expect(lib).toMatch(/h-auto[^"]*\[&>span\]:line-clamp-none" data-testid="library-reads-at"/);
   });
   it("the migration is additive and normalizes stored values", () => {
     const m = read("supabase/migrations/20261026233000_reads_at.sql");

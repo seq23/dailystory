@@ -70,7 +70,7 @@ export const WelcomeHero = ({ onGetStarted, onSignIn }: WelcomeHeroProps) => {
               <div className="flex items-center gap-1 bg-white/10 backdrop-blur-sm rounded-full px-2 py-1 border border-white/20 touch-target">
                 <Globe className="w-3 h-3 text-white" />
                 <Select value={i18n.language} onValueChange={handleLanguageChange}>
-                  <SelectTrigger className="w-[60px] border-none bg-transparent text-white text-xs h-auto p-0 focus:ring-0 mobile-input touch-target">
+                  <SelectTrigger aria-label={t("welcomeHero.languageSelector.placeholder")} className="w-[60px] border-none bg-transparent text-white text-xs h-auto p-0 focus:ring-0 mobile-input touch-target">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="bg-white border border-gray-200 rounded-lg shadow-lg z-50 mobile-scroll">
@@ -142,7 +142,7 @@ export const WelcomeHero = ({ onGetStarted, onSignIn }: WelcomeHeroProps) => {
               <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-2 sm:px-3 py-1 sm:py-2 border border-white/20">
                 <Globe className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
                 <Select value={i18n.language} onValueChange={handleLanguageChange}>
-                  <SelectTrigger className="w-[100px] sm:w-[140px] border-none bg-transparent text-white text-xs sm:text-sm h-auto p-0 focus:ring-0">
+                  <SelectTrigger aria-label={t("welcomeHero.languageSelector.placeholder")} className="w-[100px] sm:w-[140px] border-none bg-transparent text-white text-xs sm:text-sm h-auto p-0 focus:ring-0">
                     <SelectValue placeholder={t("welcomeHero.languageSelector.placeholder")} />
                   </SelectTrigger>
                   <SelectContent className="bg-white border border-gray-200 rounded-lg shadow-lg z-50">
@@ -224,7 +224,7 @@ export const WelcomeHero = ({ onGetStarted, onSignIn }: WelcomeHeroProps) => {
       </div>
 
       {/* Main Content Area */}
-      <div className="flex-1 flex items-center justify-center relative z-10 py-4 md:py-8">
+      <main className="flex-1 flex items-center justify-center relative z-10 py-4 md:py-8">
         <div className="container mx-auto px-4 md:px-6 text-center">
           <div className="max-w-4xl mx-auto">
             {/* Hero Carousel */}
@@ -374,34 +374,34 @@ export const WelcomeHero = ({ onGetStarted, onSignIn }: WelcomeHeroProps) => {
             </p>
           </div>
         </div>
-      </div>
+      </main>
 
       {/* Footer with Company Information */}
-      <footer className="relative z-20 bg-black/20 backdrop-blur-sm border-t border-white/10 py-5 mt-auto">
+      <footer className="relative z-20 bg-black/50 backdrop-blur-sm border-t border-white/10 py-5 mt-auto">
         <div className="container mx-auto px-6">
           {/* Top row: Brand + Family of Tools + Licensing */}
           <div className="flex flex-col md:flex-row items-center justify-between gap-3 mb-3">
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center">
               <span className="font-semibold text-white/90 text-sm">{t("welcomeHero.footer.companyName")}</span>
-              <span className="text-white/40 hidden md:inline">·</span>
-              <span className="text-xs text-white/60">{t("welcomeHero.footer.description")}</span>
+              <span className="text-white/80 hidden md:inline">·</span>
+              <span className="text-xs text-white/90">{t("welcomeHero.footer.description")}</span>
             </div>
-            <div className="flex items-center gap-2 text-xs text-white/60">
-              <span className="text-white/40">{t("welcomeHero.footer.familyOfTools", "Our Family of Tools")}:</span>
-              <a href="/" className="hover:text-white/90 transition-colors font-medium text-white/70">{uiText('Time-2-Read')}</a>
-              <span className="text-white/30">·</span>
-              <a href="https://levels.time-2-read.com" target="_blank" rel="noopener noreferrer" className="hover:text-white/90 transition-colors font-medium text-white/70">{uiText('HeyGetOnMyLevel')}</a>
+            <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-xs text-white/90">
+              <span className="text-white/80">{t("welcomeHero.footer.familyOfTools", "Our Family of Tools")}:</span>
+              <a href="/" className="hover:text-white/90 transition-colors font-medium text-white/90">{uiText('Time-2-Read')}</a>
+              <span className="text-white/70">·</span>
+              <a href="https://levels.time-2-read.com" target="_blank" rel="noopener noreferrer" className="hover:text-white/90 transition-colors font-medium text-white/90">{uiText('HeyGetOnMyLevel')}</a>
             </div>
           </div>
 
           {/* Bottom row: Copyright + Links — all horizontal */}
-          <div className="flex flex-col md:flex-row items-center justify-between gap-2 pt-3 border-t border-white/5 text-xs text-white/50">
-            <div className="flex items-center gap-2">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-2 pt-3 border-t border-white/5 text-xs text-white/90">
+            <div className="flex flex-col md:flex-row md:flex-wrap items-center gap-x-2 gap-y-1 text-center md:text-start">
               <span>© {new Date().getFullYear()} {t("welcomeHero.footer.companyName")}. {t("welcomeHero.footer.copyright")}</span>
-              <span className="text-white/30">·</span>
+              <span className="text-white/70 hidden md:inline">·</span>
               <span data-testid="landing-made-by">{uiText(MADE_BY_LINE)}</span>
-              <span className="text-white/30">·</span>
-              <span data-testid="footer-pitch"> {uiText("Helping children ages 3 to 15 love reading.")} <a href="/pricing" className="underline hover:text-white/80 transition-colors"> {uiText("Try 3 stories free, then 7 days of Premium free")} </a> {uiText(". Schools:")} <a href="mailto:hello@time-2-read.com?subject=School%20pricing" className="underline hover:text-white/80 transition-colors"> {uiText("contact us")} </a>.</span>
+              <span className="text-white/70 hidden md:inline">·</span>
+              <span data-testid="footer-pitch">{uiText("Helping children ages 3 to 15 love reading.")}{" "}<a href="/pricing" className="underline hover:text-white/80 transition-colors">{uiText("Try 3 stories free, then 7 days of Premium free")}</a>{uiText(". Schools:")}{" "}<a href="mailto:hello@time-2-read.com?subject=School%20pricing" className="underline hover:text-white/80 transition-colors">{uiText("contact us")}</a>{t("welcomeHero.footer.fullStop")}</span>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
               <a href="/pricing" className="hover:text-white/80 transition-colors">{t("welcomeHero.footer.plansAndPricing", "Pricing")}</a>

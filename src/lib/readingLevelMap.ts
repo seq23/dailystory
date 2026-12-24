@@ -129,23 +129,24 @@ function gradeWords(g: Grade): string {
 }
 
 /**
- * What a story card says about its level, as a grade: "Reads at 3rd grade". Older saves
- * stored only a level name, so they show that level's grade band ("Reads at 3rd–4th grade").
+ * What a story card says about its level, as a grade: "Story level: 3rd grade" (the level it was
+ * written at, not a measure of the child). Older saves stored only a level name, so they show that
+ * level's grade band ("Story level: 3rd–4th grade").
  */
 export function readsAtLabel(readingGrade: unknown, legacyLevel?: unknown): string {
   const g = normalizeGrade(readingGrade);
-  if (g) return i18n.resolvedLanguage === "en" ? `Reads at ${gradeWords(g)}` : String(i18n.t("ui.child_reads_at", { grade: uiGradeLabel(g) }));
+  if (g) return i18n.resolvedLanguage === "en" ? `Story level: ${gradeWords(g)}` : String(i18n.t("ui.story_level", { grade: uiGradeLabel(g) }));
   const d = frontendLevelToDifficulty(legacyLevel);
   if (!d) return "";
   const band = GRADES.filter((x) => GRADE_PROFILES[x].difficulty === d);
   const lo = band[0], hi = band[band.length - 1];
-  if (i18n.resolvedLanguage !== "en") return String(i18n.t("ui.child_reads_at", { grade: lo === hi ? uiGradeLabel(lo) : `${uiGradeLabel(lo)}–${uiGradeLabel(hi)}` }));
-  if (lo === hi) return `Reads at ${gradeWords(lo)}`;
+  if (i18n.resolvedLanguage !== "en") return String(i18n.t("ui.story_level", { grade: lo === hi ? uiGradeLabel(lo) : `${uiGradeLabel(lo)}–${uiGradeLabel(hi)}` }));
+  if (lo === hi) return `Story level: ${gradeWords(lo)}`;
   const short = (x: Grade) => (x === "PreK" ? "Pre-K" : x === "K" ? "K" : GRADE_PROFILES[x].shortLabel);
-  return `Reads at ${short(lo)}–${short(hi)}${hi === "K" ? "" : " grade"}`;
+  return `Story level: ${short(lo)}–${short(hi)}${hi === "K" ? "" : " grade"}`;
 }
 
-/** The grades a saved story counts as, for the library's "Reads at" filter. */
+/** The grades a saved story counts as, for the library's "Story level" filter. */
 export function storyGrades(readingGrade: unknown, legacyLevel?: unknown): Grade[] {
   const g = normalizeGrade(readingGrade);
   if (g) return [g];

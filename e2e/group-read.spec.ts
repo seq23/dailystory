@@ -4,6 +4,7 @@
 // story itself, with a topic, a level and a random id. Captures are kept for review.
 import { expect, test, type Page } from '@playwright/test';
 import { makeUser, mockSupabase, signInAs, SUPABASE_HOST } from './support/mockSupabase';
+import { cutOff } from './support/nothingCut';
 
 const CHILD = 'Juniper Testchild';
 const PARENT = 'quist.parent@example.test';
@@ -29,8 +30,7 @@ function writes(page: Page) {
 
 /** Nothing hangs off the side, and the whole screen holds only the group screen's own controls. */
 async function screenOnly(page: Page, buttons: string[], where: string) {
-  const sideways = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  expect(sideways, `${where}: no sideways scroll`).toBeLessThanOrEqual(0);
+  expect(await cutOff(page), `${where}: nothing past the screen edge`).toEqual([]);
   // Everything a person can see and press, anywhere in the document: pop-ups and banners included.
   await expect(page.locator('button:visible'), `${where}: buttons`).toHaveText(buttons);
   const text = await page.evaluate(() => document.body.innerText);

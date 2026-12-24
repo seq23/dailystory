@@ -10,6 +10,7 @@
     "signIn": "School sign-in"
   },
   "groupRead": {
+    "homeLink": "Reading at home? Start a free week",
     "door": "Read to a group",
     "doorNote": "One story on a shared screen, read by you or out loud.",
     "back": "Back to schools",
@@ -101,6 +102,7 @@
     "signInTooltip": "Sign in or create account for unlimited stories, AI images & premium features!",
     "safetyNote": "Safe, educational content for all children.",
     "footer": {
+      "fullStop": ".",
       "companyName": "Time-2-Read",
       "description": "Making reading fun and accessible for every child.",
       "copyright": "All rights reserved.",
@@ -644,14 +646,14 @@
   },
   "sessionEnded": {
     "completed": "Reading Session Completed!",
+    "ended": "Reading Session Ended",
     "premiumCompleted": "Premium Session Completed!",
+    "premiumEnded": "Premium Session Ended",
     "readingProgress": "Reading Progress",
     "of": "of",
     "pages": "pages",
     "wordsRead": "Words Read",
     "timeSpent": "Time Spent",
-    "accuracy": "Accuracy",
-    "readingLevel": "Reading Level",
     "level": "Level",
     "unlockPremium": "Premium benefits",
     "goToHome": "Go to Home",
@@ -675,10 +677,6 @@
       "title": "Free Trial Session Ended",
       "message": "Your free trial session has ended. Upgrade to Premium for unlimited reading time, advanced features, and personalized reading experiences."
     },
-    "readsAt": "Reading level",
-    "progressMilestones": "Progress Made This Session",
-    "levelUp": "Level Up!",
-    "levelProgress": "You advanced from level {{from}} to level {{to}}!",
     "badgeCollection": "Badge Collection",
     "badgesEarned": "{{count}} badges earned",
     "moreRankBadges": "...and {{count}} more badges!",
@@ -951,7 +949,6 @@
       "coach": "Practice reading and get feedback",
       "savePremium": "Premium only. Save to Library.",
       "save": "Save your story to the Library",
-      "endPremium": "Premium only. Untimed Sessions.",
       "end": "End the session and view stats"
     },
     "finishStory": "Ready to end this story? Click to see how it ends!"
@@ -1523,7 +1520,7 @@
     "save_current_story": "Save Current Story",
     "find_your_stories": "Find Your Stories",
     "search_stories_by_title": "Search stories by title...",
-    "reads_at_any_grade": "Reads at: any grade",
+    "reads_at_any_grade": "Story level: any grade",
     "favorites": "Favorites",
     "search": "Search",
     "no_stories_yet": "No Stories Yet",
@@ -2300,6 +2297,7 @@
     "extra_save_stories_to_your_library": "Save stories to your library",
     "child_school": "School: {{grade}}",
     "child_reads_at": "Reads at {{grade}}",
+    "story_level": "Story level: {{grade}}",
     "child_age": "{{age}} years old",
     "extra_3_free_stories_to_try_time_2_read": "3 free stories to try Time-2-Read",
     "extra_customize_your_story_limited": "Customize your story (Limited)",

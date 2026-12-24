@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { makeUser, mockSupabase, signInAs } from './support/mockSupabase';
+import { nothingCut } from './support/nothingCut';
 
 // The "Start here!" chip by the New Story button sits under the button, pointing up, at
 // every width (phone 390, iPad portrait 820, desktop 1280). It must be whole on screen,
@@ -96,7 +97,7 @@ for (const [width, height] of [[320, 640], [390, 844], [820, 1180], [1280, 800]]
     expect.soft(box.fontPx, 'Start here! text is 12 px or more').toBeGreaterThanOrEqual(12);
     expect.soft(box.opaqueFill, 'Start here! has a solid fill of its own').toBe(true);
     expect.soft(box.contrast, 'Start here! text clears 4.5:1').toBeGreaterThanOrEqual(4.5);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await nothingCut(page);
 
     // The 7 s hide timer is real: past it, the chip is gone.
     await page.clock.fastForward(7_500);
@@ -164,7 +165,7 @@ for (const width of [320, 390] as const) {
     expect.soft(controls.fits, 'the story controls fit their row').toBe(true);
     expect.soft(fit.cut, 'story title is cut off').toBe(false);
     expect.soft(fit.width, 'story title has the row to itself').toBeGreaterThanOrEqual(fit.row - 1);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await nothingCut(page);
     // The header row itself (title over the controls): the page view is scrolled to the story text.
     await title.locator('xpath=..').screenshot({ path: testInfo.outputPath(`story-title-${width}.png`) });
   });

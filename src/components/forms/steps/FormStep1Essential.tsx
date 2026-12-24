@@ -272,7 +272,7 @@ export const FormStep1Essential = ({
           className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium py-3 transition-all duration-300 disabled:opacity-50"
         >
           {t("formStep1.addReadingPrefs", "Add Reading Preferences")}
-          <ArrowRight className="w-4 h-4 ml-2" />
+          <ArrowRight className="w-4 h-4 ml-2 rtl:rotate-180" />
         </MobileOptimizedButton>
         
         <button

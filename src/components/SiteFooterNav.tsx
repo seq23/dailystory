@@ -1,4 +1,5 @@
 import { uiText } from "@/i18n/uiText";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { MADE_BY_LINE } from "@/seo/schema";
 import { PageByline } from "@/components/PageByline";
@@ -22,7 +23,9 @@ export const SITE_LINKS: { to: string; label: string }[] = [
   { to: "/data-transfers", label: "International data transfers" },
 ];
 
-export const SiteFooterNav = () => (
+export const SiteFooterNav = () => {
+  const { t } = useTranslation();
+  return (
   <footer className="border-t border-border bg-background py-6">
     <nav className="mx-auto max-w-6xl px-4" aria-label={uiText("Site")}>
       <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
@@ -31,6 +34,9 @@ export const SiteFooterNav = () => (
             <Link to={l.to} className="hover:text-primary transition-colors">{uiText(l.label)}</Link>
           </li>
         ))}
+        <li>
+          <a href="mailto:hello@time-2-read.com" className="hover:text-primary transition-colors">{t("welcomeHero.footer.contactUs")}</a>
+        </li>
       </ul>
       <p className="mt-4 flex items-center gap-2 text-sm text-muted-foreground" data-testid="made-by">
         <img src="/icon-192.png" alt={uiText("Time-2-Read logo")} width={24} height={24} className="h-6 w-6" />
@@ -39,4 +45,5 @@ export const SiteFooterNav = () => (
       <PageByline />
     </nav>
   </footer>
-);
+  );
+};

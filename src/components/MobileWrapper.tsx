@@ -14,13 +14,7 @@ export const MobileWrapper: React.FC<MobileWrapperProps> = ({ children }) => {
   useEffect(() => {
     // Mobile initialization
     if (isMobileOrTablet) {
-      // Prevent double-tap zoom
-      document.addEventListener('touchstart', function (event) {
-        if (event.touches.length > 1) {
-          event.preventDefault();
-        }
-      }, { passive: false });
-
+      // Prevent double-tap zoom. Pinch-to-zoom stays on: a reader may need to enlarge the page.
       let lastTouchEnd = 0;
       document.addEventListener('touchend', function (event) {
         const now = (new Date()).getTime();
@@ -30,16 +24,11 @@ export const MobileWrapper: React.FC<MobileWrapperProps> = ({ children }) => {
         lastTouchEnd = now;
       }, { passive: false });
 
-      // Prevent pinch-to-zoom
-      document.addEventListener('gesturestart', function (event) {
-        event.preventDefault();
-      });
-
       // Set viewport meta tag for mobile
       const viewport = document.querySelector('meta[name="viewport"]');
       if (viewport) {
         viewport.setAttribute('content', 
-          'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover'
+          'width=device-width, initial-scale=1.0, viewport-fit=cover'
         );
       }
 

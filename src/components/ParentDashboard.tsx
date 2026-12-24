@@ -1,3 +1,4 @@
+import { shortDuration } from '@/i18n/duration';
 import { uiGradeLabel } from "@/i18n/gradeLabel";
 import { uiText, useUiLanguage } from "@/i18n/uiText";
 import { useState, useEffect } from "react";
@@ -174,12 +175,6 @@ export const ParentDashboard = ({ userInfo, isVisible, onClose }: ParentDashboar
     }
   };
 
-  const formatTime = (minutes: number) => {
-    const hours = Math.floor(minutes / 60);
-    const mins = minutes % 60;
-    return hours > 0 ? `${hours}h ${mins}m` : `${mins}m`;
-  };
-
   const childLabel = activeChild?.display_name || userInfo.name;
   const showingAllChildren = !activeChild;
 
@@ -245,7 +240,7 @@ export const ParentDashboard = ({ userInfo, isVisible, onClose }: ParentDashboar
                   <Card>
                     <CardContent className="p-4 text-center">
                       <Clock className="w-8 h-8 text-primary mx-auto mb-2" />
-                      <div className="text-2xl font-bold">{formatTime(progress.totalReadingTimeMinutes)}</div>
+                      <div className="text-2xl font-bold">{shortDuration(progress.totalReadingTimeMinutes)}</div>
                       <div className="text-sm text-muted-foreground">{uiText("Reading Time")}</div>
                     </CardContent>
                   </Card>
@@ -375,7 +370,7 @@ export const ParentDashboard = ({ userInfo, isVisible, onClose }: ParentDashboar
                                 style={{ height: `${(progress.weeklyMinutes[index] / maxMin) * 100}%`, minHeight: progress.weeklyMinutes[index] > 0 ? '4px' : '0' }}
                               />
                             </div>
-                            <div className="text-xs text-muted-foreground">{progress.weeklyMinutes[index]}m</div>
+                            <div className="text-xs text-muted-foreground">{shortDuration(progress.weeklyMinutes[index])}</div>
                           </div>
                         );
                       })}
@@ -464,8 +459,8 @@ export const ParentDashboard = ({ userInfo, isVisible, onClose }: ParentDashboar
                         {todayMinutes >= dailyTimeGoal && uiText('✅ Goal reached!')}
                       </div>
                       <div className="flex gap-2">
-                        <Button variant="outline" size="sm" onClick={() => setDailyTimeGoal(Math.max(5, dailyTimeGoal - 5))}>-5m</Button>
-                        <Button variant="outline" size="sm" onClick={() => setDailyTimeGoal(dailyTimeGoal + 5)}>+5m</Button>
+                        <Button variant="outline" size="sm" onClick={() => setDailyTimeGoal(Math.max(5, dailyTimeGoal - 5))}>-{shortDuration(5)}</Button>
+                        <Button variant="outline" size="sm" onClick={() => setDailyTimeGoal(dailyTimeGoal + 5)}>+{shortDuration(5)}</Button>
                       </div>
                     </CardContent>
                   </Card>
@@ -491,7 +486,7 @@ export const ParentDashboard = ({ userInfo, isVisible, onClose }: ParentDashboar
                                 style={{ height: `${Math.min((mins / Math.max(dailyTimeGoal, 1)) * 100, 100)}%`, minHeight: mins > 0 ? '4px' : '0' }}
                               />
                             </div>
-                            <div className="text-xs text-muted-foreground">{mins}m</div>
+                            <div className="text-xs text-muted-foreground">{shortDuration(mins)}</div>
                             {metGoal && <div className="text-xs">✅</div>}
                           </div>
                         );
@@ -606,7 +601,7 @@ export const ParentDashboard = ({ userInfo, isVisible, onClose }: ParentDashboar
                         <div className="text-xs text-muted-foreground">{uiText("Stories")}</div>
                       </CardContent></Card>
                       <Card><CardContent className="p-3 text-center">
-                        <div className="text-xl font-bold">{formatTime(progress.totalReadingTimeMinutes)}</div>
+                        <div className="text-xl font-bold">{shortDuration(progress.totalReadingTimeMinutes)}</div>
                         <div className="text-xs text-muted-foreground">{uiText("Total Time")}</div>
                       </CardContent></Card>
                       <Card><CardContent className="p-3 text-center">

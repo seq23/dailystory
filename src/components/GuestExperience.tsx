@@ -53,6 +53,7 @@ import { setGuestScreen } from "@/lib/guestScreen";
 import { useSecurityMonitoring } from "@/hooks/useSecurityMonitoring";
 import type { UserInfo } from "@/types";
 import { guestSession } from "@/utils/guestSession";
+import { storyAskedFor, storyEnded } from "@/utils/forgetStory";
 import { StorySessionCache } from "@/services/storySessionCache";
 import { SessionCacheManager } from "@/services/SessionCacheManager";
 import { APP_CONFIG } from "@/config/appConfig";
@@ -62,7 +63,8 @@ type GuestState = "welcome" | "form" | "reading" | "upgrade" | "login";
 export const GuestExperience = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [currentState, setCurrentState] = useScreenHistory<GuestState>("guest", "welcome");
+  const [screen, setCurrentState] = useScreenHistory<GuestState>("guest", "welcome");
+  const currentState: GuestState = screen === "reading" && storyEnded() ? "welcome" : screen;
   const [hasOpenedStory, setHasOpenedStory] = useState(false);
   useEffect(() => { if (currentState === "reading") setHasOpenedStory(true); }, [currentState]);
   const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
@@ -174,6 +176,7 @@ const handleFormSubmit = (info: UserInfo) => {
     avatarSkinTone: info.avatar?.skinTone
   });
 
+  storyAskedFor();
   setUserInfo(info);
   setStoryVersion(version => version + 1);
   try { guestSession.setActive(true); guestSession.saveUserInfo(info); } catch {}
@@ -275,6 +278,7 @@ const handleBackToWelcome = () => {
             onNewStory={() => setCurrentState("form")}
             isPremium={false}
 onSessionEnded={async (stats) => {
+  setHasOpenedStory(false); // the ended reader is taken down, words and all
   navigate(`/session-ended?stats=${encodeURIComponent(JSON.stringify({...stats, isPremium: false}))}`);
 }}
           />

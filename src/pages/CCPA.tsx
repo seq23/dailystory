@@ -68,7 +68,7 @@ const CCPA = () => {
           Your rights under the California Consumer Privacy Act (CCPA)
         </p>
         <p className="text-sm text-muted-foreground">
-          Effective date: {new Date().getFullYear()}-01-01
+          Effective date: 2026-12-24
         </p>
       </header>
 
@@ -182,11 +182,8 @@ const CCPA = () => {
                <a href="mailto:privacy@time-2-read.com">privacy@time-2-read.com</a>
             </li>
             <li>
-              <strong>Use your account settings:</strong> Log in and navigate to "My Account" to delete
-              your account directly
-            </li>
-            <li>
-              <strong>Mail us:</strong> Spry VSL LLC, Privacy Request, [Address]
+              <strong>Use your account settings:</strong> Log in, open "Grown-up settings" and choose
+              "Delete My Account" under Delete Account to delete your account directly
             </li>
           </ul>
 

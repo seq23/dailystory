@@ -10,6 +10,7 @@
     "signIn": "स्कूल साइन-इन"
   },
   "groupRead": {
+    "homeLink": "घर पर पढ़ते हैं? एक मुफ़्त सप्ताह शुरू करें",
     "door": "समूह को पढ़कर सुनाएँ",
     "doorNote": "साझा स्क्रीन पर एक कहानी, आप पढ़ें या आवाज़ में सुनें।",
     "back": "स्कूल पेज पर वापस",
@@ -109,6 +110,7 @@
     "signInTooltip": "असीमित कहानियों, एआई छवियों और प्रीमियम सुविधाओं के लिए साइन इन करें या खाता बनाएं!",
     "safetyNote": "सभी उम्र के बच्चों के लिए सुरक्षित, मजेदार और शैक्षिक कहानियां",
     "footer": {
+      "fullStop": "।",
       "companyName": "Time-2-Read",
       "description": "बच्चों के लिए जादुई पढ़ने के अनुभव बनाना",
       "copyright": "सभी अधिकार सुरक्षित।",
@@ -592,7 +594,6 @@
     "readAnother": "दूसरी कहानी पढ़ें",
     "readingProgress": "पढ़ने की प्रगति",
     "of": "का",
-    "readingLevel": "पढ़ने का स्तर",
     "premiumBenefits": {
       "upgradeToPremium": "प्रीमियम में अपग्रेड करें",
       "unlimitedTime": "बिना समय सीमा पढ़ें",
@@ -608,22 +609,19 @@
       "extendedLibrary": "अधिक विषयों वाला बड़ा कहानी संग्रह",
       "advancedTracking": "प्रगति का उन्नत रिकॉर्ड और विश्लेषण"
     },
-    "readsAt": "कौन सा पढ़ने का स्तर आपके लिए सही है?",
-    "levelUp": "लेवल अप!",
     "freeTrialLimitReached": {
       "title": "मुफ़्त पठन सत्र समाप्त हुआ",
       "message": "पढ़ते रहें! आपका मुफ़्त सत्र समाप्त हो गया। बिना समय सीमा पढ़ने, नई सुविधाओं और अपनी पसंद की कहानियों के लिए प्रीमियम लें।"
     },
-    "progressMilestones": "इस सत्र की प्रगति",
-    "levelProgress": "आप स्तर {{from}} से स्तर {{to}} पर पहुँच गए!",
     "badgeCollection": "बैज संग्रह",
     "badgesEarned": "{{count}} बैज मिले",
     "moreRankBadges": "…और {{count}} बैज!",
     "achievementsEarned": "इस सत्र की उपलब्धियाँ!",
     "pages": "पन्ने",
     "completed": "पठन सत्र पूरा हुआ!",
+    "ended": "पठन सत्र समाप्त हुआ",
     "premiumCompleted": "प्रीमियम पठन सत्र पूरा हुआ!",
-    "accuracy": "सटीकता",
+    "premiumEnded": "प्रीमियम पठन सत्र समाप्त हुआ",
     "level": "स्तर",
     "unlockPremium": "प्रीमियम के लाभ खोलें!"
   },
@@ -1265,7 +1263,6 @@
       "coach": "पढ़ने का अभ्यास करें और सुझाव पाएँ",
       "savePremium": "केवल प्रीमियम। संग्रह में सहेजें।",
       "save": "अपनी कहानी संग्रह में सहेजें",
-      "endPremium": "केवल प्रीमियम। बिना टाइमर के सत्र।",
       "end": "सत्र समाप्त करें और आँकड़े देखें"
     },
     "newStoryPremium": "केवल प्रीमियम। नई कहानी बनाएँ",
@@ -1530,7 +1527,7 @@
     "save_current_story": "वर्तमान कहानी सहेजें",
     "find_your_stories": "अपनी कहानियाँ खोजें",
     "search_stories_by_title": "शीर्षक से कहानियाँ खोजें…",
-    "reads_at_any_grade": "पठन स्तर: कोई भी कक्षा",
+    "reads_at_any_grade": "कहानी का स्तर: कोई भी कक्षा",
     "favorites": "पसंदीदा",
     "search": "खोजें",
     "no_stories_yet": "अभी कोई कहानी नहीं",
@@ -2306,6 +2303,7 @@
     "extra_save_stories_to_your_library": "कहानियाँ अपनी लाइब्रेरी में सहेजें",
     "child_school": "स्कूल: {{grade}}",
     "child_reads_at": "पढ़ने का स्तर: {{grade}}",
+    "story_level": "कहानी का स्तर: {{grade}}",
     "child_age": "{{age}} साल",
     "extra_3_free_stories_to_try_time_2_read": "Time-2-Read आज़माने के लिए 3 मुफ़्त कहानियाँ",
     "extra_customize_your_story_limited": "अपनी कहानी मनपसंद बनाएँ (सीमित)",

@@ -3,6 +3,7 @@ import { makeUser, mockSupabase, signInAs } from './support/mockSupabase';
 import { readyEnding, type EndingKind } from '../supabase/functions/_shared/storyEndings';
 import ar from '../src/i18n/locales/ar.json' with { type: 'json' };
 import ur from '../src/i18n/locales/ur.json' with { type: 'json' };
+import { nothingCut } from './support/nothingCut';
 
 // Finish Story asks how the story should end. Invented fixtures only: no paid inference,
 // images, email or database requests.
@@ -58,7 +59,7 @@ async function openChoice(page: Page, { width = 390, lang = 'en', beforeFinish =
 
 /** Every card and button sits inside the screen, big enough for a small finger. */
 async function fits(page: Page, width: number) {
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  await nothingCut(page);
   expect(await screenOf(page).evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   for (const kind of ['home', 'cheer', 'find'] as const) {
     const box = (await card(page, kind).boundingBox())!;
@@ -164,6 +165,9 @@ async function underRail(page: Page) {
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
         const text = node.textContent!.trim();
+        // The finish button's sparkle burst is 2 s of randomly placed stars, not words: counting it
+        // failed this test by chance when one star landed where the rail is (run 51503906837).
+        if (node.parentElement!.closest('[data-testid="sparkles"]')) continue;
         if (!text || mine(node.parentElement) || !seen(node.parentElement!)) continue;
         const range = document.createRange();
         range.selectNodeContents(node);
@@ -205,7 +209,7 @@ async function railIsClear(page: Page, width: number) {
   const box = (await rail.boundingBox())!;
   expect(box.x).toBeGreaterThanOrEqual(0);
   expect(box.x + box.width).toBeLessThanOrEqual(width);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  await nothingCut(page);
 }
 
 /** The screen as a child sees it, at the line under the story and at the bottom of the page. */

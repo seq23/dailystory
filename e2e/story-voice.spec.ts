@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { makeUser, mockSupabase, signInAs } from './support/mockSupabase';
+import { nothingCut } from './support/nothingCut';
 
 // A real Chromium microphone (Chrome's fake device), a phone screen, and the
 // speech service mocked: the child taps the microphone, "says" a command, and the
@@ -40,7 +41,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(390);
     // Nothing on the page is wider than the phone.
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await nothingCut(page);
     await page.screenshot({ path: testInfo.outputPath(`voice-${colorScheme}-idle.png`) });
 
     // "Next page" on the last written page asks for the next page, as the Next button does.
@@ -112,6 +113,6 @@ for (const width of [320, 360] as const) {
       expect(overlap, `the microphone overlaps ${name} by ${overlap}px at ${width}px`).toBeLessThanOrEqual(0);
       expect(b.x + b.width, `${name} runs off the screen`).toBeLessThanOrEqual(width);
     }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await nothingCut(page);
   });
 }

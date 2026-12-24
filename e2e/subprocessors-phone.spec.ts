@@ -3,6 +3,7 @@
 // kept. The site has one light theme (no dark class is ever set), so the captures are light only.
 import { expect, test } from '@playwright/test';
 import { subprocessors } from '../src/data/subprocessors';
+import { nothingCut } from './support/nothingCut';
 
 for (const width of [320, 390] as const) {
   test(`/subprocessors at ${width} px`, async ({ page }, testInfo) => {
@@ -27,7 +28,7 @@ for (const width of [320, 390] as const) {
       const box = await card.boundingBox();
       expect(box!.x + box!.width, `${await card.locator('h3').first().innerText()} card fits the screen`).toBeLessThanOrEqual(width + 1);
     }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await nothingCut(page);
     // DPA status (owner, 22 Nov 2026): 6 signed; ElevenLabs and Runware in progress; every
     // other card its own tracker-backed status, from src/data/subprocessors.ts.
     await expect(page.getByText('DPA signed', { exact: true })).toHaveCount(6);

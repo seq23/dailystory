@@ -10,6 +10,7 @@
     "signIn": "Connexion des écoles"
   },
   "groupRead": {
+    "homeLink": "Vous lisez à la maison ? Commencez une semaine gratuite",
     "door": "Lire à un groupe",
     "doorNote": "Une histoire sur un écran partagé, lue par vous ou à voix haute.",
     "back": "Retour aux écoles",
@@ -101,6 +102,7 @@
     "signInTooltip": "Connectez-vous ou créez un compte pour des histoires illimitées, des images IA et des fonctionnalités premium !",
     "safetyNote": "Contenu sûr et éducatif pour tous les enfants.",
     "footer": {
+      "fullStop": ".",
       "companyName": "Time-2-Read",
       "description": "Rendre la lecture amusante et accessible pour chaque enfant.",
       "copyright": "Tous droits réservés.",
@@ -684,14 +686,14 @@
   },
   "sessionEnded": {
     "completed": "Session de Lecture Terminée!",
+    "ended": "Fin de la session de lecture",
     "premiumCompleted": "Session Premium Terminée!",
+    "premiumEnded": "Fin de la session Premium",
     "readingProgress": "Progrès de Lecture",
     "of": "de",
     "pages": "pages lues",
     "wordsRead": "Mots Lus",
     "timeSpent": "Temps Passé",
-    "accuracy": "Précision",
-    "readingLevel": "Niveau de Lecture",
     "level": "Niveau",
     "unlockPremium": "Débloquez les Avantages Premium!",
     "premiumBenefits": {
@@ -711,14 +713,10 @@
     },
     "goToHome": "Aller à l'Accueil",
     "startNewStory": "Commencer une Nouvelle Histoire",
-    "readsAt": "À quel point lisez-vous bien ?",
-    "levelUp": "Niveau Supérieur !",
     "freeTrialLimitReached": {
       "title": "La séance gratuite est terminée",
       "message": "Continuez à lire sans limite ! La séance gratuite est terminée. Passez à Premium pour profiter d’un temps illimité, de fonctionnalités avancées et d’histoires personnalisées."
     },
-    "progressMilestones": "Les progrès de cette séance",
-    "levelProgress": "Vous êtes passé du niveau {{from}} au niveau {{to}} !",
     "badgeCollection": "Collection de badges",
     "badgesEarned": "{{count}} badges obtenus",
     "moreRankBadges": "…et {{count}} badges de plus !",
@@ -1285,7 +1283,6 @@
       "coach": "Entraînez-vous à lire et recevez des conseils",
       "savePremium": "Premium uniquement. Enregistrer dans la bibliothèque.",
       "save": "Enregistrer votre histoire dans la bibliothèque",
-      "endPremium": "Premium uniquement. Séances sans limite de temps.",
       "end": "Terminer la séance et voir le bilan"
     },
     "newStoryPremium": "Premium uniquement. Créer une autre histoire",
@@ -1549,7 +1546,7 @@
     "save_current_story": "Enregistrer cette histoire",
     "find_your_stories": "Retrouver vos histoires",
     "search_stories_by_title": "Rechercher par titre…",
-    "reads_at_any_grade": "Niveau de lecture : toutes les classes",
+    "reads_at_any_grade": "Niveau de l’histoire : toutes les classes",
     "favorites": "Favoris",
     "search": "Rechercher",
     "no_stories_yet": "Pas encore d’histoires",
@@ -2325,6 +2322,7 @@
     "extra_save_stories_to_your_library": "Garde les histoires dans ta bibliothèque",
     "child_school": "Classe : {{grade}}",
     "child_reads_at": "Lit au niveau {{grade}}",
+    "story_level": "Niveau de l’histoire : {{grade}}",
     "child_age": "{{age}} ans",
     "extra_3_free_stories_to_try_time_2_read": "3 histoires gratuites pour découvrir Time-2-Read",
     "extra_customize_your_story_limited": "Personnalise ton histoire (avec limites)",

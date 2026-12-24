@@ -1,13 +1,15 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { DebugLogger } from '@/services/DebugLogger';
-import { AuthenticatedApp } from "@/components/AuthenticatedApp";
 import { GuestExperience } from "@/components/GuestExperience";
 import { AdaptiveEnhancedLoading } from "@/components/AdaptiveEnhancedLoading";
 import { EnhancedSubscriptionManager } from "@/services/enhancedSubscriptionManager";
 import { useLocation } from "react-router-dom";
 import { ManagedTimers } from '@/utils/TimerManager';
+
+// A visitor who is not signed in never downloads the signed-in app.
+const AuthenticatedApp = lazy(() => import("@/components/AuthenticatedApp").then((m) => ({ default: m.AuthenticatedApp })));
 
 export const AuthWrapper = () => {
   const [user, setUser] = useState<User | null>(null);
@@ -121,5 +123,9 @@ export const AuthWrapper = () => {
   }
 
   // ALL authenticated users are premium - no gating
-  return <AuthenticatedApp user={user} />;
+  return (
+    <Suspense fallback={<AdaptiveEnhancedLoading isPremium={false} reason="auth" />}>
+      <AuthenticatedApp user={user} />
+    </Suspense>
+  );
 };

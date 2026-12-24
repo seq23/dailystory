@@ -125,6 +125,7 @@ import { useVoiceIntegration } from '@/hooks/useVoiceIntegration';
 import { useGamification } from "@/hooks/useGamification";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useTouchDeviceLongPressNotification } from "@/hooks/useTouchDeviceLongPressNotification";
+import { useTapTwice } from "@/hooks/useTapTwice";
 import { getMobileTextConfig, getMobileStoryContainer, getDifficultyBasedTextConfig, getDifficultyBasedContainer } from "@/utils/mobileTextOptimizations";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { AdaptiveEnhancedLoading } from "@/components/AdaptiveEnhancedLoading";
@@ -160,6 +161,7 @@ import { SessionCacheManager } from "@/services/SessionCacheManager";
 import { StoryVisualStateManager } from "@/services/storyVisualState";
 import { StoryRefreshService } from "@/utils/storyRefresh";
 import { guestSession } from "@/utils/guestSession";
+import { forgetStory } from "@/utils/forgetStory";
 import { APP_CONFIG } from "@/config/appConfig";
 import { ImageGenerationTrigger } from "@/utils/imageGenerationTrigger";
 import { ExpertDifficultyManager } from "@/services/expertDifficultyManager";
@@ -220,6 +222,7 @@ const CleanStoryDisplay: React.FC<CleanStoryDisplayProps> = ({
   const { t } = useTranslation();
   const { toast } = useToast();
   const { isMobile, isTablet, isMobileOrTablet, hasTouchCapability } = useIsMobile();
+  const guestEnd = useTapTwice();
   
   // Image generation toggle state - CRITICAL: Guests ALWAYS have images enabled
   const [imagesEnabled, setImagesEnabled] = useState<boolean>(() => {
@@ -293,7 +296,7 @@ const CleanStoryDisplay: React.FC<CleanStoryDisplayProps> = ({
   }, [safeUserInfo.name]);
 
   // Initialize useStoryLogic hook for centralized state management
-  const readProgressRef = useRef<() => { pagesRead: number; wordsRead: number }>(() => ({ pagesRead: 0, wordsRead: 0 }));
+  const readProgressRef = useRef<() => { pagesRead: number; wordsRead: number; totalPages?: number; lastPageReached?: boolean }>(() => ({ pagesRead: 0, wordsRead: 0 }));
   // True while a new story is being written (set each render, read by the timer).
   const newStoryWritingRef = useRef(false);
   const {
@@ -453,6 +456,9 @@ const CleanStoryDisplay: React.FC<CleanStoryDisplayProps> = ({
     } 
   })();
   
+  // Seconds added by "extend": without them the time read comes out negative.
+  const addedSecondsRef = useRef(0);
+
   // Access ref values properly
   const sessionStartTimeValue = sessionStartTime.current;
   const characterSessionIdValue = characterSessionId.current;
@@ -480,14 +486,16 @@ const CleanStoryDisplay: React.FC<CleanStoryDisplayProps> = ({
     ...practiceWordsFromRequest(safeUserInfo.specialRequest),
     ...String((safeUserInfo as any).targetVocabulary ?? '').split(/[,\s]+/),
   ]);
-  const sessionRead = pagesReadCount(displayedStory, shownPages());
-  readProgressRef.current = () => pagesReadCount(displayedStory, shownPages());
+  // A guest's or free story arrives whole; a Premium one is written page by page until it ends.
+  const storyEnded = !isPremium || isStoryComplete;
+  const sessionRead = pagesReadCount(displayedStory, shownPages(), storyEnded);
+  readProgressRef.current = () => pagesReadCount(displayedStory, shownPages(), storyEnded);
 
   // Record the story as it is read, so the session-ended page always has it for the
   // quiz and games, even when the session ends while a new story is being written.
   useEffect(() => {
     if (!displayedStory.length) return;
-    const progress = pagesReadCount(displayedStory, shownPages());
+    const progress = pagesReadCount(displayedStory, shownPages(), storyEnded);
     saveLastReadStory({
       text: displayedStory.join(' '),
       title: storyTitle || '',
@@ -496,8 +504,8 @@ const CleanStoryDisplay: React.FC<CleanStoryDisplayProps> = ({
       readingLevel: levelRef.current.readingLevel,
       practiceWords,
     });
-  }, [safeStory, isPremium, currentPage, storyTitle, readingGrade, pagesCompleted]);
-  
+  }, [safeStory, isPremium, currentPage, storyTitle, readingGrade, pagesCompleted, storyEnded]);
+
   const readerLocation = useLocation();
   const readerVisible = isActive && readerLocation.pathname === '/';
   const resumeTimerRef = useRef(false);
@@ -3251,12 +3259,13 @@ const handleDockCoach = () => {
     // to quiz on. Start a fresh session for the new story instead.
     if (displayedStory.length === 0 && isLoading) {
       DebugLogger.log('performance', 'Session end deferred: a new story is being written');
+      addedSecondsRef.current = 0;
       setTimeRemaining(20 * 60);
       return;
     }
-    const timeSpent = (20 * 60 - timeRemaining) * 1000; // Convert to milliseconds
+    const timeSpent = Math.max(0, 20 * 60 + addedSecondsRef.current - timeRemaining) * 1000; // Convert to milliseconds
     // The one reading counter: every page shown, the current (last) one included.
-    const progress = pagesReadCount(displayedStory, shownPages());
+    const progress = pagesReadCount(displayedStory, shownPages(), storyEnded);
     const totalWordsRead = progress.wordsRead;
     const wpm = timeSpent > 0 ? Math.round((totalWordsRead / timeSpent) * 60000) : 0;
     const pagesRead = progress.pagesRead;
@@ -3273,8 +3282,9 @@ const handleDockCoach = () => {
       timeSpent,
       wordsRead: totalWordsRead,
       pagesRead: pagesRead,
+      totalPages: progress.totalPages,
+      lastPageReached: progress.lastPageReached,
       startTime: sessionStartTimeValue,
-      accuracy: 100,
       // The session-ended "Reading Level" card reads these; without them it showed
       // the placeholder "Reading Level / Level".
       currentDifficulty: levelRef.current.readingLevel,
@@ -3339,6 +3349,8 @@ const handleDockCoach = () => {
       try { sessionStorage.setItem('last_story_text', displayedStory.join(' ')); } catch {} // Keep full story for upgrades
       saveLastReadStory({ text: displayedStory.join(' '), title: storyTitle || '', pagesRead, wordsRead: totalWordsRead, grade: levelRef.current.grade, readingLevel: levelRef.current.readingLevel, practiceWords });
     }
+    // Ended means ended: a reload, Back or going home must not bring this story back.
+    forgetStory();
     onSessionEnded(sessionStats);
   };
 
@@ -3396,7 +3408,7 @@ const handleSaveStoryNow = async () => {
         title: storyTitle || `${safeUserInfo.name}'s Adventure`,
         segments,
         difficulty: currentDifficulty,
-        // Saved stories show the grade they were written at ("Reads at 3rd grade").
+        // Saved stories show the grade they were written at ("Story level: 3rd grade").
         readingGrade: levelRef.current.grade,
         estimatedReadingTime,
         wordCount,
@@ -3426,10 +3438,12 @@ const handleExtendTime = () => {
     return;
   }
   const newValue = Math.min(maxTime, timeRemaining + extension);
+  addedSecondsRef.current += newValue - timeRemaining;
   setTimeRemaining(newValue);
 };
 
 const handleRestartTimer = () => {
+  addedSecondsRef.current = 0;
   setIsTimerCanceled(false);
   setIsTimerVisible(true);
   setTimeRemaining(20 * 60);
@@ -4221,6 +4235,7 @@ const handleRestartTimer = () => {
                     onRestartTimer={isPremium ? handleRestartTimer : undefined}
                     onKeepReadingUntimed={isPremium ? handleKeepReadingUntimed : undefined}
                     onSaveStoryNow={isPremium ? handleSaveStoryNow : undefined}
+                    endConfirm={guestEnd}
                     onDismiss={() => { try { localStorage.setItem('readingTimerEnabled','0'); } catch {} setTimerEnabled(false); setIsTimerRunning(false); setIsTimerCanceled(true); setIsTimerVisible(false); window.dispatchEvent(new CustomEvent('readingTimerToggle', { detail: false })); }}
                   />
               </div>
@@ -4923,7 +4938,8 @@ const handleRestartTimer = () => {
             onVoiceCommand={isPremium ? handleDockVoiceCommand : undefined}
             onCoach={handleDockCoach}
             onSave={isPremium ? handleSaveStoryNow : undefined}
-            onEnd={isPremium ? () => setShowEndSessionConfirm(true) : undefined}
+            onEnd={isPremium ? () => setShowEndSessionConfirm(true) : () => guestEnd.tap(handleEndSession)}
+            endArmed={!isPremium && guestEnd.armed}
             isSaving={isSaving}
             isAudioPlaying={isAudioPlaying}
             isAudioLoading={isAudioLoading}
