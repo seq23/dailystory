@@ -32,7 +32,7 @@ beforeEach(() => {
   const s = edgeState();
   s.env = { ...ENV };
   s.userIdFor = (t) => (t === USER_TOKEN ? "user-1" : null);
-  s.rpc = { paid_call_hit: counter, institution_ai_lane: "family" };
+  s.rpc = { paid_call_hit: counter, institution_ai_lane: "family", free_story_page_take: true };
   s.tables = { subscribers: [] };
   s.tableErrors = {};
   s.appMetadata = {};

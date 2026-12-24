@@ -8,7 +8,7 @@ import { ENHANCED_LEVEL_0_VOCABULARY } from '../_shared/vocabulary/dolchPrePrime
 import { handleStreamlinedGeneration } from './streamlined-handler.ts';
 import { groupStoryResponse } from '../_shared/groupStory.ts';
 import { privacyLaneForRequest, withPrivacyLane } from '../_shared/privacyLane.ts';
-import { checkFreeStoryAllowance, freeLimitResponse } from '../_shared/freeStoryAllowance.ts';
+import { checkFreeStoryAllowance, freeLimitResponse, writeStoryPage, type AllowanceResult } from '../_shared/freeStoryAllowance.ts';
 import { paidCallRefusal, adminUserIds, identifyCaller, chargeCall } from "../_shared/paidCallGuardDeno.ts";
 
 // Supabase client will be created inside handler for better error handling
@@ -402,6 +402,7 @@ serve(async (req) => {
       return await groupStoryResponse(requestBody, corsHeaders, {
         allowance: (body) => checkFreeStoryAllowance(req, body),
         refuse: (refused) => freeLimitResponse(refused as Parameters<typeof freeLimitResponse>[0], corsHeaders),
+        write: (allowed, run) => writeStoryPage(allowed as AllowanceResult, corsHeaders, run),
       });
     }
 
@@ -418,7 +419,7 @@ serve(async (req) => {
       // School children's text only on no-training/no-retention routes (../_shared/privacyLane.ts).
       // Decided from the signed-in account in the database; every model call in the handler inherits it.
       const lane = await privacyLaneForRequest(req, requestBody);
-      return await withPrivacyLane(lane, () => handleStreamlinedGeneration(requestBody));
+      return await writeStoryPage(allowance, corsHeaders, () => withPrivacyLane(lane, () => handleStreamlinedGeneration(requestBody)));
     }
     
     // Missing bundle - proper error message

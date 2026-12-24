@@ -91,6 +91,8 @@ export interface GroupStoryDeps {
   allowance: (body: { config: { sessionId: string } }) => Promise<{ allowed: boolean }>;
   /** The allowance's own refusal. */
   refuse: (allowance: { allowed: boolean }) => Response;
+  /** Runs the writing, so a page is counted only when one comes out. */
+  write?: (allowance: { allowed: boolean }, run: () => Promise<Response>) => Promise<Response>;
   generate?: typeof chatCompletionWithFallback;
   now?: () => number;
 }
@@ -116,20 +118,23 @@ export async function groupStoryResponse(
   const allowance = await deps.allowance({ config: { sessionId } });
   if (!allowance.allowed) return deps.refuse(allowance);
 
-  const now = deps.now ?? Date.now;
-  try {
-    const result = await (deps.generate ?? chatCompletionWithFallback)(groupStoryBody(asked.topic, asked.level), {
-      lane: "school",
-      deadline: now() + GROUP_BUDGET_MS,
-      accept: (content, finishReason) => (parseGroupStory(content, finishReason) ? null : "not a whole group story"),
-    });
-    if (result.response.ok) {
-      const choice = (await result.response.json())?.choices?.[0];
-      const story = parseGroupStory(String(choice?.message?.content ?? ""), choice?.finish_reason);
-      if (story) return json(200, { success: true, ...story });
+  const run = async () => {
+    const now = deps.now ?? Date.now;
+    try {
+      const result = await (deps.generate ?? chatCompletionWithFallback)(groupStoryBody(asked.topic, asked.level), {
+        lane: "school",
+        deadline: now() + GROUP_BUDGET_MS,
+        accept: (content, finishReason) => (parseGroupStory(content, finishReason) ? null : "not a whole group story"),
+      });
+      if (result.response.ok) {
+        const choice = (await result.response.json())?.choices?.[0];
+        const story = parseGroupStory(String(choice?.message?.content ?? ""), choice?.finish_reason);
+        if (story) return json(200, { success: true, ...story });
+      }
+    } catch (error) {
+      console.error("Group story failed:", error instanceof Error ? error.name : "error");
     }
-  } catch (error) {
-    console.error("Group story failed:", error instanceof Error ? error.name : "error");
-  }
-  return json(503, { success: false, error: "No story could be written just now" });
+    return json(503, { success: false, error: "No story could be written just now" });
+  };
+  return deps.write ? deps.write(allowance, run) : run();
 }
