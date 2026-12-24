@@ -120,8 +120,10 @@ export const PremiumHeader = ({
               <span aria-hidden className="text-lg leading-none">☰</span>
               <span className="ml-1 text-xs sm:text-sm">{uiText("Menu")}</span>
             </Button>
-            <a href="/" className="flex items-center gap-1 sm:gap-2 min-w-0" aria-label={uiText("Time-2-Read home")}>
-              <img src="/icon-192.png" alt="" className="h-8 w-8 sm:h-9 sm:w-9 shrink-0" />
+            <a href="/" className="flex h-8 sm:h-9 flex-wrap content-start items-center gap-x-1 sm:gap-x-2 gap-y-4 overflow-hidden min-w-0" aria-label={uiText("Time-2-Read home")}>
+              {/* holds the first line, so a logo with no room drops out of sight whole, never squeezed */}
+              <span aria-hidden="true" className="h-8 w-0 -me-1 sm:h-9 sm:-me-2" />
+              <img src="/icon-192.png" alt="" className="h-8 w-8 sm:h-9 sm:w-9 max-w-none shrink-0" />
               {/* Below 420 px the row has no room for the wordmark beside Menu and the "Reading as"
                   picker (at 320 the picker sat on it): the round logo stands alone there and the
                   link keeps its name (aria-label). e2e/header-phone.spec.ts measures it. */}

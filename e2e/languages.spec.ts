@@ -37,16 +37,57 @@ async function words(page: Page): Promise<string[]> {
 async function look(page: Page, info: TestInfo, lang: string, screen: string, problems: string[]) {
   await page.waitForLoadState('networkidle');
   // first, while the "Start here" chip is still up (it leaves after a few seconds)
-  for (const id of screen === 'reading' ? ['new-story-button', 'start-here-coach'] : []) {
-    const box = await page.evaluate((testid) => {
-      const element = [...document.querySelectorAll(`[data-testid="${testid}"]`)].find((e) => e.getBoundingClientRect().width > 1);
+  // whole means inside the screen and inside every box around it that cuts what sticks out
+  for (const [id, selector] of screen === 'reading'
+    ? [['new-story-button', '[data-testid="new-story-button"]'], ['start-here-coach', '[data-testid="start-here-coach"] > span']] : []) {
+    const box = await page.evaluate((target) => {
+      const element = [...document.querySelectorAll(target)].find((e) => e.getBoundingClientRect().width > 1);
       if (!element) return null;
       const { left, right } = element.getBoundingClientRect();
-      return { left: Math.round(left), right: Math.round(right), width: window.innerWidth };
-    }, id);
+      let from = 0;
+      let to = window.innerWidth;
+      for (let around = element.parentElement; around; around = around.parentElement) {
+        if (getComputedStyle(around).overflowX === 'visible') continue;
+        from = Math.max(from, around.getBoundingClientRect().left);
+        to = Math.min(to, around.getBoundingClientRect().right);
+      }
+      return { cut: left < from - 1 || right > to + 1, at: `${Math.round(left)} to ${Math.round(right)}, room ${Math.round(from)} to ${Math.round(to)}`, width: window.innerWidth };
+    }, selector);
     if (!box) problems.push(`${screen}: no ${id} seen`);
-    else if (box.left < 0 || box.right > box.width) problems.push(`${screen}: ${id} off the screen at ${box.width} (${box.left} to ${box.right})`);
+    else if (box.cut) problems.push(`${screen}: ${id} cut at ${box.width} (${box.at})`);
   }
+  // no button or link lies on a page title (23 Dec 2026: New story covered the end of "My Stories")
+  const onTitle = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('h1')]
+    .filter((title) => title.checkVisibility() && title.getBoundingClientRect().width > 1)
+    .filter((title) => {
+      const range = document.createRange();
+      range.selectNodeContents(title);
+      const words = [...range.getClientRects()];
+      return [...document.querySelectorAll<HTMLElement>('button, a')].some((control) => {
+        if (title.contains(control) || control.contains(title) || !control.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
+        for (let around: HTMLElement | null = control; around; around = around.parentElement) {
+          if (['fixed', 'sticky'].includes(getComputedStyle(around).position)) return false;
+        }
+        const c = control.getBoundingClientRect();
+        return c.width > 1 && words.some((w) => w.left < c.right - 1 && w.right > c.left + 1 && w.top < c.bottom - 1 && w.bottom > c.top + 1);
+      });
+    }).map((title) => title.innerText));
+  for (const text of onTitle) problems.push(`${screen}: a button covers the title "${text}" at ${page.viewportSize()!.width}`);
+  // a logo is drawn at its own shape or not at all, never a sliver
+  const squashed = await page.evaluate(() => [...document.querySelectorAll<HTMLImageElement>('img[src$="icon-192.png"]')]
+    .filter((logo) => logo.checkVisibility() && logo.naturalHeight)
+    .map((logo) => {
+      let { left, right, top, bottom } = logo.getBoundingClientRect();
+      for (let around = logo.parentElement; around; around = around.parentElement) {
+        if (getComputedStyle(around).overflowX === 'visible') continue;
+        const box = around.getBoundingClientRect();
+        [left, right, top, bottom] = [Math.max(left, box.left), Math.min(right, box.right), Math.max(top, box.top), Math.min(bottom, box.bottom)];
+      }
+      const [width, height] = [right - left, bottom - top];
+      return width > 0 && height > 0 && Math.abs(width / height / (logo.naturalWidth / logo.naturalHeight) - 1) > 0.1
+        ? `${Math.round(width)} by ${Math.round(height)}` : '';
+    }).filter(Boolean));
+  for (const size of squashed) problems.push(`${screen}: the logo is squashed to ${size} at ${page.viewportSize()!.width}`);
   await page.screenshot({ path: info.outputPath(`lang-${lang}-${screen}-${page.viewportSize()!.width}.png`), fullPage: true, animations: 'disabled' });
   const drawn = await words(page);
   if (drawn.join(' ').length < 40) problems.push(`${screen}: the screen is empty`);

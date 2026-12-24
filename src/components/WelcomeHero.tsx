@@ -89,10 +89,12 @@ export const WelcomeHero = ({ onGetStarted, onSignIn }: WelcomeHeroProps) => {
             
             {/* Company Logo - Centered with overflow protection */}
             <div className="flex h-7 flex-wrap content-start items-center justify-center gap-x-1 gap-y-4 overflow-hidden flex-1 min-w-0">
-              <img 
-                src={logoImage} 
+              {/* holds the first line, so a logo with no room drops out of sight whole, never squeezed */}
+              <span aria-hidden="true" className="h-7 w-0 -me-1" />
+              <img
+                src={logoImage}
                 alt={uiText("Time-2-Read - Interactive reading platform for children with personalized stories")}
-                className="w-7 h-7 flex-shrink-0 drop-shadow-lg"
+                className="w-7 h-7 max-w-none flex-shrink-0 drop-shadow-lg"
               />
               <div className="flex shrink-0 items-center font-comic mobile-text-fixed" lang="en" dir="ltr" data-testid="brand-name">
                 <span className="text-sm font-bold text-white drop-shadow-lg">Time</span>
