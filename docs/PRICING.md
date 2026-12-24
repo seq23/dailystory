@@ -79,22 +79,21 @@ Market as of Oct 2026, from comparison sites (re-check before the next change):
 
 - **Free and guest readers hear the browser voice** (the device's own speechSynthesis): **$0**,
   for story pages, word help and coaching alike. `GUEST_TTS_PROVIDER: 'browser'`.
-- **Premium readers hear Charlotte** (ElevenLabs Flash v2.5). "Premium" here is the paid
+- **Premium readers hear Cora** (Cloudflare Workers AI, Deepgram Aura-2 English). "Premium" here is the paid
   status (a subscription or an active override, from `subscribers`), set in
   `AuthenticatedApp`; a signed-in account on its 3 free stories is not premium for the voice.
-- **Linked and school accounts hear Cora instead of Charlotte** (her pick 5 Dec 2026, "Cora works"):
+- **The server voice is for Premium, linked and school accounts**; everyone else hears the browser
+  voice. `premium_voice: elevenlabs` in the block above is the code's old name for this route.
+- **Linked and school accounts hear Cora** (her pick 5 Dec 2026, "Cora works"):
   Cloudflare Workers AI, Deepgram Aura-2 English, voice `cora`, called directly on
   api.cloudflare.com, never through AI Gateway. The server decides by the account
   (`public.institution_ai_lane`, failing closed to school), whatever voice the browser asks for,
-  and ElevenLabs is never called for these accounts: when Workers AI fails or its key is missing,
+  and ElevenLabs is not called (home accounts too since 23 Dec 2026): when Workers AI fails or its key is missing,
   the page is read once in the browser voice, as below. Price: $0.03 per 1,000 characters on her
   Cloudflare account, logged as `cost_tracking` provider `cloudflare-workers-ai`. Code and route
   door: `supabase/functions/_shared/readAloudVoice.ts`.
-- **Premium narration is capped by her ElevenLabs credit balance.** The account is on the
-  Free plan with pay-as-you-go credits (23,736 credits, 0 used this cycle on 25 Oct 2026).
-  When the credits run out, ElevenLabs refuses (out of credits or quota, 401/402/429), and so
-  does a slow answer (the function gives up after 12s). **The page is then read once in the
-  browser voice**, after Charlotte is silenced: never silence, never two voices at once.
+- **When the server voice fails** (Workers AI down, its key missing, a slow answer), the page is
+  read once in the browser voice: never silence, never two voices at once.
   One code path does this for every voice entry point: `src/services/narrationRouter.ts`.
 - **Each fallback is counted.** The function writes a zero-cost `cost_tracking` row
   (`operation_type 'tts_refused'`, reason in `api_endpoint`); the browser keeps
@@ -111,9 +110,8 @@ Market as of Oct 2026, from comparison sites (re-check before the next change):
 
 ## What a story costs us
 
-**The real narration cost is the ElevenLabs credits she buys, not a per-story list price.**
-Spend cannot run past the balance: when it is used up, premium readers get the browser
-voice until she adds credits.
+**Narration is Cora on Workers AI: $0.03 per 1,000 characters on her Cloudflare account.**
+The figures below were measured before the move, on ElevenLabs.
 
 Measured from `cost_tracking` on 25 Oct 2026 (all time, the numbers `get-cost-analytics`
 reads):
@@ -129,12 +127,6 @@ reads):
 
 - **Without narration a story costs about $0.02** (gpt-4o-mini text about $0.005,
   Runware illustrations at $0.0013 an image about $0.016 for 12 pages).
-- **What the credits buy:** at the measured ~3,200 characters a narrated session, 23,736
-  credits cover about 7 narrated sessions at 1 credit a character, or about 15 if Flash v2.5
-  bills half a credit a character. SUSPECTED: the per-character credit rate of her plan is
-  not measured; the usage report's `character_count` against `character_limit` settles it.
-- The logged `cost` for ElevenLabs uses a list rate ($0.11 per 1K characters now, higher in
-  older rows). It is a ceiling for comparison, not what she paid.
 - Before the next price change, re-read the usage report. If narrated premium use grows
-  past the credits she wants to buy, the levers are a monthly narration allowance or a
-  larger credit purchase; free readers already cost nothing to narrate.
+  past what she wants to spend, the lever is a monthly narration allowance; free readers
+  already cost nothing to narrate.
