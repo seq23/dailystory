@@ -140,6 +140,7 @@ const ALLOWED_LINES: [string, string, string][] = [
   ["src/pages/Subprocessors.tsx", "The sentence that describes a story picture is now", "a dated change note on the legal provider page"],
   ["src/data/blueOceanGuides.ts", "effective high/low books support readers with illustrations", "a sourced sentence about printed books"],
   ["src/data/guidePages.ts", "draw a picture in the box", "a worksheet the child draws on"],
+  ["src/components/PricingSection.tsx", "Stories are words and narration, with no pictures for now.", "the honest answer"],
   ["src/data/landingPages.ts", "Do the books have pictures?", "the question a parent asks"],
   ["src/data/landingPages.ts", "Not the stories made for your child: those are words and narration for now.", "the honest answer"],
   ["src/data/landingPages.ts", "Toddler enjoying a picture book at home", "describes the photo on the page"],
@@ -211,12 +212,25 @@ const flatten = (value: object, prefix = ""): [string, string][] =>
 
 const LOCALES = walk("src/i18n/locales").filter((p) => p.endsWith(".json"));
 
+// The pricing page says there are no pictures. Only that exact sentence is excused, in each
+// language: anything else in the same line is still read.
+const HONEST_SENTENCES: Record<string, string> = {
+  en: "Stories are words and narration, with no pictures for now.",
+  es: "Por ahora, los cuentos son texto y narración, sin imágenes.",
+  fr: "Pour l’instant, les histoires sont faites de texte et de narration, sans images.",
+  pt: "Por enquanto, as histórias são texto e narração, sem imagens.",
+  hi: "फ़िलहाल कहानियाँ सिर्फ़ शब्द और आवाज़ हैं, तस्वीरें नहीं हैं।",
+  ur: "فی الحال کہانیاں صرف الفاظ اور آواز ہیں، تصاویر نہیں ہیں۔",
+  ar: "القصص حاليًا نص وسرد صوتي، بلا صور.",
+  zh: "目前故事只有文字和朗读，没有图片。",
+};
+
 function localeHits(table: Record<string, RegExp>): string[] {
   return LOCALES.flatMap((path) => {
     const name = path.split("/").pop()!.replace(".json", "");
     const pattern = table[name] ?? table.en;
     return flatten(JSON.parse(read(path)))
-      .filter(([key, value]) => pattern.test(value) && !ALLOWED_KEYS.has(key))
+      .filter(([key, value]) => pattern.test(value.replace(HONEST_SENTENCES[name] ?? "", "")) && !ALLOWED_KEYS.has(key))
       .map(([key, value]) => `${path} ${key}: ${value}`);
   });
 }

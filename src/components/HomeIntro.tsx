@@ -27,8 +27,9 @@ export const HomeIntro = () => {
         <li> {uiText("A 20-minute reading timer built into every story: the 20 minutes of screen time that's actually reading.")} </li>
       </ul>
       <p className="text-foreground/80 mb-6">
-        {uiText("Your first {{count}} stories are free. Premium starts with a {{days}}-day free trial, then {{monthly}} per month or {{annual}} per year.", { count: FREE_STORY_LIMIT, days: TRIAL_DAYS, monthly: PLAN_PRICES.monthly.label, annual: PLAN_PRICES.annual.label })} <Link to="/pricing" className="underline hover:text-primary"> {uiText("See pricing")} </Link> {uiText(", or read")} {" "}
-        <Link to="/about" className="underline hover:text-primary"> {uiText("about Time-2-Read")} </Link>  {uiText("and who makes it.")} </p>
+        {uiText("Your first {{count}} stories are free. Premium starts with a {{days}}-day free trial, then {{monthly}} per month or {{annual}} per year.", { count: FREE_STORY_LIMIT, days: TRIAL_DAYS, monthly: PLAN_PRICES.monthly.label, annual: PLAN_PRICES.annual.label })}{" "}
+        <Link to="/pricing" className="underline hover:text-primary">{uiText("See pricing")}</Link>{uiText(", or read")}{" "}
+        <Link to="/about" className="underline hover:text-primary">{uiText("about Time-2-Read")}</Link>{" "}{uiText("and who makes it.")}</p>
       <h2 className="font-fun text-lg text-foreground mb-2"> {uiText("Guides for parents and teachers")} </h2>
       {!i18n.language.startsWith("en") && <p className="text-sm text-foreground/70 mb-2">{uiText("These guides are in English.")}</p>}
       <ul className="list-disc pl-6 space-y-1 text-foreground/80" lang="en" dir="ltr">

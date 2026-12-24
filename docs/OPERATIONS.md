@@ -139,7 +139,7 @@ Her words, 22 Dec 2026, kept true by every change here, a safety fix included:
 - While pictures are off, no page, meta tag, structured data, sales document or message file
   promises them (`src/test/guards/no-picture-promise.test.ts`). CI cannot read the secret, so
   the day pictures are switched on, put the wording back in the same change and update the guard:
-  the landing page picture cards and hero line, the pricing and plan feature lists, the FAQ and
+  the landing page picture cards and hero line, the pricing and plan feature lists, the sentence "Stories are words and narration, with no pictures for now." under "A look inside Time-2-Read" on /pricing, the FAQ and
   tutorial answers, the search description (`index.html`, `src/seo/`), `public/llms.txt`,
   `docs/sales/`, and the matching keys in all eight `locales` files.
 - The daily check reports how often the fixed scene was used. It is red only when more than half
