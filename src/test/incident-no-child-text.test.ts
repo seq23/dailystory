@@ -27,6 +27,12 @@ const TYPED = {
 
 const invoke = vi.mocked(supabase.functions.invoke);
 
+/** A failure whose message quotes the text: a message must never be passed on. */
+const QUOTED = `could not handle: ${Object.values(TYPED).join("; ")}`;
+/** An Error as a console shows it: JSON alone would hide its message. */
+const shown = (_key: string, value: unknown) =>
+  value instanceof Error ? `${value.name} ${value.message} ${value.stack}` : value;
+
 /** Submits the form and returns every request body and every log line. */
 const submit = async (form: Record<string, string>) => {
   const spies = (["log", "warn", "error"] as const).flatMap((level) => [
@@ -37,15 +43,15 @@ const submit = async (form: Record<string, string>) => {
   await act(async () => {
     await result.current.validateFormOnSubmit(form);
   });
-  const logged = JSON.stringify(spies.flatMap((spy) => spy.mock.calls));
+  const logged = JSON.stringify(spies.flatMap((spy) => spy.mock.calls), shown);
   spies.forEach((spy) => spy.mockRestore());
   return { calls: invoke.mock.calls as [string, { body: Record<string, unknown> }][], logged };
 };
 
 describe.each([
   ["the logger answers", async () => ({ data: { incidentId: "row-1" }, error: null })],
-  ["the logger refuses", async () => ({ data: null, error: Object.assign(new Error("non-2xx"), { name: "FunctionsHttpError" }) })],
-  ["the logger cannot be reached", async () => { throw new TypeError("Failed to fetch"); }],
+  ["the logger refuses", async () => ({ data: null, error: Object.assign(new Error(QUOTED), { name: "FunctionsHttpError" }) })],
+  ["the logger cannot be reached", async () => { throw new TypeError(QUOTED); }],
 ])("what leaves the browser when %s", (_what, answer) => {
   beforeEach(() => {
     invoke.mockReset();

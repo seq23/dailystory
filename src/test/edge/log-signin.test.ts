@@ -144,7 +144,7 @@ const PIECES = [PHONE, ADDRESS, NAME, "Wilhelmina", "Juniper"];
 
 describe("a child's words are not kept", () => {
   /** Calls a function and returns everything it wrote, asked for, answered or logged. */
-  const everything = async (name: string, body: unknown) => {
+  const everything = async (name: string, body: unknown, failing = "") => {
     const spies = (["log", "info", "warn", "error", "debug"] as const).map((level) =>
       vi.spyOn(console, level).mockImplementation(() => {}),
     );
@@ -158,6 +158,10 @@ describe("a child's words are not kept", () => {
     });
     const res = await runFunction(name, req, "routed", (url, init) => {
       sent.push(decodeURIComponent(url.replace(/\+/g, " ")), String(init?.body ?? ""));
+      // A database error can quote the row it refused, and the row once held the text.
+      if (failing && init?.method === "POST" && url.includes(`/rest/v1/${failing}`)) {
+        return json({ code: "23502", message: `Failing row contains (${TYPED})`, details: TYPED }, 400);
+      }
       return inner(url, init);
     });
     const logged = spies.flatMap((spy) => spy.mock.calls).map((args) =>
@@ -213,6 +217,17 @@ describe("a child's words are not kept", () => {
     const { response, w, out } = await everything(name, body);
     expect(response.status).toBeGreaterThanOrEqual(400);
     expect(w.rows.filter((r) => r.row.event_type !== "function_access")).toEqual([]);
+    expectNone(out);
+  });
+
+  it.each([
+    ["log-personal-info-incident", "personal_info_incidents", { violationType: "address", detectedContent: TYPED }],
+    ["log-security-event", "security_audit_log", { eventType: "validation_failure" }],
+  ])("%s does not repeat a database error that quotes the row", async (name, table, body) => {
+    const { response, logged, out } = await everything(name, body, table);
+    expect(response.status).toBe(500);
+    expect(logged.length).toBeGreaterThan(0);
+    // The request this test forced to fail carried no text either.
     expectNone(out);
   });
 
