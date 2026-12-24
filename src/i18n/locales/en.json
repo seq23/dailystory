@@ -2512,11 +2512,11 @@
     "owner": "Time-2-Read is built and run by {{operator}}. We take children's privacy seriously: read our <privacy>privacy policy</privacy>, our <ferpa>FERPA notes for schools</ferpa> and our <accessibility>accessibility statement</accessibility>.",
     "faqTitle": "What do parents ask first?",
     "faqAgeQ": "What ages is Time-2-Read made for?",
-    "faqAgeA": "Time-2-Read is made for children from about 3 to 15. Pre-readers can listen along while the narration reads, and confident readers can choose a higher reading level. With Premium, words are highlighted as they are read, from Pre-K to 4th grade. You tell us your child's age and interests, and you can change the level whenever a story feels too easy or hard.",
+    "faqAgeA": "Time-2-Read is made for children from about 3 to 15. Pre-readers can listen along as the story is read aloud, and confident readers can choose a higher level. With Premium, words are highlighted as they are read, from Pre-K to 4th grade. You share your child's age and interests and can change the level any time.",
     "faqFreeQ": "Do I need an account or a card to try it?",
     "faqFreeA": "No card is needed. Your first {{count}} stories are free, so your child can try a story before you decide anything. If you want more, Premium is {{monthly}} per month or {{annual}} per year, and it starts with a {{days}}-day free trial. The pricing page sets out what each plan includes.",
     "faqReadQ": "Can it read the story aloud?",
-    "faqReadA": "Yes. Narration reads each story aloud. With Premium, words are highlighted as it reads, from Pre-K to 4th grade, so your child can connect the sound with the print. Your child can also tap an underlined word to hear it again, with phonics help for sounding out tricky words. Stories are written in English, with a 20-minute reading timer built in."
+    "faqReadA": "Yes. Narration reads each story aloud. With Premium, words are highlighted as it reads, from Pre-K to 4th grade. Your child can also tap an underlined word to hear it again, with phonics help for sounding out tricky words. Stories are written in English, with a 20-minute reading timer built in."
   },
   "guideControls": {
     "sight": "Start a free sight word story",

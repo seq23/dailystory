@@ -94,7 +94,7 @@ const collectionPages: LandingPageConfig[] = [
         ],
       },
     ],
-    faqs: [freeFaq, ageFaq("kindergarten kids"), { q: "Do the books have pictures?", a: "Not the stories made for your child: those are words and narration for now. A kindergartener who cannot read a sentence yet can listen, follow the words on screen and tap an underlined word to hear it." }],
+    faqs: [freeFaq, ageFaq("kindergarten kids"), { q: "Do the books have pictures?", a: "Not the stories made for your child: those are words and narration for now. A kindergartener who cannot read a full sentence yet can still listen, follow the words on screen and tap an underlined word to hear it again." }],
   },
   {
     slug: "kindergarten-sight-words",
@@ -170,7 +170,7 @@ const collectionPages: LandingPageConfig[] = [
         ],
       },
     ],
-    faqs: [ageFaq("toddlers"), freeFaq, { q: "Can my toddler use it without reading yet?", a: "Yes. A toddler does not need to know any words. The narration reads each page aloud. For a two or three year old, sit together and treat it as a shared story rather than something they use alone." }],
+    faqs: [ageFaq("toddlers"), freeFaq, { q: "Can my toddler use it without reading yet?", a: "Yes. A toddler does not need to know any words. The narration reads each page aloud. For a two or three year old, sit together and treat it as a shared story rather than something they use on their own." }],
   },
   {
     slug: "books-for-kindergarten",
