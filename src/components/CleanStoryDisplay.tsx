@@ -4502,8 +4502,8 @@ const handleRestartTimer = () => {
               </div>
 
               {/* Gate C1: Secondary navigation controls below story text — bigger, more prominent */}
-              <div className="mt-4 mb-6 px-2">
-                <div className="rounded-xl border border-border bg-card/40 backdrop-blur-sm shadow-sm py-3 px-2 min-[420px]:px-4 [&_.navigation-button]:!h-12 [&_.navigation-button]:!text-sm min-[420px]:[&_.navigation-button]:!text-base [&_.navigation-button]:!px-2 min-[420px]:[&_.navigation-button]:!px-5 [&_.navigation-button]:!font-semibold">
+              <div className="mt-4 mb-6 px-0 min-[420px]:px-2">
+                <div className="rounded-xl border border-border bg-card/40 backdrop-blur-sm shadow-sm py-3 px-1 min-[420px]:px-4 [&_.navigation-button]:!h-12 [&_.navigation-button]:!text-sm min-[420px]:[&_.navigation-button]:!text-base [&_.navigation-button]:!px-2 min-[420px]:[&_.navigation-button]:!px-5 [&_.navigation-button]:!font-semibold">
                   <StoryNavigationControls
                     currentPage={currentPage}
                     totalPages={displayedStory.length}

@@ -111,9 +111,9 @@ export const StoryNavigationControls: React.FC<StoryNavigationControlsProps> = (
         disabled={!canGoPrevious}
         variant="outline"
         size="default"
-        className="navigation-button h-11 px-2 sm:px-4 font-semibold shrink-0"
+        className="navigation-button h-11 gap-1 px-2 sm:gap-2 sm:px-4 font-semibold shrink-0"
       >
-        <ChevronLeft className="w-5 h-5 sm:mr-1" />
+        <ChevronLeft className="w-4 h-4 min-[360px]:w-5 min-[360px]:h-5 sm:mr-1" />
         <span className="hidden sm:inline"> {uiText("Previous")} </span>
         <span className="sm:hidden"> {uiText("Back")} </span>
       </Button>
@@ -181,7 +181,7 @@ export const StoryNavigationControls: React.FC<StoryNavigationControlsProps> = (
           disabled={!canGoNext || isLoadingNextPage}
           variant="outline"
           size="default"
-          className="navigation-button h-11 px-2 sm:px-4 font-semibold shrink-0"
+          className="navigation-button h-11 gap-1 px-2 sm:gap-2 sm:px-4 font-semibold shrink-0"
         >
           {isLoadingNextPage ? (
             <>
@@ -189,7 +189,7 @@ export const StoryNavigationControls: React.FC<StoryNavigationControlsProps> = (
                {uiText("Loading...")} </>
           ) : (
             <>
-               {uiText("Next")} <ChevronRight className="w-5 h-5 ml-1" />
+               {uiText("Next")} <ChevronRight className="w-4 h-4 min-[360px]:w-5 min-[360px]:h-5 sm:ml-1" />
             </>
           )}
         </Button>
