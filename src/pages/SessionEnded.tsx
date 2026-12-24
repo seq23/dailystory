@@ -314,40 +314,36 @@ const getDifficultyLabel = (level: ReadingLevel | null) => {
           {!userIsPremium && (
             <div className="bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-200 rounded-lg p-6 space-y-4">
               <div className="flex items-center justify-center gap-2">
-                <Crown className="w-6 h-6 text-amber-600" />
+                <Crown className="w-6 h-6 shrink-0 text-amber-600" />
                 <h3 className="text-lg font-bold text-amber-700">{t("sessionEnded.unlockPremium", "Premium benefits")}</h3>
               </div>
                <div className="space-y-2 text-sm text-amber-600">
                   <div className="flex items-center gap-2">
-                    <Star className="w-4 h-4" />
+                    <Star className="w-4 h-4 shrink-0" />
                     <span>{t("sessionEnded.premiumBenefits.unlimitedTime", "Unlimited reading time")}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <TrendingUp className="w-4 h-4" />
-                    <span>{t("sessionEnded.premiumBenefits.personalizedDifficulty", "Personalized difficulty adjustments as your child improves")}</span>
+                    <TrendingUp className="w-4 h-4 shrink-0" />
+                    <span>{t("sessionEnded.premiumBenefits.personalizedDifficulty", "Reading level you can change any time, with automatic step-up in 6th to 10th grade")}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <BookOpen className="w-4 h-4" />
-                    <span>{t("sessionEnded.premiumBenefits.curatedLibrary", "Curated story library and recommendations")}</span>
+                    <BookOpen className="w-4 h-4 shrink-0" />
+                    <span>{t("sessionEnded.premiumBenefits.curatedLibrary", "Reading suggestions for each child on the parent dashboard")}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <TrendingUp className="w-4 h-4" />
+                    <TrendingUp className="w-4 h-4 shrink-0" />
                     <span>{t("sessionEnded.premiumBenefits.parentDashboard", "Parent / Teacher dashboard with insights and analytics")}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4" />
+                    <Sparkles className="w-4 h-4 shrink-0" />
                     <span>{t("sessionEnded.premiumBenefits.liveStoryGeneration", "Personalized live story generation (Your story doesn't end until you decide!)")}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Star className="w-4 h-4" />
-                    <span>{t("sessionEnded.premiumBenefits.multipleProfiles", "Multiple child profiles")}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <BookOpen className="w-4 h-4" />
+                    <BookOpen className="w-4 h-4 shrink-0" />
                     <span>{t("sessionEnded.premiumBenefits.vocabularyTracking", "Vocabulary tracking and practice quizzes")}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Volume2 className="w-4 h-4" />
+                    <Volume2 className="w-4 h-4 shrink-0" />
                     <span>{t("sessionEnded.premiumBenefits.readAloudFeedback", "Read-aloud feedback (speech-to-text coaching)")}</span>
                   </div>
                 </div>
@@ -432,7 +428,7 @@ const getDifficultyLabel = (level: ReadingLevel | null) => {
             <div className="space-y-4 mt-6">
               <div className="text-center">
                 <h3 className="text-lg font-bold text-gray-800 flex items-center justify-center gap-2">
-                  <Trophy className="w-5 h-5 text-amber-600" />
+                  <Trophy className="w-5 h-5 shrink-0 text-amber-600" />
                   {t("sessionEnded.badgeCollection", "Badge Collection")}
                 </h3>
                 <p className="text-sm text-gray-600">
@@ -472,7 +468,7 @@ const getDifficultyLabel = (level: ReadingLevel | null) => {
           {sessionAchievements.length > 0 && (
             <div className="bg-gradient-to-br from-yellow-50 to-amber-50 border-2 border-yellow-200 rounded-lg p-6 space-y-4">
               <div className="flex items-center justify-center gap-2">
-                <Star className="w-6 h-6 text-yellow-600" />
+                <Star className="w-6 h-6 shrink-0 text-yellow-600" />
                 <h3 className="text-lg font-bold text-yellow-700">
                   {t("sessionEnded.achievementsEarned", "Achievements Earned This Session!")}
                 </h3>

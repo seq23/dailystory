@@ -4,12 +4,13 @@ import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SiteFooterNav } from "@/components/SiteFooterNav";
+import { PageFaq } from "@/components/PageFaq";
 import { FREE_STORY_LIMIT, PLAN_PRICES, TRIAL_DAYS } from "@/lib/freeStoryAllowance";
 import { SITE_URL } from "@/config/site";
 
 export const ABOUT_TITLE = "About Time-2-Read: Personalized Reading Stories for Kids";
 export const ABOUT_DESCRIPTION =
-  "Who makes Time-2-Read, what it does and how it works: personalized illustrated stories with your child as the hero, read-aloud help and a reading timer.";
+  "Who makes Time-2-Read, what it does and how it works: personalized stories with your child as the hero, read-aloud help and a reading timer.";
 
 /** Who is behind Time-2-Read and what it does. Linked from the homepage and the site footer. */
 const About = () => {
@@ -81,6 +82,16 @@ const About = () => {
             <a href="mailto:privacy@time-2-read.com" className="underline hover:text-primary">privacy@time-2-read.com</a>.
           </p>
         </section>
+        <PageFaq
+          heading={t("about.faqTitle")}
+          className="pt-10"
+          url={`${SITE_URL}/about`}
+          faqs={[
+            { q: t("about.faqAgeQ"), a: t("about.faqAgeA") },
+            { q: t("about.faqFreeQ"), a: t("about.faqFreeA", { count: FREE_STORY_LIMIT, monthly: PLAN_PRICES.monthly.label, annual: PLAN_PRICES.annual.label, days: TRIAL_DAYS }) },
+            { q: t("about.faqReadQ"), a: t("about.faqReadA") },
+          ]}
+        />
       </div>
       <SiteFooterNav />
     </main>

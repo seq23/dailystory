@@ -22,7 +22,7 @@ export class ImageFallbackService {
   /** Shown when the server refuses pictures to a school or class-linked account. */
   static readonly PICTURES_OFF_FOR_SCHOOLS = "/story-picture-off.svg";
 
-  // A calm "Picture coming soon" page (public/story-picture-placeholder.svg). The old
+  // A drawing of an open book, no words (public/story-picture-placeholder.svg). The old
   // "Images Not Working" signs were a developer notice that children saw.
   private static readonly FALLBACK_IMAGES_BASE64 = [
     "/story-picture-placeholder.svg",

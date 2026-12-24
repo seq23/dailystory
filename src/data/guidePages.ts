@@ -87,7 +87,7 @@ const firstGuides: LandingPageConfig[] = [
       {
         heading: "Where Time-2-Read fits",
         paragraphs: [
-          "If your child is going to have some screen time tonight anyway, Time-2-Read makes it reading time. Each story is new, illustrated on every page, written at the reading level you choose, and stars your child as the main character. Tap any word to hear it, use phonics help for tricky ones, or turn on read-aloud narration. The 20-minute timer floats on the page, so your child can see how far they've come.",
+          "If your child is going to have some screen time tonight anyway, Time-2-Read makes it reading time. Each story is new, written at the reading level you choose, and stars your child as the main character. Tap an underlined word to hear it, use phonics help for tricky ones, or turn on read-aloud narration. The 20-minute timer floats on the page, so your child can see how far they've come.",
         ],
       },
     ],
@@ -166,7 +166,7 @@ const firstGuides: LandingPageConfig[] = [
       {
         heading: "Where Time-2-Read can help",
         paragraphs: [
-          "Time-2-Read writes a brand-new story around what your child is into (dinosaurs, football, space, horses), with your child as the main character and an illustration on every page. You set the reading level, so the story is neither too easy nor too hard. Tap any word to hear it read aloud, or use phonics help to sound it out, so a hard word doesn't end the session. A 20-minute timer makes the goal clear and finite.",
+          "Time-2-Read writes a brand-new story around what your child is into (dinosaurs, football, space, horses), with your child as the main character. You set the reading level, so the story is neither too easy nor too hard. Tap an underlined word to hear it, or use phonics help to sound it out, so a hard word doesn't end the session. A 20-minute timer makes the goal clear and finite.",
           "It's screen time, and we won't pretend otherwise. The point is that it's the 20 minutes of screen time that's actually reading.",
         ],
       },
@@ -203,16 +203,16 @@ const firstGuides: LandingPageConfig[] = [
     kind: "guide",
     title: "Stories Where Your Child Is the Main Character | Time-2-Read",
     metaDescription:
-      "Personalized stories where your child is the hero: their name, interests and reading level, a new illustrated story every time, with read-aloud help.",
+      "Personalized stories where your child is the hero: their name, interests and reading level, a new story every time, with read-aloud help.",
     h1: "Stories Where Your Child Is the Main Character",
     navLabel: "Stories starring your child",
     heroSubtitle:
-      "Your child's name, their favorite things, their reading level, and a brand-new illustrated adventure every time they open the app.",
+      "Your child's name, their favorite things, their reading level, and a brand-new adventure every time they open the app.",
     heroImage: heroDiverse,
-    heroImageAlt: "Children reading a personalized illustrated story",
+    heroImageAlt: "Children reading a personalized story",
     intro: [
       "Kids light up when they see themselves in a story. Personalized books have been around for years, usually as a printed book with your child's name dropped into a fixed plot. Time-2-Read takes the idea further: it writes a new story, around your child, every time.",
-      "Tell it your child's first name (a nickname is fine), what they love and how well they read. Time-2-Read writes an illustrated story where they're the hero, at a level they can actually read.",
+      "Tell it your child's first name (a nickname is fine), what they love and how well they read. Time-2-Read writes a story where they're the hero, at a level they can actually read.",
     ],
     benefits: [
       { title: "They're the hero", body: "Your child's name and interests drive the plot, not just the cover." },
@@ -226,7 +226,7 @@ const firstGuides: LandingPageConfig[] = [
           "Choose your child's first name or a nickname, and pick a look for their character.",
           "Pick what the story is about: their favorite animal, sport, place or idea.",
           "Set the reading level. Younger children can listen with read-aloud narration, older ones read on their own.",
-          "Read together or let them read alone. Every page has an illustration, tricky words can be tapped to hear them, and a 20-minute timer keeps the session a manageable size.",
+          "Read together or let them read alone. Underlined words can be tapped to hear them, and a 20-minute timer keeps the session a manageable size.",
         ],
       },
       {
@@ -252,7 +252,7 @@ const firstGuides: LandingPageConfig[] = [
     faqs: [
       {
         q: "Can my child really be the main character?",
-        a: "Yes. Time-2-Read builds each story around your child's first name (or a nickname) and their interests, and they are the hero of the plot, with an illustration on every page.",
+        a: "Yes. Time-2-Read builds each story around your child's first name (or a nickname) and their interests, and they are the hero of the plot.",
       },
       {
         q: "What ages are the personalized stories for?",

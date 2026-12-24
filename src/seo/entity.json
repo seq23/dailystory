@@ -6,7 +6,7 @@
   "legalName": "Spry VSL LLC",
   "url": "https://time-2-read.com/",
   "logo": "https://time-2-read.com/logo-512.png",
-  "description": "Personalized, illustrated reading stories with your child as the main character, read-aloud narration and tap-to-hear words.",
+  "description": "Personalized reading stories with your child as the main character, read-aloud narration and tap-to-hear words.",
   "sameAs": ["https://github.com/seq23/dailystory"],
   "parentOrganization": {
     "@id": "https://billionairehighperformancecoach.com/spry-labs#organization",

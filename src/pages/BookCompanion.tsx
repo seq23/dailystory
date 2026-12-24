@@ -92,11 +92,11 @@ function useHead(title: string, description: string, path: string, faq: { q: str
 const FAQ = (count: number) => [
   {
     q: "Are Time-2-Read stories decodable?",
-    a: "Not in the strict sense. Time-2-Read's beginner stories use sight words and simple words, with phonics help on any word your child taps. They do not follow a fixed phonics sequence. If your child's school uses one, keep using those books for that practice and use Time-2-Read for extra reading.",
+    a: "Not in the strict sense. Time-2-Read's beginner stories use sight words and simple words, with phonics help on the underlined words your child taps. They do not follow a fixed phonics sequence. If your child's school uses one, keep using those books for that practice and use Time-2-Read for extra reading.",
   },
   {
     q: "What does the free version include?",
-    a: `Your first ${count} stories are free, with no credit card. Each one is illustrated, uses your child's name and interests, and can be read aloud. Premium adds unlimited stories and saving to your library.`,
+    a: `Your first ${count} stories are free, with no credit card. Each one uses your child's name and interests, and can be read aloud. Premium adds unlimited stories and saving to your library.`,
   },
   {
     q: "Can I cancel Premium?",
@@ -125,7 +125,7 @@ export const BookCompanion = ({ slug }: { slug: string }) => {
         <h1 className="text-3xl md:text-4xl font-bold mb-4">You&rsquo;re reading {b.book}</h1>
         <p className="text-lg text-foreground/80 leading-relaxed mb-4">{b.definition}</p>
         <p className="text-foreground/80 mb-4">
-          Thank you for reading with your child. Time-2-Read Premium makes a new illustrated story starring your child
+          Thank you for reading with your child. Time-2-Read Premium makes a new story starring your child
           every day, read aloud, at the level you choose.
         </p>
         <PremiumCta pos="top" />
@@ -137,14 +137,14 @@ export const BookCompanion = ({ slug }: { slug: string }) => {
         <section className="space-y-4 text-foreground/80 leading-relaxed">
           <h2 className="text-2xl font-semibold text-foreground">What is the free next step?</h2>
           <p>
-            Make the next story about your child. Time-2-Read writes a new illustrated story with your child as the hero,
+            Make the next story about your child. Time-2-Read writes a new story with your child as the hero,
             at the reading level you choose, and reads it aloud. Your first {FREE_STORY_LIMIT} stories are free, with no
             credit card.
           </p>
           <ol className="list-decimal ps-6 space-y-1">
             <li>Open Time-2-Read and start as a guest.</li>
             <li>Enter your child&rsquo;s first name, age and a favourite thing.</li>
-            <li>Pick the easiest reading level and read the story together; tap any word for help sounding it out.</li>
+            <li>Pick the easiest reading level and read the story together; tap an underlined word for help sounding it out.</li>
           </ol>
           <p>
             <Link to="/">

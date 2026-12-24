@@ -47,7 +47,7 @@ export const PremiumHomeTutorial = ({ userName, onNavigate }: PremiumHomeTutoria
       steps: [
         uiText("Tap the New Story button at the top"),
         uiText("Optionally add a special request (e.g. \"a story about dinosaurs\")"),
-        uiText("Watch as pages generate one-by-one with illustrations"),
+        uiText("Watch as pages appear one by one"),
         uiText("Navigate forward & backward through the story at any time"),
         uiText("Tap \"Finish Story\" when your child is ready for an ending"),
         uiText("Save the story to your Library to re-read later!")
@@ -56,7 +56,7 @@ export const PremiumHomeTutorial = ({ userName, onNavigate }: PremiumHomeTutoria
     {
       icon: Wand2,
       title: uiText("Magic Wand (Re-write)"),
-      description: uiText("See a magic wand icon while reading? Tap it to completely regenerate the story with fresh content and new illustrations — same child info, brand new adventure."),
+      description: uiText("See a magic wand icon while reading? Tap it to completely regenerate the story with fresh content — same child info, brand new adventure."),
       color: "text-purple-600",
       bg: "bg-purple-50",
       steps: [
@@ -68,14 +68,14 @@ export const PremiumHomeTutorial = ({ userName, onNavigate }: PremiumHomeTutoria
     {
       icon: Library,
       title: uiText("Story Library"),
-      description: uiText("Every story you save goes here. Re-read favorites anytime — all the original illustrations are preserved. You can also mark stories as favorites and organize your collection."),
+      description: uiText("Every story you save goes here. Re-read favorites anytime. You can also mark stories as favorites and organize your collection."),
       color: "text-orange-600",
       bg: "bg-orange-50",
       action: "library",
       steps: [
         uiText("Tap \"Save Story\" at the end of any reading session"),
         uiText("Find all saved stories in the Library sidebar tab"),
-        uiText("Tap any saved story to re-read it with all original images"),
+        uiText("Tap any saved story to re-read it"),
         uiText("Star your favorites for quick access")
       ]
     },
@@ -150,11 +150,11 @@ export const PremiumHomeTutorial = ({ userName, onNavigate }: PremiumHomeTutoria
   const faqs = [
     {
       q: uiText("How do I create a new story?"),
-      a: uiText("Go to \"My Stories\" from the sidebar, then tap the New Story button at the top. You can optionally add a special request like \"a story about space\" or \"include my dog named Buddy.\" The AI will generate a personalized, illustrated story page by page.")
+      a: uiText("Go to \"My Stories\" from the sidebar, then tap the New Story button at the top. You can optionally add a special request like \"a story about space\" or \"include my dog named Buddy.\" The AI will generate a personalized story page by page.")
     },
     {
       q: uiText("Can my child read the same story again?"),
-      a: uiText("Yes! After finishing a story, tap \"Save Story\" to add it to your Library. You can re-read saved stories anytime with all the original illustrations preserved.")
+      a: uiText("Yes! After finishing a story, tap \"Save Story\" to add it to your Library. You can re-read saved stories anytime.")
     },
     {
       q: uiText("Do stories ever end?"),
@@ -183,10 +183,6 @@ export const PremiumHomeTutorial = ({ userName, onNavigate }: PremiumHomeTutoria
     {
       q: uiText("What happens if something goes wrong during story generation?"),
       a: uiText("Don't worry! The app has multiple backup systems. If the AI has a hiccup, a backup story will be delivered automatically so your child's session is never interrupted. You'll see a small notification if this happens.")
-    },
-    {
-      q: uiText("Can I turn off story illustrations?"),
-      a: uiText("Yes — use the \"Show/Hide Images\" toggle in the sidebar under Reading Tools. This can speed up story loading if you're on a slower connection.")
     },
   ];
 

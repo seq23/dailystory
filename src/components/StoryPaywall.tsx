@@ -55,7 +55,7 @@ export function StoryPaywall() {
                 </div>
                 <ul className="space-y-2 text-sm mb-6 flex-1">
                   <li className="flex gap-2"><Check className="w-4 h-4 text-primary mt-0.5 shrink-0" />{uiText("Unlimited personalised stories")}</li>
-                  <li className="flex gap-2"><Check className="w-4 h-4 text-primary mt-0.5 shrink-0" />{uiText("Read-aloud, phonics help and word highlighting")}</li>
+                  <li className="flex gap-2"><Check className="w-4 h-4 text-primary mt-0.5 shrink-0" />{uiText("Read-aloud, phonics help, and word highlighting from Pre-K to 4th grade")}</li>
                   <li className="flex gap-2"><Check className="w-4 h-4 text-primary mt-0.5 shrink-0" />{uiText("Includes HeyGetOnMyLevel reading practice free")}</li>
                 </ul>
                 <Button

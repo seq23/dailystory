@@ -11,9 +11,6 @@ import { RedeemCodeCard } from "@/components/RedeemCodeCard";
 import { FREE_STORY_LIMIT, HEYGETONMYLEVEL_URL, PLAN_PRICES, READ_ALOUD_FREE_SENTENCES_PER_DAY, TRIAL_DAYS } from "@/lib/freeStoryAllowance";
 import { useTranslation } from "react-i18next";
 import { freeFeatures, premiumFeatures, additionalOfferings, enterpriseFeatures } from "@/constants/featureLists";
-import readingScreenshot from "@/assets/pricing-screenshot-reading.jpg";
-import libraryScreenshot from "@/assets/pricing-screenshot-library.jpg";
-import vocabScreenshot from "@/assets/pricing-screenshot-vocab.jpg";
 import ReadAloudCoach from "@/components/ReadAloudCoach";
 import { VoiceCommandsHelp } from "@/components/VoiceCommandsHelp";
 
@@ -194,7 +191,7 @@ export function PricingSection({ compact }: PricingSectionProps) {
         <div className="mt-12">
           <h2 className="text-2xl font-bold mb-2">{uiText("A look inside Time-2-Read")}</h2>
           <p className="text-muted-foreground mb-6">
-            {uiText("See what the reading experience looks like for free and premium users.")}
+            {uiText("What free and Premium readers get.")}
           </p>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -205,16 +202,8 @@ export function PricingSection({ compact }: PricingSectionProps) {
                 <CardDescription>{uiText("Available to all users")}</CardDescription>
               </CardHeader>
               <CardContent>
-                <img
-                  src={readingScreenshot}
-                  alt={uiText("A reading session in Time-2-Read with illustrated story, interactive word highlighting, and floating timer")}
-                  loading="lazy"
-                  width={1280}
-                  height={720}
-                  className="rounded-md w-full h-44 object-cover"
-                />
-                <p className="text-sm text-muted-foreground mt-3">
-                  {uiText("Every session features AI-generated illustrations, interactive word highlighting, text-to-speech, and a floating reading timer.")}
+                <p className="text-sm text-muted-foreground">
+                  {uiText("Each session has a story with underlined words to tap, read-aloud, and a floating reading timer. Stories are words and narration, with no pictures for now.")}
                 </p>
               </CardContent>
             </Card>
@@ -224,21 +213,13 @@ export function PricingSection({ compact }: PricingSectionProps) {
               <CardHeader>
                 <div className="flex items-center gap-2">
                   <Crown className="w-4 h-4 text-yellow-500" />
-                  <CardTitle className="text-base">{uiText("Story library & profiles")}</CardTitle>
+                  <CardTitle className="text-base">{uiText("Story library")}</CardTitle>
                 </div>
                 <CardDescription>{uiText("Premium feature")}</CardDescription>
               </CardHeader>
               <CardContent>
-                <img
-                  src={libraryScreenshot}
-                  alt={uiText("Premium story library showing saved stories, reading stats, and child profile")}
-                  loading="lazy"
-                  width={1280}
-                  height={720}
-                  className="rounded-md w-full h-44 object-cover"
-                />
-                <p className="text-sm text-muted-foreground mt-3">
-                  {uiText("Save unlimited stories, track reading streaks, manage multiple child profiles, and pick up right where you left off.")}
+                <p className="text-sm text-muted-foreground">
+                  {uiText("Save unlimited stories, track reading streaks, and pick up right where you left off.")}
                 </p>
               </CardContent>
             </Card>
@@ -253,15 +234,7 @@ export function PricingSection({ compact }: PricingSectionProps) {
                 <CardDescription>{uiText("Premium feature")}</CardDescription>
               </CardHeader>
               <CardContent>
-                <img
-                  src={vocabScreenshot}
-                  alt={uiText("Vocabulary word bank, comprehension quiz, achievement badges, and parent insights dashboard")}
-                  loading="lazy"
-                  width={1280}
-                  height={720}
-                  className="rounded-md w-full h-44 object-cover"
-                />
-                <p className="text-sm text-muted-foreground mt-3">
+                <p className="text-sm text-muted-foreground">
                   {uiText("Build a personal word bank, test comprehension with quizzes, earn achievement badges, and view parent insights.")}
                 </p>
               </CardContent>

@@ -13,6 +13,10 @@ Dedicated, indexable landing pages targeting "easy"-difficulty keywords
   and FAQPage JSON-LD via `useEffect`. Renders hero, intro, benefits,
   optional sight-words section (`variant: "sightWords"`), FAQ accordion,
   CTA, and a footer that cross-links all other landing pages.
+- Page shape (search readiness b3, b5): H2s are questions, FAQ answers run 40
+  to 60 words, footer link-list labels are not headings. The FAQ list is
+  `src/components/PageFaq.tsx`, also used on /about and /gdpr.
+  `src/test/guards/page-shape.test.tsx` holds the rule.
 - `src/App.tsx` — maps `landingPages` to one `<Route>` each.
 - `public/sitemap.xml` — every landing slug is listed for indexing.
 

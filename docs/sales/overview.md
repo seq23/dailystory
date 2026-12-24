@@ -6,12 +6,12 @@ only; the UI has 8 languages. Designed for reading on a device with adult suppor
 
 ## Give each reader a reason to keep reading
 
-Time2Read writes illustrated stories around each reader: their name, look,
+Time2Read writes stories around each reader: their name, look,
 favorite things and the practice words an adult picks. Every child has a School
 grade and a separate Reads at level, and any story page can be made easier or
 harder with one tap. On Premium, readers at 6th-10th grade step up a level on
 their own after a strong session, readers pick what happens next from 3 choices,
-and stories keep going page after page. Readers tap any word to hear it, see its
+and stories keep going page after page. Readers tap an underlined word to hear it, see its
 meaning or break it into syllables, can say "next page" or "read to me" to the
 story page in any of the 8 app languages, can practise reading aloud with a coach, and
 on Premium take grade-level quizzes on 8 skills. Adults set guardrails and see

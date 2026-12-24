@@ -169,7 +169,7 @@ export const ElevenLabsAudio = forwardRef<ElevenLabsAudioHandle, ElevenLabsAudio
         };
       const resolved = resolveWord(raw);
       if (!resolved) {
-        toast({ title: t('vocab.selectWord', 'Select a word first'), description: t('vocab.tapWordHint', 'Tap a word or start audio highlighting, then ask again.'), duration: 2500 });
+        toast({ title: t('vocab.selectWord', 'Select a word first'), description: t('vocab.tapWordHint', 'Tap an underlined word or start audio highlighting, then ask again.'), duration: 2500 });
         return;
       }
       const cleanWord = resolved;

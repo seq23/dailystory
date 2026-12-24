@@ -13,6 +13,7 @@ import {
 import { SITE_URL } from "@/config/site";
 import { FREE_STORY_LIMIT } from "@/lib/freeStoryAllowance";
 import { landingJsonLd } from "@/data/landingJsonLd";
+import { PageFaq } from "@/components/PageFaq";
 
 const BASE_URL = SITE_URL;
 
@@ -64,7 +65,7 @@ function useLandingSeo(config: LandingPageConfig | undefined) {
 const SightWordsSection = () => (
   <section className="mx-auto max-w-4xl px-4 py-12" aria-labelledby="sight-words-heading">
     <h2 id="sight-words-heading" className="font-fun text-2xl md:text-3xl text-foreground mb-4">
-      Free Kindergarten Sight Words List
+      Which sight words should a kindergartener know?
     </h2>
     <p className="text-muted-foreground mb-6">
       Practice these high-frequency words at home, then add them to a Time-2-Read story so your child sees them in context.
@@ -85,7 +86,7 @@ const SightWordsSection = () => (
       </h3>
       <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
         Time-2-Read's beginner reading levels are written mostly with Dolch sight words, so your child meets
-        them again and again inside a personalized, illustrated story where they are the main character.
+        them again and again inside a personalized story where they are the main character.
       </p>
       <Button asChild size="lg">
         <Link to="/?action=new-story">{uiText("Start a free sight word story")}</Link>
@@ -232,10 +233,13 @@ const LandingPage = ({ slug }: { slug: string }) => {
 
       {/* Benefits */}
       <section className="mx-auto max-w-6xl px-4 py-8">
+        <h2 className="font-fun text-2xl md:text-3xl text-foreground mb-6 text-center">
+          What does each Time-2-Read story give you?
+        </h2>
         <div className="grid md:grid-cols-3 gap-6">
           {config.benefits.map((b) => (
             <Card key={b.title} className="p-6">
-              <h2 className="font-fun text-xl text-foreground mb-2">{b.title}</h2>
+              <h3 className="font-fun text-xl text-foreground mb-2">{b.title}</h3>
               <p className="text-muted-foreground">{b.body}</p>
             </Card>
           ))}
@@ -248,24 +252,11 @@ const LandingPage = ({ slug }: { slug: string }) => {
 
       {config.variant === "sightWords" && <SightWordsSection />}
 
-      {/* FAQ */}
-      <section className="mx-auto max-w-3xl px-4 py-12">
-        <h2 className="font-fun text-2xl md:text-3xl text-foreground mb-6 text-center">
-          Frequently asked questions
-        </h2>
-        {/* Native details/summary: answers stay in the HTML for crawlers (prerendered). */}
-        <div className="w-full divide-y divide-border border-y border-border">
-          {config.faqs.map((f, i) => (
-            <details key={i} className="group py-4">
-              <summary className="cursor-pointer list-none font-medium text-left text-foreground flex justify-between gap-4">
-                {f.q}
-                <span aria-hidden="true" className="transition-transform group-open:rotate-45">+</span>
-              </summary>
-              <p className="mt-3 text-muted-foreground">{f.a}</p>
-            </details>
-          ))}
-        </div>
-      </section>
+      <PageFaq
+        heading="What do parents and teachers ask?"
+        faqs={config.faqs}
+        className="mx-auto max-w-3xl px-4 py-12"
+      />
 
       <Sources config={config} />
 
@@ -276,7 +267,7 @@ const LandingPage = ({ slug }: { slug: string }) => {
             Ready to start reading?
           </h2>
           <p className="text-muted-foreground mb-6">
-            Create a personalized, illustrated story in seconds. Your first {FREE_STORY_LIMIT} stories are free.
+            Create a personalized story in seconds. Your first {FREE_STORY_LIMIT} stories are free.
           </p>
           <Button asChild size="lg">
             <Link to="/?action=new-story">{uiText("Start your {{count}} free stories", { count: FREE_STORY_LIMIT })}</Link>
@@ -287,7 +278,7 @@ const LandingPage = ({ slug }: { slug: string }) => {
       {/* Footer cross-links */}
       <footer className="border-t border-border py-10">
         <nav className="mx-auto max-w-6xl px-4" aria-label="More reading collections">
-          <h2 className="font-fun text-lg text-foreground mb-4">{uiText("Guides for parents and teachers")}</h2>
+          <p className="font-fun text-lg text-foreground mb-4">{uiText("Guides for parents and teachers")}</p>
           <ul className="grid grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-2 mb-8">
             {landingPages
               .filter((p) => p.kind === "guide" && p.slug !== slug)
@@ -299,7 +290,7 @@ const LandingPage = ({ slug }: { slug: string }) => {
                 </li>
               ))}
           </ul>
-          <h2 className="font-fun text-lg text-foreground mb-4">Explore more reading collections</h2>
+          <p className="font-fun text-lg text-foreground mb-4">Explore more reading collections</p>
           <ul className="grid grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-2">
             {landingPages
               .filter((p) => p.kind !== "guide" && p.slug !== slug)

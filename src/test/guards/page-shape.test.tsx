@@ -12,6 +12,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it } from "vitest";
 import LandingPage from "@/pages/LandingPage";
 import GDPR from "@/pages/GDPR";
+import About from "@/pages/About";
 import { landingPages } from "@/data/landingPages";
 
 afterEach(cleanup);
@@ -68,5 +69,30 @@ describe("/gdpr headings", () => {
     const { h2s } = renderMain(<GDPR />);
     expect(h2s.length).toBeGreaterThan(1);
     expect(h2s.filter((h) => !QUESTION.test(h))).toEqual([]);
+  });
+});
+
+// q1, 24 Dec 2026: the sample failed a collection page, /about and /gdpr on question headings and FAQ.
+describe("sampled page shape", () => {
+  const words40to60 = (a: string) => { const n = a.trim().split(/\s+/).length; return n >= 40 && n <= 60; };
+
+  it("every collection page asks its H2s as questions and answers in 40 to 60 words", () => {
+    for (const p of collections) {
+      const { h2s } = renderMain(<LandingPage slug={p.slug} />);
+      expect(h2s.filter((h) => !QUESTION.test(h)), p.slug).toEqual([]);
+      expect(p.faqs.filter((f) => !words40to60(f.a)).map((f) => f.q), p.slug).toEqual([]);
+    }
+  });
+
+  it.each([["/about", <About />], ["/gdpr", <GDPR />]] as const)("%s shows 3 to 6 answered questions", (path, page) => {
+    const { container, unmount } = render(<MemoryRouter>{page}</MemoryRouter>);
+    const questions = [...container.querySelectorAll("main details summary")];
+    const answers = [...container.querySelectorAll("main details p")];
+    expect(questions.length, path).toBeGreaterThanOrEqual(3);
+    expect(questions.length, path).toBeLessThanOrEqual(6);
+    expect(answers.map((a) => a.textContent ?? "").filter((a) => !words40to60(a))).toEqual([]);
+    const ld = document.head.querySelector("#ld-page-faq")?.textContent ?? "";
+    expect(JSON.parse(ld).mainEntity).toHaveLength(questions.length);
+    unmount();
   });
 });

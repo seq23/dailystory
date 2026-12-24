@@ -1,3 +1,4 @@
+import { FREE_STORY_LIMIT } from "@/lib/freeStoryAllowance";
 import heroDiverse from "@/assets/hero-image-diverse-clear.jpg";
 import homeReading from "@/assets/carousel-2-home-reading.jpg";
 import outdoorReading from "@/assets/carousel-3-outdoor-reading.jpg";
@@ -47,12 +48,12 @@ export interface LandingSource {
 
 const ageFaq = (age: string): LandingFaq => ({
   q: `Is Time-2-Read good for ${age}?`,
-  a: `Yes. Time-2-Read adapts every story to your child's reading level — from pre-readers who listen along with built-in narration to confident readers who want a challenge. You set the level and the AI does the rest.`,
+  a: `Yes. Time-2-Read writes every story for the reading level you choose, from pre-readers who listen along with built-in narration to confident readers who want a challenge. You set the level and your child's age, and can change the level whenever a story feels too easy or too hard.`,
 });
 
 const freeFaq: LandingFaq = {
   q: "Is it really free to start?",
-  a: "Yes. You can start reading instantly as a guest — no credit card required. Premium unlocks unlimited stories, saving to your library, and longer adventures.",
+  a: `Yes. Your first ${FREE_STORY_LIMIT} stories are free, and you can start reading as a guest with no account and no credit card. Each free story can be read aloud. Premium unlocks unlimited stories and a saved library to come back to.`,
 };
 
 const collectionPages: LandingPageConfig[] = [
@@ -60,28 +61,28 @@ const collectionPages: LandingPageConfig[] = [
     slug: "free-books-for-kindergarteners",
     title: "Free Books for Kindergarteners | Time-2-Read",
     metaDescription:
-      "Free, personalized reading adventures for kindergarteners. Interactive stories with illustrations and read-aloud narration. Start reading instantly — no signup.",
+      "Free, personalized reading adventures for kindergarteners. Stories at their level that can be read aloud. Start reading instantly — no signup.",
     h1: "Free Books for Kindergarteners",
     navLabel: "Free books for kindergarteners",
     heroSubtitle:
-      "Personalized, illustrated stories your kindergartener can start reading right now — completely free to try.",
+      "Personalized stories your kindergartener can start reading right now — completely free to try.",
     heroImage: heroDiverse,
-    heroImageAlt: "Diverse kindergarteners reading an illustrated story together",
+    heroImageAlt: "Diverse kindergarteners reading a story together",
     intro: [
-      "Finding free books for kindergarteners that actually hold their attention can be hard. Time-2-Read creates brand-new, fully illustrated stories made around your child's name, interests, and reading level — instantly, and free to start.",
-      "Every story includes friendly illustrations on every page and built-in read-aloud narration, so even pre-readers can follow along and build confidence.",
+      "Finding free books for kindergarteners that actually hold their attention can be hard. Time-2-Read creates brand-new stories made around your child's name, interests, and reading level — instantly, and free to start.",
+      "Every story can be read aloud, so even pre-readers can listen along and build confidence.",
     ],
     benefits: [
       { title: "Free to start", body: "Begin reading as a guest with no signup and no credit card." },
       { title: "A fresh story every time", body: "Stories are generated on demand, so your child never runs out of new adventures." },
-      { title: "Built for ages 5–6", body: "Simple words, short pages, and pictures tuned to the kindergarten reading level." },
+      { title: "Built for ages 5–6", body: "Simple words and short pages at the kindergarten reading level." },
     ],
     sections: [
       {
         heading: "What do you get free, and what needs Premium?",
         paragraphs: [
-          "A guest can start a kindergarten story with no account and no card. The free stories are complete: every page is illustrated, narration reads each page aloud, and the words are written at the Kindergarten level (about age 5), an emergent-reader level built on short sentences and sight words.",
-          "Premium is for families who read every day: unlimited stories, a saved library your child can go back to, and longer adventures. Nothing in a free story is cut short to push an upgrade.",
+          "A guest can start a kindergarten story with no account and no card. The free stories are complete: each one can be read aloud, and the words are written at the Kindergarten level (about age 5), an emergent-reader level built on short sentences and sight words.",
+          "Premium is for families who read every day: unlimited stories and a saved library your child can go back to. Nothing in a free story is cut short to push an upgrade.",
         ],
       },
       {
@@ -93,7 +94,7 @@ const collectionPages: LandingPageConfig[] = [
         ],
       },
     ],
-    faqs: [freeFaq, ageFaq("kindergarten kids"), { q: "Do the books have pictures?", a: "Every page has its own AI-generated illustration that matches the story, keeping young readers engaged." }],
+    faqs: [freeFaq, ageFaq("kindergarten kids"), { q: "Do the books have pictures?", a: "Not the stories made for your child: those are words and narration for now. A kindergartener who cannot read a full sentence yet can still listen, follow the words on screen and tap an underlined word to hear it again." }],
   },
   {
     slug: "kindergarten-sight-words",
@@ -103,12 +104,12 @@ const collectionPages: LandingPageConfig[] = [
     h1: "Kindergarten Sight Words",
     navLabel: "Kindergarten sight words",
     heroSubtitle:
-      "Master the must-know kindergarten sight words, then meet them again and again inside personalized, illustrated stories.",
+      "Master the must-know kindergarten sight words, then meet them again and again inside personalized stories.",
     heroImage: homeReading,
     heroImageAlt: "Child practicing sight words while reading at home",
     intro: [
       "Sight words are the high-frequency words kids learn to recognize instantly, without sounding them out. Mastering them is one of the biggest early wins in learning to read.",
-      "Below is a free kindergarten sight words list you can practice anywhere. Then put the words to work: Time-2-Read's beginner reading levels are written mostly with Dolch sight words, so your child keeps meeting them inside a personalized, illustrated story they actually want to read.",
+      "Below is a free kindergarten sight words list you can practice anywhere. Then put the words to work: Time-2-Read's beginner reading levels are written mostly with Dolch sight words, so your child keeps meeting them inside a personalized story they actually want to read.",
     ],
     benefits: [
       { title: "Practice in context", body: "Seeing sight words inside a fun story helps them stick far better than flashcards alone." },
@@ -127,8 +128,8 @@ const collectionPages: LandingPageConfig[] = [
       },
     ],
     faqs: [
-      { q: "What are kindergarten sight words?", a: "Sight words are common words like 'the', 'and', 'is', and 'you' that kids should recognize instantly. They make up a huge share of everyday reading." },
-      { q: "Can I type my child's own sight words into a Time-2-Read story?", a: "Not at the moment. Choose a beginner reading level: those stories are written mostly with Dolch sight words. Keep practicing your class list with the printable list on this page." },
+      { q: "What are kindergarten sight words?", a: "Sight words are very common words, such as 'the', 'and', 'is' and 'you', that children learn to recognise at a glance instead of sounding out. They make up a large share of everyday reading, so knowing them lets a kindergartener spend more effort on the harder words and on the story." },
+      { q: "Can I type my child's own sight words into a Time-2-Read story?", a: "Not at the moment. Choose a beginner reading level instead: those stories are written mostly with Dolch sight words, so your child meets many common words again and again. Keep practising your class list with the printable list on this page, and ask your child to point out any they spot in a story." },
       freeFaq,
     ],
     variant: "sightWords",
@@ -137,14 +138,14 @@ const collectionPages: LandingPageConfig[] = [
     slug: "toddler-books",
     title: "Toddler Books — Interactive & Read-Aloud | Time-2-Read",
     metaDescription:
-      "Gentle, illustrated toddler books with read-aloud narration. Personalized stories your little one can enjoy on any device. Free to start.",
+      "Gentle toddler books with read-aloud narration. Personalized stories your little one can enjoy on any device. Free to start.",
     h1: "Toddler Books",
     navLabel: "Toddler books",
-    heroSubtitle: "Soothing, colorful stories made for toddlers — with narration so they can listen and look along.",
+    heroSubtitle: "Soothing, simple stories made for toddlers — with narration so they can listen along.",
     heroImage: homeReading,
     heroImageAlt: "Toddler enjoying a picture book at home",
     intro: [
-      "Toddlers love repetition, bright pictures, and hearing a familiar voice. Time-2-Read creates simple, gentle toddler books with an illustration on every page and built-in read-aloud narration.",
+      "Toddlers love repetition and hearing a familiar voice. Time-2-Read creates simple, gentle toddler stories with built-in read-aloud narration.",
       "Personalize each story with your toddler's name and favorite things to make story time feel truly their own.",
     ],
     benefits: [
@@ -156,7 +157,7 @@ const collectionPages: LandingPageConfig[] = [
       {
         heading: "Is there a toddler reading level?",
         paragraphs: [
-          "No. Time-2-Read's youngest level is Pre-K, written for about age 4 as a read-aloud picture-book level. For a two- or three-year-old that works as a shared book: you hold the screen, the narration reads, and your toddler points at the picture on each page.",
+          "No. Time-2-Read's youngest level is Pre-K, written for about age 4 to be read aloud. For a two- or three-year-old that works as shared reading: you hold the screen, the narration reads, and your toddler listens with you.",
           "Start with one short story. If your toddler asks to hear it again, reread it and let them point out what they remember.",
         ],
       },
@@ -169,32 +170,32 @@ const collectionPages: LandingPageConfig[] = [
         ],
       },
     ],
-    faqs: [ageFaq("toddlers"), freeFaq, { q: "Can my toddler use it without reading yet?", a: "Absolutely — the read-aloud narration and illustrations are designed for pre-readers to enjoy on their own." }],
+    faqs: [ageFaq("toddlers"), freeFaq, { q: "Can my toddler use it without reading yet?", a: "Yes. A toddler does not need to know any words. The narration reads each page aloud. For a two or three year old, sit together and treat it as a shared story rather than something they use on their own." }],
   },
   {
     slug: "books-for-kindergarten",
     title: "Books for Kindergarten — Personalized Stories | Time-2-Read",
     metaDescription:
-      "Engaging books for kindergarten, personalized to your child's level and interests. Illustrated, read-aloud stories that build reading confidence. Free to start.",
+      "Engaging books for kindergarten, personalized to your child's level and interests. Read-aloud stories that build reading confidence. Free to start.",
     h1: "Books for Kindergarten",
     navLabel: "Books for kindergarten",
     heroSubtitle: "Personalized, level-appropriate stories that make kindergarten reading practice feel like play.",
     heroImage: heroDiverse,
     heroImageAlt: "Kindergarten children reading personalized books",
     intro: [
-      "The right books for kindergarten meet kids exactly where they are. Time-2-Read generates illustrated stories tuned to the kindergarten reading level, with words and sentence lengths that build confidence instead of frustration.",
+      "The right books for kindergarten meet kids exactly where they are. Time-2-Read generates stories tuned to the kindergarten reading level, with words and sentence lengths that build confidence instead of frustration.",
       "Each story is personalized and paired with read-aloud narration, so every child can succeed at story time.",
     ],
     benefits: [
       { title: "Right reading level", body: "Stories calibrated for kindergarteners — not too easy, not too hard." },
       { title: "Personalized", body: "Your child becomes the star of every adventure." },
-      { title: "Illustrated pages", body: "A picture on every page keeps young readers engaged." },
+      { title: "Read aloud", body: "Any story can be read aloud while your child follows the words on screen." },
     ],
     sections: [
       {
         heading: "What reading level should a kindergartener pick?",
         paragraphs: [
-          "Start at the Kindergarten level (about age 5). It is an emergent-reader level: short sentences, many repeated sight words and a picture that carries most of the meaning. If your child reads a whole page without help, try the next level up; if they stop on most words, step back to Pre-K and read together.",
+          "Start at the Kindergarten level (about age 5). It is an emergent-reader level: short sentences and many repeated sight words. If your child reads a whole page without help, try the next level up; if they stop on most words, step back to Pre-K and read together.",
           "A child who is working on sight words at school will meet the same high-frequency words in these stories, which is the practice the classroom asks for.",
         ],
       },
@@ -205,20 +206,20 @@ const collectionPages: LandingPageConfig[] = [
         ],
       },
     ],
-    faqs: [ageFaq("kindergarteners"), freeFaq, { q: "Can I adjust the difficulty?", a: "Yes — you can set the reading level so stories grow with your child." }],
+    faqs: [ageFaq("kindergarteners"), freeFaq, { q: "Can I adjust the difficulty?", a: "Yes. You choose the reading level, and the grade level sets the words and sentence length in each story. If a story is too hard, step down a level; if your kindergartener reads it without help, step up. The next story you make follows the new level." }],
   },
   {
     slug: "first-grade-books",
     title: "First Grade Books — Personalized Reading | Time-2-Read",
     metaDescription:
-      "Personalized first grade books that match your child's reading level. Illustrated, read-aloud stories to build fluency and confidence. Free to start.",
+      "Personalized first grade books that match your child's reading level. Read-aloud stories to build fluency and confidence. Free to start.",
     h1: "First Grade Books",
     navLabel: "First grade books",
     heroSubtitle: "Level-perfect, personalized stories to help first graders build reading fluency and a love of books.",
     heroImage: outdoorReading,
     heroImageAlt: "First grader reading a book outdoors",
     intro: [
-      "First graders are ready for slightly longer stories and richer vocabulary. Time-2-Read creates first grade books tuned to that level, with illustrations and optional narration for support.",
+      "First graders are ready for slightly longer stories and richer vocabulary. Time-2-Read creates first grade books tuned to that level, with optional narration for support.",
       "Personalize each adventure to keep motivation high as your child's reading skills take off.",
     ],
     benefits: [
@@ -230,7 +231,7 @@ const collectionPages: LandingPageConfig[] = [
       {
         heading: "What changes between kindergarten and first grade books?",
         paragraphs: [
-          "First grade stories at Time-2-Read are written at an early-reader level (about age 6): more sentences on a page, more words a child has to decode rather than recognise on sight, and a plot that runs across several pages instead of one picture at a time.",
+          "First grade stories at Time-2-Read are written at an early-reader level (about age 6): more sentences on a page, more words a child has to decode rather than recognise on sight, and a plot that runs across several pages instead of a single moment at a time.",
           "That is the year many children move from being read to into reading out loud themselves, so narration becomes the backup rather than the main voice.",
         ],
       },
@@ -243,21 +244,21 @@ const collectionPages: LandingPageConfig[] = [
         ],
       },
     ],
-    faqs: [ageFaq("first graders"), freeFaq, { q: "Are the stories longer than kindergarten books?", a: "You control the length and level, so stories can grow right alongside your first grader." }],
+    faqs: [ageFaq("first graders"), freeFaq, { q: "Are the stories longer than kindergarten books?", a: "First grade stories are written at an early-reader level, with more sentences on a page and more words to decode than kindergarten stories, and a plot that runs across several pages. You choose the reading level, so you can start easy and move up as your first grader reads more smoothly." }],
   },
   {
     slug: "books-for-5-year-olds",
     title: "Books for 5 Year Olds — Personalized | Time-2-Read",
     metaDescription:
-      "Fun, personalized books for 5 year olds with illustrations and read-aloud narration. Stories tuned to their level. Free to start, no signup needed.",
+      "Fun, personalized books for 5 year olds with read-aloud narration. Stories tuned to their level. Free to start, no signup needed.",
     h1: "Books for 5 Year Olds",
     navLabel: "Books for 5 year olds",
     heroSubtitle: "Bright, personalized stories made for 5 year olds — with narration for early and pre-readers alike.",
     heroImage: heroDiverse,
-    heroImageAlt: "Five year old child reading an illustrated story",
+    heroImageAlt: "Five year old child reading a story",
     intro: [
-      "Five year olds are bursting with curiosity. Time-2-Read turns that energy into illustrated, personalized stories sized just right for them.",
-      "With read-aloud narration and a picture on every page, story time works whether your child is reading or listening along.",
+      "Five year olds are bursting with curiosity. Time-2-Read turns that energy into personalized stories sized just right for them.",
+      "With read-aloud narration, story time works whether your child is reading or listening along.",
     ],
     benefits: [
       { title: "Just-right level", body: "Simple words and short pages perfect for age five." },
@@ -281,21 +282,21 @@ const collectionPages: LandingPageConfig[] = [
         ],
       },
     ],
-    faqs: [ageFaq("5 year olds"), freeFaq, { q: "Does my child need to read already?", a: "No — narration and illustrations make every story enjoyable for pre-readers too." }],
+    faqs: [ageFaq("5 year olds"), freeFaq, { q: "Does my child need to read already?", a: "No. Narration reads every story aloud, so a five year old who is not reading yet can listen along. A child who already reads can read a page first and use the narration to check, then move up a level when that feels easy." }],
   },
   {
     slug: "books-for-4-year-olds",
     title: "Books for 4 Year Olds — Personalized | Time-2-Read",
     metaDescription:
-      "Gentle, personalized books for 4 year olds with read-aloud narration and illustrations. Story time tuned to their level. Free to start.",
+      "Gentle, personalized books for 4 year olds with read-aloud narration. Story time tuned to their level. Free to start.",
     h1: "Books for 4 Year Olds",
     navLabel: "Books for 4 year olds",
-    heroSubtitle: "Simple, joyful stories for 4 year olds — narrated and illustrated for pre-readers.",
+    heroSubtitle: "Simple, joyful stories for 4 year olds — read aloud for pre-readers.",
     heroImage: homeReading,
-    heroImageAlt: "Four year old listening to an illustrated story",
+    heroImageAlt: "Four year old listening to a story",
     intro: [
       "At four, kids love being read to and seeing themselves in stories. Time-2-Read creates short, gentle books for 4 year olds, personalized and read aloud.",
-      "Every page has an illustration to spark imagination and keep little ones engaged.",
+      "Every story can be read aloud, so little ones can listen before they can read.",
     ],
     benefits: [
       { title: "Short & gentle", body: "Brief stories sized for a four year old's attention span." },
@@ -306,7 +307,7 @@ const collectionPages: LandingPageConfig[] = [
       {
         heading: "Which level is right for a 4 year old?",
         paragraphs: [
-          "Pre-K. It is Time-2-Read's youngest level, written for about age 4 as a read-aloud picture-book level: a grown-up or the narration reads, and the child follows the pictures. Four year olds are not expected to read the words yet.",
+          "Pre-K. It is Time-2-Read's youngest level, written for about age 4 to be read aloud: a grown-up or the narration reads, and the child listens. Four year olds are not expected to read the words yet.",
           "If your four year old already knows some letters and a few words, keep Pre-K and point at those words as the narration says them.",
         ],
       },
@@ -319,13 +320,13 @@ const collectionPages: LandingPageConfig[] = [
         ],
       },
     ],
-    faqs: [ageFaq("4 year olds"), freeFaq, { q: "Is this good for pre-readers?", a: "Yes — it's built for them, with narration and pictures on every page." }],
+    faqs: [ageFaq("4 year olds"), freeFaq, { q: "Is this good for pre-readers?", a: "Yes. The Pre-K level is written to be read aloud: a grown-up or the narration reads while your child listens. Four year olds are not expected to read the words yet, so ask what happened and let them guess what comes next." }],
   },
   {
     slug: "books-for-6-year-olds",
     title: "Books for 6 Year Olds — Personalized | Time-2-Read",
     metaDescription:
-      "Engaging, personalized books for 6 year olds tuned to their reading level. Illustrated, read-aloud stories that build confidence. Free to start.",
+      "Engaging, personalized books for 6 year olds tuned to their reading level. Read-aloud stories that build confidence. Free to start.",
     h1: "Books for 6 Year Olds",
     navLabel: "Books for 6 year olds",
     heroSubtitle: "Personalized stories for 6 year olds that grow with their budding reading skills.",
@@ -357,20 +358,20 @@ const collectionPages: LandingPageConfig[] = [
         ],
       },
     ],
-    faqs: [ageFaq("6 year olds"), freeFaq, { q: "Can it challenge a strong reader?", a: "Yes — raise the reading level for more advanced vocabulary and longer stories." }],
+    faqs: [ageFaq("6 year olds"), freeFaq, { q: "Can it challenge a strong reader?", a: "Yes. Raise the reading level for richer vocabulary and longer sentences. Each story can be written for a school grade from Pre-K to 10th grade, while the age you enter keeps the themes right for your child. A strong six year old can therefore read harder words without reading an older child's story." }],
   },
   {
     slug: "read-aloud-books-for-kindergarten",
     title: "Read Aloud Books for Kindergarten | Time-2-Read",
     metaDescription:
-      "Read-aloud books for kindergarten with built-in narration and illustrations. Personalized stories kids can listen to and follow along. Free to start.",
+      "Read-aloud books for kindergarten with built-in narration. Personalized stories kids can listen to and follow along. Free to start.",
     h1: "Read Aloud Books for Kindergarten",
     navLabel: "Read aloud books for kindergarten",
     heroSubtitle: "Personalized stories with natural read-aloud narration — perfect for kindergarten story time.",
     heroImage: outdoorReading,
     heroImageAlt: "Kindergartener following along with a read-aloud story",
     intro: [
-      "Read-aloud books for kindergarten help kids connect spoken words to written ones. Time-2-Read narrates every personalized story with a clear, friendly voice while highlighting the page.",
+      "Read-aloud books for kindergarten help kids connect spoken words to written ones. Time-2-Read reads every personalized story aloud. With Premium, words are highlighted as the story reads, from Pre-K to 4th grade.",
       "It's perfect for the classroom carpet, the car, or bedtime — and free to start.",
     ],
     benefits: [
@@ -395,20 +396,20 @@ const collectionPages: LandingPageConfig[] = [
         ],
       },
     ],
-    faqs: [ageFaq("kindergarten read-aloud time"), freeFaq, { q: "Can the class listen together?", a: "Yes — play the narration aloud so the whole class can follow along on screen." }],
+    faqs: [ageFaq("kindergarten read-aloud time"), freeFaq, { q: "Can the class listen together?", a: "Yes. Play the narration aloud on a shared screen so the whole class can follow along. You can let the class vote on the hero's name and the adventure before you make the story, then stop before the last page and ask them to predict how it ends." }],
   },
   {
     slug: "books-for-toddlers",
     title: "Books for Toddlers — Personalized & Narrated | Time-2-Read",
     metaDescription:
-      "Gentle, personalized books for toddlers with read-aloud narration and illustrations on every page. Free to start, no signup needed.",
+      "Gentle, personalized books for toddlers with read-aloud narration. Free to start, no signup needed.",
     h1: "Books for Toddlers",
     navLabel: "Books for toddlers",
-    heroSubtitle: "Sweet, simple stories for toddlers — narrated and illustrated, personalized just for them.",
+    heroSubtitle: "Sweet, simple stories for toddlers — read aloud and personalized just for them.",
     heroImage: homeReading,
-    heroImageAlt: "Toddler enjoying a personalized picture book",
+    heroImageAlt: "Toddler enjoying a personalized story",
     intro: [
-      "Books for toddlers should be short, colorful, and comforting. Time-2-Read delivers exactly that — personalized stories with a picture on every page and gentle narration.",
+      "Books for toddlers should be short and comforting. Time-2-Read makes short, personalized stories with gentle narration.",
       "Add your toddler's name and favorites to make every story feel familiar and special.",
     ],
     benefits: [
@@ -420,33 +421,33 @@ const collectionPages: LandingPageConfig[] = [
       {
         heading: "How young can a child start with Time-2-Read?",
         paragraphs: [
-          "The stories are written for ages 3 and up; the youngest level is Pre-K (about age 4), a read-aloud picture-book level. Under three, treat it as a book you share rather than an app your child uses alone: sit together, let the narration read and talk about the pictures.",
+          "The stories are written for ages 3 and up; the youngest level is Pre-K (about age 4), written to be read aloud. Under three, treat it as a book you share rather than an app your child uses alone: sit together, let the narration read and talk about the story.",
         ],
       },
       {
         heading: "How do you read with a toddler who will not sit still?",
         bullets: [
-          "Read in short bursts: one page, a chat about the picture, then the next.",
+          "Read in short bursts: one page, a chat about it, then the next.",
           "Let them swipe to the next page; turning pages is part of the fun.",
           "Read at the same time each day, such as after the bath, so it becomes routine.",
           "Stop while it is still fun, even halfway through.",
         ],
       },
     ],
-    faqs: [ageFaq("toddlers"), freeFaq, { q: "Are the stories calming for bedtime?", a: "Yes — gentle stories and soft narration make a cozy bedtime routine." }],
+    faqs: [ageFaq("toddlers"), freeFaq, { q: "Are the stories calming for bedtime?", a: "They can be. Pick a quiet subject such as a sleepy puppy, a night sky or a favourite blanket, and play the narration softly with the screen turned down. Reading the same gentle story again is fine; toddlers often settle more easily when they know what comes next." }],
   },
   {
     slug: "books-for-preschoolers",
     title: "Books for Preschoolers — Personalized | Time-2-Read",
     metaDescription:
-      "Fun, personalized books for preschoolers with illustrations and read-aloud narration. Stories tuned to early learners. Free to start.",
+      "Fun, personalized books for preschoolers with read-aloud narration. Stories tuned to early learners. Free to start.",
     h1: "Books for Preschoolers",
     navLabel: "Books for preschoolers",
     heroSubtitle: "Playful, personalized stories that get preschoolers excited about reading.",
     heroImage: heroDiverse,
-    heroImageAlt: "Preschooler reading an illustrated personalized story",
+    heroImageAlt: "Preschooler reading a personalized story",
     intro: [
-      "Preschoolers are building the early skills that lead to reading. Time-2-Read makes books for preschoolers that are fun, simple, and personalized — with narration and illustrations to support them.",
+      "Preschoolers are building the early skills that lead to reading. Time-2-Read makes books for preschoolers that are fun, simple, and personalized — with narration to support them.",
       "Story time becomes a daily adventure your preschooler asks for again and again.",
     ],
     benefits: [
@@ -458,7 +459,7 @@ const collectionPages: LandingPageConfig[] = [
       {
         heading: "What early skills do preschool stories practise?",
         paragraphs: [
-          "Preschoolers are not expected to read, but they are learning that print carries meaning, that words have sounds and that stories have a beginning, middle and end. Pre-K stories are written at a read-aloud picture-book level to give them all three: a clear plot, simple repeated phrases and a picture that matches every page.",
+          "Preschoolers are not expected to read, but they are learning that print carries meaning, that words have sounds and that stories have a beginning, middle and end. Pre-K stories are written to be read aloud, to give them all three: a clear plot and simple repeated phrases.",
         ],
       },
       {
@@ -470,13 +471,13 @@ const collectionPages: LandingPageConfig[] = [
         ],
       },
     ],
-    faqs: [ageFaq("preschoolers"), freeFaq, { q: "Will it help prepare for kindergarten?", a: "Yes — daily story time builds vocabulary and print awareness that set kids up for kindergarten." }],
+    faqs: [ageFaq("preschoolers"), freeFaq, { q: "Will it help prepare for kindergarten?", a: "Daily story time gives practice with the early skills kindergarten builds on: hearing new words, noticing that print carries meaning, and retelling a beginning, middle and end. It does not replace a preschool programme or reading together, but one short story a day is an easy habit to keep." }],
   },
   {
     slug: "leveled-readers",
     title: "Leveled Readers — Personalized & Adaptive | Time-2-Read",
     metaDescription:
-      "Personalized leveled readers that adapt to your child's reading level — from pre-K to grade school. Illustrated, narrated stories. Free to start.",
+      "Personalized leveled readers that adapt to your child's reading level — from pre-K to grade school. Narrated stories. Free to start.",
     h1: "Leveled Readers",
     navLabel: "Leveled readers",
     heroSubtitle: "Adaptive, personalized leveled readers that grow with your child — set the level and go.",
@@ -508,23 +509,23 @@ const collectionPages: LandingPageConfig[] = [
       },
     ],
     faqs: [
-      { q: "What reading levels are available?", a: "Time-2-Read spans five levels from pre-K through grade school, so you can match your child precisely." },
+      { q: "What reading levels are available?", a: "There are five levels: pre-reader, beginner, developing, independent and advanced. Each story is also written for a school grade from Pre-K to 10th grade, which sets the words and sentence length. The age you enter keeps themes suitable, so a child reading below grade does not get a babyish story." },
       freeFaq,
-      { q: "Can siblings at different levels use it?", a: "Yes — set up profiles at different levels and each child gets level-appropriate stories." },
+      { q: "Can siblings at different levels use it?", a: "Yes. Set up a profile for each child at their own reading level, and each one gets stories written for that level with their own name and interests. You can change one child's level without touching the other's, which helps when one is moving ahead faster." },
     ],
   },
   {
     slug: "short-bedtime-stories-for-kids",
     title: "Short Bedtime Stories for Kids | Time-2-Read",
     metaDescription:
-      "Personalized short bedtime stories for kids with gentle narration and illustrations. Calm, cozy stories on demand. Free to start, no signup needed.",
+      "Personalized short bedtime stories for kids with gentle narration. Calm, cozy stories on demand. Free to start, no signup needed.",
     h1: "Short Bedtime Stories for Kids",
     navLabel: "Short bedtime stories for kids",
     heroSubtitle: "Cozy, personalized short bedtime stories your kids will ask for night after night.",
     heroImage: homeReading,
     heroImageAlt: "Child listening to a short bedtime story before sleep",
     intro: [
-      "A short bedtime story is the perfect way to wind down. Time-2-Read creates personalized, gentle bedtime stories on demand, with soft narration and soothing illustrations.",
+      "A short bedtime story is the perfect way to wind down. Time-2-Read creates personalized, gentle bedtime stories on demand, with soft narration.",
       "Pick your child's favorite characters and themes for a calming routine that never repeats.",
     ],
     benefits: [
@@ -536,7 +537,7 @@ const collectionPages: LandingPageConfig[] = [
       {
         heading: "How short is a short bedtime story?",
         paragraphs: [
-          "Choose a story you can finish before lights out. If bedtime is close, pick a shorter story and leave time to talk about their favorite picture.",
+          "Choose a story you can finish before lights out. If bedtime is close, read one story and leave time to talk about it.",
         ],
       },
       {
@@ -549,7 +550,7 @@ const collectionPages: LandingPageConfig[] = [
         ],
       },
     ],
-    faqs: [ageFaq("bedtime story time"), freeFaq, { q: "Can I get a new story every night?", a: "Yes — stories are generated on demand, so bedtime never gets repetitive." }],
+    faqs: [ageFaq("bedtime story time"), freeFaq, { q: "Can I get a new story every night?", a: "Yes. Stories are made when you ask, so your child can have a new one each night without repeating. Your first free stories let you try it, and Premium unlocks unlimited stories and a saved library, so a bedtime favourite can be read again when your child asks for it." }],
   },
 ];
 
