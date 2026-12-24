@@ -28,7 +28,7 @@ loadScriptFonts(i18n.resolvedLanguage || i18n.language || 'en');
 
 // A screen's code is fetched when it is first opened. After a new publish an open tab can ask
 // for a file that is gone; reload once to get the new build (never in a loop).
-// https://v6.vite.dev/guide/build#load-error-handling
+// Vite docs, "Building for Production": Load Error Handling.
 window.addEventListener('vite:preloadError', (event) => {
   const last = Number(sessionStorage.getItem('t2r_chunk_reload') || 0);
   if (Date.now() - last < 60_000) return;
