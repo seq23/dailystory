@@ -64,8 +64,7 @@ const queryClient = new QueryClient({
 
 /** "Read to a group" goes on a shared screen: none of the app's pop-ups, voice panel or banners. */
 function AppChrome({ children }: { children: React.ReactNode }) {
-  useMatch(GROUP_PATH);
-  return <>{children}</>;
+  return useMatch(GROUP_PATH) ? null : <>{children}</>;
 }
 
 const App = () => {

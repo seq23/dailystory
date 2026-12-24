@@ -50,10 +50,10 @@ export async function fetchGroupStory(topic: GroupTopic, level: Grade, retryId: 
   try {
     const answer = await Promise.race([
       supabase.functions.invoke("generate-adaptive-story", {
-        body: { group: { topic, level }, config: { sessionId: retryId }, userName: "x" },
+        body: { group: { topic, level }, config: { sessionId: retryId } },
       }),
       new Promise<null>((resolve) => {
-        timer = setTimeout(() => resolve(null), GROUP_WAIT_MS * 100);
+        timer = setTimeout(() => resolve(null), GROUP_WAIT_MS);
       }),
     ]);
     const data = answer && !answer.error ? answer.data : null;
@@ -70,7 +70,7 @@ export function readGroupReading(): GroupReading {
   try {
     const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? "null") as Partial<GroupReading> | null;
     if (!saved) return fresh;
-    const story = saved.story as GroupStory | undefined;
+    const story = isStory(saved.story) ? saved.story : undefined;
     const page = story && Number.isInteger(saved.page) ? Math.min(Math.max(saved.page!, 0), story.pages.length + 1) : 0;
     return {
       topic: GROUP_TOPIC_IDS.includes(saved.topic as GroupTopic) ? (saved.topic as GroupTopic) : fresh.topic,
