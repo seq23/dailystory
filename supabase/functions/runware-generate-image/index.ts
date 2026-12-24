@@ -21,7 +21,7 @@ import {
   SceneWriterFailure,
   type ImageUserInfo,
 } from '../_shared/imagePrompt.ts';
-import { privacyLaneForRequest } from '../_shared/privacyLane.ts';
+import { readPrivacyLaneForRequest } from '../_shared/privacyLane.ts';
 import { paidCallDeps, guardCallWithCors, adminUserIds, identifyCaller, chargeCall } from "../_shared/paidCallGuardDeno.ts";
 import { serve } from "../_shared/serve.ts";
 import {
@@ -352,8 +352,11 @@ serve(async (req) => {
   // data, but without its enterprise Zero Data Retention it keeps outputs for 7 days. Until
   // it keeps nothing, a school child's page text never leaves here: the client shows its
   // static fallback picture. config/product_inference.json text_chain.school_lane.images.
-  if ((await privacyLaneForRequest(req, payload)) === 'school') {
-    return json({ success: false, skipped: 'school-privacy', error: 'Pictures are off for school accounts' });
+  // An account that could not be checked is refused the same way, and says so (laneUnread), so the
+  // screen does not tell a family it has a school account.
+  const lane = await readPrivacyLaneForRequest(req, payload);
+  if (lane !== 'family') {
+    return json({ success: false, skipped: 'school-privacy', error: 'Pictures are off for school accounts', ...(lane === 'unknown' && { laneUnread: true }) });
   }
 
   // No picture key: stop here, so no page text is sent anywhere.
