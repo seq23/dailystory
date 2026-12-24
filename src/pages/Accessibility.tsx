@@ -61,7 +61,7 @@ const Accessibility = () => {
           Our commitment to making reading accessible for everyone
         </p>
         <p className="text-sm text-muted-foreground">
-          Last updated: {new Date().getFullYear()}-01-01
+          Last updated: December 24, 2026
         </p>
       </header>
 

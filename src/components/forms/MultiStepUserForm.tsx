@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Card } from "@/components/ui/card";
 import { MobileOptimizedButton } from "@/components/MobileOptimizedButton";
@@ -11,6 +11,7 @@ import { FormStep3Personalization } from "./steps/FormStep3Personalization";
 
 import { MinimalEducationalBanner } from "./shared/MinimalEducationalBanner";
 import { useMultiStepForm } from "./hooks/useMultiStepForm";
+import { ValidationFeedback } from "@/components/ValidationFeedback";
 
 import type { UserInfo } from "@/types";
 
@@ -31,6 +32,7 @@ export const MultiStepUserForm = ({ onSubmit, onBack, isPremium = false }: Multi
     formData,
     validationErrors,
     showValidationErrors,
+    validationState,
     canAdvanceToStep,
     canSubmitForm,
     updateFormData,
@@ -52,12 +54,22 @@ export const MultiStepUserForm = ({ onSubmit, onBack, isPremium = false }: Multi
     }
   };
 
-  const handleQuickSubmit = () => {
-    if (canSubmitForm) {
-      const finalData = submitForm();
-      if (finalData) {
-        onSubmit(finalData);
-      }
+  // A second tap while the check runs is ignored.
+  const checkingRef = useRef(false);
+  const checkOnce = async () => {
+    if (checkingRef.current) return undefined;
+    checkingRef.current = true;
+    try {
+      return await submitForm();
+    } finally {
+      checkingRef.current = false;
+    }
+  };
+
+  const handleQuickSubmit = async () => {
+    const finalData = await checkOnce();
+    if (finalData) {
+      onSubmit(finalData);
     }
   };
 
@@ -73,11 +85,11 @@ export const MultiStepUserForm = ({ onSubmit, onBack, isPremium = false }: Multi
     }
   };
 
-  const handleFinalSubmit = () => {
-    const finalData = submitForm();
+  const handleFinalSubmit = async () => {
+    const finalData = await checkOnce();
     if (finalData) {
       onSubmit(finalData);
-    } else {
+    } else if (finalData === null) {
       toast({
         title: t("multiStepForm.validationError", "Please check your information"),
         description: t("multiStepForm.validationErrorDesc", "Some required fields need your attention."),
@@ -162,6 +174,12 @@ export const MultiStepUserForm = ({ onSubmit, onBack, isPremium = false }: Multi
               isPremium={isPremium}
             />
           )}
+
+          <ValidationFeedback
+            hasErrors={!validationState.isValid}
+            errors={validationState.errors}
+            hasCoppaViolation={validationState.hasCoppaViolation}
+          />
         </Card>
 
         {/* Bottom Educational Banner */}
