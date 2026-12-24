@@ -401,7 +401,7 @@ export const WelcomeHero = ({ onGetStarted, onSignIn }: WelcomeHeroProps) => {
               <span className="text-white/70 hidden md:inline">·</span>
               <span data-testid="landing-made-by">{uiText(MADE_BY_LINE)}</span>
               <span className="text-white/70 hidden md:inline">·</span>
-              <span data-testid="footer-pitch">{uiText("Helping children ages 3 to 15 love reading.")}{" "}<a href="/pricing" className="underline hover:text-white/80 transition-colors">{uiText("Try 3 stories free, then 7 days of Premium free")}</a>{uiText(". Schools:")}{" "}<a href="mailto:hello@time-2-read.com?subject=School%20pricing" className="underline hover:text-white/80 transition-colors">{uiText("contact us")}</a>{t("welcomeHero.footer.fullStop")}</span>
+              <span data-testid="footer-pitch">{uiText("Helping children ages 3 to 15 love reading.")}{" "}<a href="/pricing" className="underline hover:text-white/80 transition-colors">{uiText("Try 3 stories free, then 7 days of Premium free")}</a>{uiText(". Schools:")}{" "}<a href="mailto:hello@time-2-read.com?subject=School%20pricing" className="underline hover:text-white/80 transition-colors">{uiText("contact us")}</a></span>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
               <a href="/pricing" className="hover:text-white/80 transition-colors">{t("welcomeHero.footer.plansAndPricing", "Pricing")}</a>
