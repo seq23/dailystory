@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { edgeState } from "./state";
 import { ENV, runFunction, tokenFor, type Run } from "./harness";
 import { GUEST_PASS_HEADER, issueGuestPass } from "../../../supabase/functions/_shared/paidCallGuard";
+import { SCHOOL_VOICE } from "../../../supabase/functions/_shared/readAloudVoice";
 
 const USER_TOKEN = tokenFor("authenticated", "user-1");
 const STORY = "The fox ran home before the rain began.";
@@ -44,7 +45,7 @@ const post = (fn: string, headers: Record<string, string>, body: unknown) =>
   });
 
 const signedIn = { Authorization: `Bearer ${USER_TOKEN}` };
-const spoke = (r: Run) => r.outbound.filter((o) => /\/ai\/run\/@cf\/deepgram\/aura-2-en$/.test(o.url));
+const spoke = (r: Run) => r.outbound.filter((o) => o.url.endsWith(`/ai/run/${SCHOOL_VOICE.model}`));
 
 describe.each([
   { fn: "elevenlabs-tts", audioOf: (j: Record<string, unknown>) => j.audio },
@@ -119,7 +120,7 @@ describe.each([
   });
 
   it("audio already saved for the account is not handed to a free reader", async () => {
-    const hash = createHash("sha256").update(`${STORY}|cora|@cf/deepgram/aura-2-en`).digest("hex");
+    const hash = createHash("sha256").update(`${STORY}|${SCHOOL_VOICE.speaker}|${SCHOOL_VOICE.model}`).digest("hex");
     edgeState().storage![`tts-cache/users/user-1/${hash}.mp3`] = new Uint8Array([9, 9, 9]);
     refused(await read());
   });
