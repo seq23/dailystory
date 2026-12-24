@@ -449,7 +449,7 @@ const getDifficultyLabel = (level: ReadingLevel | null) => {
                   <div className="text-sm text-blue-600 mb-1">{t("progress.words", "Words Read")}</div>
                   <div className="flex items-center justify-center gap-1 text-xs text-blue-500">
                     <span>{sessionStartStats.totalWordsRead || 0}</span>
-                    <span>→</span>
+                    <span className="inline-block rtl:rotate-180">→</span>
                     <span className="font-bold">{(sessionStartStats.totalWordsRead || 0) + sessionStats.wordsRead}</span>
                   </div>
                   <div className="text-lg font-bold text-blue-700">+{sessionStats.wordsRead}</div>
@@ -461,7 +461,7 @@ const getDifficultyLabel = (level: ReadingLevel | null) => {
                   <div className="text-sm text-green-600 mb-1">{t("progress.pages", "Pages Read")}</div>
                   <div className="flex items-center justify-center gap-1 text-xs text-green-500">
                     <span>{Math.floor((sessionStartStats.totalWordsRead || 0) / 200)}</span>
-                    <span>→</span>
+                    <span className="inline-block rtl:rotate-180">→</span>
                     <span className="font-bold">{Math.floor(((sessionStartStats.totalWordsRead || 0) + sessionStats.wordsRead) / 200)}</span>
                   </div>
                   <div className="text-lg font-bold text-green-700">+{sessionStats.pagesRead}</div>
@@ -473,7 +473,7 @@ const getDifficultyLabel = (level: ReadingLevel | null) => {
                   <div className="text-sm text-amber-600 mb-1">{t("progress.vocabulary", "Vocabulary")}</div>
                   <div className="flex items-center justify-center gap-1 text-xs text-amber-500">
                     <span>{sessionStartStats.vocabularyWordsLearned || 0}</span>
-                    <span>→</span>
+                    <span className="inline-block rtl:rotate-180">→</span>
                     <span className="font-bold">{(sessionStartStats.vocabularyWordsLearned || 0) + (gameContext.userStats.vocabularyWordsLearned - (sessionStartStats.vocabularyWordsLearned || 0))}</span>
                   </div>
                   <div className="text-lg font-bold text-amber-700">+{Math.max(0, gameContext.userStats.vocabularyWordsLearned - (sessionStartStats.vocabularyWordsLearned || 0))}</div>
@@ -485,7 +485,7 @@ const getDifficultyLabel = (level: ReadingLevel | null) => {
                   <div className="text-sm text-purple-600 mb-1">{t("progress.time", "Minutes")}</div>
                   <div className="flex items-center justify-center gap-1 text-xs text-purple-500">
                     <span>{Math.floor((sessionStartStats.totalTimeReading || 0) / 60)}</span>
-                    <span>→</span>
+                    <span className="inline-block rtl:rotate-180">→</span>
                     <span className="font-bold">{Math.floor((sessionStartStats.totalTimeReading || 0) / 60) + Math.floor(sessionStats.timeSpent / 60)}</span>
                   </div>
                   <div className="text-lg font-bold text-purple-700">+{Math.floor(sessionStats.timeSpent / 60)}</div>

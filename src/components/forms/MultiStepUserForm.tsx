@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Card } from "@/components/ui/card";
 import { MobileOptimizedButton } from "@/components/MobileOptimizedButton";
 import { useToast } from "@/hooks/use-toast";
-import { ChevronRight, Sparkles } from "lucide-react";
+import { ChevronLeft, Sparkles } from "lucide-react";
 
 import { FormStep1Essential } from "./steps/FormStep1Essential";
 import { FormStep2ReadingPrefs } from "./steps/FormStep2ReadingPrefs";
@@ -23,7 +23,7 @@ interface MultiStepUserFormProps {
 }
 
 export const MultiStepUserForm = ({ onSubmit, onBack, isPremium = false }: MultiStepUserFormProps) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { toast } = useToast();
   
   const {
@@ -104,7 +104,7 @@ export const MultiStepUserForm = ({ onSubmit, onBack, isPremium = false }: Multi
               onClick={onBack}
               className="flex items-center gap-2 px-4 py-2 hover:bg-muted rounded-lg transition-colors cursor-pointer"
             >
-              <ChevronRight className={`w-4 h-4 ${i18n.language === 'ar' ? '' : 'rotate-180'}`} />
+              <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
               <span>{t('userInfoForm.buttons.back', 'Back')}</span>
             </MobileOptimizedButton>
           </div>

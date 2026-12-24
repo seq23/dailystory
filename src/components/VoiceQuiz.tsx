@@ -473,7 +473,7 @@ export const VoiceQuiz: React.FC<VoiceQuizProps> = ({
                   <RotateCcw className="w-4 h-4 mr-2" />
                    {uiText("Try Again")} </Button>
                 <Button onClick={handleEndQuiz}>
-                  <ArrowRight className="w-4 h-4 mr-2" />
+                  <ArrowRight className="w-4 h-4 mr-2 rtl:rotate-180" />
                    {uiText("Continue")} </Button>
               </div>
             </div>

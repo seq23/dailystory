@@ -366,7 +366,7 @@ export const ComprehensionQuiz = ({
                   {uiText("Try Again")}
                 </MobileOptimizedButton>
                 <MobileOptimizedButton onClick={handleComplete}>
-                  <ArrowRight className="w-4 h-4 mr-2" />
+                  <ArrowRight className="w-4 h-4 mr-2 rtl:rotate-180" />
                   {uiText("Continue Reading")}
                 </MobileOptimizedButton>
               </div>

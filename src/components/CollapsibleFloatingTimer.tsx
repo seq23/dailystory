@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { performanceManager } from '@/services/PerformanceManager';
 import { DebugLogger } from '@/services/DebugLogger';
 import { ManagedTimers } from '@/utils/TimerManager';
+import type { TapTwice } from '@/hooks/useTapTwice';
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { ChevronUp, ChevronDown, Play, Pause, Minus, Plus, X, Volume2, VolumeX } from "lucide-react";
@@ -28,6 +29,7 @@ interface CollapsibleFloatingTimerProps {
   onRestartTimer?: () => void; // Premium: restart a new timed session in-session
   onKeepReadingUntimed?: () => void; // Premium: keep reading with timer off
   onSaveStoryNow?: () => void; // Premium: save the current story now
+  endConfirm: TapTwice; // Guest: the screen's one "Tap again to end", shared with the phone dock
   /**
    * Docked: in the page's own flow (above the story) instead of floating. A floating timer
    * covered the story picture and its controls lay across the picture's edge (27 Oct 2026).
@@ -49,6 +51,7 @@ export const CollapsibleFloatingTimer = ({
   onRestartTimer,
   onKeepReadingUntimed,
   onSaveStoryNow,
+  endConfirm,
   docked = false,
 }: CollapsibleFloatingTimerProps) => {
   const { t } = useTranslation();
@@ -63,9 +66,6 @@ export const CollapsibleFloatingTimer = ({
   useEffect(() => { if (isReading) setStartedOnce(true); }, [isReading]);
   const [expiredAcknowledged, setExpiredAcknowledged] = useState(false); // Prevent re-trigger loop at 0s
   const [showEndSessionConfirm, setShowEndSessionConfirm] = useState(false); // Confirmation for guest users ending session
-  // Two-tap confirm state for the new top-right "End Session" pill (guest only)
-  const [endConfirmArmed, setEndConfirmArmed] = useState(false);
-  const endConfirmTimerRef = useRef<string | null>(null);
   // Celebration sound mute preference
   const [muted, setMuted] = useState<boolean>(() => {
     try { return localStorage.getItem('celebrationMuted') === '1'; } catch { return false; }
@@ -300,30 +300,8 @@ useEffect(() => {
         {!isPremium && (
           <button
             type="button"
-            onClick={() => {
-              if (!endConfirmArmed) {
-                setEndConfirmArmed(true);
-                // Subtle haptic feedback on supported mobile devices
-                try {
-                  if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-                    navigator.vibrate(15);
-                  }
-                } catch {
-                  // Silently ignore if vibration API is unavailable or blocked
-                }
-                if (endConfirmTimerRef.current) ManagedTimers.clearTimer(endConfirmTimerRef.current);
-                endConfirmTimerRef.current = ManagedTimers.setTimeout(
-                  () => setEndConfirmArmed(false),
-                  3000,
-                  'CollapsibleFloatingTimer'
-                );
-                return;
-              }
-              if (endConfirmTimerRef.current) ManagedTimers.clearTimer(endConfirmTimerRef.current);
-              setEndConfirmArmed(false);
-              onEndSession();
-            }}
-            aria-label={endConfirmArmed
+            onClick={() => endConfirm.tap(onEndSession)}
+            aria-label={endConfirm.armed
               ? t('floatingTimer.endNowConfirm', 'Tap again to end')
               : t('floatingTimer.endSession', 'End Session')}
             className={cn(
@@ -331,14 +309,14 @@ useEffect(() => {
               "inline-flex items-center gap-1.5 rounded-full",
               "px-3 py-1.5 text-xs font-semibold shadow-lg",
               "border-2 transition-all duration-200 active:scale-95",
-              endConfirmArmed
+              endConfirm.armed
                 ? "bg-destructive text-destructive-foreground border-destructive animate-pulse"
                 : "bg-background text-destructive border-destructive hover:bg-destructive/10"
             )}
           >
             <X className="w-3.5 h-3.5" />
             <span className="whitespace-nowrap">
-              {endConfirmArmed
+              {endConfirm.armed
                 ? t('floatingTimer.endNowConfirm', 'Tap again to end')
                 : t('floatingTimer.endSession', 'End Session')}
             </span>

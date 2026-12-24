@@ -125,6 +125,7 @@ import { useVoiceIntegration } from '@/hooks/useVoiceIntegration';
 import { useGamification } from "@/hooks/useGamification";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useTouchDeviceLongPressNotification } from "@/hooks/useTouchDeviceLongPressNotification";
+import { useTapTwice } from "@/hooks/useTapTwice";
 import { getMobileTextConfig, getMobileStoryContainer, getDifficultyBasedTextConfig, getDifficultyBasedContainer } from "@/utils/mobileTextOptimizations";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { AdaptiveEnhancedLoading } from "@/components/AdaptiveEnhancedLoading";
@@ -160,6 +161,7 @@ import { SessionCacheManager } from "@/services/SessionCacheManager";
 import { StoryVisualStateManager } from "@/services/storyVisualState";
 import { StoryRefreshService } from "@/utils/storyRefresh";
 import { guestSession } from "@/utils/guestSession";
+import { forgetStory } from "@/utils/forgetStory";
 import { APP_CONFIG } from "@/config/appConfig";
 import { ImageGenerationTrigger } from "@/utils/imageGenerationTrigger";
 import { ExpertDifficultyManager } from "@/services/expertDifficultyManager";
@@ -220,6 +222,7 @@ const CleanStoryDisplay: React.FC<CleanStoryDisplayProps> = ({
   const { t } = useTranslation();
   const { toast } = useToast();
   const { isMobile, isTablet, isMobileOrTablet, hasTouchCapability } = useIsMobile();
+  const guestEnd = useTapTwice();
   
   // Image generation toggle state - CRITICAL: Guests ALWAYS have images enabled
   const [imagesEnabled, setImagesEnabled] = useState<boolean>(() => {
@@ -3339,6 +3342,8 @@ const handleDockCoach = () => {
       try { sessionStorage.setItem('last_story_text', displayedStory.join(' ')); } catch {} // Keep full story for upgrades
       saveLastReadStory({ text: displayedStory.join(' '), title: storyTitle || '', pagesRead, wordsRead: totalWordsRead, grade: levelRef.current.grade, readingLevel: levelRef.current.readingLevel, practiceWords });
     }
+    // Ended means ended: a reload, Back or going home must not bring this story back.
+    forgetStory();
     onSessionEnded(sessionStats);
   };
 
@@ -4221,6 +4226,7 @@ const handleRestartTimer = () => {
                     onRestartTimer={isPremium ? handleRestartTimer : undefined}
                     onKeepReadingUntimed={isPremium ? handleKeepReadingUntimed : undefined}
                     onSaveStoryNow={isPremium ? handleSaveStoryNow : undefined}
+                    endConfirm={guestEnd}
                     onDismiss={() => { try { localStorage.setItem('readingTimerEnabled','0'); } catch {} setTimerEnabled(false); setIsTimerRunning(false); setIsTimerCanceled(true); setIsTimerVisible(false); window.dispatchEvent(new CustomEvent('readingTimerToggle', { detail: false })); }}
                   />
               </div>
@@ -4923,7 +4929,8 @@ const handleRestartTimer = () => {
             onVoiceCommand={isPremium ? handleDockVoiceCommand : undefined}
             onCoach={handleDockCoach}
             onSave={isPremium ? handleSaveStoryNow : undefined}
-            onEnd={isPremium ? () => setShowEndSessionConfirm(true) : undefined}
+            onEnd={isPremium ? () => setShowEndSessionConfirm(true) : () => guestEnd.tap(handleEndSession)}
+            endArmed={!isPremium && guestEnd.armed}
             isSaving={isSaving}
             isAudioPlaying={isAudioPlaying}
             isAudioLoading={isAudioLoading}

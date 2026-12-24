@@ -61,7 +61,7 @@ export const StorySessionBreadcrumb: React.FC<StorySessionBreadcrumbProps> = ({
         {storyTitle && (
           <>
             <BreadcrumbSeparator>
-              <ChevronRight className="h-3 w-3 sm:h-4 sm:w-4" />
+              <ChevronRight className="h-3 w-3 sm:h-4 sm:w-4 rtl:rotate-180" />
             </BreadcrumbSeparator>
             <BreadcrumbItem>
               <BreadcrumbLink className="flex items-center gap-1">

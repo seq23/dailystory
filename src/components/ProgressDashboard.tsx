@@ -1,3 +1,4 @@
+import { shortDuration } from '@/i18n/duration';
 import { uiText, useUiLanguage } from "@/i18n/uiText";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -18,12 +19,6 @@ interface ProgressDashboardProps {
 export const ProgressDashboard = ({ userInfo, userId, isVisible, onClose, isPremium = false }: ProgressDashboardProps) => {
   useUiLanguage();
   const progress = useRealProgressData(userId);
-
-  const formatTime = (minutes: number) => {
-    const hours = Math.floor(minutes / 60);
-    const mins = minutes % 60;
-    return hours > 0 ? `${hours}h ${mins}m` : `${mins}m`;
-  };
 
   const formatRelativeTime = (dateStr: string) => {
     const date = new Date(dateStr);
@@ -113,7 +108,7 @@ export const ProgressDashboard = ({ userInfo, userId, isVisible, onClose, isPrem
               <Card className="bg-gradient-to-br from-green-50 to-green-100">
                 <CardContent className="p-6 text-center">
                   <Clock className="w-10 h-10 text-green-600 mx-auto mb-3" />
-                  <div className="text-3xl font-bold text-green-700">{formatTime(progress.totalReadingTimeMinutes)}</div>
+                  <div className="text-3xl font-bold text-green-700">{shortDuration(progress.totalReadingTimeMinutes)}</div>
                   <div className="text-sm text-green-600">{uiText("Reading Time")}</div>
                 </CardContent>
               </Card>

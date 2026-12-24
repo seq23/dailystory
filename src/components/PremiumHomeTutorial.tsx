@@ -226,7 +226,7 @@ export const PremiumHomeTutorial = ({ userName, onNavigate }: PremiumHomeTutoria
             >
               <Sparkles className="w-4 h-4" />
               {uiText("Go to My Stories")}
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4 rtl:rotate-180" />
             </Button>
           </div>
         </CardContent>
@@ -257,7 +257,7 @@ export const PremiumHomeTutorial = ({ userName, onNavigate }: PremiumHomeTutoria
                         onClick={() => onNavigate(feature.action!)}
                       >
                         {uiText("Go to")} {uiText(feature.title)}
-                        <ChevronRight className="w-3 h-3" />
+                        <ChevronRight className="w-3 h-3 rtl:rotate-180" />
                       </Button>
                     )}
                   </div>

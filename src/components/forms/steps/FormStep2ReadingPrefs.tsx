@@ -150,7 +150,7 @@ export const FormStep2ReadingPrefs = ({
             variant="outline"
             className="py-3"
           >
-            <ChevronLeft className="w-4 h-4 mr-2" />
+            <ChevronLeft className="w-4 h-4 mr-2 rtl:rotate-180" />
             {t("formStep2.back", "Back")}
           </MobileOptimizedButton>
 
@@ -159,7 +159,7 @@ export const FormStep2ReadingPrefs = ({
             className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground font-medium py-3"
           >
             {t("formStep2.addPersonalDetails", "Add Personal Details")}
-            <ArrowRight className="w-4 h-4 ml-2" />
+            <ArrowRight className="w-4 h-4 ml-2 rtl:rotate-180" />
           </MobileOptimizedButton>
         </div>
         

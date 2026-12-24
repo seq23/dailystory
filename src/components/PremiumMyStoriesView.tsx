@@ -1,5 +1,6 @@
 import { uiText, useUiLanguage } from "@/i18n/uiText";
 import { useScreenHistory } from "@/hooks/useScreenHistory";
+import { storyAskedFor, storyEnded } from "@/utils/forgetStory";
 import { useState, useEffect, useMemo } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -42,7 +43,8 @@ interface PremiumMyStoriesViewProps {
 
 export const PremiumMyStoriesView = ({ userInfo, isPremium, isSubscriptionActive, onSessionEnded, openNewStoryOnArrival = false, isActive = true }: PremiumMyStoriesViewProps) => {
   useUiLanguage();
-  const [currentView, setCurrentView] = useScreenHistory<'library' | 'reading'>('stories', 'library');
+  const [screen, setCurrentView] = useScreenHistory<'library' | 'reading'>('stories', 'library');
+  const currentView = screen === 'reading' && storyEnded() ? 'library' : screen;
   const [storyVersion, setStoryVersion] = useState(0);
   const [currentStory, setCurrentStory] = useState<(Story & { isFromSavedStory?: boolean }) | null>(null);
   const [showTutorial, setShowTutorial] = useState(false);
@@ -141,6 +143,7 @@ useEffect(() => {
   }
 
   const handleLoadStory = (story: Story) => {
+    storyAskedFor();
     setStoryVersion(v => v + 1);
     setCurrentStory({ ...story, isFromSavedStory: true });
     setCurrentView('reading');
@@ -169,6 +172,8 @@ useEffect(() => {
         onReadingGradeChange={activeChild ? (grade) => setChildReadingGrade(activeChild.id, grade).then(() => undefined) : undefined}
         isPremium={isPremium}
         onSessionEnded={(stats) => {
+          setHasOpenedStory(false); // the ended reader is taken down, words and all
+          setCurrentStory(null);
           onSessionEnded(stats);
         }}
         onHome={handleBackToLibrary}
@@ -231,6 +236,7 @@ useEffect(() => {
           } catch (e) {
             DebugLogger.warn('story', 'Clearing the last story before a new one failed', e);
           }
+          storyAskedFor();
           setStoryVersion(v => v + 1);
           setSpecialRequest(composed);
           setRequestDialogOpen(false);
