@@ -392,7 +392,8 @@ describe("every paid function is wired to the guard", () => {
     for (const fn of ["elevenlabs-tts", "elevenlabs-tts-smart"]) {
       const src = read(`supabase/functions/${fn}/index.ts`);
       const identify = src.indexOf("identifyCaller(req");
-      const cache = src.indexOf("await getCachedAudio(");
+      // The saved audio is read through the one per-account helper (_shared/accountAudio.ts).
+      const cache = src.indexOf("await readSavedAudio(");
       const charge = src.indexOf("chargeCall(caller");
       // Two paid calls since 5 Dec 2026: ElevenLabs (home accounts) and Workers AI (linked and
       // school accounts, supabase/functions/_shared/readAloudVoice.ts). Both come after the charge.

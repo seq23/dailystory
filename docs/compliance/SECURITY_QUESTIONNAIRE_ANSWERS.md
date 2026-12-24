@@ -66,7 +66,7 @@ A: Debug logs: 30 days. Security audit logs: 90 days. Inactive accounts: anonymi
 A: Yes. Users can export all their data in JSON format via the `export-user-data` edge function (GDPR Article 20 — data portability).
 
 **Q18: Can users delete their data?**  
-A: Yes. Full account deletion with cascading removal across all tables is supported via the `delete-user-account` edge function.
+A: Yes. The `delete-user-account` edge function first cancels the account's subscription so it stops charging, then removes the account's saved story audio and its account records, and reports success only when all of that succeeded. A security record and school records are kept.
 
 **Q19: Do you process data for purposes beyond the stated service?**  
 A: No. Data is processed solely to provide the reading platform service.

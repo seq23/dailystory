@@ -128,9 +128,11 @@ describe.each(CALLS)("$fn", ({ fn, body, audioOf }) => {
   });
 });
 
-// The key elevenlabs-tts-smart builds: sha256 of `text|voice|model`.
-const cacheKey = (voice: string, model: string) =>
-  `tts-cache/audio/${createHash("sha256").update(`${STORY}|${voice}|${model}`).digest("hex")}.mp3`;
+// The keys elevenlabs-tts-smart builds: sha256 of `text|voice|model`, in the account's own folder.
+// Files under audio/ were shared by everyone before saved audio belonged to an account.
+const hashOf = (voice: string, model: string) => createHash("sha256").update(`${STORY}|${voice}|${model}`).digest("hex");
+const cacheKey = (voice: string, model: string) => `tts-cache/users/user-1/${hashOf(voice, model)}.mp3`;
+const sharedKey = (voice: string, model: string) => `tts-cache/audio/${hashOf(voice, model)}.mp3`;
 
 describe("stored audio", () => {
   const OLD = new Uint8Array([0x45, 0x4c, 0x45, 0x56]);
@@ -139,6 +141,7 @@ describe("stored audio", () => {
   it("audio ElevenLabs made earlier for the same page is never served", async () => {
     const s = edgeState();
     s.storage![cacheKey("XB0fDUnXU5powFXDhCwa", "eleven_flash_v2_5")] = OLD;
+    s.storage![sharedKey("cora", "@cf/deepgram/aura-2-en")] = OLD;
     const r = await run("elevenlabs-tts-smart", CALLS[0].body, "audio");
     expect(workersAi(r)).toHaveLength(1);
     expect(heard(r)).toEqual(Buffer.from(FAKE_MP3));
