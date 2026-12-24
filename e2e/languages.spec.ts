@@ -388,7 +388,10 @@ for (const lang of LANGUAGES) {
     await page.waitForLoadState('networkidle');
     await page.getByRole('button', { name: catalog(lang).feedback.tooltip }).click();
     await page.getByRole('dialog').locator('button[type="submit"]').click();
-    await expect.soft(page.getByRole('dialog').getByText(say(lang, 'Please enter your feedback'))).toBeVisible();
+    // all three warnings, each in the family's language
+    for (const warning of ['Please choose a rating', 'Please select a category', 'Please enter your feedback']) {
+      await expect.soft(page.getByRole('dialog').getByText(say(lang, warning))).toBeVisible();
+    }
     await look(page, info, lang, 'feedback-empty', problems);
     await page.keyboard.press('Escape');
 
