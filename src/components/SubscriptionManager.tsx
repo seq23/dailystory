@@ -235,7 +235,9 @@ export const SubscriptionManager = ({ showComparison = true }: { showComparison?
               </CardTitle>
               {subscriptionData.subscription_tier && (
                 <Badge variant="secondary">
-                  {subscriptionData.subscription_tier}
+                  {subscriptionData.subscription_tier === 'monthly' ? uiText("Monthly")
+                    : subscriptionData.subscription_tier === 'annual' ? uiText("Yearly")
+                    : subscriptionData.subscription_tier}
                 </Badge>
               )}
             </div>

@@ -21,7 +21,7 @@ function say(lang: string, text: string): string {
 // Names, and the stories themselves, which are English.
 // an invented story for the reader and the ending-choice screen
 const STORY = 'The little fox walks to a big tree. A bird sits on a low branch. The fox sees a blue door and a small red key. The bird waves a wing and sings a song.';
-const NAMES = /Time-2-Read|Time2Read|HeyGetOnMyLevel|Cookie|alt\+T|Spry Labs|Spry|Premium|Stripe|Buddy|Sami|Sam|parent@example\.test|privacy@time-2-read\.com|PDF|CCPA|GDPR|FERPA|DPO|OK|AI|URL|EN|ES|FR|PT|Español|Português|Français|English|Google|Apple|DELETE/g;
+const NAMES = /Time-2-Read|Time2Read|HeyGetOnMyLevel|Cookie|alt\+T|Spry Labs|Spry|Premium|Stripe|Buddy|Sami|Sam|parent@example\.test|privacy@time-2-read\.com|PDF|CCPA|GDPR|FERPA|DPO|OK|AI|URL|EN|ES|FR|PT|Enter|JSON|Español|Português|Français|English|Google|Apple|DELETE/g;
 
 async function words(page: Page): Promise<string[]> {
   return page.evaluate(() => {
@@ -43,6 +43,10 @@ async function words(page: Page): Promise<string[]> {
 
 async function look(page: Page, info: TestInfo, lang: string, screen: string, problems: string[]) {
   await page.waitForLoadState('networkidle');
+  // a sliding menu or toast is measured where it stops, not half way (a spinner never stops and is left alone)
+  await page.evaluate(() => Promise.all(document.getAnimations()
+    .filter((a) => a.playState === 'running' && a.effect?.getComputedTiming().iterations !== Infinity)
+    .map((a) => a.finished.catch(() => null))));
   // first, while the "Start here" chip is still up (it leaves after a few seconds)
   // whole means inside the screen and inside every box around it that cuts what sticks out
   for (const [id, selector] of screen === 'reading'
@@ -157,22 +161,35 @@ async function look(page: Page, info: TestInfo, lang: string, screen: string, pr
     .map((close) => {
       const x = close.getBoundingClientRect();
       const box = close.closest('[role="dialog"]') ?? close.parentElement!;
-      const rects = [...box.querySelectorAll('img, button, a')]
+      const rects: [DOMRect, string][] = [...box.querySelectorAll('img, button, a')]
         .filter((other) => other !== close && !other.contains(close) && other.checkVisibility())
-        .map((other) => other.getBoundingClientRect());
+        .map((other) => [other.getBoundingClientRect(), other.textContent!.trim() || other.tagName]);
       const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
         const parent = node.parentElement!;
         if (close.contains(node) || parent.closest('.sr-only') || !node.textContent!.trim() || !parent.checkVisibility()) continue;
         const range = document.createRange();
         range.selectNodeContents(node);
-        rects.push(...range.getClientRects());
+        rects.push(...[...range.getClientRects()].map((r): [DOMRect, string] => [r, node.textContent!.trim()]));
       }
-      return rects.some((r) => r.width > 1 && r.left < x.right - 2 && r.right > x.left + 2 && r.top < x.bottom - 2 && r.bottom > x.top + 2);
+      return rects.find(([r]) => r.width > 1 && r.left < x.right - 2 && r.right > x.left + 2 && r.top < x.bottom - 2 && r.bottom > x.top + 2)?.[1].slice(0, 40) ?? '';
     }));
   // at desktop width the menu is a fixed side panel and has no X
   if (['auth', 'menu'].includes(screen) && page.viewportSize()!.width < 1000 && !closes.length) problems.push(`${screen}: no close button seen`);
-  if (closes.some(Boolean)) problems.push(`${screen}: the close button covers something at ${page.viewportSize()!.width}`);
+  for (const what of closes.filter(Boolean)) problems.push(`${screen}: the close button covers "${what}" at ${page.viewportSize()!.width}`);
+  // a show-password eye never sits on what is typed in its field
+  const underButton = await page.evaluate(() => [...document.querySelectorAll('input')]
+    .filter((input) => input.checkVisibility())
+    .filter((input) => {
+      const box = input.getBoundingClientRect();
+      const style = getComputedStyle(input);
+      const [left, right] = [box.left + parseFloat(style.paddingLeft), box.right - parseFloat(style.paddingRight)];
+      return [...input.parentElement!.querySelectorAll(':scope > button')].some((button) => {
+        const b = button.getBoundingClientRect();
+        return b.width > 1 && b.left < right - 1 && b.right > left + 1 && b.top < box.bottom - 1 && b.bottom > box.top + 1;
+      });
+    }).map((input) => input.id || input.type));
+  for (const field of underButton) problems.push(`${screen}: a button covers the field "${field}" at ${page.viewportSize()!.width}`);
   // the brand name is shown whole or not at all, never "Tim"
   const cut = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-testid="brand-name"]')].some((name) => {
     const box = name.getBoundingClientRect();
@@ -371,12 +388,13 @@ for (const lang of LANGUAGES) {
     await page.waitForLoadState('networkidle');
     await page.getByRole('button', { name: catalog(lang).feedback.tooltip }).click();
     await page.getByRole('dialog').locator('button[type="submit"]').click();
+    await expect.soft(page.getByRole('dialog').getByText(say(lang, 'Please enter your feedback'))).toBeVisible();
     await look(page, info, lang, 'feedback-empty', problems);
     await page.keyboard.press('Escape');
 
     // a child is removed
     await open('Grown-up settings');
-    await page.getByRole('button', { name: say(lang, 'Edit {{name}}').replace('{{name}}', 'Sam') }).click();
+    await page.getByRole('button', { name: say(lang, 'Edit {{name}}').replace('{{name}}', 'Sam'), exact: true }).click();
     await look(page, info, lang, 'child-edit', problems);
     await page.getByTestId('child-remove').click();
     await look(page, info, lang, 'child-remove', problems);

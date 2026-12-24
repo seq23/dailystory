@@ -98,13 +98,13 @@ export const PasswordResetConfirm = () => {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={uiText("Enter your new password")}
                   required
-                  className={passwordError && password ? "border-red-300" : ""}
+                  className={passwordError && password ? "pe-10 border-red-300" : "pe-10"}
                 />
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                  className="absolute end-0 top-0 h-full px-3 py-2 hover:bg-transparent"
                   onClick={() => setShowPassword(!showPassword)}
                 >
                   {showPassword ? (
@@ -137,13 +137,13 @@ export const PasswordResetConfirm = () => {
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder={uiText("Confirm your new password")}
                   required
-                  className={confirmPassword && !passwordsMatch ? "border-red-300" : ""}
+                  className={confirmPassword && !passwordsMatch ? "pe-10 border-red-300" : "pe-10"}
                 />
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                  className="absolute end-0 top-0 h-full px-3 py-2 hover:bg-transparent"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                 >
                   {showConfirmPassword ? (

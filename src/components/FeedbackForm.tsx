@@ -3,7 +3,8 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslation } from "react-i18next";
-import * as z from "zod";
+// zod/v3: the installed @hookform/resolvers 3 reads ZodError.errors, which zod 4 removed
+import * as z from "zod/v3";
 import { Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";

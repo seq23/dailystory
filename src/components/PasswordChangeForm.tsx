@@ -105,6 +105,7 @@ export function PasswordChangeForm() {
               <Input
                 id="current-password"
                 type={showPasswords.current ? "text" : "password"}
+                className="pe-10"
                 value={formData.currentPassword}
                 onChange={(e) => setFormData(prev => ({ ...prev, currentPassword: e.target.value }))}
                 placeholder={uiText("Enter current password")}
@@ -114,7 +115,7 @@ export function PasswordChangeForm() {
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                className="absolute end-0 top-0 h-full px-3 py-2 hover:bg-transparent"
                 onClick={() => togglePasswordVisibility('current')}
               >
                 {showPasswords.current ? (
@@ -132,6 +133,7 @@ export function PasswordChangeForm() {
               <Input
                 id="new-password"
                 type={showPasswords.new ? "text" : "password"}
+                className="pe-10"
                 value={formData.newPassword}
                 onChange={(e) => setFormData(prev => ({ ...prev, newPassword: e.target.value }))}
                 placeholder={uiText("Enter new password")}
@@ -141,7 +143,7 @@ export function PasswordChangeForm() {
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                className="absolute end-0 top-0 h-full px-3 py-2 hover:bg-transparent"
                 onClick={() => togglePasswordVisibility('new')}
               >
                 {showPasswords.new ? (
@@ -162,6 +164,7 @@ export function PasswordChangeForm() {
               <Input
                 id="confirm-password"
                 type={showPasswords.confirm ? "text" : "password"}
+                className="pe-10"
                 value={formData.confirmPassword}
                 onChange={(e) => setFormData(prev => ({ ...prev, confirmPassword: e.target.value }))}
                 placeholder={uiText("Confirm new password")}
@@ -171,7 +174,7 @@ export function PasswordChangeForm() {
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                className="absolute end-0 top-0 h-full px-3 py-2 hover:bg-transparent"
                 onClick={() => togglePasswordVisibility('confirm')}
               >
                 {showPasswords.confirm ? (
