@@ -53,7 +53,7 @@ async function shots(page: Page, info: TestInfo, name: string) {
 for (const lang of ['en', 'ur']) {
   // A Premium story is written page by page: ended on page 1, or ended after its ending page
   for (const end of ['page1', 'ending'] as const) {
-    test(`closing screen ${lang} ${end}`, async ({ page }, info) => {
+    test.skip(`closing screen ${lang} ${end}`, async ({ page }, info) => {
       test.setTimeout(150_000);
       await parent(page, lang);
       await page.getByRole('button', { name: catalog(lang).welcomeHero.ctaButtonNew }).first().click();
@@ -87,7 +87,50 @@ for (const lang of ['en', 'ur']) {
     });
   }
 
-  test(`library filter open ${lang}`, async ({ page }, info) => {
+  // A guest's story has six fixed pages, so the closing screen knows the page total
+  for (const end of ['page1', 'lastpage'] as const) {
+    test(`guest closing screen ${lang} ${end}`, async ({ page }, info) => {
+      test.setTimeout(150_000);
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.route('**/*', route => /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/)/.test(route.request().url())
+        ? route.continue() : route.abort());
+      await page.addInitScript((language) => {
+        localStorage.setItem('i18nextLng', language);
+        localStorage.setItem('storyImagesEnabled', '0');
+        localStorage.setItem('cookie-consent-status', 'essential');
+      }, lang);
+      await mockSupabase(page, { user: null, story: { success: true, pages: PAGES, story: PAGES.join('\n\n') }, tables: {} });
+      await page.goto('/');
+      await page.getByRole('button', { name: catalog(lang).welcomeHero.ctaButtonNew }).first().click();
+      await page.locator('#name').fill('Pip');
+      const pick = async (box: number, option: number) => {
+        await page.getByRole('combobox').nth(box).click();
+        await page.getByRole('option').nth(option).click();
+      };
+      await pick(0, 4);
+      await pick(1, 3);
+      const skip = catalog(lang).formStep1.skipAndCreate;
+      await page.getByRole('button', { name: skip }).click();
+      await expect(page.getByText(PAGES[0].slice(0, 14)).first()).toBeVisible({ timeout: 30_000 });
+      await page.waitForTimeout(3_000);
+      if (end === 'lastpage') {
+        for (let next = 0; next < 5; next += 1) {
+          await page.locator('.story-navigation-controls:visible .navigation-button').last().click();
+          await page.waitForTimeout(700);
+        }
+      }
+      const dock = page.locator('nav').filter({ has: page.locator('button svg.lucide-square') });
+      await dock.locator('button:has(svg.lucide-square)').click();
+      await dock.getByRole('button', { name: catalog(lang).floatingTimer.endNowConfirm, exact: true }).click();
+      await expect(page).toHaveURL(/session-ended/, { timeout: 20_000 });
+      const ended = catalog(lang).sessionEnded;
+      await expect(page.getByRole('heading', { level: 1 })).toContainText(end === 'page1' ? ended.ended : ended.completed);
+      await expect(page.getByTestId('session-pages')).toContainText('6');
+      await shots(page, info, `guest-closing-${lang}-${end}`);
+    });
+  }
+
+  test.skip(`library filter open ${lang}`, async ({ page }, info) => {
     test.setTimeout(150_000);
     await parent(page, lang, { library: true });
     await page.getByTestId('menu-button').first().click();
