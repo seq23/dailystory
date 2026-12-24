@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useMatch } from "react-router-dom";
 import { RetainedReader } from "@/components/RetainedReader";
 import { MobileWrapper } from "@/components/MobileWrapper";
 import { FloatingFeedback } from "@/components/FloatingFeedback";
@@ -19,6 +19,8 @@ import Terms from "./pages/Terms";
 import Auth from "./pages/Auth";
 import Institutions from "./pages/Institutions";
 import SampleClass from "./pages/SampleClass";
+import GroupRead from "./pages/GroupRead";
+import { GROUP_PATH } from "./lib/groupStory";
 import ResetPassword from "./pages/ResetPassword";
 import PromptTesting from "./pages/PromptTesting";
 import { AdminOnly } from "./components/AdminOnly";
@@ -60,6 +62,11 @@ const queryClient = new QueryClient({
   },
 });
 
+/** "Read to a group" goes on a shared screen: none of the app's pop-ups, voice panel or banners. */
+function AppChrome({ children }: { children: React.ReactNode }) {
+  return useMatch(GROUP_PATH) ? null : <>{children}</>;
+}
+
 const App = () => {
   useUiLanguage();
   // Initialize development tools conditionally for performance
@@ -96,8 +103,10 @@ const App = () => {
       <TooltipProvider>
         <MobileWrapper>
           <BrowserRouter>
-            <Toaster />
-            <Sonner />
+            <AppChrome>
+              <Toaster />
+              <Sonner />
+            </AppChrome>
             
             <RetainedReader reader={<Index />}><Routes>
               <Route path="/" element={null} />
@@ -108,6 +117,7 @@ const App = () => {
               <Route path="/auth" element={<Auth />} />
               <Route path="/schools" element={<Institutions />} />
               <Route path="/schools/sample" element={<SampleClass />} />
+              <Route path={GROUP_PATH} element={<GroupRead />} />
               <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/privacy" element={<Privacy />} />
               <Route path="/terms" element={<Terms />} />
@@ -141,12 +151,14 @@ const App = () => {
               ))}
               <Route path="*" element={<NotFound />} />
             </Routes></RetainedReader>
-            <VoiceHUD />
-            <FloatingFeedback />
-            <AudioFallbackNotification />
-            {/* Developer panel: dev builds and admins only (src/lib/devTools.ts) */}
-            {devToolsAllowed() && <UnifiedDebugMonitor />}
-            <CookieConsent />
+            <AppChrome>
+              <VoiceHUD />
+              <FloatingFeedback />
+              <AudioFallbackNotification />
+              {/* Developer panel: dev builds and admins only (src/lib/devTools.ts) */}
+              {devToolsAllowed() && <UnifiedDebugMonitor />}
+              <CookieConsent />
+            </AppChrome>
           </BrowserRouter>
         </MobileWrapper>
       </TooltipProvider>

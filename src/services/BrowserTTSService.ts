@@ -12,6 +12,8 @@ interface BrowserTTSOptions {
   rate?: number;
   pitch?: number;
   volume?: number;
+  /** Where in `text` the voice has got to. Some browser voices never say. */
+  onBoundary?: (charIndex: number) => void;
 }
 
 export class BrowserTTSService {
@@ -91,6 +93,10 @@ export class BrowserTTSService {
             detail: { isPlaying: false, system: 'browser-tts' } 
           }));
           reject(new Error(`Browser TTS error: ${event.error}`));
+        };
+
+        utterance.onboundary = (event) => {
+          if (!event.name || event.name === 'word') options.onBoundary?.(event.charIndex);
         };
 
         // Start speech

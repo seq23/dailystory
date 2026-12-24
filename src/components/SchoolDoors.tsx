@@ -1,10 +1,11 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { GROUP_PATH } from "@/lib/groupStory";
 
 /**
  * /schools for anyone without a school: signed out, or signed in with no school membership.
- * Only doors that work today. A door for reading to a group, or for starting a class, is added
- * in the change that makes it work, never before.
+ * Only doors that work today. A door for starting a class is added in the change that makes it
+ * work, never before.
  */
 export function SchoolDoors({
   signedOut,
@@ -23,6 +24,10 @@ export function SchoolDoors({
         <p>{t("schoolDoors.who")}</p>
       </header>
       <nav aria-label={t("schoolDoors.doors")}>
+        <Link className="school-door" to={GROUP_PATH}>
+          <strong>{t("groupRead.door")}</strong>
+          <span>{t("groupRead.doorNote")}</span>
+        </Link>
         <Link className="school-door" to="/schools/sample">
           <strong>{t("schoolDoors.sampleDoor")}</strong>
           <span>{t("schoolDoors.sampleDoorNote")}</span>
