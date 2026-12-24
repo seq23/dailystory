@@ -2422,6 +2422,7 @@
     "loading_almost_there": "أوشكنا على الانتهاء! نضبط كل التفاصيل...",
     "loading_final_touches": "نضيف اللمسات الأخيرة...",
     "password_too_short": "يجب ألا تقل كلمة المرور عن 8 أحرف",
+    "feedback_pick_rating": "يرجى اختيار تقييم",
     "feedback_pick_category": "يرجى اختيار فئة",
     "feedback_write_something": "يرجى كتابة ملاحظاتك",
     "code_accepted_premium_on_days": "تم قبول الرمز. اشتراك Premium مفعَّل لمدة {{days}} يومًا.",

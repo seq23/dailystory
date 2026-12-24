@@ -2446,6 +2446,7 @@
     "loading_almost_there": "马上就好！正在打磨每个细节……",
     "loading_final_touches": "正在做最后的润色……",
     "password_too_short": "密码至少需要 8 个字符",
+    "feedback_pick_rating": "请选择评分",
     "feedback_pick_category": "请选择类别",
     "feedback_write_something": "请输入您的反馈",
     "code_accepted_premium_on_days": "代码已接受。Premium 已开通 {{days}} 天。",

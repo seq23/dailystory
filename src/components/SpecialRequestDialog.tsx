@@ -286,7 +286,7 @@ export const SpecialRequestDialog: React.FC<SpecialRequestDialogProps> = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[100dvh] w-[calc(100vw-2rem)] max-w-lg grid-cols-1 overflow-y-auto overflow-x-hidden" aria-label={mode === 'new' ? uiText("Start a new story") : uiText("Change this story")} data-testid="new-story-dialog">
         {/* room for the close button on the lines beside it */}
-        <DialogHeader className="px-6 sm:px-0 sm:pe-6">
+        <DialogHeader>
           <DialogTitle>{mode === 'new' ? uiText("New story") : uiText("Change this story")}</DialogTitle>
           <DialogDescription>{uiText("Everything here is optional. Tap the blue button when you're ready.")}</DialogDescription>
         </DialogHeader>

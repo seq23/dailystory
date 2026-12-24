@@ -2584,6 +2584,7 @@
     "loading_almost_there": "Quase lá! Caprichando em cada detalhe...",
     "loading_final_touches": "Dando os últimos retoques...",
     "password_too_short": "A senha precisa ter pelo menos 8 caracteres",
+    "feedback_pick_rating": "Escolha uma nota",
     "feedback_pick_category": "Escolha uma categoria",
     "feedback_write_something": "Escreva seu comentário",
     "code_accepted_premium_on_days": "Código aceito. O Premium está ativo por {{days}} dias.",

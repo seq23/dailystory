@@ -2445,6 +2445,7 @@
     "loading_almost_there": "बस होने ही वाला है! हर बारीकी सँवार रहे हैं...",
     "loading_final_touches": "आखिरी रूप दे रहे हैं...",
     "password_too_short": "पासवर्ड कम से कम 8 अक्षरों का होना चाहिए",
+    "feedback_pick_rating": "कृपया एक रेटिंग चुनें",
     "feedback_pick_category": "कृपया एक श्रेणी चुनें",
     "feedback_write_something": "कृपया अपनी राय लिखें",
     "code_accepted_premium_on_days": "कोड स्वीकार हो गया। Premium {{days}} दिनों के लिए चालू है।",

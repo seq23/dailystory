@@ -2439,6 +2439,7 @@
     "loading_almost_there": "Almost there! Perfecting every detail...",
     "loading_final_touches": "Putting the final touches...",
     "password_too_short": "Password must be at least 8 characters",
+    "feedback_pick_rating": "Please choose a rating",
     "feedback_pick_category": "Please select a category",
     "feedback_write_something": "Please enter your feedback",
     "code_accepted_premium_on_days": "Code accepted. Premium is on for {{days}} days.",

@@ -2464,6 +2464,7 @@
     "loading_almost_there": "Presque fini ! Nous peaufinons chaque détail...",
     "loading_final_touches": "Dernières retouches...",
     "password_too_short": "Le mot de passe doit contenir au moins 8 caractères",
+    "feedback_pick_rating": "Choisissez une note",
     "feedback_pick_category": "Choisissez une catégorie",
     "feedback_write_something": "Saisissez votre avis",
     "code_accepted_premium_on_days": "Code accepté. Premium est activé pour {{days}} jours.",

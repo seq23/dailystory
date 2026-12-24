@@ -134,7 +134,7 @@ async function look(page: Page, info: TestInfo, lang: string, screen: string, pr
       if (['auto', 'scroll'].includes(getComputedStyle(parent).overflowX) && parent.scrollWidth > parent.clientWidth + 1) return false;
     }
     return box.left < -1 || box.right > window.innerWidth + 1;
-  }).map((control) => (control.getAttribute('aria-label') || control.innerText || control.tagName).trim()));
+  }).map((control) => (control.getAttribute('aria-label') || control.innerText || control.outerHTML.slice(0, 120)).trim()));
   for (const text of outside) problems.push(`${screen}: control off the screen "${text}"`);
   // under a story, Back and Next stay inside their card and never cover the page number (23 Dec 2026: at 320 px they did)
   const nav = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.story-navigation-controls')]

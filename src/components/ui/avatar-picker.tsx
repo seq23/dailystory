@@ -82,7 +82,8 @@ export const AvatarPicker = React.forwardRef<
         <legend className="text-base font-semibold text-foreground">
           {t("avatarPicker.picture", "Picture")}
         </legend>
-        <div className="grid grid-cols-3 gap-3 max-w-sm">
+        {/* as many columns as the words allow: three fixed ones cut "Seleccionado" at 320 px */}
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(5.25rem,1fr))] gap-2 max-w-sm">
           {types.map((type) => {
             const selected = value.type === type
             return (
@@ -94,7 +95,7 @@ export const AvatarPicker = React.forwardRef<
                 aria-label={`${uiText("{{type}} picture", { type: uiText(TYPE_LABELS[type]) })}${selected ? uiText(", selected") : ""}`}
                 data-testid={`avatar-type-${type}`}
                 className={cn(
-                  "relative flex flex-col items-center gap-1 rounded-xl p-2 transition",
+                  "relative flex flex-col items-center gap-1 rounded-xl p-1 transition",
                   selected ? "ring-4 ring-primary bg-primary/10" : "ring-1 ring-border hover:ring-primary/50",
                 )}
               >
@@ -112,7 +113,7 @@ export const AvatarPicker = React.forwardRef<
         <legend className="text-base font-semibold text-foreground">
           {t("avatarPicker.skinTone", "Skin tone")}
         </legend>
-        <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 max-w-sm">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(5.25rem,1fr))] gap-2 max-w-sm">
           {tones.map((tone) => {
             const selected = value.skinTone === tone
             return (

@@ -182,7 +182,7 @@ function GradeChoice({ legend, help, testIdPrefix, value, onChange }: {
               data-testid={`${testIdPrefix}-${g.value}`}
               onClick={() => onChange(g.value)}
               className={cn(
-                "min-h-11 flex-1 basis-[28%] rounded-lg border px-2 text-sm font-medium leading-tight transition sm:basis-[22%]",
+                "min-h-11 !min-w-min flex-1 basis-[28%] rounded-lg border px-2 text-sm font-medium leading-tight transition sm:basis-[22%]",
                 selected ? "border-primary bg-primary text-primary-foreground ring-2 ring-primary ring-offset-2" : "bg-background hover:border-primary/60",
               )}
             >

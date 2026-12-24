@@ -2432,6 +2432,7 @@
     "loading_almost_there": "¡Ya casi! Puliendo cada detalle...",
     "loading_final_touches": "Dando los últimos toques...",
     "password_too_short": "La contraseña debe tener al menos 8 caracteres",
+    "feedback_pick_rating": "Elige una calificación",
     "feedback_pick_category": "Elige una categoría",
     "feedback_write_something": "Escribe tu comentario",
     "code_accepted_premium_on_days": "Código aceptado. Premium está activo durante {{days}} días.",

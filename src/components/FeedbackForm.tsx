@@ -16,7 +16,7 @@ import { DebugLogger } from "@/services/DebugLogger";
 
 // Built when the form opens, so its two warnings are in the language on screen.
 const buildFeedbackSchema = () => z.object({
-  rating: z.number().min(1).max(5),
+  rating: z.number().min(1, uiText("Please choose a rating")).max(5),
   category: z.string().min(1, uiText("Please select a category")),
   message: z.string().min(1, uiText("Please enter your feedback")),
 });

@@ -105,7 +105,7 @@ export function PasswordChangeForm() {
               <Input
                 id="current-password"
                 type={showPasswords.current ? "text" : "password"}
-                className="pe-10"
+                className="pe-11"
                 value={formData.currentPassword}
                 onChange={(e) => setFormData(prev => ({ ...prev, currentPassword: e.target.value }))}
                 placeholder={uiText("Enter current password")}
@@ -133,7 +133,7 @@ export function PasswordChangeForm() {
               <Input
                 id="new-password"
                 type={showPasswords.new ? "text" : "password"}
-                className="pe-10"
+                className="pe-11"
                 value={formData.newPassword}
                 onChange={(e) => setFormData(prev => ({ ...prev, newPassword: e.target.value }))}
                 placeholder={uiText("Enter new password")}
@@ -164,7 +164,7 @@ export function PasswordChangeForm() {
               <Input
                 id="confirm-password"
                 type={showPasswords.confirm ? "text" : "password"}
-                className="pe-10"
+                className="pe-11"
                 value={formData.confirmPassword}
                 onChange={(e) => setFormData(prev => ({ ...prev, confirmPassword: e.target.value }))}
                 placeholder={uiText("Confirm new password")}
