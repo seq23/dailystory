@@ -1,7 +1,7 @@
 // A saved story reopened on the built site, on a phone and on a computer: the parent sees the
 // story's own words and title with the pictures kept in the account, and nothing is drawn again.
 // A free reader's closing screen says in one line that quizzes are part of Premium.
-// SHOTS=<folder> also writes a picture of each screen; SHOT_PICTURE=<file> is what they show.
+// Each screen is captured (SHOTS=<folder> says where); SHOT_PICTURE=<file> is the picture shown.
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { makeUser, mockSupabase, signInAs, SUPABASE_HOST } from "./support/mockSupabase";
@@ -36,8 +36,10 @@ async function dismissCookies(page: Page) {
   if (await essential.count()) await essential.first().click();
 }
 
+/** Each screen is kept with the run's captures (CI uploads test-results), or in SHOTS. */
 async function shoot(page: Page, name: string) {
-  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name}.png` });
+  const path = process.env.SHOTS ? `${process.env.SHOTS}/${name}.png` : test.info().outputPath(`saved-story-${name}.png`);
+  await page.screenshot({ path });
 }
 
 for (const size of SIZES) {
@@ -51,6 +53,7 @@ for (const size of SIZES) {
         user,
         tables: {
           subscribers: [{ id: "s1", user_id: user.id, email: user.email, subscribed: false, override_premium: true, override_end: until, subscription_tier: "premium" }],
+          child_profiles: [{ id: "22222222-2222-4222-8222-222222222222", parent_user_id: user.id, display_name: "Zuri", age: 7, grade_level: "2", avatar: { type: "prefer-not-to-answer" } }],
           saved_stories: [{ id: "44444444-4444-4444-8444-444444444444", user_id: user.id, title: STORY.title, content: STORY, difficulty: "easy", is_favorite: false, created_at: "2026-12-01T00:00:00Z" }],
         },
       });

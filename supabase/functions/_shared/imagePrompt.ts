@@ -434,6 +434,7 @@ export async function directScene(
             '"family": true only for the child\'s own family, ' +
             '"skin", "hair", "clothes": only what the story itself says about them, else "", ' +
             '"colour": for an animal the colour the story says, else "", ' +
+            '"look": anything else the story says about how they look, as words that fit after "with", such as "glasses" or "one round blue eye", else "", ' +
             '"on_page": the exact words copied from the current page that name them or mean them, such as their name or "they"; ' +
             '"" when the current page does not, or only talks or thinks about someone who is not there}\n' +
             'Grandma, grandpa and anyone elderly are "old woman" or "old man". A robot, toy or creature that acts like a character is "animal", with its "species" such as "green robot".\n' +

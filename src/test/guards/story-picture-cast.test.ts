@@ -180,6 +180,28 @@ describe("a page with no person, or with animals", () => {
   });
 });
 
+describe("what the story says about how somebody looks", () => {
+  const robot = { who: "Bolt", kind: "animal", species: "green robot", colour: "green", look: "one round blue eye", count: 1, on_page: "seeds" };
+
+  it("a colour the species already names is said once", async () => {
+    const prompt = await draw({ action: "The child and [1] wave", cast: [robot] });
+    expect(prompt).not.toContain("green green");
+    expect(prompt).toContain("The child and the green robot wave.");
+  });
+
+  it("the extra look is drawn, for an animal and for a person, with \"with\" said once", async () => {
+    const prompt = await draw({ action: "The child, [1] and [2] wave", cast: [robot, { ...rose, look: "with round glasses" }] });
+    expect(prompt).toContain("one green robot with one round blue eye");
+    expect(prompt).toMatch(/wearing [^.]+ with round glasses/);
+    expect(prompt).not.toContain("with with");
+  });
+
+  it("a name in the extra look never reaches the drawing model", async () => {
+    const prompt = await draw({ action: "The child and [1] wave", cast: [{ ...robot, look: "a badge saying Quillon" }] });
+    expect(prompt).not.toMatch(/Quillon|badge/i);
+  });
+});
+
 describe("a busy page", () => {
   it("a writer that needs nine seconds still gets its scene drawn", async () => {
     const reply = JSON.stringify({ choices: [{ message: { content: JSON.stringify({ action: "The child and [1] dig", cast: [rose] }) } }] });

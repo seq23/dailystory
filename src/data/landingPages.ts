@@ -94,7 +94,7 @@ const collectionPages: LandingPageConfig[] = [
         ],
       },
     ],
-    faqs: [freeFaq, ageFaq("kindergarten kids"), { q: "Do the books have pictures?", a: "Yes. Stories made for your child come with pictures. A kindergartener who cannot read a full sentence yet can look at the pictures, listen, follow the words on screen and tap an underlined word to hear it again." }],
+    faqs: [freeFaq, ageFaq("kindergarten kids"), { q: "Do the books have pictures?", a: "Yes. Stories made for your child come with pictures. The words appear first, and the pictures follow a moment later. A kindergartener who cannot read a full sentence yet can look at the pictures, listen, follow the words on screen and tap an underlined word to hear it again." }],
   },
   {
     slug: "kindergarten-sight-words",

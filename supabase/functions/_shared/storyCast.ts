@@ -21,6 +21,8 @@ export interface CastMember {
   hair: string;
   clothes: string;
   colour: string;
+  /** Anything else the story says about how they look: "glasses", "one round blue eye". */
+  look: string;
   count: number;
   /** The words of the current page that name or mean them, as the writer quoted them. */
   onPage: string;
@@ -31,7 +33,7 @@ export interface CastMember {
 }
 
 /** The words of a member that came from the writer and may reach the drawing model. */
-export const STATED = ['species', 'skin', 'hair', 'clothes', 'colour'] as const;
+export const STATED = ['species', 'skin', 'hair', 'clothes', 'colour', 'look'] as const;
 
 const MAX_CAST = 8;
 
@@ -53,6 +55,7 @@ export function parseCast(raw: unknown): CastMember[] {
       hair: text(m.hair),
       clothes: text(m.clothes),
       colour: text(m.colour),
+      look: text(m.look).replace(/^with /i, ''),
       count: count >= 1 && count <= 4 ? count : kind === 'children' ? 2 : 1,
       onPage: text(m.on_page),
       here: false,
@@ -168,20 +171,23 @@ export function drawCast(
   return cast.map((member) => {
     const { kind } = member;
     if (member.isChild) return { member, handle: 'the child', description: '' };
+    const extra = member.look ? ` with ${member.look}` : '';
     // Family by their kind, so "mum" on one page and "mother" on the next look the same.
     const start = hash(`${child.sessionId}::${member.family ? kind : member.who.toLowerCase() || kind}`);
 
     if (kind === 'animal') {
       const species = member.species || 'animal';
       const pet = PET_COLOURS[species];
-      const colour = member.colour || (pet ? pet[start % pet.length] : '');
+      const stated = member.colour || (pet ? pet[start % pet.length] : '');
+      // "green robot" already says its colour: never "green green robot".
+      const colour = species.split(' ').includes(stated) ? '' : stated;
       const name = [colour, species].filter(Boolean).join(' ');
       const many = member.count > 1;
       const plural = [colour, PLURALS[species] ?? `${species}s`].filter(Boolean).join(' ');
       return {
         member,
         handle: many ? `the ${countWord(member.count)} ${plural}` : `the ${name}`,
-        description: many ? `${countWord(member.count)} ${plural}` : `one ${name}`,
+        description: `${many ? `${countWord(member.count)} ${plural}` : `one ${name}`}${extra}`,
       };
     }
 
@@ -197,7 +203,7 @@ export function drawCast(
       member,
       handle: `the ${NOUN[kind]} in ${inClothes}`,
       // The family shares the child's ancestry, but a grown-up described as a "child" is drawn as one more child.
-      description: `${young} with ${itsHair} and ${skin}${member.family ? `, ${child.ancestry.replace(/\bchild\b/i, NOUN[kind])}` : ''}, wearing ${clothes}`,
+      description: `${young} with ${itsHair} and ${skin}${member.family ? `, ${child.ancestry.replace(/\bchild\b/i, NOUN[kind])}` : ''}, wearing ${clothes}${extra}`,
     };
   });
 }
