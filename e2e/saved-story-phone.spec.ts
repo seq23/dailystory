@@ -7,6 +7,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { makeUser, mockSupabase, signInAs, SUPABASE_HOST } from "./support/mockSupabase";
 
 const SIZES = [
+  { name: "small-phone", width: 320, height: 640 },
   { name: "phone", width: 390, height: 844 },
   { name: "desktop", width: 1280, height: 800 },
 ];
