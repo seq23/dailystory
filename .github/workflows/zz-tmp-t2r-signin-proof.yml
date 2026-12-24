@@ -1,0 +1,22 @@
+name: tmp t2r signin proof
+# One-off for the log functions' sign-in fix, never merged: each fix undone and its test seen red, and the type check.
+on:
+  push:
+    branches: ['tmp/t2r-signin-proof*']
+permissions:
+  contents: read
+jobs:
+  mutations:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx tsc --noEmit -p tsconfig.app.json && npx tsc --noEmit -p tsconfig.node.json && echo TSC_CLEAN
+      - run: npx vitest run src/test/edge/log-signin.test.ts 2>&1 | grep -v DEP0169 | grep -v '^ *$' | head -150
+        shell: bash {0}
+      - run: python3 .github/proof/mutate.py 1 1
