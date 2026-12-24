@@ -1,0 +1,85 @@
+name: tmp t2r 253 proof
+# One-off for PR 253, never merged: each fix undone and its test seen red, the tests and type check
+# as built, and the saved-story browser test at 390 px and on a computer. Made-up story only.
+on:
+  push:
+    branches: ['tmp/t2r-253-proof*']
+permissions:
+  contents: read
+jobs:
+  mutations:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: python3 .github/proof/mutate.py ${{ matrix.shard }} 4
+
+  robot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx tsc --noEmit -p tsconfig.app.json && npx tsc --noEmit -p tsconfig.node.json && echo TSC_CLEAN
+      - name: tally of each test file this PR touches
+        run: |
+          bad=0
+          for f in $(cat .github/proof/test-files.txt); do
+            if npx vitest run "$f" > /tmp/one.txt 2>&1; then state=GREEN; else state=RED; bad=1; fi
+            echo "FILE $state $f -> $(sed 's/\x1b\[[0-9;]*m//g' /tmp/one.txt | grep -E '^ +Tests ' | tr -s ' ')"
+          done
+          exit $bad
+
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: as built, with screenshots
+        run: |
+          npm run build
+          npx vite preview --port 4173 --strictPort &
+          npx --yes wait-on@8.0.1 http://localhost:4173 --timeout 60000
+          mkdir -p shots
+          SHOTS="$PWD/shots" SHOT_PICTURE="$PWD/.github/proof/picture.webp" PLAYWRIGHT_BASE_URL=http://localhost:4173 \
+            npx playwright test e2e/saved-story-phone.spec.ts --project=chromium --retries=0 --reporter=list
+      - name: kept pictures dropped from the reopened story, test must go red
+        run: |
+          sed -i 's/const savedPictures = { \.\.\.picturesInStory(currentStory), \.\.\.opened };/const savedPictures = { ...picturesInStory(currentStory) };/' src/components/CleanStoryDisplay.tsx
+          git diff --quiet -- src/components/CleanStoryDisplay.tsx && { echo "mutation did not apply"; exit 1; }
+          npm run build
+          npx vite preview --port 4174 --strictPort &
+          npx --yes wait-on@8.0.1 http://localhost:4174 --timeout 60000
+          if PLAYWRIGHT_BASE_URL=http://localhost:4174 npx playwright test e2e/saved-story-phone.spec.ts --project=chromium \
+              --retries=0 --reporter=list --output=test-results-mutated -g "kept pictures" > /tmp/mutated.txt 2>&1; then
+            echo "SURVIVED: the test stayed green with the kept pictures dropped"; exit 1
+          fi
+          sed 's/\x1b\[[0-9;]*m//g' /tmp/mutated.txt | grep -E "✘|Error:|Locator|story-pictures|passed|failed" | head -30
+          grep -q 'img\[src=' /tmp/mutated.txt || { echo "red, but not on the missing picture"; exit 1; }
+          echo MUTATED_RED
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: shots
+          path: |
+            shots/
+            test-results/

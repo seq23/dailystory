@@ -1,0 +1,548 @@
+[
+ [
+  "hair sentence removed from the story writer prompt",
+  "supabase/functions/generate-adaptive-story/streamlined-handler.ts",
+  "use exactly this): ${reader.name} has ${look.hair} and wears ${look.outfit}.",
+  "use exactly this).",
+  "src/test/edge/child-look-shared.test.ts"
+ ],
+ [
+  "trigger sends the raw page number again",
+  "src/utils/imageGenerationTrigger.ts",
+  "options.currentPage + 1\n",
+  "options.currentPage\n",
+  "src/test/guards/story-picture-page.test.tsx"
+ ],
+ [
+  "two asks for one page are not shared",
+  "src/services/StoryImageService.ts",
+  "if (pending) return pending;",
+  "",
+  "src/test/guards/story-picture-page.test.tsx"
+ ],
+ [
+  "cache ignores which words were drawn",
+  "src/services/StoryImageService.ts",
+  "if (cached && cached.page === page) {",
+  "if (cached) {",
+  "src/test/guards/story-picture-page.test.tsx"
+ ],
+ [
+  "an answer for an ended story is kept",
+  "src/services/StoryImageService.ts",
+  "if (this.epoch !== started) return",
+  "if (this.epoch !== this.epoch) return",
+  "src/test/guards/story-picture-page.test.tsx"
+ ],
+ [
+  "late picture shown whatever the page says",
+  "src/utils/isStillThePage.ts",
+  "words !== undefined && story[index] === words",
+  "words !== undefined",
+  "src/test/guards/story-picture-page.test.tsx"
+ ],
+ [
+  "reader screen stops asking on one path",
+  "src/components/CleanStoryDisplay.tsx",
+  "if (!isStillThePage(storyNowRef.current, pageIndex, pageText)) return;",
+  "",
+  "src/test/guards/story-picture-page.test.tsx"
+ ],
+ [
+  "records use the vendored stand-in client again",
+  "supabase/functions/runware-generate-image/index.ts",
+  "'https://esm.sh/@supabase/supabase-js@2.57.4?target=deno'",
+  "'../_shared/vendor/supabase-js.ts'",
+  "src/test/edge/runware-pictures-watched.test.ts"
+ ],
+ [
+  "scene writer asked only once per try budget",
+  "supabase/functions/_shared/imagePrompt.ts",
+  "const SCENE_TRIES = 3;",
+  "const SCENE_TRIES = 1;",
+  "src/test/edge/runware-pictures-watched.test.ts"
+ ],
+ [
+  "friend named in the action is not turned into their tag",
+  "supabase/functions/_shared/imagePrompt.ts",
+  "if (field === 'action') return text.replace(wordRe(who), tag);",
+  "if (field === 'action') return text;",
+  "src/test/guards/story-picture-cast.test.ts"
+ ],
+ [
+  "someone the writer adds is drawn without the page holding their words",
+  "supabase/functions/_shared/imagePrompt.ts",
+  "quoted !== '' && page.includes(quoted)",
+  "quoted !== ''",
+  "src/test/guards/story-picture-cast.test.ts"
+ ],
+ [
+  "a possessive left behind in the place",
+  "supabase/functions/_shared/imagePrompt.ts",
+  "(?:['\u2019]s)?`, 'gu'), '')",
+  "`, 'gu'), '')",
+  "src/test/guards/story-picture-cast.test.ts"
+ ],
+ [
+  "the one person may be drawn twice",
+  "supabase/functions/_shared/imagePrompt.ts",
+  "', shown only once, alone.'",
+  "'.'",
+  "src/test/guards/story-picture-cast.test.ts"
+ ],
+ [
+  "a orange",
+  "supabase/functions/_shared/storyCast.ts",
+  "${/^[aeiou]/.test(colour) ? 'an' : 'a'}",
+  "a",
+  "src/test/guards/story-picture-cast.test.ts"
+ ],
+ [
+  "reopen draws before the stored pictures are in",
+  "src/components/CleanStoryDisplay.tsx",
+  "        setIsStoryStable(false);\n        setPageImages({});\n        setIsLoading(false);",
+  "        setIsStoryStable(true);\n        setPageImages({});\n        setIsLoading(false);",
+  "src/test/guards/saved-story-reopen.test.tsx"
+ ],
+ [
+  "reopen never asks for the stored pictures",
+  "src/components/CleanStoryDisplay.tsx",
+  "currentStory.savedId ? await openStoryPictures(currentStory.savedId) : {}",
+  "{} as Record<number, string>",
+  "src/test/guards/saved-story-reopen.test.tsx"
+ ],
+ [
+  "save claims what was asked, not what was kept",
+  "src/services/savedStoryPictures.ts",
+  "return { kept: asked.filter((a) => kept.includes(a.page)).length, wanted: asked.length };",
+  "return { kept: asked.length, wanted: asked.length };",
+  "src/test/guards/saved-story-reopen.test.tsx"
+ ],
+ [
+  "a failed delete passes silently",
+  "src/services/savedStoryPictures.ts",
+  "if (error) throw new Error(error.message);\n}",
+  "}",
+  "src/test/guards/saved-story-reopen.test.tsx"
+ ],
+ [
+  "pictures that never come hold the story",
+  "src/services/savedStoryPictures.ts",
+  "timer = setTimeout(() => reject(new Error('timed out')), waitMs);",
+  "",
+  "src/test/guards/saved-story-reopen.test.tsx"
+ ],
+ [
+  "any host's picture is fetched",
+  "supabase/functions/_shared/savedPictures.ts",
+  "url.hostname === PICTURE_HOST && ",
+  "",
+  "src/test/edge/saved-pictures.test.ts"
+ ],
+ [
+  "redirects followed",
+  "supabase/functions/_shared/savedPictures.ts",
+  "redirect: \"error\", ",
+  "",
+  "src/test/edge/saved-pictures.test.ts"
+ ],
+ [
+  "non-pictures kept",
+  "supabase/functions/_shared/savedPictures.ts",
+  "!TYPES.includes(type) || ",
+  "",
+  "src/test/edge/saved-pictures.test.ts"
+ ],
+ [
+  "a refused upload claimed kept",
+  "supabase/functions/_shared/savedPictures.ts",
+  "        if (!error) {\n",
+  "        if (true) {\n",
+  "src/test/edge/saved-pictures.test.ts"
+ ],
+ [
+  "free accounts keep pictures",
+  "supabase/functions/story-pictures/index.ts",
+  "if (!adminUserIds().includes(user.id) && !(await planIsPremium(user.id, \"saved pictures\"))) {",
+  "if (false) {",
+  "src/test/edge/saved-pictures.test.ts"
+ ],
+ [
+  "another account's story is served",
+  "supabase/functions/_shared/savedPictures.ts",
+  ".eq(\"id\", storyId).eq(\"user_id\", userId).maybeSingle();",
+  ".eq(\"id\", storyId).maybeSingle();",
+  "src/test/edge/saved-pictures.test.ts"
+ ],
+ [
+  "a story deleted mid-copy keeps its files",
+  "supabase/functions/_shared/savedPictures.ts",
+  "  if (!exists) {\n",
+  "  if (false) {\n",
+  "src/test/edge/saved-pictures.test.ts"
+ ],
+ [
+  "a picture shown beside changed words",
+  "supabase/functions/_shared/savedPictures.ts",
+  "new TextEncoder().encode(text.trim())",
+  "new TextEncoder().encode(\"\")",
+  "src/test/edge/saved-pictures.test.ts"
+ ],
+ [
+  "story removed though files remain",
+  "supabase/functions/_shared/savedPictures.ts",
+  "return (await storyFiles(sb, userId, storyId)).length === 0;",
+  "return true;",
+  "src/test/edge/saved-pictures.test.ts"
+ ],
+ [
+  "account delete leaves pictures",
+  "supabase/functions/delete-user-account/index.ts",
+  "eraseFolder(supabaseAdmin, PICTURE_BUCKET, ",
+  "eraseFolder(supabaseAdmin, \"nothing-here\", ",
+  "src/test/edge/saved-pictures.test.ts"
+ ],
+ [
+  "export crashes when pictures cannot be read",
+  "supabase/functions/export-user-data/index.ts",
+  "value?.length ?? \"not read\"",
+  "value.length",
+  "src/test/edge/saved-pictures.test.ts"
+ ],
+ [
+  "count not stated",
+  "supabase/functions/_shared/imagePrompt.ts",
+  "people === 0\n      ? 'There are no people in this picture.'",
+  "people === -1\n      ? 'There are no people in this picture.'",
+  "src/test/guards/story-picture-cast.test.ts"
+ ],
+ [
+  "friend not described",
+  "supabase/functions/_shared/imagePrompt.ts",
+  "...others.map((d) => `${capital(d.handle)} is ${d.description}.`),",
+  "",
+  "src/test/guards/story-picture-cast.test.ts"
+ ],
+ [
+  "cast looks from page order, not name",
+  "supabase/functions/_shared/storyCast.ts",
+  "const start = hash(`${child.sessionId}::${member.family ? kind : member.who.toLowerCase() || kind}`);",
+  "const start = hash(`${child.sessionId}::${cast.indexOf(member)}`);",
+  "src/test/guards/story-picture-cast.test.ts"
+ ],
+ [
+  "child drawn twice when listed in cast",
+  "supabase/functions/_shared/imagePrompt.ts",
+  "const isChild = self.includes(member.who.toLowerCase());",
+  "const isChild = false;",
+  "src/test/guards/story-picture-cast.test.ts"
+ ],
+ [
+  "cast words not checked",
+  "supabase/functions/_shared/imagePrompt.ts",
+  "for (const word of STATED) checked[word] = clean(member[word], `cast ${word}`);",
+  "",
+  "src/test/guards/story-picture-cast.test.ts"
+ ],
+ [
+  "absent people still drawn",
+  "supabase/functions/_shared/imagePrompt.ts",
+  "drawn.filter((d) => d.member.here)",
+  "drawn.filter((d) => !d.member.isChild)",
+  "src/test/guards/story-picture-cast.test.ts"
+ ],
+ [
+  "story so far not passed to the writer",
+  "supabase/functions/runware-generate-image/index.ts",
+  "payload.storySoFar.slice(0, 40_000)",
+  "undefined",
+  "src/test/edge/runware-pictures-watched.test.ts"
+ ],
+ [
+  "client sends no story so far",
+  "src/services/StoryImageService.ts",
+  "before.join('\\n')",
+  "''",
+  "src/test/guards/story-picture-page.test.tsx"
+ ],
+ [
+  "story so far kept across stories",
+  "src/services/StoryImageService.ts",
+  "this.told.delete(sessionId);",
+  "",
+  "src/test/guards/story-picture-page.test.tsx"
+ ],
+ [
+  "drawn after reopen not kept",
+  "src/components/CleanStoryDisplay.tsx",
+  "const late = latePictures(savedCopy, story, pageImages);",
+  "const late: Record<number, string> = {};",
+  "src/test/guards/saved-story-reopen.test.tsx"
+ ],
+ [
+  "save forgets the saved copy",
+  "src/components/CleanStoryDisplay.tsx",
+  "setSavedCopy({ id: saved.id, pages: story, asked: new Set(Object.values(pageImages)) });",
+  "",
+  "src/test/guards/saved-story-reopen.test.tsx"
+ ],
+ [
+  "stored pictures sent again",
+  "src/components/CleanStoryDisplay.tsx",
+  "asked: new Set(Object.values(opened)) }",
+  "asked: new Set<string>() }",
+  "src/test/guards/saved-story-reopen.test.tsx"
+ ],
+ [
+  "picture of other words kept",
+  "src/services/savedStoryPictures.ts",
+  "story[index] !== copy.pages[index] ||",
+  "",
+  "src/test/guards/saved-story-reopen.test.tsx"
+ ],
+ [
+  "scene writer given only 7s",
+  "supabase/functions/_shared/imagePrompt.ts",
+  "const SCENE_TRY_MS = 14_000;",
+  "const SCENE_TRY_MS = 7_000;",
+  "src/test/guards/story-picture-cast.test.ts"
+ ],
+ [
+  "free account gets a quiz",
+  "supabase/functions/generate-quiz/index.ts",
+  "if (standing === \"free\") return",
+  "if (false) return",
+  "src/test/edge/quiz-premium.test.ts"
+ ],
+ [
+  "unread plan treated as fine",
+  "supabase/functions/generate-quiz/index.ts",
+  "if (standing === \"unknown\") {",
+  "if (false) {",
+  "src/test/edge/quiz-premium.test.ts"
+ ],
+ [
+  "unread lookup called free",
+  "supabase/functions/_shared/premiumPlan.ts",
+  "return unread ? \"unknown\" : \"free\";",
+  "return \"free\";",
+  "src/test/edge/quiz-premium.test.ts"
+ ],
+ [
+  "refusal turned into a device quiz",
+  "src/lib/quiz.ts",
+  "if (refused) return { questions: [], source: \"fallback\", refused };",
+  "",
+  "src/test/edge/quiz-premium.test.ts"
+ ],
+ [
+  "unread plan not reported to the browser",
+  "src/lib/quiz.ts",
+  "? \"unknown\" : null;",
+  "? null : null;",
+  "src/test/edge/quiz-premium.test.ts"
+ ],
+ [
+  "no plan line on the quiz",
+  "src/components/ComprehensionQuiz.tsx",
+  "setNotInPlan(true); return;",
+  "setNotInPlan(false); return;",
+  "src/test/guards/quiz-premium-screen.test.tsx"
+ ],
+ [
+  "unread plan shown as a short story",
+  "src/components/ComprehensionQuiz.tsx",
+  "if (quiz.refused) throw new Error(uiText('We could not check your plan. Please try again.'));",
+  "",
+  "src/test/guards/quiz-premium-screen.test.tsx"
+ ],
+ [
+  "no plan button",
+  "src/components/ComprehensionQuiz.tsx",
+  "<MobileOptimizedButton onClick={onUpgrade}>{t('sessionEnded.premiumBenefits.upgradeToPremium', 'Upgrade to Premium')}</MobileOptimizedButton>",
+  "<span />",
+  "src/test/guards/quiz-premium-screen.test.tsx"
+ ],
+ [
+  "free card has no quiz line",
+  "src/pages/SessionEnded.tsx",
+  "{t('postSession.quizPremium', 'Quizzes are part of Premium.')}",
+  "",
+  "src/test/guards/quiz-premium-screen.test.tsx"
+ ],
+ [
+  "the site says no pictures again",
+  "src/components/PricingSection.tsx",
+  "Each session has a story with pictures and underlined words to tap",
+  "Each session has no pictures for now, and underlined words to tap",
+  "src/test/guards/story-picture-wording.test.ts"
+ ],
+ [
+  "Chinese says no pictures again",
+  "src/i18n/locales/zh.json",
+  "\u7ed8\u5236\u63d2\u56fe\u2026",
+  "\u6682\u65f6\u6ca1\u6709\u56fe\u7247",
+  "src/test/guards/story-picture-wording.test.ts"
+ ],
+ [
+  "a picture promised on every page",
+  "src/components/PricingSection.tsx",
+  "Each session has a story with pictures and",
+  "Each session has a story with a picture on every page and",
+  "src/test/guards/story-picture-wording.test.ts"
+ ],
+ [
+  "people not counted",
+  "supabase/functions/_shared/imagePrompt.ts",
+  ": `There are exactly ${countWord(people)} people in this picture, each different and each drawn once.`,",
+  ": '',",
+  "src/test/guards/story-picture-cast.test.ts"
+ ],
+ [
+  "lone child described twice",
+  "supabase/functions/_shared/imagePrompt.ts",
+  "const doing = people === 1 && !others.length ?",
+  "const doing = false ?",
+  "src/test/guards/story-picture-cast.test.ts"
+ ],
+ [
+  "animals not counted",
+  "supabase/functions/_shared/imagePrompt.ts",
+  "...animals.map((d) => `There ${d.member.count > 1 ? 'are' : 'is'} exactly ${d.description}.`),",
+  "",
+  "src/test/guards/story-picture-cast.test.ts"
+ ],
+ [
+  "animal named twice",
+  "supabase/functions/_shared/imagePrompt.ts",
+  "while (words.length && own.has(words[words.length - 1].toLowerCase())) words.pop();",
+  "",
+  "src/test/guards/story-picture-cast.test.ts"
+ ],
+ [
+  "friend skin changes by page",
+  "supabase/functions/_shared/storyCast.ts",
+  "const start = hash(`${child.sessionId}::${member.family ? kind : member.who.toLowerCase() || kind}`);",
+  "const start = Math.floor(Math.random() * 1000);",
+  "src/test/guards/story-picture-cast.test.ts"
+ ],
+ [
+  "family skin not the child's",
+  "supabase/functions/_shared/storyCast.ts",
+  "const skin = member.skin || (member.family ? child.skin : FRIEND_SKIN[start % FRIEND_SKIN.length]);",
+  "const skin = member.skin || FRIEND_SKIN[start % FRIEND_SKIN.length];",
+  "src/test/guards/story-picture-cast.test.ts"
+ ],
+ [
+  "child drawn again from the cast",
+  "supabase/functions/_shared/storyCast.ts",
+  "if (member.isChild) return { member, handle: 'the child', description: '' };",
+  "",
+  "src/test/guards/story-picture-cast.test.ts"
+ ],
+ [
+  "grown-up called a child",
+  "supabase/functions/_shared/storyCast.ts",
+  "child.ancestry.replace(/\\bchild\\b/i, NOUN[kind])",
+  "child.ancestry",
+  "src/test/guards/story-picture-cast.test.ts"
+ ],
+ [
+  "grown-up second garment uncoloured",
+  "supabase/functions/_shared/storyCast.ts",
+  "man: 'sweater and brown trousers',",
+  "man: 'sweater and trousers',",
+  "src/test/guards/story-picture-cast.test.ts"
+ ],
+ [
+  "absent person drawn",
+  "supabase/functions/_shared/imagePrompt.ts",
+  "const here = drawn.filter((d) => d.member.here).slice(0, MOST_OTHERS);",
+  "const here = drawn.slice(0, MOST_OTHERS);",
+  "src/test/guards/story-picture-cast.test.ts"
+ ],
+ [
+  "the diagnostic asks for the old model",
+  "supabase/functions/system-diagnostics/index.ts",
+  "model: PICTURE_MODEL,",
+  "model: \"runware:100@1\",",
+  "src/test/edge/runware-pictures-watched.test.ts"
+ ],
+ [
+  "a refused health probe says nothing",
+  "supabase/functions/runware-generate-image/index.ts",
+  "console.error(`Health probe row not written:",
+  "void (`Health probe row not written:",
+  "src/test/edge/runware-pictures-watched.test.ts"
+ ],
+ [
+  "robot: colour said once",
+  "supabase/functions/_shared/storyCast.ts",
+  "const colour = species.split(' ').includes(stated) ? '' : stated;",
+  "const colour = stated;",
+  "src/test/guards/story-picture-cast.test.ts"
+ ],
+ [
+  "robot: animal extra look kept",
+  "supabase/functions/_shared/storyCast.ts",
+  "`one ${name}`}${extra}`,",
+  "`one ${name}`}`,",
+  "src/test/guards/story-picture-cast.test.ts"
+ ],
+ [
+  "robot: person extra look kept",
+  "supabase/functions/_shared/storyCast.ts",
+  "wearing ${clothes}${extra}`,",
+  "wearing ${clothes}`,",
+  "src/test/guards/story-picture-cast.test.ts"
+ ],
+ [
+  "robot: 'with' said once",
+  "supabase/functions/_shared/storyCast.ts",
+  "text(m.look).replace(/^with /i, '')",
+  "text(m.look)",
+  "src/test/guards/story-picture-cast.test.ts"
+ ],
+ [
+  "robot: extra look is checked for names",
+  "supabase/functions/_shared/storyCast.ts",
+  "'clothes', 'colour', 'look'] as const;",
+  "'clothes', 'colour'] as const;",
+  "src/test/guards/story-picture-cast.test.ts"
+ ],
+ [
+  "a refused word is let through",
+  "supabase/functions/_shared/imagePrompt.ts",
+  "if (!refused.length) return said;",
+  "if (where || !refused.length) return said;",
+  "src/test/edge/runware-pictures-watched.test.ts"
+ ],
+ [
+  "the page's clothes are ignored",
+  "supabase/functions/_shared/imagePrompt.ts",
+  "${buildCharacterSheet(user)}, wearing ${scene.outfit || look.outfit}",
+  "${buildCharacterSheet(user)}, wearing ${look.outfit}",
+  "src/test/edge/runware-pictures-watched.test.ts"
+ ],
+ [
+  "child description dropped from the picture request",
+  "supabase/functions/_shared/imagePrompt.ts",
+  "`${buildCharacterSheet(user)}, wearing",
+  "`wearing",
+  "src/test/guards/image-prompt-names.test.ts"
+ ],
+ [
+  "the/her left in front of a described person",
+  "supabase/functions/_shared/imagePrompt.ts",
+  "[0].split(' '), ...LEADING_WORDS]);",
+  "[0].split(' ')]);",
+  "src/test/guards/story-picture-cast.test.ts"
+ ],
+ [
+  "character sheet drawn on a no-person page",
+  "supabase/functions/_shared/imagePrompt.ts",
+  "const sheet = scene.childShown ?",
+  "const sheet = true ?",
+  "src/test/guards/story-picture-cast.test.ts"
+ ]
+]

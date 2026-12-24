@@ -1,0 +1,10 @@
+src/test/edge/child-look-shared.test.ts
+src/test/edge/quiz-premium.test.ts
+src/test/edge/runware-pictures-watched.test.ts
+src/test/edge/saved-pictures.test.ts
+src/test/guards/image-prompt-names.test.ts
+src/test/guards/quiz-premium-screen.test.tsx
+src/test/guards/saved-story-reopen.test.tsx
+src/test/guards/story-picture-cast.test.ts
+src/test/guards/story-picture-page.test.tsx
+src/test/guards/story-picture-wording.test.ts
