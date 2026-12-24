@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { makeUser, mockSupabase, signInAs } from './support/mockSupabase';
+import { nothingCut } from './support/nothingCut';
 
 // The narrowest phones we support (320 and 390 px): nothing squeezed into slivers, no example cut off.
 
@@ -36,11 +37,14 @@ for (const width of WIDTHS) {
           const range = document.createRange();
           range.selectNodeContents(node);
           const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top)));
-          return lines.size > 1 && node.getBoundingClientRect().width < 200;
+          // A link inside a sentence has no width of its own to wrap in: its sentence's box does.
+          let room = node;
+          while (getComputedStyle(room).display === 'inline') room = room.parentElement!;
+          return lines.size > 1 && room.getBoundingClientRect().width < 200;
         })
         .map((node) => `${Math.round(node.getBoundingClientRect().width)}px: ${node.textContent!.trim().slice(0, 40)}`));
       expect(slivers).toEqual([]);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      await nothingCut(page);
     });
 
     test(`the sign-up code example at ${width}px in ${lang} is whole`, async ({ page }, testInfo) => {
@@ -81,13 +85,13 @@ for (const width of WIDTHS) {
   });
 }
 
-// Whole-page pictures at phone widths, each with no sideways scroll.
+// Whole-page pictures at phone widths, each with nothing cut off at the side.
 async function wholePage(page: Page, width: number, path: string) {
   await page.screenshot({ path, fullPage: true });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  await nothingCut(page);
 }
 
-test('the whole California privacy page at 390px names the real delete screen, with no sideways scroll', async ({ page }, testInfo) => {
+test('the whole California privacy page at 390px names the real delete screen, with nothing cut off', async ({ page }, testInfo) => {
   await open(page, 390, 'en', '/ccpa');
   await expect(page.getByRole('heading', { name: 'How to Exercise Your Rights' })).toBeVisible();
   await expect(page.getByText('open "Grown-up settings" and choose "Delete My Account"')).toBeVisible();
@@ -96,7 +100,7 @@ test('the whole California privacy page at 390px names the real delete screen, w
 
 for (const width of WIDTHS) {
   for (const lang of ['en', 'ar']) {
-    test(`the whole home page, signed out, at ${width}px in ${lang} has no sideways scroll`, async ({ page }, testInfo) => {
+    test(`the whole home page, signed out, at ${width}px in ${lang} has nothing cut off`, async ({ page }, testInfo) => {
       await open(page, width, lang, '/');
       await expect(page.locator('[data-component="welcome-hero"]')).toBeVisible();
       await expect(page.getByTestId('footer-pitch')).toBeAttached();
@@ -106,7 +110,7 @@ for (const width of WIDTHS) {
     });
   }
 
-  test(`the whole GDPR page at ${width}px shows the request steps with no sideways scroll`, async ({ page }, testInfo) => {
+  test(`the whole GDPR page at ${width}px shows the request steps with nothing cut off`, async ({ page }, testInfo) => {
     await open(page, width, 'en', '/gdpr');
     await expect(page.getByRole('heading', { name: 'How do you make a request?' })).toBeVisible();
     await expect(page.locator('ol > li')).toHaveCount(4);
@@ -114,8 +118,45 @@ for (const width of WIDTHS) {
   });
 }
 
-test('the classroom first step at 320px offers the home plan with no sideways scroll', async ({ page }, testInfo) => {
+test('the classroom first step at 320px offers the home plan with nothing cut off', async ({ page }, testInfo) => {
   await open(page, 320, 'en', '/schools/read');
   await expect(page.getByRole('link', { name: 'Reading at home? Start a free week' })).toBeVisible();
   await wholePage(page, 320, testInfo.outputPath('classroom-first-en-320.png'));
 });
+
+// ". Schools:" once started a line of its own (24 Dec 2026). Each language ends with its own stop.
+const STOPS: Record<string, string> = { en: '.', es: '.', fr: '.', pt: '.', ar: '.', ur: '۔', hi: '।', zh: '。' };
+
+for (const [lang, stop] of Object.entries(STOPS)) {
+  test(`the home footer sentence at 320px in ${lang} never starts a line with a stop or colon`, async ({ page }) => {
+    await open(page, 320, lang, '/');
+    const pitch = page.getByTestId('footer-pitch');
+    await pitch.scrollIntoViewIfNeeded();
+    const strays = await pitch.evaluate((el) => {
+      const out: string[] = [];
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      let before: number | null = null;
+      let spaced = false;
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const text = node.textContent!;
+        for (let i = 0; i < text.length; i += 1) {
+          if (/\s/.test(text[i])) { spaced = true; continue; }
+          const range = document.createRange();
+          range.setStart(node, i);
+          range.setEnd(node, i + 1);
+          const box = range.getClientRects()[0];
+          if (!box) continue;
+          const newLine = before !== null && Math.abs(box.top - before) > box.height / 2;
+          if (/[.:。：۔।]/.test(text[i]) && newLine) out.push(`a line starts with "${text.slice(i, i + 12)}"`);
+          if (/[.。۔।]/.test(text[i]) && spaced) out.push(`a space before "${text.slice(i, i + 12)}"`);
+          before = box.top;
+          spaced = false;
+        }
+      }
+      return out;
+    });
+    expect(strays).toEqual([]);
+    expect((await pitch.textContent())!.endsWith(stop)).toBe(true);
+    await expect(pitch.getByRole('link')).toHaveCount(2);
+  });
+}

@@ -17,6 +17,10 @@ const identicalAllowed = new Set([
 ]);
 const slots = (value: string) => [...value.matchAll(/\{\{\s*([^{}]+)\s*\}\}|(?<!\{)\{([^{}]+)\}(?!\})/g)]
   .map(m => `${m[1] ? 'double:' : 'single:'}${(m[1] || m[2]).trim()}`).sort();
+// A value with no letter in any script (punctuation, digits, symbols, placeholders) has nothing to translate.
+const hasWords = (value: string) => /\p{L}/u.test(value.replace(/\{\{?[^{}]*\}\}?/g, ''));
+const comparable = (value: string) => value.trim().normalize('NFKC').toLowerCase();
+const leftInEnglish = (value: string, source: string) => hasWords(value) && comparable(value) === comparable(source);
 afterEach(async () => { await i18n.changeLanguage('en'); });
 describe('every UI language is complete', () => {
   it.each(['es', 'fr', 'ar', 'hi', 'pt', 'ur', 'zh'])('%s has every English key, translated nonempty text and all placeholders', (language) => {
@@ -26,11 +30,15 @@ describe('every UI language is complete', () => {
       const value = locale[key];
       if (typeof value !== 'string' || !value.trim()) problems.push(`${key}: missing or empty`);
       else {
-        if (value.trim().normalize('NFKC').toLowerCase() === source.trim().normalize('NFKC').toLowerCase() && !identicalAllowed.has(key)) problems.push(`${key}: unchanged English`);
+        if (leftInEnglish(value, source) && !identicalAllowed.has(key)) problems.push(`${key}: unchanged English`);
         if (JSON.stringify(slots(value)) !== JSON.stringify(slots(source))) problems.push(`${key}: changed placeholders`);
       }
     }
     expect(problems).toEqual([]);
+  });
+  it('flags words left in English, and not bare punctuation, digits or placeholders', () => {
+    for (const words of ['Pricing', '. Schools:', 'Page {{page}}.']) expect(leftInEnglish(words, words), words).toBe(true);
+    for (const mark of ['.', ':', '→', '3', '{{page}} / {{total}}']) expect(leftInEnglish(mark, mark), mark).toBe(false);
   });
   it.each(['ar', 'ur', 'ar-SA', 'ur-PK'])('sets RTL at startup and for regional tag %s', (language) => {
     applyDocumentLanguage(language);
