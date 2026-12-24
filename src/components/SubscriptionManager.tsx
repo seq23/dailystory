@@ -45,7 +45,7 @@ export const SubscriptionManager = ({ showComparison = true }: { showComparison?
         body: { flow },
         headers: { Authorization: `Bearer ${session.session.access_token}` },
       });
-      if (error) { toast.error(PAYMENT_TROUBLE); return; }
+      if (error) { toast.error(uiText(PAYMENT_TROUBLE)); return; }
       if (flow === "yearly") {
         dismissIntent();
         toast.success(data?.already ? uiText("You're already on the yearly plan.") : uiText("Switched to yearly: $99 a year."));
@@ -55,7 +55,7 @@ export const SubscriptionManager = ({ showComparison = true }: { showComparison?
       if (data?.url) { clearBillingIntent(); window.location.href = data.url; }
       else toast.error(uiText("Billing page didn't open. Please try again."));
     } catch (error) {
-      toast.error(PAYMENT_TROUBLE);
+      toast.error(uiText(PAYMENT_TROUBLE));
       DebugLogger.error('error', 'Billing flow failed', { error });
     } finally {
       setLoading(false);
@@ -80,7 +80,7 @@ export const SubscriptionManager = ({ showComparison = true }: { showComparison?
       if (error) {
         DebugLogger.error('error', 'Subscription check API error', { error });
         if (error.message?.includes("STRIPE_SECRET_KEY")) {
-          toast.info(PAYMENT_TROUBLE);
+          toast.info(uiText(PAYMENT_TROUBLE));
         } else {
           toast.error(uiText("Failed to check subscription status"));
         }
@@ -113,9 +113,9 @@ export const SubscriptionManager = ({ showComparison = true }: { showComparison?
 
       if (error) {
         if (error.message?.includes("STRIPE_SECRET_KEY")) {
-          toast.error(PAYMENT_TROUBLE);
+          toast.error(uiText(PAYMENT_TROUBLE));
         } else {
-          toast.error(PAYMENT_TROUBLE);
+          toast.error(uiText(PAYMENT_TROUBLE));
         }
         return;
       }
@@ -152,11 +152,11 @@ export const SubscriptionManager = ({ showComparison = true }: { showComparison?
       if (error) {
         const refused = await checkoutErrorMessage(error, data);
         if (refused) {
-          toast.error(refused);
+          toast.error(uiText(refused));
         } else if (error.message?.includes("STRIPE_SECRET_KEY")) {
-          toast.error(PAYMENT_TROUBLE);
+          toast.error(uiText(PAYMENT_TROUBLE));
         } else {
-          toast.error(PAYMENT_TROUBLE);
+          toast.error(uiText(PAYMENT_TROUBLE));
         }
         return;
       }
@@ -235,7 +235,9 @@ export const SubscriptionManager = ({ showComparison = true }: { showComparison?
               </CardTitle>
               {subscriptionData.subscription_tier && (
                 <Badge variant="secondary">
-                  {subscriptionData.subscription_tier}
+                  {subscriptionData.subscription_tier === 'monthly' ? uiText("Monthly")
+                    : subscriptionData.subscription_tier === 'annual' ? uiText("Yearly")
+                    : subscriptionData.subscription_tier}
                 </Badge>
               )}
             </div>

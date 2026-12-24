@@ -7,6 +7,7 @@ import { DebugLogger } from '@/services/DebugLogger';
 import { generateSessionId } from '@/utils/sessionId';
 import type { UserInfo } from '@/types';
 import type { DifficultyLevel } from "@/types";
+import { uiText } from '@/i18n/uiText';
 
 interface AudioControlsOptions {
   text: string;
@@ -339,8 +340,8 @@ export const useAudioControls = ({
       DebugLogger.log('audio', `Hash mismatch detected: UI=${currentUIHash?.slice(0,10)}, Audio=${contentHash?.slice(0,10)} - waiting for sync...`);
       
       toast({
-        title: "Syncing content...",
-        description: "Waiting for content synchronization. This may take a moment during story generation.",
+        title: uiText('Syncing content...'),
+        description: uiText('Waiting for content synchronization. This may take a moment during story generation.'),
         duration: 3000,
       });
       
@@ -353,8 +354,8 @@ export const useAudioControls = ({
         if (newUIHash && newUIHash === contentHash) {
           DebugLogger.log('audio', 'Hash synchronization successful');
           toast({
-            title: "Content synchronized",
-            description: "Audio is now ready to play with synchronized content.",
+            title: uiText('Content synchronized'),
+            description: uiText('Audio is now ready to play with synchronized content.'),
             duration: 1500,
           });
           return true;
@@ -364,8 +365,8 @@ export const useAudioControls = ({
       
       DebugLogger.error('network', '❌ Hash sync timeout - unable to synchronize content');
       toast({
-        title: "Sync timeout",
-        description: "Content synchronization took too long. Please try again.",
+        title: uiText('Sync timeout'),
+        description: uiText('Content synchronization took too long. Please try again.'),
         variant: "destructive",
         duration: 4000,
       });

@@ -41,5 +41,13 @@ for (const [width, name] of [[320, 'Pip'], [320, 'Alexandria-Rose'], [360, 'Alex
     }
     // Where there is room, the name is spelled out beside the logo.
     if (width >= 430) expect(labels).toContain('wordmark');
+    // A logo or name that wrapped under the row still has a box, but nobody sees it.
+    const hidden = await header.evaluate((h) => {
+      const link = h.querySelector('a[href="/"]')!.getBoundingClientRect();
+      return [...h.querySelectorAll('a[href="/"] img, a[href="/"] span')]
+        .map((el) => el.getBoundingClientRect())
+        .filter((r) => r.width > 0 && r.top >= link.bottom - 0.5).length;
+    });
+    expect(hidden, 'logo and name are on the row, not wrapped out of sight').toBe(0);
   });
 }

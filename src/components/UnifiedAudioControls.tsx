@@ -227,7 +227,7 @@ export const UnifiedAudioControls: React.FC<UnifiedAudioControlsProps> = ({
       
       toast({
         title: uiText("Audio Error"),
-        description: "Could not play audio. Trying device voice...",
+        description: uiText('Could not play audio. Trying device voice...'),
         variant: "destructive",
         duration: 3000,
       });
@@ -254,8 +254,8 @@ export const UnifiedAudioControls: React.FC<UnifiedAudioControlsProps> = ({
     const delay = Math.min(5000, Math.pow(2, newRetryCount - 1) * 1000);
     if (delay > 1000) {
       toast({
-        title: "Retrying...",
-        description: `Waiting ${delay / 1000} seconds before retry`,
+        title: uiText('Retrying...'),
+        description: uiText('Waiting {{seconds}} seconds before retry', { seconds: delay / 1000 }),
         duration: delay,
       });
       

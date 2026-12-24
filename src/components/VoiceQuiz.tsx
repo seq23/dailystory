@@ -92,7 +92,7 @@ export const VoiceQuiz: React.FC<VoiceQuizProps> = ({
       try { sessionStorage.setItem(cacheKey, JSON.stringify({ questions: quiz.questions, source: quiz.source })); } catch {}
     } catch (err: any) {
       DebugLogger.error('ui', 'Voice quiz could not be built', err);
-      setGenerationError(err?.message || 'Could not make a quiz for this story');
+      setGenerationError(err?.message || uiText('Could not make a quiz for this story'));
     } finally {
       setIsGenerating(false);
     }
@@ -153,7 +153,7 @@ export const VoiceQuiz: React.FC<VoiceQuizProps> = ({
     if (!isConnected) {
       toast({
         title: uiText("Connect to Buddy"),
-        description: "Please connect to Buddy first to start the voice quiz"
+        description: uiText('Please connect to Buddy first to start the voice quiz')
       });
       return;
     }

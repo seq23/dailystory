@@ -22,14 +22,14 @@ export function FirstChildScreen({ parentName, premiumUntil, hasPremium }: { par
             <span aria-hidden>✓</span> {premiumUntilLabel(premiumUntil) ?? uiText("Premium is on")}
           </p>
         )}
-        <h1 className="text-2xl font-bold text-gray-900">{first ? `Welcome, ${first}!` : uiText("Welcome!")}</h1>
+        <h1 className="text-2xl font-bold text-gray-900">{first ? uiText("Welcome, {{name}}!", { name: first }) : uiText("Welcome!")}</h1>
         <p className="mt-1 text-gray-700">
           {uiText("Who's reading? Add your first child. You can add brothers and sisters next.")}
         </p>
         <div className="mt-6">
           <ChildForm
-            submitLabel="Add child and start reading"
-            onSaved={(c) => toast.success(`Saved: ${c.display_name}. Tap "New Story" to start.`)}
+            submitLabel={uiText("Add child and start reading")}
+            onSaved={(c) => toast.success(uiText('Saved: {{name}}. Tap "New Story" to start.', { name: c.display_name }))}
           />
         </div>
       </div>

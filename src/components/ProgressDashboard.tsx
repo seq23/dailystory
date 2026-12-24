@@ -32,10 +32,10 @@ export const ProgressDashboard = ({ userInfo, userId, isVisible, onClose, isPrem
     const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
     const diffDays = Math.floor(diffHours / 24);
     
-    if (diffHours < 1) return 'Just now';
-    if (diffHours < 24) return `${diffHours}h ago`;
-    if (diffDays === 1) return 'Yesterday';
-    return `${diffDays} days ago`;
+    if (diffHours < 1) return uiText('Just now');
+    if (diffHours < 24) return uiText('{{hours}}h ago', { hours: diffHours });
+    if (diffDays === 1) return uiText('Yesterday');
+    return uiText('{{days}} days ago', { days: diffDays });
   };
 
   // Determine reading level based on activity
@@ -79,7 +79,7 @@ export const ProgressDashboard = ({ userInfo, userId, isVisible, onClose, isPrem
             <CardTitle className="text-3xl font-bold">{uiText("Your Reading Journey")}</CardTitle>
             <CardDescription className="text-lg">
               {hasAnyActivity 
-                ? `${readingLevel.label} · Level ${readingLevel.level}`
+                ? uiText("{{label}} · Level {{level}}", { label: uiText(readingLevel.label), level: readingLevel.level })
                 : uiText("Start reading to track your progress!")}
             </CardDescription>
           </div>
@@ -161,7 +161,7 @@ export const ProgressDashboard = ({ userInfo, userId, isVisible, onClose, isPrem
                   <CardContent>
                     <div className="space-y-3">
                       <div className="flex justify-between">
-                        <span>{readingLevel.label}</span>
+                        <span>{uiText(readingLevel.label)}</span>
                         <span className="font-semibold">{uiText("Level")} {readingLevel.level}</span>
                       </div>
                       <Progress 
@@ -170,8 +170,8 @@ export const ProgressDashboard = ({ userInfo, userId, isVisible, onClose, isPrem
                       />
                       <p className="text-xs text-muted-foreground">
                         {readingLevel.level < 5 
-                          ? `Read more stories to reach the next level!`
-                          : `You've reached the highest level! 🎉`}
+                          ? uiText('Read more stories to reach the next level!')
+                          : uiText("You've reached the highest level! 🎉")}
                       </p>
                     </div>
                   </CardContent>

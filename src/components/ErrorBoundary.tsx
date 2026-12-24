@@ -69,8 +69,8 @@ export class ErrorBoundary extends Component<Props, State> {
                {uiText("Something went wrong")} </CardTitle>
             <CardDescription>
               {isNetworkError 
-                ? 'Network request timed out. Please check your connection and try again.'
-                : 'An unexpected error occurred. Please try refreshing the page.'}
+                ? uiText('Network request timed out. Please check your connection and try again.')
+                : uiText('An unexpected error occurred. Please try refreshing the page.')}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">

@@ -48,6 +48,7 @@ import { RepairService } from './repairService';
 import { NetflixRetryService } from './NetflixRetryService';
 import { NetflixSessionManager } from './NetflixSessionManager';
 import { DebugLogger } from '@/services/DebugLogger';
+import { uiText } from '@/i18n/uiText';
 
 export interface NetflixStoryResult {
   content: string[];
@@ -280,7 +281,7 @@ export class NetflixStyleStoryService {
       "AI is taking a break. You're reading quality backup stories! Parents: This is normal during high demand.";
       
     toast({
-      title: "⚠️ Using Pre-Written Content", 
+      title: uiText('⚠️ Using Pre-Written Content'), 
       description: toastMessage,
       variant: "warning",
       duration: 7000

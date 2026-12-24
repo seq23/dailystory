@@ -120,8 +120,10 @@ export const PremiumHeader = ({
               <span aria-hidden className="text-lg leading-none">☰</span>
               <span className="ml-1 text-xs sm:text-sm">{uiText("Menu")}</span>
             </Button>
-            <a href="/" className="flex items-center gap-1 sm:gap-2 min-w-0" aria-label={uiText("Time-2-Read home")}>
-              <img src="/icon-192.png" alt="" className="h-8 w-8 sm:h-9 sm:w-9 shrink-0" />
+            <a href="/" className="flex h-8 sm:h-9 flex-wrap content-start items-center gap-x-1 sm:gap-x-2 gap-y-4 overflow-hidden min-w-0" aria-label={uiText("Time-2-Read home")}>
+              {/* holds the first line, so a logo with no room drops out of sight whole, never squeezed */}
+              <div aria-hidden="true" className="h-8 w-0 -me-1 sm:h-9 sm:-me-2" />
+              <img src="/icon-192.png" alt="" className="h-8 w-8 sm:h-9 sm:w-9 max-w-none shrink-0" />
               {/* Below 420 px the row has no room for the wordmark beside Menu and the "Reading as"
                   picker (at 320 the picker sat on it): the round logo stands alone there and the
                   link keeps its name (aria-label). e2e/header-phone.spec.ts measures it. */}
@@ -145,7 +147,7 @@ export const PremiumHeader = ({
                   variant="ghost"
                   className="flex items-center gap-1.5 sm:gap-2 px-1.5 sm:px-3 py-1.5 sm:py-2 h-auto rounded-lg border hover:bg-gray-100 shrink-0"
                   data-testid="reader-switcher"
-                  aria-label={activeChild ? `Reading as ${activeChild.display_name}. Tap to switch child` : uiText("Add a child")}
+                  aria-label={activeChild ? uiText("Reading as {{name}}. Tap to switch child", { name: activeChild.display_name }) : uiText("Add a child")}
                 >
                   {switchingToId ? (
                     <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ring-2 ring-primary" aria-hidden><Loader2 className="w-4 h-4 animate-spin" /></span>
@@ -183,9 +185,9 @@ export const PremiumHeader = ({
                         setIsDropdownOpen(false);
                         try {
                           await setActiveChild(c.id);
-                          toast.success(`${c.display_name} is reading now`);
+                          toast.success(uiText('{{name}} is reading now', { name: c.display_name }));
                         } catch (err) {
-                          toast.error(err instanceof Error ? err.message : "Please try again.");
+                          toast.error(err instanceof Error ? err.message : uiText('Please try again.'));
                         }
                       }}
                     >

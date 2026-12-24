@@ -5,6 +5,8 @@ import { uiText } from "@/i18n/uiText";
 import { skillSummary, studentReport, type Source } from "@/lib/institutions/report";
 import { GRADE_PROFILES, type Grade } from "@/lib/grades";
 import { SchoolTable } from "@/components/SchoolTable";
+import { PageByline } from "@/components/PageByline";
+import { usePageHead } from "@/hooks/usePageHead";
 import {
   SAMPLE_ASSESSMENTS,
   SAMPLE_CLASS_NAME,
@@ -64,6 +66,7 @@ function RealThing() {
 export default function SampleClass() {
   const { t, i18n } = useTranslation();
   const [params] = useSearchParams();
+  usePageHead("/schools/sample", t("sampleClass.metaTitle"), t("sampleClass.metaDescription"));
   const student = SAMPLE_STUDENTS.find((s) => s.id === params.get("child"));
   const heading = useRef<HTMLHeadingElement>(null);
   const firstView = useRef(true);
@@ -187,6 +190,7 @@ export default function SampleClass() {
           </section>
         )}
         <RealThing />
+        <PageByline />
       </div>
     </main>
   );

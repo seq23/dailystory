@@ -28,6 +28,11 @@ interface NewStoryCTAProps {
    * on the button (they float 45 px up, onto the story title on the line above).
    */
   narrowRow?: boolean;
+  /**
+   * The button sits at the end of its row (My Stories): the chip lines up with the button's
+   * outer edge and grows inward. Centred under it, a longer "Start here!" (Urdu) was cut.
+   */
+  coachEnd?: boolean;
 }
 
 const NewStoryCTA: React.FC<NewStoryCTAProps> = ({
@@ -43,6 +48,7 @@ const NewStoryCTA: React.FC<NewStoryCTAProps> = ({
   showCoachOnSignIn = true,
   isGeneratingRewrite = false,
   narrowRow = false,
+  coachEnd = false,
 }) => {
   const { t } = useTranslation();
   const label = labelOverride ?? t("common.newStory", "New Story");
@@ -186,6 +192,7 @@ const NewStoryCTA: React.FC<NewStoryCTAProps> = ({
     <span className="relative inline-flex overflow-visible">
       <Button
         ref={btnRef}
+        data-testid="new-story-button"
         onClick={handleClick}
         variant={iconOnly ? "ghost" : "fun"}
         size={iconOnly ? "sm" : "default"}
@@ -228,7 +235,7 @@ const NewStoryCTA: React.FC<NewStoryCTAProps> = ({
           </span>
         ) : (
           <span className="relative inline-grid grid-cols-[auto,1fr] items-center w-full min-w-0">
-            <span className="col-span-1 flex items-center justify-start md:justify-center pr-1 md:pr-2" style={{ width: iconPx }}>
+            <span className="col-span-1 flex items-center justify-start md:justify-center pe-1 md:pe-2" style={{ width: iconPx }}>
               {isGeneratingRewrite ? (
                 <div className="animate-spin rounded-full border-2 border-current border-t-transparent" style={{ width: iconPx, height: iconPx }} aria-label={uiText("Refreshing story")} />
               ) : (
@@ -248,7 +255,7 @@ const NewStoryCTA: React.FC<NewStoryCTAProps> = ({
                 />
               )}
             </span>
-            <span className="col-span-1 min-w-0 text-left whitespace-nowrap text-xs sm:text-sm">{label}</span>
+            <span className="col-span-1 min-w-0 text-start whitespace-nowrap text-xs sm:text-sm">{label}</span>
           </span>
         )}
       </Button>
@@ -259,13 +266,13 @@ const NewStoryCTA: React.FC<NewStoryCTAProps> = ({
           data-testid="start-here-coach"
           className={cn(
             "absolute z-30 pointer-events-none motion-safe:animate-enter flex flex-col-reverse top-full mt-1",
-            narrowRow ? "left-0 items-start" : "left-1/2 -translate-x-1/2 items-center",
+            narrowRow ? "start-0 items-start" : coachEnd ? "end-0 items-end" : "left-1/2 -translate-x-1/2 items-center",
           )}
         >
           <span className="whitespace-nowrap rounded-full border-2 border-primary bg-background text-foreground text-xs font-semibold px-2.5 py-0.5 shadow-md">
             {t("labels.startHere", "Start here!")}
           </span>
-          <svg className={cn("h-2 w-3 -mb-px text-primary", narrowRow && "ml-4")} viewBox="0 0 12 8" aria-hidden="true" focusable="false">
+          <svg className={cn("h-2 w-3 -mb-px text-primary", narrowRow && "ms-4", coachEnd && "me-4")} viewBox="0 0 12 8" aria-hidden="true" focusable="false">
             <path d="M6,0 L12,8 L0,8 Z" fill="currentColor" />
           </svg>
         </span>

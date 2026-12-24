@@ -169,7 +169,8 @@ function GradeChoice({ legend, help, testIdPrefix, value, onChange }: {
     <fieldset className="space-y-2">
       <legend className="text-base font-semibold">{uiText(legend)}</legend>
       <p className="text-xs text-muted-foreground">{uiText(help)}</p>
-      <div className="grid grid-cols-4 sm:grid-cols-6 gap-2" role="radiogroup" aria-label={uiText(legend)}>
+      {/* rows, not equal columns: "Kindergarten" is wider than a third of a phone and spilled out of its button */}
+      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={uiText(legend)}>
         {CHILD_GRADES.map((g) => {
           const selected = value === g.value;
           return (
@@ -181,7 +182,7 @@ function GradeChoice({ legend, help, testIdPrefix, value, onChange }: {
               data-testid={`${testIdPrefix}-${g.value}`}
               onClick={() => onChange(g.value)}
               className={cn(
-                "min-h-11 rounded-lg border text-sm font-medium transition",
+                "min-h-11 !min-w-min flex-1 basis-[28%] rounded-lg border px-2 text-sm font-medium leading-tight transition sm:basis-[22%]",
                 selected ? "border-primary bg-primary text-primary-foreground ring-2 ring-primary ring-offset-2" : "bg-background hover:border-primary/60",
               )}
             >

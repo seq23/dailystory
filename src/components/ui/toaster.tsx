@@ -1,3 +1,4 @@
+import { uiText, useUiLanguage } from "@/i18n/uiText"
 import { useToast } from "@/hooks/use-toast"
 import {
   Toast,
@@ -10,9 +11,10 @@ import {
 
 export function Toaster() {
   const { toasts } = useToast()
+  useUiLanguage()
 
   return (
-    <ToastProvider>
+    <ToastProvider label={uiText("Notification")}>
       {toasts.map(function ({ id, title, description, action, duration, ...props }) {
         return (
           <Toast key={id} duration={duration} {...props}>
@@ -27,7 +29,7 @@ export function Toaster() {
           </Toast>
         )
       })}
-      <ToastViewport />
+      <ToastViewport label={uiText("Notifications ({hotkey})")} />
     </ToastProvider>
   )
 }

@@ -88,13 +88,15 @@ export const WelcomeHero = ({ onGetStarted, onSignIn }: WelcomeHeroProps) => {
             </div>
             
             {/* Company Logo - Centered with overflow protection */}
-            <div className="flex items-center gap-1 flex-1 justify-center min-w-0 px-2">
-              <img 
-                src={logoImage} 
+            <div className="flex h-7 flex-wrap content-start items-center justify-center gap-x-1 gap-y-4 overflow-hidden flex-1 min-w-0">
+              {/* holds the first line, so a logo with no room drops out of sight whole, never squeezed */}
+              <span aria-hidden="true" className="h-7 w-0 -me-1" />
+              <img
+                src={logoImage}
                 alt={uiText("Time-2-Read - Interactive reading platform for children with personalized stories")}
-                className="w-7 h-7 flex-shrink-0 drop-shadow-lg"
+                className="w-7 h-7 max-w-none flex-shrink-0 drop-shadow-lg"
               />
-              <div className="flex items-center font-comic mobile-text-fixed truncate">
+              <div className="flex shrink-0 items-center font-comic mobile-text-fixed" lang="en" dir="ltr" data-testid="brand-name">
                 <span className="text-sm font-bold text-white drop-shadow-lg">Time</span>
                 <span className="text-sm font-schoolbell text-yellow-300 drop-shadow-lg">-2-</span>
                 <span className="text-sm font-bold text-white drop-shadow-lg">Read</span>
@@ -144,7 +146,7 @@ export const WelcomeHero = ({ onGetStarted, onSignIn }: WelcomeHeroProps) => {
                     <SelectValue placeholder={t("welcomeHero.languageSelector.placeholder")} />
                   </SelectTrigger>
                   <SelectContent className="bg-white border border-gray-200 rounded-lg shadow-lg z-50">
-                    <SelectItem value="en">English</SelectItem>
+                    <SelectItem value="en">{uiText('English')}</SelectItem>
                     <SelectItem value="ar">العربية</SelectItem>
                     <SelectItem value="ur">اردو</SelectItem>
                     <SelectItem value="es">Español</SelectItem>
@@ -202,7 +204,7 @@ export const WelcomeHero = ({ onGetStarted, onSignIn }: WelcomeHeroProps) => {
                       -2-
                     </span>
                     <span className="text-lg sm:text-2xl md:text-4xl font-bold text-white drop-shadow-lg">
-                      Read
+                      {uiText('Read')}
                     </span>
                   </div>
                   <p className="text-xs sm:text-sm text-white/80 whitespace-nowrap">{t("welcomeHero.companyTagline")}</p>
@@ -386,9 +388,9 @@ export const WelcomeHero = ({ onGetStarted, onSignIn }: WelcomeHeroProps) => {
             </div>
             <div className="flex items-center gap-2 text-xs text-white/60">
               <span className="text-white/40">{t("welcomeHero.footer.familyOfTools", "Our Family of Tools")}:</span>
-              <a href="/" className="hover:text-white/90 transition-colors font-medium text-white/70">Time-2-Read</a>
+              <a href="/" className="hover:text-white/90 transition-colors font-medium text-white/70">{uiText('Time-2-Read')}</a>
               <span className="text-white/30">·</span>
-              <a href="https://levels.time-2-read.com" target="_blank" rel="noopener noreferrer" className="hover:text-white/90 transition-colors font-medium text-white/70">HeyGetOnMyLevel</a>
+              <a href="https://levels.time-2-read.com" target="_blank" rel="noopener noreferrer" className="hover:text-white/90 transition-colors font-medium text-white/70">{uiText('HeyGetOnMyLevel')}</a>
             </div>
           </div>
 
@@ -397,7 +399,7 @@ export const WelcomeHero = ({ onGetStarted, onSignIn }: WelcomeHeroProps) => {
             <div className="flex items-center gap-2">
               <span>© {new Date().getFullYear()} {t("welcomeHero.footer.companyName")}. {t("welcomeHero.footer.copyright")}</span>
               <span className="text-white/30">·</span>
-              <span data-testid="landing-made-by">{MADE_BY_LINE}</span>
+              <span data-testid="landing-made-by">{uiText(MADE_BY_LINE)}</span>
               <span className="text-white/30">·</span>
               <span data-testid="footer-pitch"> {uiText("Helping children ages 3 to 15 love reading.")} <a href="/pricing" className="underline hover:text-white/80 transition-colors"> {uiText("Try 3 stories free, then 7 days of Premium free")} </a> {uiText(". Schools:")} <a href="mailto:hello@time-2-read.com?subject=School%20pricing" className="underline hover:text-white/80 transition-colors"> {uiText("contact us")} </a>.</span>
             </div>

@@ -19,6 +19,7 @@ import { reportBackupModeUsed } from '@/lib/reportStoryFailure';
 import { readyEnding, type EndingKind } from '../../supabase/functions/_shared/storyEndings';
 import { backupPageFrom, minWordsForGrade } from '../../supabase/functions/_shared/livePage';
 import { readsAtGradeOf } from '../../supabase/functions/_shared/gradeWords';
+import { uiText } from '@/i18n/uiText';
 
 export interface LiveGenerationContext {
   userInfo: UserInfo;
@@ -505,8 +506,8 @@ export class LiveGenerationService {
     
     // Show toast notification for template usage
     toast({
-      title: "⚠️ Using Pre-Written Content",
-      description: "AI is taking a break. You're reading quality backup stories! Parents: This is normal during high demand.",
+      title: uiText('⚠️ Using Pre-Written Content'),
+      description: uiText("AI is taking a break. You're reading quality backup stories! Parents: This is normal during high demand."),
       variant: "warning",
       duration: 7000
     });
@@ -615,8 +616,8 @@ export class LiveGenerationService {
     
     // Show toast notification for template usage
     toast({
-      title: "⚠️ Using Pre-Written Content",
-      description: "AI is taking a break. You're reading quality backup stories! Parents: This is normal during high demand.",
+      title: uiText('⚠️ Using Pre-Written Content'),
+      description: uiText("AI is taking a break. You're reading quality backup stories! Parents: This is normal during high demand."),
       variant: "warning",
       duration: 7000
     });

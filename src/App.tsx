@@ -30,6 +30,8 @@ import Accessibility from "./pages/Accessibility";
 import GDPR from "./pages/GDPR";
 import FERPA from "./pages/FERPA";
 import VerifyConsent from "./pages/VerifyConsent";
+import { DirectionProvider } from "@radix-ui/react-direction";
+import { useTranslation } from "react-i18next";
 import DataTransfers from "./pages/DataTransfers";
 import Subprocessors from "./pages/Subprocessors";
 import About from "./pages/About";
@@ -50,6 +52,7 @@ import { CookieConsent } from "./components/CookieConsent";
 // Import debug services conditionally for performance
 import { DebugLogger } from "./services/DebugLogger";
 import { initializeViteLogGrouper, cleanupViteLogGrouper } from "./utils/viteLogGrouper";
+import AccountDeletedNotice from "@/components/AccountDeletedNotice";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -67,8 +70,15 @@ function AppChrome({ children }: { children: React.ReactNode }) {
   return useMatch(GROUP_PATH) ? null : <>{children}</>;
 }
 
+// These pages are written in English only. Say so, or an Arabic or Urdu reader sees them laid out backwards.
+const English = ({ children }: { children: React.ReactNode }) => (
+  <DirectionProvider dir="ltr"><div dir="ltr" lang="en">{children}</div></DirectionProvider>
+);
+
 const App = () => {
   useUiLanguage();
+  // Radix tabs, menus and selects lay themselves out left to right unless told otherwise.
+  const { i18n } = useTranslation();
   // Initialize development tools conditionally for performance
   React.useEffect(() => {
     // Migrate console logging to DebugLogger
@@ -99,70 +109,73 @@ const App = () => {
   }, []);
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <MobileWrapper>
-          <BrowserRouter>
-            <AppChrome>
-              <Toaster />
-              <Sonner />
-            </AppChrome>
+    <DirectionProvider dir={i18n.dir()}>
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <MobileWrapper>
+            <BrowserRouter>
+              <AppChrome>
+                <Toaster />
+                <Sonner />
+                <AccountDeletedNotice />
+              </AppChrome>
             
-            <RetainedReader reader={<Index />}><Routes>
-              <Route path="/" element={null} />
-              <Route path="/session-ended" element={<SessionEnded />} />
-              <Route path="/style-preview" element={<StylePreview />} />
+              <RetainedReader reader={<Index />}><Routes>
+                <Route path="/" element={null} />
+                <Route path="/session-ended" element={<SessionEnded />} />
+                <Route path="/style-preview" element={<StylePreview />} />
               
-              <Route path="/pricing" element={<Pricing />} />
-              <Route path="/auth" element={<Auth />} />
-              <Route path="/schools" element={<Institutions />} />
-              <Route path="/schools/sample" element={<SampleClass />} />
-              <Route path={GROUP_PATH} element={<GroupRead />} />
-              <Route path="/reset-password" element={<ResetPassword />} />
-              <Route path="/privacy" element={<Privacy />} />
-              <Route path="/terms" element={<Terms />} />
-              <Route path="/prompt-testing" element={<AdminOnly><PromptTesting /></AdminOnly>} />
-              <Route path="/template-testing" element={<AdminOnly><TemplateTestingPage /></AdminOnly>} />
-              <Route path="/prompt-studio" element={<AdminOnly><PromptStudio /></AdminOnly>} />
-              <Route path="/ccpa" element={<CCPA />} />
-              <Route path="/accessibility" element={<Accessibility />} />
-              <Route path="/gdpr" element={<GDPR />} />
-              <Route path="/ferpa" element={<FERPA />} />
-              <Route path="/verify-consent" element={<VerifyConsent />} />
-              {/* Same page: where confirm-parental-consent sends a reader who opens it directly. */}
-              <Route path="/confirm-consent" element={<VerifyConsent />} />
-              <Route path="/data-transfers" element={<DataTransfers />} />
-              <Route path="/subprocessors" element={<Subprocessors />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/success" element={<PaymentSuccess />} />
-              <Route path="/cancel" element={<PaymentCancel />} />
-              <Route path="/unsubscribe" element={<Unsubscribe />} />
-              <Route path="/admin/voices" element={<AdminOnly><VoiceAdmin /></AdminOnly>} />
-              <Route path="/amazon" element={<BookCompanionIndex />} />
-              {COMPANION_BOOKS.map((b) => (
-                <Route key={b.slug} path={`/amazon/${b.slug}`} element={<BookCompanion slug={b.slug} />} />
-              ))}
-              {landingPages.map((p) => (
-                <Route
-                  key={p.slug}
-                  path={`/${p.slug}`}
-                  element={<LandingPage slug={p.slug} />}
-                />
-              ))}
-              <Route path="*" element={<NotFound />} />
-            </Routes></RetainedReader>
-            <AppChrome>
-              <VoiceHUD />
-              <FloatingFeedback />
-              <AudioFallbackNotification />
-              {/* Developer panel: dev builds and admins only (src/lib/devTools.ts) */}
-              {devToolsAllowed() && <UnifiedDebugMonitor />}
-              <CookieConsent />
-            </AppChrome>
-          </BrowserRouter>
-        </MobileWrapper>
-      </TooltipProvider>
-    </QueryClientProvider>
+                <Route path="/pricing" element={<Pricing />} />
+                <Route path="/auth" element={<Auth />} />
+                <Route path="/schools" element={<Institutions />} />
+                <Route path="/schools/sample" element={<SampleClass />} />
+                <Route path={GROUP_PATH} element={<GroupRead />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
+                <Route path="/privacy" element={<English><Privacy /></English>} />
+                <Route path="/terms" element={<English><Terms /></English>} />
+                <Route path="/prompt-testing" element={<AdminOnly><PromptTesting /></AdminOnly>} />
+                <Route path="/template-testing" element={<AdminOnly><TemplateTestingPage /></AdminOnly>} />
+                <Route path="/prompt-studio" element={<AdminOnly><PromptStudio /></AdminOnly>} />
+                <Route path="/ccpa" element={<English><CCPA /></English>} />
+                <Route path="/accessibility" element={<English><Accessibility /></English>} />
+                <Route path="/gdpr" element={<English><GDPR /></English>} />
+                <Route path="/ferpa" element={<English><FERPA /></English>} />
+                <Route path="/verify-consent" element={<VerifyConsent />} />
+                {/* Same page: where confirm-parental-consent sends a reader who opens it directly. */}
+                <Route path="/confirm-consent" element={<VerifyConsent />} />
+                <Route path="/data-transfers" element={<English><DataTransfers /></English>} />
+                <Route path="/subprocessors" element={<English><Subprocessors /></English>} />
+                <Route path="/about" element={<English><About /></English>} />
+                <Route path="/success" element={<PaymentSuccess />} />
+                <Route path="/cancel" element={<PaymentCancel />} />
+                <Route path="/unsubscribe" element={<Unsubscribe />} />
+                <Route path="/admin/voices" element={<AdminOnly><VoiceAdmin /></AdminOnly>} />
+                <Route path="/amazon" element={<BookCompanionIndex />} />
+                {COMPANION_BOOKS.map((b) => (
+                  <Route key={b.slug} path={`/amazon/${b.slug}`} element={<BookCompanion slug={b.slug} />} />
+                ))}
+                {landingPages.map((p) => (
+                  <Route
+                    key={p.slug}
+                    path={`/${p.slug}`}
+                    element={<LandingPage slug={p.slug} />}
+                  />
+                ))}
+                <Route path="*" element={<NotFound />} />
+              </Routes></RetainedReader>
+              <AppChrome>
+                <VoiceHUD />
+                <FloatingFeedback />
+                <AudioFallbackNotification />
+                {/* Developer panel: dev builds and admins only (src/lib/devTools.ts) */}
+                {devToolsAllowed() && <UnifiedDebugMonitor />}
+                <CookieConsent />
+              </AppChrome>
+            </BrowserRouter>
+          </MobileWrapper>
+        </TooltipProvider>
+      </QueryClientProvider>
+    </DirectionProvider>
   );
 };
 
