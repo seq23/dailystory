@@ -113,7 +113,7 @@ export const StoryNavigationControls: React.FC<StoryNavigationControlsProps> = (
         size="default"
         className="navigation-button h-11 gap-1 px-2 sm:gap-2 sm:px-4 font-semibold shrink-0"
       >
-        <ChevronLeft className="w-4 h-4 min-[360px]:w-5 min-[360px]:h-5 sm:mr-1 rtl:rotate-180" />
+        <ChevronLeft className="w-4 h-4 min-[360px]:w-5 min-[360px]:h-5 sm:mr-1" />
         <span className="hidden sm:inline"> {uiText("Previous")} </span>
         <span className="sm:hidden"> {uiText("Back")} </span>
       </Button>
@@ -189,7 +189,7 @@ export const StoryNavigationControls: React.FC<StoryNavigationControlsProps> = (
                {uiText("Loading...")} </>
           ) : (
             <>
-               {uiText("Next")} <ChevronRight className="w-4 h-4 min-[360px]:w-5 min-[360px]:h-5 sm:ml-1 rtl:rotate-180" />
+               {uiText("Next")} <ChevronRight className="w-4 h-4 min-[360px]:w-5 min-[360px]:h-5 sm:ml-1" />
             </>
           )}
         </Button>
