@@ -187,5 +187,12 @@
   "school: 'school',",
   "school: 'personal_detail',",
   "src/test/incident-no-child-text.test.ts"
+ ],
+ [
+  "the security event log line carries the error itself",
+  "src/utils/securityEnhancedValidation.ts",
+  "error instanceof Error ? error.name : 'unknown'",
+  "error",
+  "src/test/incident-no-child-text.test.ts"
  ]
 ]
