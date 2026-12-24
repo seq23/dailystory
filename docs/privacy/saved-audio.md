@@ -39,6 +39,23 @@ account deletion can find it.
   second count must answer `old: 0`.
 - Until then the privacy page's promise of full erasure does not hold for these files.
 
+## Other rows account deletion cannot reach
+
+These tables are keyed by a reading session, not an account, so `delete-user-account`
+cannot find one family's rows. Counted read-only on 23 Dec 2026:
+
+| Table | Rows | Newest | Holds |
+|---|---|---|---|
+| `visual_details_cache` | 807 | 27 Jul 2026 | a character name and details of the pictures; the name can be the child's |
+| `character_consistency_cache` | 4 | 27 Jul 2026 | character descriptions |
+| `story_generation_failures` | 65 | 11 Nov 2026 | error type, message, page number and path; written to hold no personal data |
+
+No code on main writes the two caches. Their rows are not changed here: removing them is
+the owner's yes, like the old audio.
+
+The reading browser also keeps the child's name in its own local storage. Account
+deletion on the server does not clear it.
+
 ## Deploy order
 
 No migration. `deploy-functions.yml` publishes all functions in name order, so
