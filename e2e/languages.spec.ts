@@ -95,11 +95,13 @@ async function look(page: Page, info: TestInfo, lang: string, screen: string, pr
       return {
         covered: buttons.some((b) => counter.left < b.right - 1 && counter.right > b.left + 1 && counter.top < b.bottom - 1 && counter.bottom > b.top + 1),
         outside: buttons.some((b) => b.left < card.left - 1 || b.right > card.right + 1),
+        dropped: buttons.some((b) => Math.abs(b.top - buttons[0].top) > 6),
       };
     }));
   if (screen === 'story' && !nav.length) problems.push(`${screen}: no page number seen`);
   if (nav.some((row) => row.covered)) problems.push(`${screen}: the page number is covered at ${page.viewportSize()!.width}`);
   if (nav.some((row) => row.outside)) problems.push(`${screen}: Back or Next is cut by its card at ${page.viewportSize()!.width}`);
+  if (nav.some((row) => row.dropped)) problems.push(`${screen}: Back and Next are not on one line at ${page.viewportSize()!.width}`);
   // the brand name is shown whole or not at all, never "Tim"
   const cut = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-testid="brand-name"]')].some((name) => {
     const box = name.getBoundingClientRect();
