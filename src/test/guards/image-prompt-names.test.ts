@@ -91,10 +91,10 @@ describe("the finished picture request says who the child is and what they are d
       env,
     });
     expect(built.positivePrompt.startsWith(
-      `A wordless children's picture-book illustration. The child flies a red kite in the park. The child is ${sheet}, wearing a blue t-shirt, blue jeans and white sneakers. `,
+      `A wordless children's picture-book illustration. There is exactly one person in this picture. The child is ${sheet}, wearing a blue t-shirt, blue jeans and white sneakers. The child flies a red kite in the park. `,
     )).toBe(true);
     expect(built.positivePrompt).toContain("The child is the main character, seen from the knees up or whole.");
-    expect(built.positivePrompt).toContain("everyone dressed modestly");
+    expect(built.positivePrompt).toContain("Everyone is dressed modestly.");
     expect(built.positivePrompt).not.toContain("Zephyrine");
     expect(built.seed).toBe(SEED);
   });

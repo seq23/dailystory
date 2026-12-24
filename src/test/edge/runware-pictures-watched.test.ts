@@ -132,9 +132,10 @@ describe("R-KID-01: no name reaches Runware, and every picture is of the child",
 
   it("the writer is told to put the child first and to show others by role and look", async () => {
     const { r } = await draw("The child hugs a friend beside a glowing egg");
-    expect(asked(r)[0].content).toMatch(/starting with "the child"/);
-    expect(asked(r)[0].content).toMatch(/In "action" call others by role/);
-    expect(asked(r)[0].content).toMatch(/by role and a fixed look/);
+    expect(asked(r)[0].content).toMatch(/it starts with "the child"/);
+    expect(asked(r)[0].content).toMatch(/\[1\], \[2\] for the others, by their place in "cast"/);
+    expect(asked(r)[0].content).toMatch(/only what the story itself says about them/);
+    expect(asked(r)[0].content).toMatch(/Never write a name or nickname anywhere except in "who"/);
     expect(writerCalls(r)[0].body).not.toMatch(/Zephyrine/);
   });
 
@@ -198,16 +199,23 @@ describe("R-KID-01: no name reaches Runware, and every picture is of the child",
 
   it("a name in one part of the answer empties that part and keeps the rest of the page", async () => {
     const reply = JSON.stringify({
-      action: "The child flies a red kite",
+      action: "The child flies a red kite with [1]",
       place: "a green hill with two trees",
-      others: `${SIBLING}, a tall boy in a green coat`,
+      objects: `${SIBLING}’s red kite`,
+      cast: [{ who: SIBLING, kind: "boy", count: 1, here: true, clothes: `${SIBLING}'s green coat` }],
     });
     const { r, body } = await draw([reply, reply]);
     expect(writerCalls(r)).toHaveLength(2);
-    expect(body.scene).toBe("the child flies a red kite; place: a green hill with two trees");
+    expect(body.scene).toBe("the child flies a red kite with the boy; place: a green hill with two trees");
     expect(runwareCalls(r)[0].body).toContain("Place: A green hill with two trees.");
-    expect(runwareCalls(r)[0].body).toContain("No one else is in the picture.");
+    expect(runwareCalls(r)[0].body).toContain("There are exactly two people in this picture");
     expect(runwareCalls(r)[0].body).not.toMatch(ANY_NAME);
+  });
+
+  it("the story so far is read by the scene writer and never reaches the drawing model", async () => {
+    const { r } = await draw("The child hugs a soft bear in bed", { storySoFar: "Once a purple lighthouse blinked." });
+    expect(asked(r)[1].content).toContain("Story so far:\nOnce a purple lighthouse blinked.");
+    expect(runwareCalls(r)[0].body).not.toContain("lighthouse");
   });
 
   it("what the page says the child wears is what the picture asks for", async () => {

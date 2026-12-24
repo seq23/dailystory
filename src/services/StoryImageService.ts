@@ -42,6 +42,8 @@ export class StoryImageService {
   private static memoryCache = new Map<string, CacheEntry>();
   /** de-dupes concurrent requests for the same page */
   private static inFlight = new Map<string, Promise<StoryImageResult>>();
+  /** The words of each page asked for, so a later page is drawn knowing the story. */
+  private static told = new Map<string, Map<number, string>>();
   /** Raised when a story ends: an answer still on its way belongs to no page any more. */
   private static epoch = 0;
 
@@ -104,7 +106,9 @@ export class StoryImageService {
     if (!sessionId) {
       this.memoryCache.clear();
       this.inFlight.clear();
+      this.told.clear();
     } else {
+      this.told.delete(sessionId);
       for (const key of [...this.memoryCache.keys()]) {
         if (key.startsWith(`${sessionId}::`)) this.memoryCache.delete(key);
       }
@@ -173,9 +177,14 @@ export class StoryImageService {
     userInfo: Record<string, unknown>,
     sessionId: string,
     pageNumber: number,
+    earlierPages?: string[],
   ): Promise<StoryImageResult> {
     const key = this.key(sessionId, pageNumber);
     const page = this.mark(pageText);
+    const heard = this.told.get(sessionId) ?? new Map<number, string>();
+    this.told.set(sessionId, heard.set(pageNumber, pageText));
+    const before = earlierPages
+      ?? [...heard].filter(([n]) => n < pageNumber).sort(([a], [b]) => a - b).map(([, words]) => words);
 
     const cached = this.readCache(key);
     if (cached && cached.page === page) {
@@ -192,7 +201,7 @@ export class StoryImageService {
     if (pending) return pending;
 
     const started = this.epoch;
-    const request = this.requestImage(pageText, userInfo, sessionId, pageNumber)
+    const request = this.requestImage(pageText, userInfo, sessionId, pageNumber, before.join('\n'))
       .then(({ result, entry }) => {
         // The story ended while this was drawn: nothing is kept and no page gets it.
         if (this.epoch !== started) return { success: false, url: '', isFallback: false, error: 'stale' };
@@ -210,9 +219,11 @@ export class StoryImageService {
     userInfo: Record<string, unknown>,
     sessionId: string,
     pageNumber: number,
+    storySoFar: string,
   ): Promise<{ result: StoryImageResult; entry?: CacheEntry }> {
     // The previous page's scene gives the illustrator continuity.
-    const previousScene = this.readCache(this.key(sessionId, pageNumber - 1))?.scene;
+    let previousScene: string | undefined;
+    for (let n = pageNumber - 1; n > 0 && !previousScene; n--) previousScene = this.readCache(this.key(sessionId, n))?.scene;
 
     try {
       const { data, error } = await supabase.functions.invoke('runware-generate-image', {
@@ -221,6 +232,7 @@ export class StoryImageService {
           sessionId,
           pageNumber,
           previousScene,
+          storySoFar,
           userInfo: {
             name: userInfo?.name,
             age: userInfo?.age,

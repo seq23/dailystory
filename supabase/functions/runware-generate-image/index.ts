@@ -10,7 +10,7 @@
  * Runware endpoint with the same model, so they all failed together anyway.
  *
  * Contract
- *   POST { pageText, sessionId, pageNumber, userInfo, previousScene? }
+ *   POST { pageText, sessionId, pageNumber, userInfo, previousScene?, storySoFar? }
  *   200  { success: true,  imageURL, scene, sceneSource, seed, prompt }
  *   200  { success: false, error }        <- client falls back to static image
  */
@@ -39,9 +39,10 @@ const corsHeaders = {
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
 };
 
-const PROMPT_BUILD = 'klein-directed-v1';
-// FLUX.2 [klein] 4B. A distilled model: it takes no negative prompt and keeps its own steps.
-const RUNWARE_MODEL = 'runware:400@4';
+const PROMPT_BUILD = 'klein-directed-v2';
+// FLUX.2 [klein] 9B KV: it holds each person's look better than 4B for about the same price.
+// A distilled model: it takes no negative prompt and keeps its own steps.
+const RUNWARE_MODEL = 'runware:400@6';
 const RUNWARE_TIMEOUT_MS = 25000;
 /** Used only when Runware does not say what a picture cost. */
 const COST_PER_IMAGE_USD = 0.0011;
@@ -145,6 +146,8 @@ interface RequestPayload {
   pageNumber?: number;
   userInfo?: ImageUserInfo;
   previousScene?: string;
+  /** The pages before this one. Read by the scene writer only, never by the drawing model. */
+  storySoFar?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -317,7 +320,7 @@ serve(async (req) => {
       success: health.ok,
       provider: health.ok ? (health.off ? 'off' : 'ok') : health.reason,
       ...(health.fixedScenes && { fixedScenes: health.fixedScenes }),
-      contract: 'POST { pageText, sessionId, pageNumber, userInfo, previousScene? }',
+      contract: 'POST { pageText, sessionId, pageNumber, userInfo, previousScene?, storySoFar? }',
       model: RUNWARE_MODEL,
       costPerImageUsd: COST_PER_IMAGE_USD,
       promptBuild: PROMPT_BUILD,
@@ -371,6 +374,7 @@ serve(async (req) => {
     const built = await buildImagePrompt({
       pageText,
       previousScene: payload.previousScene,
+      storySoFar: typeof payload.storySoFar === 'string' ? payload.storySoFar.slice(0, 40_000) : undefined,
       user,
       sessionId,
     });

@@ -2844,7 +2844,7 @@ const initializeStory = async () => {
         pageText,
         { ...userInfo, difficultyLevel: currentDifficulty },
         stableSessionId, // must match useSessionAwareImageLoader
-        currentPage + 1
+        currentPage + 1, displayedStory.slice(0, currentPage)
       );
       
       // 🔍 ENHANCED RESULT TRACKING: Log which method succeeded
@@ -3035,7 +3035,7 @@ const initializeStory = async () => {
         storyText,
         { ...userInfo, difficultyLevel: currentDifficulty },
         sessionId,
-        index + 1
+        index + 1, displayedStory.slice(0, index)
       );
       if (result.success && result.url && isStillThePage(storyNowRef.current, index, storyText)) {
         const nextMap = { ...pageImages, [index]: result.url } as Record<number, string>;

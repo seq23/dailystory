@@ -26,6 +26,27 @@ beforeEach(() => {
   vi.spyOn(console, "log").mockImplementation(() => {});
 });
 
+describe("a later page is drawn knowing the story so far", () => {
+  const sent = (n: number) => invoke.mock.calls[n][1].body;
+
+  it("page two carries page one's words and its scene, and a new story starts clean", async () => {
+    invoke.mockResolvedValue({ data: { success: true, imageURL: "https://pictures.test/1.webp", scene: "a fox by a gate" }, error: null });
+    await ask("A fox finds a kite.", 1);
+    await ask("The kite is stuck.", 2);
+    expect(sent(1)).toMatchObject({ storySoFar: "A fox finds a kite.", previousScene: "a fox by a gate" });
+    StoryImageService.clearSession("story-a");
+    sessionStorage.clear();
+    await ask("A snail wakes up.", 2);
+    expect(sent(2).storySoFar).toBe("");
+  });
+
+  it("the reading screen's own earlier pages are sent when it has them", async () => {
+    invoke.mockResolvedValue(drawn("https://pictures.test/3.webp"));
+    await StoryImageService.generateStoryImage("The kite flies.", {}, "story-a", 3, ["A fox finds a kite.", "The kite is stuck."]);
+    expect(sent(0).storySoFar).toBe("A fox finds a kite.\nThe kite is stuck.");
+  });
+});
+
 describe("one picture per page", () => {
   it("the automatic trigger and the reading screen pay for one picture of page one", async () => {
     invoke.mockResolvedValue(drawn("https://pictures.test/1.webp"));

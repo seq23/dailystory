@@ -1,6 +1,7 @@
 import { clampAge } from "./grades.ts";
 import { deidentify, genderOf, wordRe } from "./deidentify.ts";
 import { refusedPositions } from "./sceneWords.ts";
+import { type CastMember, countWord, drawCast, parseCast, STATED } from "./storyCast.ts";
 import { chatCompletionWithFallback } from "./storyTextProvider.ts";
 // Her words, 22 Dec 2026. Every change here, a safety fix included, keeps both halves true:
 // "the whole point of t2r is the child sees themselves in thep ic and their first name is in the story!!!"
@@ -320,11 +321,22 @@ export function buildCharacterSheet(user: ImageUserInfo): string {
 // company is ever asked.
 // ---------------------------------------------------------------------------
 
-const FIELDS = ['action', 'place', 'objects', 'others', 'time', 'outfit'] as const;
+const FIELDS = ['action', 'place', 'objects', 'time', 'outfit'] as const;
 /** What one page's picture shows. An empty string means the page says nothing about it. */
-export type Scene = Record<(typeof FIELDS)[number], string>;
+export type Scene = Record<(typeof FIELDS)[number], string> & {
+  /** False only for a page with no person on it at all. */
+  childShown: boolean;
+  /** Everyone else the story has shown, in the order they first appear; see storyCast.ts. */
+  cast: CastMember[];
+};
 
-const NO_SCENE: Scene = { action: '', place: '', objects: '', others: '', time: '', outfit: '' };
+const NO_SCENE: Scene = {
+  action: '', place: '', objects: '', time: '', outfit: '', childShown: true, cast: [],
+};
+
+/** How much of the story before this page the scene writer is given: its opening and its latest. */
+const STORY_OPENING = 1500;
+const STORY_LATEST = 2500;
 
 /**
  * All asks together get this long, and each try a slice of it: the writer usually answers in two
@@ -372,12 +384,13 @@ function parseScene(content: string): Scene | null {
   }
   try {
     const raw = JSON.parse(content.slice(start, end + 1)) as Record<string, unknown>;
-    return Object.fromEntries(
+    const said = Object.fromEntries(
       FIELDS.map((f) => {
         const value = raw[f];
         return [f, typeof value === 'string' ? tidyScene(value).slice(0, 220) : ''];
       }),
-    ) as Scene;
+    ) as Record<(typeof FIELDS)[number], string>;
+    return { ...said, childShown: raw.child_shown !== false, cast: parseCast(raw.cast) };
   } catch {
     return null;
   }
@@ -398,7 +411,7 @@ function sceneProblem(content: string, finishReason: string | null): string | nu
 export async function directScene(
   pageText: string,
   previousScene: string | undefined,
-  opts: { standIn?: string; again?: string; deadline?: number; env?: EnvLike } = {},
+  opts: { standIn?: string; storySoFar?: string; again?: string; deadline?: number; env?: EnvLike } = {},
 ): Promise<{ scene: Scene } | { fault: SceneFault }> {
   if (!pageText || pageText.trim().length < 12) return { fault: 'page-too-short' };
   // deno-lint-ignore no-explicit-any
@@ -411,19 +424,28 @@ export async function directScene(
         {
           role: 'system',
           content:
-            'You are the art director of a children\'s picture book. You get the previous picture and the current page. ' +
-            'Reply with ONLY a JSON object with these keys, in English:\n' +
-            '"action": one sentence saying exactly what the child is physically doing on this page, starting with "the child"\n' +
+            'You are the art director of a children\'s picture book. You get the story so far, the previous picture and the current page. ' +
+            'Draw the current page. Reply with ONLY a JSON object with these keys, in English:\n' +
+            '"cast": every person and animal besides the main character that the story has shown up to this page, in the order they first appear. ' +
+            'Each is {"who": the name the story gives them, else a role such as "mother" or "friend", ' +
+            '"kind": "girl", "boy", "woman", "man", "old woman", "old man", "baby", "children" (a group) or "animal", ' +
+            '"species": for an animal one word such as "rabbit", else "", "count": how many, ' +
+            '"family": true only for the child\'s own family, ' +
+            '"skin", "hair", "clothes": only what the story itself says about them, else "", ' +
+            '"colour": for an animal the colour the story says, else "", ' +
+            '"here": true when they are in the picture of the current page}\n' +
+            '"child_shown": false only when the current page is about animals, things, a place or the sky and no person is on it, not even as "he", "she", "they", "I" or "you"; otherwise true\n' +
+            '"action": one sentence saying exactly what is happening on the current page, that can be seen. Write "the child" for the main character ' +
+            'and [1], [2] for the others, by their place in "cast". When child_shown is true it starts with "the child"\n' +
             '"place": where it happens, with two or three concrete things that are there\n' +
-            '"objects": the important things on this page, with colours and how many, and where they are next to the child\n' +
-            '"others": every other person or animal in the picture, each listed once by role and a fixed look (size, hair, clothing colours), or "" when the child is alone\n' +
+            '"objects": the important things on this page (never a person or an animal), with colours and how many, and where they are\n' +
             '"time": day, evening or night, and the weather\n' +
-            '"outfit": "" unless this page or the previous picture says the child is wearing something else, such as pajamas or a raincoat\n' +
-            'Rules: the main character of the page' + (opts.standIn ? ` (called ${opts.standIn} there)` : '') +
-            ' is "the child". In "action" call others by role ("the friend") and never add a second child. ' +
+            '"outfit": "" unless the story says the child is wearing something else by this page, such as pajamas or a raincoat\n' +
+            'Rules: the main character' + (opts.standIn ? ` (called ${opts.standIn} there)` : '') +
+            ' is "the child" and is never listed in "cast" or given a number. "He", "she" or "I" is usually the child. ' +
             'Only what can be seen: no speech, thoughts or feelings. ' +
-            'If the previous picture had the same place, person or animal, copy its words. ' +
-            'Never write a name or nickname, even when the page names someone. ' +
+            'If the previous picture had the same place, copy its words. ' +
+            'Never write a name or nickname anywhere except in "who". ' +
             'Never describe the child\'s face, age, skin or hair. ' +
             'Use only plain everyday words and write numbers as words. ' +
             'Everything is gentle, safe and friendly: if the page has something scary, draw the calm part of it. ' +
@@ -433,11 +455,12 @@ export async function directScene(
         {
           role: 'user',
           content:
+            (opts.storySoFar ? `Story so far:\n${storyContext(opts.storySoFar)}\n\n` : '') +
             (previousScene ? `Previous picture: ${previousScene.slice(0, 900)}\n\n` : '') +
-            `Page text:\n${pageText.slice(0, 1200)}`,
+            `Current page:\n${pageText.slice(0, 1200)}`,
         },
       ],
-      max_tokens: 800,
+      max_tokens: 1200,
     },
     {
       only: 'workers-ai',
@@ -459,35 +482,67 @@ export async function directScene(
 
 /**
  * Puts "the child" back for the stand-in and empties every field holding a word that is not on
- * our list (./sceneWords.ts), so no name can leave. `notes` tells the writer what was dropped.
+ * our list (./sceneWords.ts), so no name can leave. A cast member's `who` is never sent, so it is
+ * not checked. `notes` tells the writer what was dropped.
  */
-function checkScene(
-  written: Scene,
-  pairs: ReadonlyArray<readonly [string, ...unknown[]]>,
-): { scene: Scene; notes: string[] } {
-  const scene: Scene = { ...NO_SCENE };
+function checkScene(written: Scene, standIns: string[]): { scene: Scene; notes: string[] } {
+  const scene: Scene = { ...NO_SCENE, childShown: written.childShown };
   const notes: string[] = [];
-  for (const field of FIELDS) {
-    const said = pairs
-      .reduce((text, [standIn]) => text.replace(wordRe(standIn), 'the child'), written[field])
+  const clean = (value: string, where: string) => {
+    const said = standIns
+      .reduce((text, standIn) => text.replace(wordRe(standIn), 'the child'), value)
       .normalize('NFC')
       .toLowerCase();
-    const refused = refusedPositions(said);
-    if (refused.length) notes.push(`in "${field}", words number ${refused.join(', ')} were not plain everyday words`);
-    else scene[field] = said;
+    // A tag such as [1] stands for a cast member, whose own words are checked below.
+    const refused = refusedPositions(said.replace(/\[\d+\]/g, 'one'));
+    if (!refused.length) return said;
+    notes.push(`in "${where}", words number ${refused.join(', ')} were not plain everyday words`);
+    return '';
+  };
+  for (const field of FIELDS) scene[field] = clean(written[field], field);
+  // The child is drawn once, from their settings: never a second time as a member of the cast.
+  const self = ['the child', 'child', ...standIns].map((s) => s.toLowerCase());
+  scene.cast = written.cast.map((member) => {
+    const isChild = self.includes(member.who.toLowerCase());
+    const checked = { ...member, isChild, here: member.here && !isChild };
+    for (const word of STATED) checked[word] = clean(member[word], `cast ${word}`);
+    return checked;
+  });
+  for (const field of ['action', 'objects'] as const) {
+    scene[field] = scene[field].replace(/\[(\d+)\]/g, (tag, n) => {
+      const member = scene.cast[Number(n) - 1];
+      if (!member) return tag;
+      if (member.isChild) return 'the child';
+      member.here = true;
+      return tag;
+    });
+    const stray = [...scene[field].matchAll(/\[(\d+)\]/g)].some((t) => !scene.cast[Number(t[1]) - 1]);
+    if (stray) {
+      scene[field] = '';
+      notes.push(`a number in "${field}" had no entry in "cast"`);
+    }
   }
-  if (scene.action && !/\bthe child\b/.test(scene.action)) {
+  if (scene.childShown && scene.action && !/\bthe child\b/.test(scene.action)) {
     scene.action = '';
     notes.push('"action" did not say what "the child" is doing');
   }
   return { scene, notes };
 }
 
-/** The checked scene as one line: what the next page is shown as the previous picture. */
+/** The checked scene as one line, without names: what the next page is shown as the previous picture. */
 function sceneLine(scene: Scene): string {
+  const plain = (text: string) =>
+    text.replace(/\[(\d+)\]/g, (_tag, n) => `the ${scene.cast[Number(n) - 1]?.kind ?? 'other'}`);
   return FIELDS.filter((f) => scene[f])
-    .map((f) => (f === 'action' ? scene[f] : `${f}: ${scene[f]}`))
+    .map((f) => (f === 'action' ? plain(scene[f]) : `${f}: ${plain(scene[f])}`))
     .join('; ');
+}
+
+/** The story before this page, kept short: how it began, and what has just happened. */
+function storyContext(story: string): string {
+  return story.length <= STORY_OPENING + STORY_LATEST
+    ? story
+    : `${story.slice(0, STORY_OPENING)}\n...\n${story.slice(-STORY_LATEST)}`;
 }
 
 /** Guards against truncated / meta / non-descriptive distiller output. */
@@ -526,16 +581,31 @@ export function seedFrom(sessionId: string, characterName: string): number {
 
 const STYLE =
   'Soft gouache and coloured-pencil picture-book art, warm friendly light, clear shapes, ' +
-  'rich true-to-life colours, everyone dressed modestly, one full-page illustration filling the whole frame.';
+  'rich true-to-life colours, one full-page illustration filling the whole frame.';
 
 const sentence = (text: string) => {
   const t = text.replace(/[.\s]+$/, '');
   return t ? `${t[0].toUpperCase()}${t.slice(1)}.` : '';
 };
 
+const capital = (text: string) => (text ? `${text[0].toUpperCase()}${text.slice(1)}` : '');
+const shirtColour = (user: ImageUserInfo) => {
+  const colour = String(user.favoriteColor ?? '').trim().toLowerCase();
+  // Only a colour from our picker: a typed one could be any word, a name included.
+  return SHIRT_COLOURS.includes(colour) ? colour : 'blue';
+};
+/** The hair colour the child's own family shares. */
+const hairColour = (user: ImageUserInfo) =>
+  afroProfile(user) || ancestryLock(user)
+    ? 'black'
+    : HAIR_COLOURS[user.avatar?.skinTone ?? ''] ?? HAIR_COLOURS.medium;
+
+/** The most people and animals besides the child that one picture is asked to hold. */
+const MOST_OTHERS = 4;
+
 /**
- * The drawing model (FLUX.2 klein) takes plain sentences and has no negative prompt: everything
- * here says what to draw.
+ * The drawing model (FLUX.2 klein) takes plain sentences: everything here says what to draw, how
+ * many people there are, and what each one looks like, once.
  */
 export function assemblePrompt(opts: {
   scene: Scene;
@@ -544,22 +614,49 @@ export function assemblePrompt(opts: {
 }): { positivePrompt: string; seed: number } {
   const { scene, user, sessionId } = opts;
   const look = childLook(user);
+  const drawn = drawCast(scene.cast, {
+    sessionId,
+    skin: look.skin,
+    ancestry: look.ancestry,
+    hairColour: hairColour(user),
+    shirt: shirtColour(user),
+  });
+  const here = drawn.filter((d) => d.member.here).slice(0, MOST_OTHERS);
+  const others = here.filter((d) => d.member.kind !== 'animal');
+  const animals = here.filter((d) => d.member.kind === 'animal');
+  const count = (list: typeof here) => list.reduce((n, d) => n + d.member.count, 0);
+  const people = (scene.childShown ? 1 : 0) + count(others);
+  const pets = count(animals);
+  // With anyone else in the picture each is named by what they wear, so nobody is drawn twice.
+  const child = others.length ? `the ${look.kind} in ${scene.outfit || `the ${shirtColour(user)} t-shirt`}` : 'the child';
+  const named = (text: string) =>
+    text
+      .replace(/\[(\d+)\]/g, (_tag, n) => drawn[Number(n) - 1]?.handle ?? '')
+      .replace(/\bthe child\b/g, child);
   // The page's own setting always wins; culture only fills an unstated one.
   const place = scene.place || (sceneHasSetting(scene.action) ? '' : getCulture(user.nativeLanguage).backdrop);
 
   const positivePrompt = [
     'A wordless children\'s picture-book illustration.',
-    sentence(scene.action),
-    `The child is ${buildCharacterSheet(user)}, wearing ${scene.outfit || look.outfit}.`,
-    sentence(scene.objects),
-    scene.others
-      ? `Also in the picture, each drawn once: ${sentence(scene.others)} The child appears only once.`
-      : 'No one else is in the picture.',
+    people === 0
+      ? 'There are no people in this picture.'
+      : people === 1
+        ? 'There is exactly one person in this picture.'
+        : `There are exactly ${countWord(people)} people in this picture, each different and each drawn once.`,
+    pets ? (pets === 1 ? 'There is exactly one animal.' : `There are exactly ${countWord(pets)} animals.`) : '',
+    scene.childShown
+      ? `${capital(child)} is ${buildCharacterSheet(user)}, wearing ${scene.outfit || look.outfit}.`
+      : '',
+    ...others.map((d) => `${capital(d.handle)} is ${d.description}.`),
+    ...animals.map((d) => `${d.member.count > 1 ? 'The animals are' : 'The animal is'} ${d.description}.`),
+    sentence(named(scene.action)),
+    sentence(named(scene.objects)),
     place ? `Place: ${sentence(place)}` : '',
     sentence(scene.time),
-    'The child is the main character, seen from the knees up or whole.',
+    scene.childShown ? `${capital(child)} is the main character, seen from the knees up or whole.` : '',
     STYLE,
-    user.avatar?.skinTone === 'dark' ? `Lit with ${DEEP_LIGHTING}.` : '',
+    people ? 'Everyone is dressed modestly.' : '',
+    scene.childShown && user.avatar?.skinTone === 'dark' ? `Lit with ${DEEP_LIGHTING}.` : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -662,14 +759,16 @@ export function fixedScene(pageText: string): string {
 export async function buildImagePrompt(opts: {
   pageText: string;
   previousScene?: string;
+  /** The pages before this one: who is who, what they look like, where we are. */
+  storySoFar?: string;
   user: ImageUserInfo;
   sessionId: string;
   env?: EnvLike;
 }): Promise<BuiltPrompt> {
   // R-KID-01: the reader's name is swapped for a stand-in before the scene writer sees the page.
   // Only what is sent out changes; the story the child reads keeps their name.
-  const { texts: [pageText, previousScene], pairs } = deidentify(
-    [opts.pageText, opts.previousScene ?? ''],
+  const { texts: [pageText, previousScene, storySoFar], pairs } = deidentify(
+    [opts.pageText, opts.previousScene ?? '', opts.storySoFar ?? ''],
     [{ name: opts.user.name ?? '', gender: genderOf(opts.user.avatar?.type) }],
   );
 
@@ -681,7 +780,7 @@ export async function buildImagePrompt(opts: {
     const written = await directScene(
       pageText,
       opts.previousScene === undefined ? undefined : previousScene,
-      { standIn: pairs[0]?.[0], again, deadline, env: opts.env },
+      { standIn: pairs[0]?.[0], storySoFar, again, deadline, env: opts.env },
     );
     if ('fault' in written) {
       if (checked) break; // the first answer was usable in part
@@ -690,7 +789,7 @@ export async function buildImagePrompt(opts: {
       break;
     }
     // The stand-in is the child. Only words on our list leave, so no name can.
-    const { scene, notes } = checkScene(written.scene, pairs);
+    const { scene, notes } = checkScene(written.scene, pairs.map(([standIn]) => standIn));
     if (scene.action) checked = scene;
     else fault = 'scene-words-refused';
     if (!notes.length) break;
