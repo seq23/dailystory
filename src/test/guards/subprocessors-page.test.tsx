@@ -295,8 +295,10 @@ describe("/subprocessors", () => {
     expect(oa.dataProcessed).toMatch(/up to 30 days/);
     expect(oa.dataProcessed).toMatch(/Admin pictures: a fixed picture description, with no reader’s data/);
     // One line per use, voice last (a parent reads it at 320 px).
-    expect(oa.dataProcessed.split("\n").map((l) => l.split(":")[0].trim())).toEqual(["Backup text, only when Workers AI fails or gives an unusable answer", "Admin pictures", "Voice clips (home accounts only, never linked or school accounts)"]);
-    expect(oa.role).toMatch(/turns voice clips from home accounts into text$/);
+    expect(oa.dataProcessed.split("\n").map((l) => l.split(":")[0].trim())).toEqual(["Backup text, only when Workers AI fails or gives an unusable answer", "Admin pictures", "Voice clips"]);
+    // Since 24 Dec 2026 OpenAI hears no clip: the voice line says so and says until when it did.
+    expect(oa.dataProcessed.split("\n")[2]).toBe("Voice clips: none since December 24, 2026. Until that day, home accounts’ clips were sent here to be turned into text");
+    expect(`${oa.role} ${oa.purpose}`).not.toMatch(/voice|clip|speech/i);
     const STALE = /OpenAI (now )?receives only voice clips|written only by\s+Cloudflare Workers AI|no other AI model is tried|Workers AI only|only Workers AI|goes only to (Cloudflare )?Workers AI|Workers AI is unavailable|providers that do not (keep|retain)|no-retention routes only|names are masked before any AI request/i;
     for (const { path, text } of complianceDocs()) expect(text.match(STALE)?.[0], path).toBeUndefined();
     // docs/sales too: what we tell a school must match (review of #198, 5 Dec 2026).
@@ -307,7 +309,7 @@ describe("/subprocessors", () => {
     }
     const { container } = page();
     expect(container.textContent!.match(STALE)?.[0]).toBeUndefined();
-    expect(screen.getByTestId("previous-change").textContent).toMatch(/only when Workers AI fails or gives an unusable answer does OpenAI’s paid API write them/);
+    expect(screen.getByTestId("earlier-change").textContent).toMatch(/only when Workers AI fails or gives an unusable answer does OpenAI’s paid API write them/);
   });
 
   // 23 Dec 2026: the picture scene step runs on Workers AI and on nothing else
@@ -326,7 +328,7 @@ describe("/subprocessors", () => {
       expect(text, where).toMatch(/other names on the page are sent as written; if it fails, no picture is made and that text is not sent to OpenAI/);
     }
     page();
-    expect(screen.getByTestId("latest-change").textContent).toMatch(/Lovable AI Gateway removed/);
+    expect(screen.getByTestId("previous-change").textContent).toMatch(/Lovable AI Gateway removed/);
   });
 
   // Her pick, 5 Dec 2026 ("Cora works"): schools are read aloud by Cloudflare Workers AI. Since
@@ -339,10 +341,11 @@ describe("/subprocessors", () => {
     const wai = subprocessors.find((v) => v.name === "Cloudflare Workers AI")!;
     const el = subprocessors.find((v) => v.name === "ElevenLabs")!;
     expect(wai.role).toMatch(/reads stories and tapped words aloud/);
-    // Only the voice-clip words are about linked and school accounts: reading aloud is for every account.
-    expect(wai.role).toMatch(/reads stories and tapped words aloud, and turns voice clips from linked and school accounts into text$/);
-    expect(wai.role.match(/linked and school/g)).toHaveLength(1);
-    expect(wai.dataProcessed).toMatch(/if that fails, the child is asked to try again and the clip is not sent to OpenAI/);
+    // Reading aloud and hearing a clip are both for every account.
+    expect(wai.role).toMatch(/reads stories and tapped words aloud, and turns voice clips into text$/);
+    expect(wai.role).not.toMatch(/linked|school|home/);
+    expect(wai.dataProcessed).toMatch(/Voice clips from every account \(home accounts since December 24, 2026\) are turned into text here/);
+    expect(wai.dataProcessed).toMatch(/Time-2-Read does not store the clip; if it cannot be turned into text, the child is asked to try again and the clip is not sent to OpenAI or any other provider/);
     expect(wai.dataProcessed).toMatch(/It also reads aloud: the finished story, including the reader’s first name when the story uses it/);
     expect(wai.dataProcessed).toMatch(/if it fails, the device’s own voice reads instead, never ElevenLabs/);
     expect(el.role).toMatch(/no longer receives anything from readers/);
@@ -351,7 +354,8 @@ describe("/subprocessors", () => {
     expect(el.dataProcessed).toMatch(/for home accounts \(until December 23, 2026\) and for linked and school accounts \(until December 5, 2026\), story text \(including the child’s first name/);
     expect(el.dataProcessed).toMatch(/signed-in accounts that used voice mode \(until December 23, 2026\), what the reader said/);
     expect(el.dataProcessed).toMatch(/Anthropic’s Claude through ElevenLabs, with backups from Google, Anthropic or OpenAI/);
-    expect(el.dataProcessed).toMatch(/keeps a text record of each of those voice conversations with no end date set/);
+    // 23 Dec 2026: the conversation text is deleted after 30 days; the record of the call is not.
+    expect(el.dataProcessed).toMatch(/deletes the text of those voice conversations after 30 days\. A record that each call happened stays, and deleting an account does not remove it$/);
     const READS_ALOUD = /aloud|text-to-speech|\bTTS\b|narrat|story text|tapped words|words a reader taps/i;
     const QUALIFIED = /until December (5|23), 2026|moved from ElevenLabs|instead of ElevenLabs|from ElevenLabs to|never ElevenLabs|never called to read aloud|no longer/i;
     const sales = readdirSync(join(root, "docs/sales")).filter((f) => f.endsWith(".md")).map((f) => `docs/sales/${f}`);
@@ -370,11 +374,12 @@ describe("/subprocessors", () => {
     // Home accounts and voice mode reached ElevenLabs until 23 Dec, linked and school read-aloud
     // until 5 Dec: no paper may date it all "before December 2026", and each vendor table says it in the page’s words.
     expect(files.filter((f) => /before December 2026/.test(readFileSync(join(root, f), "utf8")))).toEqual([]);
+    expect(files.filter((f) => /no end date/i.test(readFileSync(join(root, f), "utf8")))).toEqual([]);
     for (const name of ["CUSTOMER_TRUST_PACKAGE", "ENTERPRISE_COMPLIANCE_CHECKLIST", "SECURITY_OVERVIEW", "VENDOR_DPA_TRACKER"]) {
       expect(readFileSync(join(root, `docs/compliance/${name}.md`), "utf8"), name).toContain(el.dataProcessed);
     }
     page();
-    expect(screen.getByTestId("previous-change").textContent).toMatch(/Reading aloud for linked and school accounts moved from ElevenLabs to Cloudflare Workers AI/);
-    expect(screen.getByTestId("latest-change").textContent).toMatch(/Reading aloud for home accounts also moved from ElevenLabs to Cloudflare Workers AI, and the talking voice helper was switched off/);
+    expect(screen.getByTestId("earlier-change").textContent).toMatch(/Reading aloud for linked and school accounts moved from ElevenLabs to Cloudflare Workers AI/);
+    expect(screen.getByTestId("previous-change").textContent).toMatch(/Reading aloud for home accounts also moved from ElevenLabs to Cloudflare Workers AI, and the talking voice helper was switched off/);
   });
 });

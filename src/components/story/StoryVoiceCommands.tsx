@@ -12,8 +12,7 @@ import { useSignedIn } from '@/hooks/useSignedIn';
  * The story page's microphone: tap, say "next page", "go back", "read to me" or
  * "stop", and the reader does it. One clip per tap; it ends on silence (or 7 s).
  * The button is the only listening sign (a red dot), so nothing covers the page.
- * Signed-in accounts only: a child's voice goes to speech-to-text only with a
- * consenting account (risk rule R-KID-02); voice-to-text refuses guests too.
+ * Signed-in accounts only; voice-to-text refuses a guest pass.
  */
 export function StoryVoiceCommands(props: {
   onCommand: (command: StoryVoiceCommand) => void;

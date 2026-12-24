@@ -37,7 +37,7 @@ export async function practiceRefusal(error: unknown): Promise<{ kind: PracticeR
     const body = (await (ctx.clone ? ctx.clone().json() : ctx.json())) as { code?: string } | null;
     if (body?.code === READ_ALOUD_LIMIT_CODE) return { kind: "limit", count: practiceCount(body) };
     if (body?.code === READ_ALOUD_CLIP_LIMIT_CODE) return { kind: "clipLimit", count: practiceCount(body) };
-    // A school clip that could not be heard: the child gets the usual "try again" line.
+    // A clip that could not be heard: the child gets the usual "try again" line.
     if (body?.code === HEARING_UNAVAILABLE_CODE) return { kind: "hearing", count: null };
     // RATE_*: the shared usage guard refused the clip. The child is asked to try again, too.
     if ([READ_ALOUD_UNAVAILABLE_CODE, "RATE_CHECK_UNAVAILABLE", "RATE_LIMITED"].includes(body?.code ?? "")) return { kind: "unavailable", count: null };
@@ -89,7 +89,7 @@ export const ReadAloudCoach: React.FC<ReadAloudCoachProps> = ({
   autoIntroduce = true,
 }) => {
   const { t } = useTranslation();
-  // A child's voice goes to speech-to-text only from a signed-in (consenting) account;
+  // A child's voice goes to speech-to-text only from a signed-in account;
   // voice-to-text refuses guests too (risk rule R-KID-02).
   const signedIn = useSignedIn();
   // Reading coach now works for ALL languages - no restrictions!

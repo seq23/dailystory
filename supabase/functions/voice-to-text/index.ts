@@ -9,8 +9,7 @@ import {
   READ_ALOUD_ZONE_CHANGE_DAYS,
 } from "../_shared/readAloudAllowance.ts";
 import { handleVoiceToText } from "../_shared/voiceToText.ts";
-import { privacyLaneForRequest } from "../_shared/privacyLane.ts";
-import { workersAiTranscribe } from "../_shared/schoolSpeech.ts";
+import { workersAiTranscribe } from "../_shared/workersSpeech.ts";
 
 // The handler and its tests: ../_shared/voiceToText.ts. This file wires the live parts.
 const corsHeaders = {
@@ -51,16 +50,10 @@ serve(async (req) => {
       // (scripts/tts-usage-alert.mjs, READ_ALOUD_CHECK_FAILED / READ_ALOUD_PLAN_UNREADABLE).
       report(incident, detail) {
         console.error(`[voice-to-text] ${incident}: ${detail}`);
-        logCost(sb, { sessionId: "voice-to-text", provider: "openai", operationType: incident, modelUsed: "none", cost: 0, apiEndpoint: incident === "read_aloud_count_failed" ? "rpc/read_aloud_practice_hit" : "subscribers" });
+        logCost(sb, { sessionId: "voice-to-text", provider: "workers-ai", operationType: incident, modelUsed: "none", cost: 0, apiEndpoint: incident === "read_aloud_count_failed" ? "rpc/read_aloud_practice_hit" : "subscribers" });
       },
     }),
-    lane: privacyLaneForRequest,
-    schoolTranscribe: (clip) => workersAiTranscribe(clip, (name) => Deno.env.get(name)),
-    transcribe: (form) => fetch("https://api.openai.com/v1/audio/transcriptions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${Deno.env.get("OPENAI_API_KEY")}` },
-      body: form,
-    }),
+    transcribe: (clip) => workersAiTranscribe(clip, (name) => Deno.env.get(name)),
     logCost: (entry) => logCost(sb, entry),
   }, corsHeaders);
 });
