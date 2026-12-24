@@ -102,6 +102,10 @@ describe("the two places that build the stats", () => {
     }
   });
 
+  it("the screen works out no figure from the word count", () => {
+    expect(read("src/pages/SessionEnded.tsx")).not.toMatch(/\/ *200\b|sessionStartStats|sessionStats\.accuracy/);
+  });
+
   it("time read counts the minutes an extension added", () => {
     expect(page).toMatch(/addedSecondsRef\.current \+= newValue - timeRemaining;/);
     expect(page).toMatch(/const timeSpent = Math\.max\(0, 20 \* 60 \+ addedSecondsRef\.current - timeRemaining\) \* 1000;/);
