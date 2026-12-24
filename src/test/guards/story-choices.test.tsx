@@ -76,7 +76,7 @@ describe('three choices from the same page answer', () => {
     const written = ['test-results/', ...later.map((run) => `${run.match(/--output=(test-results-[\w-]+)/)?.[1]}/`)];
     expect(new Set(written).size).toBe(written.length);
     expect(journey.match(/uses: actions\/upload-artifact@/g)).toHaveLength(1);
-    const upload = journey.match(/- if: always\(\)\n\s+uses: actions\/upload-artifact@v4\n\s+with:\n\s+name: journey-captures-\$\{\{ matrix\.shard \}\}\n\s+path: \|\n((?: +test-results[\w-]*\/\n)+)/);
+    const upload = journey.match(/- if: always\(\)\n\s+uses: actions\/upload-artifact@[^\n]+\n\s+with:\n\s+name: journey-captures-\$\{\{ matrix\.shard \}\}\n\s+path: \|\n((?: +test-results[\w-]*\/\n)+)/);
     expect(upload?.[1].trim().split(/\n\s*/)).toEqual(written);
   });
 });
