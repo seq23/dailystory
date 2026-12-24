@@ -110,7 +110,7 @@ All cost-incurring edge functions log to `cost_tracking` via the shared `costLog
 | `correct-spelling` | openai | spelling_correction |
 | `translate-universal` | openai | translation_to/from_english |
 | `word-dictionary` | openai | word_definition |
-| `voice-to-text` | openai | speech_to_text |
+| `voice-to-text` | workers-ai | speech_to_text |
 | `generate-fallback-images` | openai | image_generation (deprecated) |
 | `traffic-alert` | resend | email_send |
 | `notify-data-breach` | resend | email_send |

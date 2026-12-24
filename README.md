@@ -176,7 +176,7 @@ npm run dev
 - **Frontend**: React 18, TypeScript, Vite
 - **UI Framework**: shadcn-ui, Tailwind CSS
 - **Backend**: Supabase (Auth, Database, Edge Functions)
-- **AI Services**: Cloudflare Workers AI, Gemma 4 26B (story text, quizzes, word help: the first route); OpenAI paid API, GPT-6 Luna (the same text only when Workers AI fails or gives an unusable answer, storage off), plus speech-to-text for home accounts (linked and school accounts: Whisper on Cloudflare Workers AI, never OpenAI) and admin-only fallback pictures; Backup Mode when both fail
+- **AI Services**: Cloudflare Workers AI, Gemma 4 26B (story text, quizzes, word help: the first route); OpenAI paid API, GPT-6 Luna (the same text only when Workers AI fails or gives an unusable answer, storage off), plus admin-only fallback pictures; speech-to-text for every account is Whisper on Cloudflare Workers AI, never OpenAI; Backup Mode when both fail
 - **Image Generation**: Runware Flux, OpenAI fallbacks
 - **State Management**: TanStack Query
 - **Routing**: React Router v6

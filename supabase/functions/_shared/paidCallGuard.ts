@@ -68,7 +68,7 @@ export const FUNCTION_LIMITS: Record<string, FunctionLimits> = {
     guestIp: [{ window: TEN_MIN, max: 80 }, { window: DAY, max: 300 }],
     allPerFunction: { window: DAY, max: 3000 },
   },
-  // Speech-to-text of a child's voice clip; signed-in only (parental consent, R-KID-02).
+  // Speech-to-text of a child's voice clip. Signed-in accounts only; a guest pass is refused.
   "voice-to-text": {
     user: PAID_CALL_LIMITS.user,
     guest: [],
