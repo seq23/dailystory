@@ -247,7 +247,9 @@ describe("delete-user-account and saved audio", () => {
   });
 
   it("refuses an account id that would widen the sweep to other families", async () => {
-    const { accountAudioFolder } = await import("../../../supabase/functions/_shared/accountAudio");
+    // Loaded by a built path, as harness.ts does: the app typecheck must not follow Deno code.
+    const name = "accountAudio";
+    const { accountAudioFolder } = await import(/* @vite-ignore */ `../../../supabase/functions/_shared/${name}.ts`);
     for (const id of ["", "..", `${ONE}/..`, `${ONE}/x`]) expect(() => accountAudioFolder(id)).toThrow();
     expect(accountAudioFolder(ONE)).toBe(`users/${ONE}`);
   });
