@@ -7,11 +7,14 @@ type Result = { data: unknown; error: { message: string } | null };
 function query(table: string) {
   const rows = () => edgeState().tables[table] ?? [];
   let single: "one" | "maybe" | null = null;
+  // eq/neq narrow what a read answers. A seeded row without the column is not narrowed by it.
+  const where: Array<(row: Record<string, unknown>) => boolean> = [];
   let write: NonNullable<ReturnType<typeof edgeState>["writes"]>[number] | null = null;
   const result = (): Result => {
     const failed = edgeState().tableErrors?.[table];
     if (failed) return { data: null, error: { message: failed } };
-    return { data: single ? rows()[0] ?? null : rows(), error: null };
+    const matching = rows().filter((row) => where.every((keep) => keep(row)));
+    return { data: single ? matching[0] ?? null : matching, error: null };
   };
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const builder: any = new Proxy(
@@ -23,7 +26,8 @@ function query(table: string) {
         if (prop === "maybeSingle") return () => { single = "maybe"; return builder; };
         if (prop === "insert") return (row: unknown) => { (edgeState().inserts ??= []).push({ table, row }); return builder; };
         if (prop === "delete" || prop === "update") return () => { write = { table, op: prop, filters: [] }; (edgeState().writes ??= []).push(write); return builder; };
-        if (prop === "eq") return (column: string, value: unknown) => { write?.filters.push([column, value]); return builder; };
+        if (prop === "eq") return (column: string, value: unknown) => { write?.filters.push([column, value]); where.push((r) => !(column in r) || r[column] === value); return builder; };
+        if (prop === "neq") return (column: string, value: unknown) => { where.push((r) => !(column in r) || r[column] !== value); return builder; };
         return () => builder;
       },
     },

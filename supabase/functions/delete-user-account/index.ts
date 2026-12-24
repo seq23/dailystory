@@ -1,10 +1,44 @@
 import { serve } from "../_shared/serve.ts";
 import { eraseAccountAudio } from "../_shared/accountAudio.ts";
+import { stopBilling, type BillingStripe, type StopResult } from "../_shared/stopBilling.ts";
+import { Stripe, STRIPE_API_VERSION } from "../_shared/stripe.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 
 const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
+
+/** Cancel what would still charge this account. The Stripe customer comes from its own row, never
+ * from the request and never from an email. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function stopAccountBilling(admin: any, userId: string): Promise<StopResult> {
+  const { data: row, error } = await admin
+    .from("subscribers")
+    .select("stripe_customer_id, stripe_livemode")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (error) return { ok: false, cancelled: [], reason: `subscribers read failed: ${error.message}` };
+  const key = Deno.env.get("STRIPE_SECRET_KEY");
+  const stripe = new Stripe(key ?? "", { apiVersion: STRIPE_API_VERSION }) as unknown as BillingStripe;
+  return await stopBilling(
+    stripe,
+    key,
+    { userId, storedCustomerId: row?.stripe_customer_id ?? null, storedLivemode: row?.stripe_livemode ?? null },
+    {
+      recordsCustomer: async (customerId) => {
+        const other = await admin.from("subscribers").select("user_id").eq("stripe_customer_id", customerId).neq("user_id", userId).limit(1);
+        if (other.error) throw new Error(`subscribers read failed: ${other.error.message}`);
+        return (other.data?.length ?? 0) > 0;
+      },
+      exists: async (id) => {
+        const found = await admin.auth.admin.getUserById(id);
+        if (found.data?.user) return true;
+        if (found.error?.status === 404) return false;
+        throw new Error(`account lookup failed: ${found.error?.message ?? "no answer"}`);
+      },
+    },
+  );
+}
 
 serve(async (req) => {
   // Handle CORS preflight requests
@@ -63,11 +97,30 @@ serve(async (req) => {
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
 
-    // Saved read-aloud audio can say a child's name. It goes first: if it cannot be
-    // removed, nothing else is touched and the account stays so the parent can try again.
+    // Billing stops before anything is deleted: a parent with no account left has nowhere to
+    // cancel from. If it cannot be stopped for certain, nothing is deleted.
+    const billing = await stopAccountBilling(supabaseAdmin, userId);
+    if (!billing.ok) {
+      console.error(`Billing not stopped for user: ${userId}`, billing.reason);
+      await supabaseAdmin.from("security_audit_log").insert({
+        event_type: "account_deletion_billing_failed",
+        user_id: userId,
+        details: { cancelled: billing.cancelled, reason: billing.reason },
+      });
+      return notDeleted(
+        billing.cancelled.length > 0
+          ? "We cancelled part of your subscription but could not finish, so your account has not been deleted. Please try again in a few minutes, or contact support."
+          : "We could not check and cancel your subscription just now, so your account has not been deleted. Please try again in a few minutes, or contact support."
+      );
+    }
+    // Said on every later "not deleted" answer, so nobody thinks they are still being billed.
+    const stopped = billing.cancelled.length > 0 ? " Your subscription has been cancelled and will not charge again." : "";
+
+    // Saved read-aloud audio can say a child's name. It goes before the records: if it cannot be
+    // removed, none of them is touched and the account stays so the parent can try again.
     if (!(await eraseAccountAudio(supabaseAdmin, userId))) {
       return notDeleted(
-        "We could not remove your saved story audio just now, so your account has not been deleted. Please try again in a few minutes."
+        "We could not remove your saved story audio just now, so your account has not been deleted. Please try again in a few minutes." + stopped
       );
     }
 
@@ -145,7 +198,7 @@ serve(async (req) => {
         details: { deletion_results: deletionResults },
       });
       return notDeleted(
-        "We could not remove all of your information, so your account is still open. Please try again in a few minutes, or contact support.",
+        "We could not remove all of your information, so your account is still open. Please try again in a few minutes, or contact support." + stopped,
         deletionResults
       );
     }
@@ -158,6 +211,7 @@ serve(async (req) => {
         email: userEmail,
         completed_at: new Date().toISOString(),
         deletion_results: deletionResults,
+        subscriptions_cancelled: billing.cancelled,
       },
     });
 
@@ -169,7 +223,7 @@ serve(async (req) => {
       return new Response(
         JSON.stringify({
           success: false,
-          error: "Failed to delete authentication record. Please contact support.",
+          error: "Failed to delete authentication record. Please contact support." + stopped,
           details: deletionResults,
         }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
