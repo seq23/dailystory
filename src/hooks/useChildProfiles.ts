@@ -245,9 +245,11 @@ export function useChildProfiles() {
   }, []);
 
   const deleteChild = useCallback(async (id: string) => {
-    const { error } = await supabase.from("child_profiles").delete().eq("id", id);
-    if (error) {
-      DebugLogger.error("auth", "deleteChild error", error);
+    // Removed on the server: the child's saved read-aloud audio goes with the profile, and a browser
+    // may not delete from that store.
+    const { data, error } = await supabase.functions.invoke("delete-child", { body: { child_id: id } });
+    if (error || !data?.success) {
+      DebugLogger.error("auth", "deleteChild error", error ?? data?.error);
       throw new Error(uiText("We couldn't remove that child just now. Please try again."));
     }
     const children = state.children.filter((c) => c.id !== id);

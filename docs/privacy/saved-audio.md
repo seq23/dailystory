@@ -6,7 +6,7 @@ A story page can say the child's name, so the audio of it is treated as the chil
 
 | Path | What | Who can get it | When it goes |
 |---|---|---|---|
-| `users/<account id>/<hash>.mp3` | Audio made for that signed-in account | That account only, through the two voice functions | With the account |
+| `users/<account id>/<hash>.mp3` | Audio made for that signed-in account | That account only, through the two voice functions | With the account, and when a child is removed |
 | `audio/<hash>.mp3` | Written before audio was kept per account | Nothing reads or writes it any more | Removed 23 Dec 2026: see below |
 
 Why one folder per account, and not "keep nothing with a name in it": telling whether a
@@ -20,6 +20,19 @@ asks whether the account still exists after writing) and by a second sweep in
 `delete-user-account`. An account is never reported deleted while its folder still lists
 a file. Deletion goes through the Storage API: deleting rows of `storage.objects` by SQL
 leaves the real file behind.
+
+## Removing one child
+
+The app removes a child through `delete-child`, which removes the account's saved audio
+and then the profile row. Audio is kept per account, not per child, so all of it goes: a
+brother's or sister's pages are made again the next time they are replayed. If the audio
+cannot be removed, the child is kept and the parent is asked to try again. A second sweep
+catches a read-aloud saved while the child was being removed.
+
+A child removed before this shipped left their audio in the account folder. Nothing can
+say which file was theirs; the folder is cleared the next time a child or the account is
+removed. A browser still running the older app removes the profile row only, until it
+loads the published version.
 
 ## Old files that could not be linked (removed)
 
