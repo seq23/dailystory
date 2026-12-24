@@ -1,0 +1,30 @@
+[
+ [
+  "main's probe put back",
+  "supabase/functions/runware-generate-image/index.ts",
+  "    const session_id = `health-check-${crypto.randomUUID()}`;\n    const written = await client\n      .from('image_generation_debug')\n      .insert({ session_id, page_number: 0, tier: 'health', status: 'health', edge_function: 'runware-generate-image' });\n    if (written.error) return { fault: 'records-not-written' };\n    const probe = await client.from('image_generation_debug').select('id').eq('session_id', session_id);\n    await client.from('image_generation_debug').delete().eq('session_id', session_id);\n    if (probe.error) return { fault: 'records-unreadable' };\n    if (!probe.data?.length) return { fault: 'records-not-written' };\n\n",
+  "    const probe = await client\n      .from('image_generation_debug')\n      .insert({ session_id: 'health-check', page_number: 0, tier: 'health', status: 'health', edge_function: 'runware-generate-image' })\n      .select('id');\n    const probeId = probe.data?.[0]?.id;\n    if (probe.error || !probeId) return { fault: 'records-not-written' };\n    await client.from('image_generation_debug').delete().eq('id', probeId);\n\n",
+  "src/test/edge/runware-pictures-watched.test.ts"
+ ],
+ [
+  "session id made constant",
+  "supabase/functions/runware-generate-image/index.ts",
+  "const session_id = `health-check-${crypto.randomUUID()}`;",
+  "const session_id = 'health-check';",
+  "src/test/edge/runware-pictures-watched.test.ts"
+ ],
+ [
+  "found-row check removed",
+  "supabase/functions/runware-generate-image/index.ts",
+  "    if (!probe.data?.length) return { fault: 'records-not-written' };\n",
+  "",
+  "src/test/edge/runware-pictures-watched.test.ts"
+ ],
+ [
+  "delete widened to every health row",
+  "supabase/functions/runware-generate-image/index.ts",
+  "delete().eq('session_id', session_id)",
+  "delete().eq('tier', 'health')",
+  "src/test/edge/runware-pictures-watched.test.ts"
+ ]
+]
