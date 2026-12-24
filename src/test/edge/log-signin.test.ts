@@ -145,9 +145,6 @@ const PIECES = [PHONE, ADDRESS, NAME, "Wilhelmina", "Juniper"];
 describe("a child's words are not kept", () => {
   /** Calls a function and returns everything it wrote, asked for, answered or logged. */
   const everything = async (name: string, body: unknown, failing = "") => {
-    const spies = (["log", "info", "warn", "error", "debug"] as const).map((level) =>
-      vi.spyOn(console, level).mockImplementation(() => {}),
-    );
     const sent: string[] = [];
     const w: World = { asked: [], rows: [] };
     const inner = route(w);
@@ -164,11 +161,9 @@ describe("a child's words are not kept", () => {
       }
       return inner(url, init);
     });
-    const logged = spies.flatMap((spy) => spy.mock.calls).map((args) =>
-      args.map((a) => (a instanceof Error ? `${a.message} ${a.stack}` : JSON.stringify(a))).join(" "),
-    );
-    spies.forEach((spy) => spy.mockRestore());
-    const out = [...sent, ...logged, JSON.stringify(res.body), JSON.stringify(w.rows)].join("\n");
+    // The harness takes over the console and keeps every line the function writes.
+    const logged = res.logs;
+    const out = [...sent, ...logged, res.text, JSON.stringify(w.rows)].join("\n");
     return { ...res, w, logged, out };
   };
 
