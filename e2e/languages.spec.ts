@@ -276,6 +276,8 @@ for (const lang of LANGUAGES) {
     await page.goto('/');
     await page.getByRole('button', { name: catalog(lang).welcomeHero.ctaButtonNew }).first().click();
     const dialog = page.getByTestId('new-story-dialog');
+    await expect(dialog).toBeVisible();
+    await page.screenshot({ path: info.outputPath(`lang-${lang}-dialog-390.png`), animations: 'disabled' });
     await dialog.getByRole('button', { name: /^\+ / }).first().click();
     await dialog.getByTestId('write-story').click();
     await expect(page.getByTestId('story-text-scroll-mobile')).toContainText('The little fox walks', { timeout: 20_000 });
@@ -291,5 +293,40 @@ for (const lang of LANGUAGES) {
       await look(page, info, lang, 'ending-choice', problems);
     }
     expect([...new Set(problems)]).toEqual([]);
+  });
+}
+
+// The language list, the sign-up form and the school front pages follow the reading direction.
+// English pages stay left to right, list and all.
+for (const lang of ['en', 'ar', 'ur'] as const) {
+  test(`${lang}: lists, sign-up and school pages read the right way`, async ({ page }, info) => {
+    await page.route('**/*', (route) => (/^https?:\/\/(localhost|127\.0\.0\.1)(:|\/)/.test(route.request().url())
+      ? route.continue() : route.abort()));
+    await page.addInitScript((l) => window.localStorage.setItem('i18nextLng', l), lang);
+    await mockSupabase(page, { user: makeUser(), tables: { child_profiles: [] } });
+    await page.setViewportSize({ width: 390, height: 844 });
+    const dir = lang === 'en' ? 'ltr' : 'rtl';
+    const shot = (name: string) => page.screenshot({ path: info.outputPath(`lang-${lang}-${name}-390.png`), animations: 'disabled' });
+
+    await page.goto('/');
+    await page.getByRole('combobox').filter({ visible: true }).first().click();
+    await expect(page.getByRole('listbox')).toHaveAttribute('dir', dir);
+    await shot('select');
+
+    await page.goto('/auth');
+    await expect(page.getByRole('tablist').locator('xpath=..')).toHaveAttribute('dir', dir);
+    await shot('sign-up');
+    await page.getByRole('tab').nth(1).click();
+    await shot('sign-in');
+
+    for (const [name, path] of [['schools', '/schools'], ['schools-sample', '/schools/sample']]) {
+      await page.goto(path);
+      await page.waitForLoadState('networkidle');
+      await expect(page.locator('main.school-workspace').filter({ visible: true })).toHaveCSS('direction', dir);
+      await page.screenshot({ path: info.outputPath(`lang-${lang}-${name}-390.png`), fullPage: true, animations: 'disabled' });
+    }
+
+    await page.goto('/privacy');
+    await expect(page.locator('div[lang="en"][dir="ltr"]').filter({ visible: true }).first()).toHaveCSS('direction', 'ltr');
   });
 }
