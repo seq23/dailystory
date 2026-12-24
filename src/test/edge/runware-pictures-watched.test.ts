@@ -128,6 +128,9 @@ describe("R-KID-01: no name reaches Runware, and every picture is of the child",
   const FIXED = "the child hugging with a dragon, setting: tree";
   /** The same scene as the drawing model gets it: a sentence. */
   const sentenced = (scene: string) => `${scene[0].toUpperCase()}${scene.slice(1)}.`;
+  /** A lone child is described once, and what they do finishes that same sentence. */
+  const FIXED_DRAWN =
+    /A small 7-year-old [^."]*, wearing a blue t-shirt, blue jeans and white sneakers, hugging with a dragon, setting: tree\./;
   const asked = (r: Run, ask = 0) => JSON.parse(writerCalls(r)[ask].body).messages as Array<{ content: string }>;
 
   it("the writer is told to put the child first and to show others by role and look", async () => {
@@ -161,7 +164,8 @@ describe("R-KID-01: no name reaches Runware, and every picture is of the child",
     expect(writerCalls(r)).toHaveLength(2);
     expect(body).toMatchObject({ success: true, scene: FIXED });
     expect(runwareCalls(r)).toHaveLength(1);
-    expect(runwareCalls(r)[0].body).toContain(sentenced(FIXED));
+    expect(runwareCalls(r)[0].body).toMatch(FIXED_DRAWN);
+    expect(runwareCalls(r)[0].body.match(/7-year-old/g)).toHaveLength(1);
     expect(runwareCalls(r)[0].body).not.toMatch(new RegExp(`(?<![\\p{L}])${name}(?![\\p{L}])`, "iu"));
     // The second ask points at the words by position and repeats none of them.
     expect(asked(r, 1)[0].content).toMatch(/words number \d/);
@@ -223,7 +227,7 @@ describe("R-KID-01: no name reaches Runware, and every picture is of the child",
   it("what the page says the child wears is what the picture asks for", async () => {
     const reply = JSON.stringify({ action: "The child hugs a soft bear in bed", outfit: "green pajamas with white stars" });
     const { r } = await draw(reply);
-    expect(runwareCalls(r)[0].body).toContain("wearing green pajamas with white stars.");
+    expect(runwareCalls(r)[0].body).toContain("wearing green pajamas with white stars, hugs a soft bear in bed.");
     expect(runwareCalls(r)[0].body).not.toContain("t-shirt");
   });
 
