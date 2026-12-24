@@ -1,6 +1,9 @@
 // Clean Deploy: 2025-01-30T12:00:00Z - Force GitHub refresh
 import { serve } from "../_shared/serve.ts";
 import { clientIp } from "../_shared/paidCallGuard.ts";
+// The real SDK, pinned and bundled at deploy. The loader's stand-in client has no `auth`,
+// so getUser() threw and every signed-in caller was refused.
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4?target=deno";
 
 import { handleHealthAndCors } from "../_shared/healthCors.ts";
 
@@ -28,6 +31,14 @@ function getClientIP(req: Request): string {
   return clientIp(req);
 }
 
+function serviceClient() {
+  return createClient(
+    Deno.env.get("SUPABASE_URL") ?? "",
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+    { auth: { persistSession: false } }
+  );
+}
+
 // Helper function to validate JWT and get user
 async function validateAuth(req: Request): Promise<AuthenticatedUser | null> {
   try {
@@ -38,14 +49,7 @@ async function validateAuth(req: Request): Promise<AuthenticatedUser | null> {
 
     const token = authHeader.replace('Bearer ', '');
 
-    const { memoizedImport } = await import("../_shared/resilientLoader.ts");
-    const { createClient } = await memoizedImport('@supabase/supabase-js');
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
-    );
-
-    const { data: { user }, error } = await supabase.auth.getUser(token);
+    const { data: { user }, error } = await serviceClient().auth.getUser(token);
     if (error || !user) {
       return null;
     }
@@ -110,16 +114,8 @@ const handler = async (req: Request): Promise<Response> => {
       origin: req.headers.get('Origin')
     };
 
-// Create Supabase client via resilient loader
-const { memoizedImport } = await import("../_shared/resilientLoader.ts");
-const { createClient } = await memoizedImport('@supabase/supabase-js');
-const supabase = createClient(
-  Deno.env.get("SUPABASE_URL") ?? "",
-  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
-);
-
 // Log the security event to the database
-const { data: logEntry, error: insertError } = await supabase
+const { data: logEntry, error: insertError } = await serviceClient()
   .from('security_audit_log')
   .insert({
     event_type: eventType,

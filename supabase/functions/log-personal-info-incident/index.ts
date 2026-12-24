@@ -1,12 +1,19 @@
 // Clean Deploy: 2025-01-30T12:00:00Z - Force GitHub refresh
 import { serve } from "../_shared/serve.ts";
-// Supabase client created via resilient loader
 import { withSecurity, SecurityMiddleware } from "../_shared/security.ts";
 import type { AuthenticatedUser } from "../_shared/security.ts";
+// The real SDK, pinned and bundled at deploy. The loader's stand-in client has no `auth`,
+// so getUser() threw and every signed-in caller was refused.
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4?target=deno";
 
 console.log("[log-personal-info-incident] Function loaded successfully");
 
-// Supabase client will be created dynamically when needed
+const serviceClient = () =>
+  createClient(
+    Deno.env.get("SUPABASE_URL") ?? "",
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+    { auth: { persistSession: false } }
+  );
 
 interface IncidentLogRequest {
   userId: string;
@@ -22,9 +29,7 @@ const handler = async (req: Request, user?: AuthenticatedUser): Promise<Response
   const security = new SecurityMiddleware();
   
   try {
-    // Create Supabase client using resilient loader
-    const { createVendorFirstSupabaseClient } = await import("../_shared/resilientLoader.ts");
-    const supabase = await createVendorFirstSupabaseClient();
+    const supabase = serviceClient();
     const { 
       childProfileId,
       violationType,
@@ -126,6 +131,7 @@ const handler = async (req: Request, user?: AuthenticatedUser): Promise<Response
 // Apply security middleware with authentication required
 serve(await withSecurity(handler, {
   requireAuth: true,
+  client: serviceClient,
   rateLimit: {
     requests: 10, // Max 10 incident reports per hour per user
     windowMs: 60 * 60 * 1000 // 1 hour

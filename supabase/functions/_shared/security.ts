@@ -35,6 +35,8 @@ export interface SecurityOptions {
     windowMs: number;
   };
   auditLog?: boolean;
+  /** A client that can really check a sign-in. The default stand-in has no `auth`, so it refuses everyone. */
+  client?: () => unknown;
 }
 
 export interface AuthenticatedUser {
@@ -49,9 +51,11 @@ const rateLimitStore = new Map<string, { count: number; resetTime: number }>();
 export class SecurityMiddleware {
   private supabase: any;
 
+  constructor(private readonly makeClient: () => unknown = createVendorFirstSupabaseClient) {}
+
   async initialize() {
     if (!this.supabase) {
-      this.supabase = await createVendorFirstSupabaseClient();
+      this.supabase = await this.makeClient();
     }
     return this.supabase;
   }
@@ -63,24 +67,21 @@ export class SecurityMiddleware {
     await this.initialize();
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) {
-      throw new Error("No authorization header provided");
+      throw new Error("Authentication required: no authorization header provided");
     }
 
     const token = authHeader.replace("Bearer ", "");
     const { data: userData, error: userError } = await this.supabase.auth.getUser(token);
-    
+
+    // A refusal writes nothing: the public anon key reaches this line, so a row per
+    // refusal would let anyone fill the audit log.
     if (userError) {
-      await this.logSecurityEvent('auth_failure', {
-        error: userError.message,
-        ip: this.getClientIP(req),
-        userAgent: req.headers.get('User-Agent')
-      });
       throw new Error(`Authentication failed: ${userError.message}`);
     }
 
     const user = userData.user;
     if (!user) {
-      throw new Error("Invalid user token");
+      throw new Error("Authentication failed: invalid user token");
     }
 
     // Check premium status
@@ -216,7 +217,7 @@ export async function withSecurity(
   handler: (req: Request, user?: AuthenticatedUser) => Promise<Response>,
   options: SecurityOptions = {}
 ): Promise<(req: Request) => Promise<Response>> {
-  const security = new SecurityMiddleware();
+  const security = new SecurityMiddleware(options.client);
 
   return async (req: Request): Promise<Response> => {
     try {
@@ -277,9 +278,8 @@ export async function withSecurity(
       console.error('Security middleware error:', error);
       const errorMessage = error instanceof Error ? error.message : 'Security validation failed';
       
-      // Log security violations
-      if (errorMessage.includes('Authentication') || 
-          errorMessage.includes('Rate limit') || 
+      // Log security violations (a failed sign-in is not one: see validateAuth)
+      if (errorMessage.includes('Rate limit') ||
           errorMessage.includes('Premium')) {
         await security.logSecurityEvent('security_violation', {
           error: errorMessage,
