@@ -19,3 +19,6 @@ export function isNewStoryRequest(body: any): boolean {
 export const FREE_STORY_TRIES = 6;
 /** Story-writing calls a day for a free account: three 20-page stories, retries and repairs. */
 export const FREE_ACCOUNT_CALLS_PER_DAY = 80;
+/** A safety ceiling on written pages, far above any ordinary story: per counted story, and in all. */
+export const FREE_PAGES_PER_STORY = 60;
+export const FREE_PAGES_PER_ACCOUNT = FREE_PAGES_PER_STORY * FREE_STORY_LIMIT;

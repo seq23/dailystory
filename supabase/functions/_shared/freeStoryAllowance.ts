@@ -6,12 +6,14 @@
 // service role can write app_metadata, so a client cannot reset it. A free account
 // also has a daily cap on story-writing calls, and is refused when the count cannot
 // be read or recorded. An account that pays, or may pay, is never refused here.
+// Written pages also have a safety ceiling (public.free_story_pages).
 //
 // Mirrored by src/lib/freeStoryAllowance.ts and pinned by
-// src/test/guards/free-story-paywall.test.ts and src/test/edge/paid-limits.test.ts.
+// src/test/guards/free-story-paywall.test.ts, src/test/edge/paid-limits.test.ts
+// and src/test/edge/story-pages.test.ts.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4?target=deno";
 
-import { FREE_ACCOUNT_CALLS_PER_DAY, FREE_LIMIT_CODE, FREE_STORY_LIMIT, FREE_STORY_TRIES, isNewStoryRequest } from "./freeStoryRules.ts";
+import { FREE_ACCOUNT_CALLS_PER_DAY, FREE_LIMIT_CODE, FREE_PAGES_PER_ACCOUNT, FREE_PAGES_PER_STORY, FREE_STORY_LIMIT, FREE_STORY_TRIES, isNewStoryRequest } from "./freeStoryRules.ts";
 import { hasPaidAccess } from "./readAloudAllowance.ts";
 import { sha256Short } from "./paidCallGuard.ts";
 
@@ -21,8 +23,11 @@ const DAY = 86_400;
 /** One new story is counted at a time, so calls sent together cannot all read the old count. */
 const NEW_STORY_GAP_SECONDS = 10;
 
+/** Takes one written page. Returns how to give it back, or null when none are left. */
+type TakePage = () => Promise<(() => Promise<void>) | null>;
+
 export type AllowanceResult =
-  | { allowed: true; reason: "guest" | "paid" | "free" | "same-story" | "unchecked"; used?: number; limit: number }
+  | { allowed: true; reason: "guest" | "paid" | "free" | "same-story" | "unchecked"; used?: number; limit: number; takePage?: TakePage }
   | { allowed: false; reason: "limit" | "daily" | "busy" | "unavailable"; used: number; limit: number };
 
 export async function checkFreeStoryAllowance(req: Request, body: any): Promise<AllowanceResult> {
@@ -83,7 +88,8 @@ async function chargeFreeAccount(admin: any, user: any, body: any, limit: number
   const keys = Array.isArray(meta.free_story_keys) ? (meta.free_story_keys as string[]) : [];
   const used = keys.length;
   if (!(await hit(`freecalls:${user.id}`, DAY, FREE_ACCOUNT_CALLS_PER_DAY))) return { allowed: false, reason: "daily", used, limit };
-  if (!isNewStoryRequest(body)) return { allowed: true, reason: "same-story", used, limit };
+  // Pages are counted on the newest counted story, so no id is needed from the app.
+  if (!isNewStoryRequest(body)) return { allowed: true, reason: "same-story", used, limit, takePage: pageTaker(admin, user.id, keys) };
 
   // The app's session id only says "this is the same story again"; it is kept hashed.
   const clientId = String(body?.config?.sessionId || "").slice(0, 100);
@@ -106,7 +112,54 @@ async function chargeFreeAccount(admin: any, user: any, body: any, limit: number
     app_metadata: { ...meta, free_story_keys: next, free_story_tries: tries },
   });
   if (updateError) throw new Error(`could not record story: ${updateError.message}`);
-  return { allowed: true, reason: next === keys ? "same-story" : "free", used: next.length, limit };
+  return { allowed: true, reason: next === keys ? "same-story" : "free", used: next.length, limit, takePage: pageTaker(admin, user.id, next) };
+}
+
+/** One atomic database step per page. School and linked accounts are outside the ceiling. */
+function pageTaker(admin: any, userId: string, keys: string[]): TakePage {
+  const page = { p_user: userId, p_story: keys[keys.length - 1] ?? "none" };
+  return async () => {
+    const lane = await admin.rpc("institution_ai_lane", { p_user: userId, p_child: null });
+    if (lane.data === "school") return async () => {};
+    const { data, error } = await admin.rpc("free_story_page_take", { ...page, p_story_max: FREE_PAGES_PER_STORY, p_total_max: FREE_PAGES_PER_ACCOUNT });
+    if (error || typeof data !== "boolean") throw new Error(error?.message ?? "page count not answered");
+    if (!data) return null;
+    return async () => {
+      const { error: backError } = await admin.rpc("free_story_page_give_back", page);
+      if (backError) console.error("[free-story] page not given back:", backError.message);
+    };
+  };
+}
+
+/** Writes a story page. A free account uses up one of its pages only when a page comes out. */
+export async function writeStoryPage(
+  allowance: AllowanceResult,
+  corsHeaders: Record<string, string>,
+  write: () => Promise<Response>,
+): Promise<Response> {
+  if (!allowance.allowed) return freeLimitResponse(allowance, corsHeaders);
+  if (!allowance.takePage) return write();
+
+  const refuse = (reason: "limit" | "unavailable") =>
+    freeLimitResponse({ allowed: false, reason, used: allowance.used ?? 0, limit: allowance.limit }, corsHeaders);
+  let giveBack: (() => Promise<void>) | null;
+  try {
+    giveBack = await allowance.takePage();
+  } catch (err) {
+    console.error("[free-story] RATE_CHECK_UNAVAILABLE free account refused:", err instanceof Error ? err.message : err);
+    return refuse("unavailable");
+  }
+  if (!giveBack) return refuse("limit");
+
+  let written = false;
+  try {
+    const response = await write();
+    const body = response.status === 200 ? await response.clone().json().catch(() => null) : null;
+    written = body?.success === true;
+    return response;
+  } finally {
+    if (!written) await giveBack();
+  }
 }
 
 export function freeLimitResponse(result: Extract<AllowanceResult, { allowed: false }>, corsHeaders: Record<string, string>): Response {
