@@ -74,5 +74,5 @@ export function pagesReadCount(pages: readonly string[], shown: Iterable<number>
   let wordsRead = 0;
   for (const i of seen) wordsRead += countWords(list[i]);
   const written = list.flatMap((page, i) => (page?.trim() ? [i] : []));
-  return { pagesRead: seen.size, wordsRead, totalPages: storyEnded ? written.length : undefined, lastPageReached: storyEnded && seen.has(written[written.length - 1]) };
+  return { pagesRead: seen.size, wordsRead, totalPages: written.length, lastPageReached: seen.has(written[written.length - 1]) };
 }
