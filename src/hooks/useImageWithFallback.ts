@@ -101,20 +101,22 @@ export const useImageWithFallback = (
     setIsManualRetry(false);
   }, [retryCount, maxRetries, validateAndSetImage, imageSrc, debugLog]);
 
-  const loadImageWithRetry = useCallback(async (url: string, sessionId?: string) => {
+  // The attempt is passed along, never read from state: a retry that waited on state restarted the
+  // effect below, which set the count back to zero, so one failed picture retried for ever and froze the app.
+  const loadImageWithRetry = useCallback(async (url: string, sessionId?: string, attempt = 0) => {
     if (isDebugMode) {
-      debugLog('Starting image load', { url, attempt: retryCount + 1 });
+      debugLog('Starting image load', { url, attempt: attempt + 1 });
     }
     
     const success = await validateAndSetImage(url, sessionId);
     
-    if (!success && retryCount < retryAttempts) {
+    if (!success && attempt < retryAttempts) {
       if (isDebugMode) {
-        debugLog('Retrying image load', { attempt: retryCount + 1, retryDelay });
+        debugLog('Retrying image load', { attempt: attempt + 1, retryDelay });
       }
-      setRetryCount(prev => prev + 1);
+      setRetryCount(attempt + 1);
       setTimeout(() => {
-        loadImageWithRetry(url, sessionId);
+        loadImageWithRetry(url, sessionId, attempt + 1);
       }, retryDelay);
       return;
     }
@@ -131,7 +133,7 @@ export const useImageWithFallback = (
       setIsUsingFallback(true);
       setIsLoading(false);
     }
-  }, [retryCount, retryAttempts, retryDelay, fallbackText, validateAndSetImage, debugLog, isDebugMode]);
+  }, [retryAttempts, retryDelay, fallbackText, validateAndSetImage, debugLog, isDebugMode]);
 
   useEffect(() => {
     setIsLoading(true);

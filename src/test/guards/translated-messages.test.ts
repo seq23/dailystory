@@ -25,6 +25,7 @@ import { parentAuthMessage } from '@/lib/authMessages';
 import { redeemAccessCode } from '@/lib/accessCode';
 import { startTrialCheckout } from '@/lib/trialCheckout';
 import { __resetChildProfilesStore, useChildProfiles } from '@/hooks/useChildProfiles';
+import { deletionMessage } from '@/components/AccountDeletion';
 
 const ARABIC = /[؀-ۿ]/;
 
@@ -83,6 +84,16 @@ describe('messages built in code reach an Arabic parent in Arabic', () => {
     const sentences = [...server.matchAll(/message: '([^']+)'/g)].map((found) => found[1]);
     expect(sentences.length).toBeGreaterThanOrEqual(7);
     expect(sentences.filter((sentence) => !ARABIC.test(uiText(sentence)))).toEqual([]);
+  });
+
+  it('every sentence the delete-account function can show, with and without the billing note', () => {
+    const server = readFileSync('supabase/functions/delete-user-account/index.ts', 'utf8');
+    const note = /const stopped = [^?]*\? " ([^"]+)"/.exec(server)![1];
+    const sentences = [...server.matchAll(/"((?:We |Your account is closed)[^"]+)"/g)].map((found) => found[1]);
+    expect(sentences.length).toBeGreaterThanOrEqual(5);
+    for (const sentence of [...sentences, ...sentences.map((said) => `${said} ${note}`)]) {
+      expect(deletionMessage(sentence), sentence).not.toMatch(/[A-Za-z]{2,}/);
+    }
   });
 
   it('a child profile change without a signed-in parent', async () => {

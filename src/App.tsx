@@ -52,6 +52,7 @@ import { CookieConsent } from "./components/CookieConsent";
 // Import debug services conditionally for performance
 import { DebugLogger } from "./services/DebugLogger";
 import { initializeViteLogGrouper, cleanupViteLogGrouper } from "./utils/viteLogGrouper";
+import AccountDeletedNotice from "@/components/AccountDeletedNotice";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -116,6 +117,7 @@ const App = () => {
               <AppChrome>
                 <Toaster />
                 <Sonner />
+                <AccountDeletedNotice />
               </AppChrome>
             
               <RetainedReader reader={<Index />}><Routes>

@@ -21,7 +21,7 @@ function say(lang: string, text: string): string {
 // Names, and the stories themselves, which are English.
 // an invented story for the reader and the ending-choice screen
 const STORY = 'The little fox walks to a big tree. A bird sits on a low branch. The fox sees a blue door and a small red key. The bird waves a wing and sings a song.';
-const NAMES = /Time-2-Read|Time2Read|HeyGetOnMyLevel|Cookie|alt\+T|Spry Labs|Spry|Premium|Stripe|Buddy|Sami|Sam|parent@example\.test|privacy@time-2-read\.com|PDF|CCPA|GDPR|FERPA|DPO|OK|AI|URL|EN|ES|FR|PT|Español|Português|Français|English|Google|Apple/g;
+const NAMES = /Time-2-Read|Time2Read|HeyGetOnMyLevel|Cookie|alt\+T|Spry Labs|Spry|Premium|Stripe|Buddy|Sami|Sam|parent@example\.test|privacy@time-2-read\.com|PDF|CCPA|GDPR|FERPA|DPO|OK|AI|URL|EN|ES|FR|PT|Español|Português|Français|English|Google|Apple|DELETE/g;
 
 async function words(page: Page): Promise<string[]> {
   return page.evaluate(() => {
@@ -275,7 +275,10 @@ for (const lang of LANGUAGES) {
 
     await signInAs(page, user);
     await page.goto('/');
-    await look(page, info, lang, 'first-child', problems);
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await look(page, info, lang, 'first-child', problems);
+    }
 
     state.tables.child_profiles.push({ id: '22222222-2222-4222-8222-222222222222', parent_user_id: user.id, display_name: 'Sami', age: 6, grade_level: '1', avatar: { type: 'prefer-not-to-answer' } });
     for (const width of rtl ? [390, 320, 1280] : [390, 320]) {
@@ -377,6 +380,19 @@ for (const lang of LANGUAGES) {
     await look(page, info, lang, 'child-remove', problems);
     await page.getByTestId('child-remove-confirm').click();
     await toastLook(page, info, lang, 'child-removed', problems);
+
+    // the first-child screen's grade buttons, and the delete card, at phone width
+    await open('Grown-up settings');
+    const card = page.getByTestId('delete-account-card');
+    await card.screenshot({ path: info.outputPath(`lang-${lang}-delete-card-390.png`), animations: 'disabled' });
+    // the account is deleted: the words survive the reload that follows
+    await card.getByRole('button', { name: say(lang, 'Delete My Account') }).click();
+    await look(page, info, lang, 'delete-confirm', problems);
+    await page.route('**/functions/v1/delete-user-account', (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"success":true}' }));
+    await page.locator('#confirm-delete').fill('DELETE');
+    await page.getByRole('button', { name: say(lang, 'Delete Forever') }).click();
+    await expect(page.getByTestId('account-deleted')).toBeVisible();
+    await look(page, info, lang, 'account-deleted', problems);
     expect([...new Set(problems)]).toEqual([]);
   });
 }
