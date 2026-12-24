@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { StoryImageService } from "@/services/StoryImageService";
 import { ImageGenerationTrigger } from "@/utils/imageGenerationTrigger";
@@ -83,5 +85,11 @@ describe("one picture per page", () => {
     expect(isStillThePage(story, 1, "A fox finds a kite.")).toBe(false);
     expect(isStillThePage(["A new story."], 0, "A fox finds a kite.")).toBe(false);
     expect(isStillThePage(story, 5, undefined)).toBe(false);
+  });
+
+  // The reader screen is too big to render here, so its three ways in are read from the file.
+  it("the reader screen asks that of every picture before it shows it", () => {
+    const screen = readFileSync(join(process.cwd(), "src/components/CleanStoryDisplay.tsx"), "utf8");
+    expect(screen.match(/isStillThePage\(storyNowRef\.current, /g)).toHaveLength(3);
   });
 });

@@ -126,12 +126,15 @@ describe("R-KID-01: no name reaches Runware, and every picture is of the child",
   const reader = (name: string, pageText: string) => ({ pageText, userInfo: { name, age: 7 } });
   /** Our own scene for the default page: fixed words and a setting from the list. */
   const FIXED = "the child hugging with a dragon, setting: tree";
+  /** The same scene as the drawing model gets it: a sentence. */
+  const sentenced = (scene: string) => `${scene[0].toUpperCase()}${scene.slice(1)}.`;
   const asked = (r: Run, ask = 0) => JSON.parse(writerCalls(r)[ask].body).messages as Array<{ content: string }>;
 
   it("the writer is told to put the child first and to show others by role and look", async () => {
     const { r } = await draw("The child hugs a friend beside a glowing egg");
-    expect(asked(r)[0].content).toMatch(/call them "the child", put them first/);
-    expect(asked(r)[0].content).toMatch(/role and look/);
+    expect(asked(r)[0].content).toMatch(/starting with "the child"/);
+    expect(asked(r)[0].content).toMatch(/In "action" call others by role/);
+    expect(asked(r)[0].content).toMatch(/by role and a fixed look/);
     expect(writerCalls(r)[0].body).not.toMatch(/Zephyrine/);
   });
 
@@ -156,7 +159,7 @@ describe("R-KID-01: no name reaches Runware, and every picture is of the child",
     expect(writerCalls(r)).toHaveLength(2);
     expect(body).toMatchObject({ success: true, scene: FIXED });
     expect(runwareCalls(r)).toHaveLength(1);
-    expect(runwareCalls(r)[0].body).toContain(`Scene: ${FIXED}`);
+    expect(runwareCalls(r)[0].body).toContain(sentenced(FIXED));
     expect(runwareCalls(r)[0].body).not.toMatch(new RegExp(`(?<![\\p{L}])${name}(?![\\p{L}])`, "iu"));
     // The second ask points at the words by position and repeats none of them.
     expect(asked(r, 1)[0].content).toMatch(/words number \d/);
@@ -181,9 +184,37 @@ describe("R-KID-01: no name reaches Runware, and every picture is of the child",
     const { r, body } = await draw([`The child hugs ${SIBLING}`, "The child and an older brother hug beside a glowing egg"]);
     expect(writerCalls(r)).toHaveLength(2);
     expect(body.scene).toBe("the child and an older brother hug beside a glowing egg");
-    expect(runwareCalls(r)[0].body).toContain(body.scene);
+    expect(runwareCalls(r)[0].body).toContain(sentenced(body.scene!));
     expect(runwareCalls(r)[0].body).not.toMatch(ANY_NAME);
     expect(rows(r, "image_generation_debug")[0].context).toMatchObject({ sceneSource: "ai" });
+  });
+
+  it("a writer that fails once is asked again, and the page still gets its picture", async () => {
+    const { r, body } = await draw([null as unknown as string, "The child runs up a big hill"]);
+    expect(writerCalls(r)).toHaveLength(2);
+    expect(body).toMatchObject({ success: true, scene: "the child runs up a big hill" });
+    expect(runwareCalls(r)).toHaveLength(1);
+  });
+
+  it("a name in one part of the answer empties that part and keeps the rest of the page", async () => {
+    const reply = JSON.stringify({
+      action: "The child flies a red kite",
+      place: "a green hill with two trees",
+      others: `${SIBLING}, a tall boy in a green coat`,
+    });
+    const { r, body } = await draw([reply, reply]);
+    expect(writerCalls(r)).toHaveLength(2);
+    expect(body.scene).toBe("the child flies a red kite; place: a green hill with two trees");
+    expect(runwareCalls(r)[0].body).toContain("Place: A green hill with two trees.");
+    expect(runwareCalls(r)[0].body).toContain("No one else is in the picture.");
+    expect(runwareCalls(r)[0].body).not.toMatch(ANY_NAME);
+  });
+
+  it("what the page says the child wears is what the picture asks for", async () => {
+    const reply = JSON.stringify({ action: "The child hugs a soft bear in bed", outfit: "green pajamas with white stars" });
+    const { r } = await draw(reply);
+    expect(runwareCalls(r)[0].body).toContain("wearing green pajamas with white stars.");
+    expect(runwareCalls(r)[0].body).not.toContain("t-shirt");
   });
 
   it("the stand-in the writer was given is the child", async () => {
@@ -221,10 +252,10 @@ describe("R-KID-01: no name reaches Runware, and every picture is of the child",
     expect(r.logs.join("\n")).not.toMatch(ANY_NAME);
   };
 
-  it("scene writer down: the same writer is asked once more, then there is no picture and nobody else is asked", async () => {
+  it("scene writer down: the same writer is asked three times, then there is no picture and nobody else is asked", async () => {
     expect(edgeState().env.OPENAI_API_KEY).toBeTruthy();
     const { r, body } = await draw(null);
-    expect(writerCalls(r)).toHaveLength(2);
+    expect(writerCalls(r)).toHaveLength(3);
     noPicture(r, body, "scene-writer-down");
   });
 
@@ -279,7 +310,7 @@ describe("R-KID-01: no name reaches Runware, and every picture is of the child",
     const { r } = await draw("The child waves under a tree", { userInfo: { name: CHILD, age: 7, favoriteColor: SIBLING } });
     expect(runwareCalls(r)[0].body).not.toMatch(ANY_NAME);
     const blue = await draw("The child waves under a tree", { userInfo: { name: CHILD, age: 7, favoriteColor: "Blue" } });
-    expect(runwareCalls(blue.r)[0].body).toContain("wearing a blue shirt");
+    expect(runwareCalls(blue.r)[0].body).toContain("wearing a blue t-shirt");
   });
 
   it("with no picture key, no text is sent anywhere", async () => {
@@ -486,7 +517,7 @@ describe("a picture that fails leaves a reason behind, and no child's data", () 
 
   it("a refused write is said out loud, not swallowed", async () => {
     const r = await run(await post(), { distiller: scene, insert: () => json({ code: "23502", message: "null value" }, 400) });
-    expect(r.logs.join("\n")).toMatch(/image_generation_debug row not written: .*400/);
+    expect(r.logs.join("\n")).toMatch(/image_generation_debug row not written: 23502 null value/);
     expect(JSON.parse(r.text).success).toBe(true);
   });
 

@@ -55,28 +55,32 @@ describe("image prompt: the child's name never leaves for the scene writer", () 
 });
 
 // Her words, 22 Dec 2026: "the whole point of t2r is the child sees themselves in thep ic and their
-// first name is in the story!!!" The descriptions below are what main drew before this change
-// (copied from its output): no safety check may take a word out of them.
-const HEAD = (kind: string) =>
-  `a cheerful young ${kind}, exactly 6 years old, unmistakably a small child, child body proportions with a large head and short limbs, round soft childlike face, no makeup, no jewellery, `;
-const PLAIN = (skin: string) => `North American features, ${skin}, expressive friendly eyes, neat age-appropriate hair`;
-const DEEP = (hair: string) =>
-  `African American Black child of West African descent, rich deep mahogany-brown African skin with warm golden-red undertones, luminous and even, natural healthy sheen, full tonal range with soft readable shadows, expressive friendly eyes, ${hair}`;
+// first name is in the story!!!" Each description below is pinned whole: it is what the drawing
+// model is told about the child on every page, and what the story writer is told in short.
 const SEED = 1035351572;
 const TONES: Array<[string, string]> = [
-  ["pale", "pale fair skin"],
-  ["light", "light skin"],
-  ["medium", "warm medium-tan skin"],
-  ["olive", "olive skin"],
+  ["pale", "coppery red hair and very pale porcelain skin with rosy cheeks"],
+  ["light", "golden blonde hair and light peach skin"],
+  ["medium", "chestnut brown hair and warm medium-brown tan skin"],
+  ["olive", "dark brown hair and golden olive-tan skin, clearly darker than peach"],
 ];
+const CUT: Record<string, string> = { boy: "short", girl: "long wavy" };
+const DEEP: Record<string, string> = {
+  boy: "short natural 4C coily afro with a neatly shaped hairline",
+  girl: "neat cornrow braids in even rows gathered into a small ponytail",
+};
+const DEEP_SKIN =
+  "rich deep mahogany-brown African skin with warm golden-red undertones, luminous and even, natural healthy sheen, full tonal range with soft readable shadows";
 const SHEETS: Array<[string, string, string]> = ["boy", "girl"].flatMap((type): Array<[string, string, string]> => [
-  ...TONES.map(([tone, skin]): [string, string, string] => [type, tone, HEAD(type) + PLAIN(skin)]),
-  [type, "dark", HEAD(type) + DEEP(type === "boy"
-    ? "short natural 4C coily afro with a neatly shaped hairline"
-    : "natural 4C afro-textured hair in two neat afro puff buns with soft baby hairs")],
+  ...TONES.map(([tone, looks]): [string, string, string] => [
+    type,
+    tone,
+    `a small 6-year-old ${type} with ${CUT[type]} ${looks}, North American features`,
+  ]),
+  [type, "dark", `a small 6-year-old ${type} with ${DEEP[type]} and ${DEEP_SKIN}, African American Black child of West African descent`],
 ]);
 
-describe("the finished picture request keeps the child as main drew them", () => {
+describe("the finished picture request says who the child is and what they are doing", () => {
   it.each(SHEETS)("%s, %s skin: the whole description, the seed and the child in the scene", async (type, skinTone, sheet) => {
     vi.stubGlobal("fetch", vi.fn(async () =>
       new Response(JSON.stringify({ choices: [{ message: { content: "The child flies a red kite in the park" } }] }), { status: 200 })));
@@ -86,8 +90,11 @@ describe("the finished picture request keeps the child as main drew them", () =>
       sessionId: "story-1",
       env,
     });
-    expect(built.positivePrompt.startsWith(`${sheet}. Scene: the child flies a red kite in the park`)).toBe(true);
-    expect(built.positivePrompt).toContain("The child is the main character of the scene.");
+    expect(built.positivePrompt.startsWith(
+      `A wordless children's picture-book illustration. The child flies a red kite in the park. The child is ${sheet}, wearing a blue t-shirt, blue jeans and white sneakers. `,
+    )).toBe(true);
+    expect(built.positivePrompt).toContain("The child is the main character, seen from the knees up or whole.");
+    expect(built.positivePrompt).toContain("everyone dressed modestly");
     expect(built.positivePrompt).not.toContain("Zephyrine");
     expect(built.seed).toBe(SEED);
   });
