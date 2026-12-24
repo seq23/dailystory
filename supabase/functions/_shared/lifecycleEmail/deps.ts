@@ -2,6 +2,7 @@
 // Used by lifecycle-emails (the sweep) and stripe-webhook (the welcome, at once).
 import type { LifecycleDeps, OutgoingEmail, SendResult } from "./core.ts";
 import type { EmailKind } from "./rules.ts";
+import { maskEmails } from "../sanitizeError.ts";
 
 // deno-lint-ignore no-explicit-any
 type Client = any;
@@ -117,7 +118,7 @@ export function lifecycleDeps(db: Client, env: { get(name: string): string | und
         body: JSON.stringify({ ...email, to: [email.to] }),
       });
       const body = await res.text();
-      if (!res.ok) return { ok: false, status: res.status, error: body.slice(0, 300) };
+      if (!res.ok) return { ok: false, status: res.status, error: maskEmails(body).slice(0, 300) };
       try { return { ok: true, id: JSON.parse(body).id ?? null }; } catch { return { ok: true, id: null }; }
     },
   };

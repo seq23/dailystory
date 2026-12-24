@@ -4,6 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4?target
 import { handleConsentRequest } from "./handler.ts";
 import { clientIp, sha256Short } from "../_shared/paidCallGuard.ts";
 import { serve } from "../_shared/serve.ts";
+import { maskEmails } from "../_shared/sanitizeError.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -51,7 +52,7 @@ serve(async (req: Request) => {
         headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
         body: JSON.stringify({ from: FROM, reply_to: REPLY_TO, to: [to], subject, html }),
       });
-      if (!res.ok) throw new Error(`Resend ${res.status}: ${(await res.text()).slice(0, 200)}`);
+      if (!res.ok) throw new Error(`Resend ${res.status}: ${maskEmails(await res.text()).slice(0, 200)}`);
     },
     async audit(details) {
       await db.from("security_audit_log").insert({

@@ -177,6 +177,10 @@ export async function mockSupabase(page: Page, init: Partial<MockState> = {}): P
       if (fn === "generate-adaptive-story" && state.story) return json(route, state.story);
       if (fn === "voice-to-text" && state.voiceText !== undefined) return json(route, { text: state.voiceText });
       if (fn === "create-checkout") return json(route, { url: "https://checkout.example.test/session" });
+      if (fn === "delete-child") {
+        state.tables.child_profiles = table("child_profiles").filter((r) => !(r.id === body?.child_id && r.parent_user_id === uid));
+        return json(route, { success: true });
+      }
       return json(route, {});
     }
 
