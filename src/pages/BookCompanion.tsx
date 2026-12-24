@@ -92,7 +92,7 @@ function useHead(title: string, description: string, path: string, faq: { q: str
 const FAQ = (count: number) => [
   {
     q: "Are Time-2-Read stories decodable?",
-    a: "Not in the strict sense. Time-2-Read's beginner stories use sight words and simple words, with phonics help on any word your child taps. They do not follow a fixed phonics sequence. If your child's school uses one, keep using those books for that practice and use Time-2-Read for extra reading.",
+    a: "Not in the strict sense. Time-2-Read's beginner stories use sight words and simple words, with phonics help on the underlined words your child taps. They do not follow a fixed phonics sequence. If your child's school uses one, keep using those books for that practice and use Time-2-Read for extra reading.",
   },
   {
     q: "What does the free version include?",

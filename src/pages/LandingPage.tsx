@@ -86,7 +86,7 @@ const SightWordsSection = () => (
       </h3>
       <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
         Time-2-Read's beginner reading levels are written mostly with Dolch sight words, so your child meets
-        them again and again inside a personalized, illustrated story where they are the main character.
+        them again and again inside a personalized story where they are the main character.
       </p>
       <Button asChild size="lg">
         <Link to="/?action=new-story">{uiText("Start a free sight word story")}</Link>
@@ -267,7 +267,7 @@ const LandingPage = ({ slug }: { slug: string }) => {
             Ready to start reading?
           </h2>
           <p className="text-muted-foreground mb-6">
-            Create a personalized, illustrated story in seconds. Your first {FREE_STORY_LIMIT} stories are free.
+            Create a personalized story in seconds. Your first {FREE_STORY_LIMIT} stories are free.
           </p>
           <Button asChild size="lg">
             <Link to="/?action=new-story">{uiText("Start your {{count}} free stories", { count: FREE_STORY_LIMIT })}</Link>

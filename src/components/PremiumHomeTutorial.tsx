@@ -150,7 +150,7 @@ export const PremiumHomeTutorial = ({ userName, onNavigate }: PremiumHomeTutoria
   const faqs = [
     {
       q: uiText("How do I create a new story?"),
-      a: uiText("Go to \"My Stories\" from the sidebar, then tap the New Story button at the top. You can optionally add a special request like \"a story about space\" or \"include my dog named Buddy.\" The AI will generate a personalized, illustrated story page by page.")
+      a: uiText("Go to \"My Stories\" from the sidebar, then tap the New Story button at the top. You can optionally add a special request like \"a story about space\" or \"include my dog named Buddy.\" The AI will generate a personalized story page by page.")
     },
     {
       q: uiText("Can my child read the same story again?"),
