@@ -395,8 +395,8 @@ export const WelcomeHero = ({ onGetStarted, onSignIn }: WelcomeHeroProps) => {
           </div>
 
           {/* Bottom row: Copyright + Links — all horizontal */}
-          <div className="flex flex-col md:flex-row items-center justify-between gap-2 pt-3 border-t border-white/5 text-xs text-white/90">
-            <div className="flex flex-col md:flex-row md:flex-wrap items-center gap-x-2 gap-y-1 text-center md:text-start">
+          <div className="flex flex-row items-center justify-between gap-2 pt-3 border-t border-white/5 text-xs text-white/90">
+            <div className="flex flex-row items-center gap-x-2 gap-y-1 text-center md:text-start">
               <span>© {new Date().getFullYear()} {t("welcomeHero.footer.companyName")}. {t("welcomeHero.footer.copyright")}</span>
               <span className="text-white/70 hidden md:inline">·</span>
               <span data-testid="landing-made-by">{uiText(MADE_BY_LINE)}</span>
