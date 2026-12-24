@@ -70,7 +70,7 @@ export const SOFTWARE_APPLICATION = {
   applicationCategory: "EducationalApplication",
   operatingSystem: "Web browser",
   description:
-    "Personalized reading stories with your child as the main character, read-aloud narration and tap-to-hear words.",
+    "Personalized, illustrated reading stories with your child as the main character, read-aloud narration and tap-to-hear words.",
   image: OG_IMAGE_URL,
   publisher: { "@id": ORG_ID },
   offers: [

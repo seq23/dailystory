@@ -2,6 +2,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import { DebugLogger } from '@/services/DebugLogger';
 import { Story, UserInfo, DifficultyLevel } from '@/types/index';
+import { deleteStoryAndPictures, keepStoryPictures, picturesInStory } from '@/services/savedStoryPictures';
 
 export interface SavedStory {
   id: string;
@@ -17,6 +18,8 @@ export interface SavedStory {
   isFavorite: boolean;
   createdAt: Date;
   updatedAt: Date;
+  /** Set by a save: pictures the story has, and how many of them are now stored with it. */
+  pictures?: { kept: number; wanted: number };
 }
 
 export interface UserPreferences {
@@ -112,7 +115,10 @@ export class PremiumStoryManager {
       throw new Error('Failed to save story');
     }
 
-    return this.mapToSavedStory(data);
+    // The record is saved; now copy its pictures into the account's own storage.
+    const saved = this.mapToSavedStory(data);
+    saved.pictures = await keepStoryPictures(saved.id, picturesInStory(story, imageCacheMetadata));
+    return saved;
   }
 
   /**
@@ -174,14 +180,11 @@ export class PremiumStoryManager {
       throw new Error('User must be authenticated');
     }
 
-    const { error } = await supabase
-      .from('saved_stories')
-      .delete()
-      .eq('id', storyId)
-      .eq('user_id', user.id);
-
-    if (error) {
-      DebugLogger.error('auth', `Error deleting story: ${error.message}`);
+    try {
+      // The server removes the stored pictures first, then the record.
+      await deleteStoryAndPictures(storyId);
+    } catch (error) {
+      DebugLogger.error('auth', `Error deleting story: ${error instanceof Error ? error.message : error}`);
       throw new Error('Failed to delete story');
     }
   }

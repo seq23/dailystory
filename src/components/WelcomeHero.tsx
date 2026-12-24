@@ -114,7 +114,7 @@ export const WelcomeHero = ({ onGetStarted, onSignIn }: WelcomeHeroProps) => {
                         <span className="font-medium text-sm"> {uiText("Premium Access")} </span>
                       </div>
                       <p className="text-xs text-gray-600">
-                        {t("welcomeHero.signInTooltip", "Sign in or create account for unlimited stories & premium features!")}
+                        {t("welcomeHero.signInTooltip", "Sign in or create account for unlimited stories, AI images & premium features!")}
                       </p>
                     </div>
                   }

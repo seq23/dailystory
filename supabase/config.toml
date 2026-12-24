@@ -114,6 +114,9 @@ verify_jwt = false
 [functions.export-user-data]
 verify_jwt = false
 
+[functions.story-pictures]
+verify_jwt = false
+
 [functions.delete-user-account]
 verify_jwt = false
 

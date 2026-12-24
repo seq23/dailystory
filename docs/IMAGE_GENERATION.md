@@ -225,7 +225,7 @@ A child never sees an error page or a broken image.
 
 Best-effort, never blocking: every attempt writes to
 `image_generation_debug` (`tier: 'single'`) and every success writes
-`cost_tracking` at $0.0013/image.
+`cost_tracking` at $0.0011/image.
 
 ## Removed in this rebuild
 

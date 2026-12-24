@@ -107,7 +107,7 @@
     "ctaButtonNew": "اپنی پہلی کہانی بنائیں",
     "freeTrial": "مہمان صارف",
     "signIn": "سائن ان",
-    "signInTooltip": "لامحدود کہانیوں اور پریمیم خصوصیات کے لیے سائن ان کریں یا اکاؤنٹ بنائیں!",
+    "signInTooltip": "لامحدود کہانیوں، AI تصاویر اور پریمیم خصوصیات کے لیے سائن ان کریں یا اکاؤنٹ بنائیں!",
     "safetyNote": "تمام عمر کے بچوں کے لیے محفوظ، تعلیمی مواد",
     "footer": {
       "fullStop": "۔",
@@ -347,7 +347,7 @@
           "advanced": "اعلیٰ (سطح 4)"
         },
         "details": {
-          "preReader": "عمر 3 سے 5 سال • آسان الفاظ اور خیال • پہچان پر توجہ",
+          "preReader": "عمر 3 سے 5 سال • تصویروں سے سیکھنا • آسان الفاظ اور خیال • پہچان پر توجہ",
           "beginner": "عمر 5 سے 7 سال • عام الفاظ • آسان جملے • پڑھنے کی بنیاد",
           "developing": "عمر 7 سے 9 سال • زیادہ الفاظ • لمبے جملے • بڑھتا اعتماد",
           "independent": "عمر 9 سے 11 سال • پیچیدہ کہانیاں • اعلیٰ الفاظ • خود پڑھنا",
@@ -940,7 +940,9 @@
     "savedCloud": "آپ کے اکاؤنٹ میں محفوظ ہوا",
     "savedLocally": "اس آلے پر محفوظ ہوا",
     "savedQueue": "سائن اِن کرنے پر ہم آہنگ ہو گا",
-    "saveFailed": "محفوظ نہیں ہو سکا"
+    "saveFailed": "محفوظ نہیں ہو سکا",
+    "quizPremium": "کوئز Premium کا حصہ ہیں۔",
+    "planUnknown": "ہم آپ کا پلان چیک نہیں کر سکے۔ براہِ کرم دوبارہ کوشش کریں۔"
   },
   "vocabulary": {
     "title": "میرا الفاظ کا مجموعہ",
@@ -963,7 +965,7 @@
   "readingLevels": {
     "preReader": {
       "title": "پری ریڈر",
-      "desc": "پڑھنے کی تیاری",
+      "desc": "تصویروں کی مدد سے پڑھنے کی تیاری",
       "educational": "پری ریڈنگ مہارتوں اور ابتدائی Dolch الفاظ پر مبنی"
     },
     "beginner": {
@@ -1705,9 +1707,9 @@
     "see_what_the_reading_experience_looks_like_for_free_and_premium_users": "مفت اور پریمیم پڑھنے والوں کو کیا ملتا ہے۔",
     "interactive_reading_sessions": "بات چیت والے مطالعے کے سیشن",
     "available_to_all_users": "سب کے لیے دستیاب",
-    "every_session_features_ai_generated_illustrations_interactive_word_highlighting_text_to_sp": "ہر سیشن میں خط کشیدہ الفاظ والی کہانی (جنہیں ٹیپ کر سکتے ہیں)، آواز میں پڑھنا اور تیرتا ہوا ٹائمر ہوتا ہے۔ فی الحال کہانیاں صرف الفاظ اور آواز ہیں، تصاویر نہیں ہیں۔",
+    "every_session_features_ai_generated_illustrations_interactive_word_highlighting_text_to_sp": "ہر نشست میں تصویروں والی ایک کہانی، چھونے کے لیے خط کشیدہ الفاظ، بلند آواز میں پڑھنا اور ایک تیرتا ہوا ریڈنگ ٹائمر ہوتا ہے۔",
     "story_library_amp_profiles": "کہانیوں کی لائبریری",
-    "save_unlimited_stories_track_reading_streaks_manage_multiple_child_profiles_and_pick_up_ri": "بے شمار کہانیاں محفوظ کریں، مسلسل پڑھنے کا ریکارڈ دیکھیں اور جہاں چھوڑا وہیں سے پڑھیں۔",
+    "save_unlimited_stories_track_reading_streaks_manage_multiple_child_profiles_and_pick_up_ri": "لامحدود کہانیاں ان کی تصویروں کے ساتھ محفوظ کریں، پڑھنے کے تسلسل پر نظر رکھیں اور وہیں سے شروع کریں جہاں چھوڑا تھا۔",
     "vocabulary_amp_quizzes": "الفاظ اور سوالات",
     "build_a_personal_word_bank_test_comprehension_with_quizzes_earn_achievement_badges_and_vie": "الفاظ کا مجموعہ بنائیں، سوالات سے سمجھ جانچیں، بیج کمائیں اور والدین کی رپورٹ دیکھیں۔",
     "remove": "ہٹائیں",
@@ -1757,13 +1759,14 @@
     "no_story": "کوئی کہانی نہیں",
     "no_current_story_to_save": "محفوظ کرنے کے لیے کوئی کہانی نہیں۔",
     "story_saved_to_your_library": "کہانی لائبریری میں محفوظ ہوئی!",
+    "story_saved_but_some_pictures_were_not": "کہانی محفوظ ہو گئی، لیکن کچھ تصاویر محفوظ نہیں ہوئیں۔ تھوڑی دیر میں دوبارہ محفوظ کریں۔",
     "failed_to_save_story": "کہانی محفوظ نہیں ہوئی۔",
     "images_generated_successfully": "تصویریں تیار ہیں!",
     "failed_to_generate_images": "تصویریں نہیں بن سکیں۔",
     "this_is_where_the_magic_happens_tap_new_story_to_generate_a_personalized_never_ending_stor": "یہیں جادو شروع ہوتا ہے! \"نئی کہانی\" دبا کر بچے کے نام، عمر، جماعت اور دلچسپیوں کے مطابق بغیر طے شدہ انجام کی کہانی بنائیں۔",
     "magic_wand_re_write": "جادو کی چھڑی (پھر لکھیں)",
-    "see_a_magic_wand_icon_while_reading_tap_it_to_completely_regenerate_the_story_with_fresh_c": "پڑھتے وقت جادوئی چھڑی دیکھیں تو اسے ٹیپ کریں: کہانی نئے مواد کے ساتھ دوبارہ بنے گی؛ بچے کی معلومات وہی، مہم بالکل نئی۔",
-    "every_story_you_save_goes_here_re_read_favorites_anytime_all_the_original_illustrations_ar": "آپ کی محفوظ کردہ ہر کہانی یہاں آتی ہے۔ پسندیدہ کہانیاں جب چاہیں دوبارہ پڑھیں، انہیں پسندیدہ بنائیں اور اپنا مجموعہ ترتیب دیں۔",
+    "see_a_magic_wand_icon_while_reading_tap_it_to_completely_regenerate_the_story_with_fresh_c": "پڑھتے وقت چھڑی دبائیں: بچے کی وہی معلومات، مگر نئی کہانی اور نئی تصویریں۔",
+    "every_story_you_save_goes_here_re_read_favorites_anytime_all_the_original_illustrations_ar": "آپ کی محفوظ کی ہوئی ہر کہانی یہاں آتی ہے۔ پسندیدہ کہانیاں جب چاہیں دوبارہ پڑھیں؛ کہانی محفوظ کرتے وقت جو تصویریں نظر آ رہی تھیں وہ اس کے ساتھ محفوظ ہو جاتی ہیں۔ آپ کہانیوں کو پسندیدہ بھی بنا سکتے ہیں اور اپنا مجموعہ ترتیب دے سکتے ہیں۔",
     "progress_dashboard": "ترقی کا ڈیش بورڈ",
     "track_your_child_s_reading_journey_with_real_data_stories_read_reading_time_vocabulary_wor": "اصل سرگرمی سے کہانیاں، وقت، سیکھے الفاظ، سوالات، کھیل اور مسلسل پڑھنے کی ترقی دیکھیں۔ تمام اعداد حقیقی ہیں۔",
     "reading_timer": "پڑھنے کا ٹائمر",
@@ -1802,15 +1805,16 @@
     "we_cancelled_part_of_your_subscription_but_could_not_finish": "ہم نے آپ کی رکنیت کا کچھ حصہ منسوخ کیا مگر کام مکمل نہ ہو سکا، اس لیے آپ کا اکاؤنٹ حذف نہیں ہوا۔ چند منٹ بعد دوبارہ کوشش کریں یا سپورٹ سے رابطہ کریں۔",
     "we_could_not_check_and_cancel_your_subscription_just_now": "ہم ابھی آپ کی رکنیت جانچ کر منسوخ نہیں کر سکے، اس لیے آپ کا اکاؤنٹ حذف نہیں ہوا۔ چند منٹ بعد دوبارہ کوشش کریں یا سپورٹ سے رابطہ کریں۔",
     "we_could_not_remove_your_saved_story_audio_just_now": "ہم ابھی کہانیوں کی محفوظ آڈیو نہیں ہٹا سکے، اس لیے آپ کا اکاؤنٹ حذف نہیں ہوا۔ چند منٹ بعد دوبارہ کوشش کریں۔",
+    "we_could_not_remove_your_saved_story_pictures_just_now": "ہم ابھی آپ کی محفوظ کہانیوں کی تصاویر نہیں ہٹا سکے، اس لیے آپ کا اکاؤنٹ حذف نہیں ہوا۔ براہ کرم چند منٹ بعد دوبارہ کوشش کریں۔",
     "we_could_not_remove_all_of_your_information": "ہم آپ کی ساری معلومات نہیں ہٹا سکے، اس لیے آپ کا اکاؤنٹ ابھی کھلا ہے۔ چند منٹ بعد دوبارہ کوشش کریں یا سپورٹ سے رابطہ کریں۔",
-    "your_account_is_closed_but_some_saved_story_audio": "آپ کا اکاؤنٹ بند ہو گیا ہے، مگر کہانیوں کی کچھ محفوظ آڈیو ابھی نہیں ہٹ سکی۔ براہ کرم سپورٹ سے رابطہ کریں تاکہ ہم اسے مکمل ہٹا سکیں۔",
+    "your_account_is_closed_but_some_saved_story_audio": "آپ کا اکاؤنٹ بند ہو گیا ہے، لیکن محفوظ کہانیوں کی کچھ آڈیو یا تصاویر ابھی ہٹائی نہیں جا سکیں۔ براہ کرم سپورٹ سے رابطہ کریں تاکہ ہم انہیں ہٹا دیں۔",
     "an_unexpected_error_occurred_please_try_again": "اچانک مسئلہ ہوا۔ پھر کوشش کریں۔",
     "failed_to_update_account_status_please_try_again": "اکاؤنٹ کی حالت نہیں بدلی۔ پھر کوشش کریں۔",
     "consent_withdrawn_non_essential_data_processing_has_been_stopped": "رضامندی واپس لی گئی۔ غیر ضروری ڈیٹا کا استعمال بند ہے۔",
     "failed_to_withdraw_consent_please_try_again": "رضامندی واپس نہیں لے سکے۔ پھر کوشش کریں۔",
     "tap_the_new_story_button_at_the_top": "اوپر نئی کہانی دبائیں",
     "optionally_add_a_special_request_e_g_a_story_about_dinosaurs": "چاہیں تو خاص موضوع لکھیں، جیسے \"ڈائنوسار کی کہانی\"",
-    "watch_as_pages_generate_one_by_one_with_illustrations": "صفحات ایک ایک کر کے آتے دیکھیں",
+    "watch_as_pages_generate_one_by_one_with_illustrations": "صفحات کو ایک ایک کر کے، پھر ان کی تصویریں آتے دیکھیں",
     "navigate_forward_backward_through_the_story_at_any_time": "کہانی میں جب چاہیں آگے یا پیچھے جائیں",
     "tap_finish_story_when_your_child_is_ready_for_an_ending": "بچہ انجام چاہے تو \"کہانی مکمل کریں\" دبائیں",
     "save_the_story_to_your_library_to_re_read_later": "پھر پڑھنے کے لیے کہانی لائبریری میں محفوظ کریں!",
@@ -1819,7 +1823,7 @@
     "great_for_when_your_child_wants_another_one": "جب بچہ کہے \"ایک اور!\" تب بہت کام آتا ہے",
     "tap_save_story_at_the_end_of_any_reading_session": "سیشن کے آخر میں \"کہانی محفوظ کریں\" دبائیں",
     "find_all_saved_stories_in_the_library_sidebar_tab": "سائیڈ بار کی لائبریری میں محفوظ کہانیاں تلاش کریں",
-    "tap_any_saved_story_to_re_read_it_with_all_original_images": "کسی محفوظ کہانی کو دوبارہ پڑھنے کے لیے اس پر ٹیپ کریں",
+    "tap_any_saved_story_to_re_read_it_with_all_original_images": "کسی بھی محفوظ کہانی کو اس کی محفوظ تصویروں کے ساتھ دوبارہ پڑھنے کے لیے ٹیپ کریں",
     "star_your_favorites_for_quick_access": "آسانی سے پانے کے لیے پسندیدہ پر ستارہ لگائیں",
     "view_stories_read_reading_time_and_vocabulary_count": "پڑھی کہانیاں، وقت اور الفاظ کی گنتی دیکھیں",
     "check_comprehension_scores_from_quizzes": "سمجھ کے سوالات کے نمبر دیکھیں",
@@ -1839,9 +1843,9 @@
     "update_payment_method_or_cancel_subscription": "ادائیگی کا طریقہ بدلیں یا رکنیت منسوخ کریں",
     "apply_discount_codes": "رعایت کے کوڈ استعمال کریں",
     "how_do_i_create_a_new_story": "نئی کہانی کیسے بنائیں؟",
-    "go_to_my_stories_from_the_sidebar_then_tap_the_new_story_button_at_the_top_you_can_optiona": "\"میری کہانیاں\" میں جائیں اور نئی کہانی دبائیں۔ خلا جیسا موضوع یا پالتو جانور مانگ سکتے ہیں۔ کہانی صفحہ صفحہ بنے گی۔",
+    "go_to_my_stories_from_the_sidebar_then_tap_the_new_story_button_at_the_top_you_can_optiona": "\"میری کہانیاں\" میں جائیں اور نئی کہانی دبائیں۔ خلا جیسا موضوع یا پالتو جانور مانگ سکتے ہیں۔ تصویروں والی کہانی صفحہ صفحہ بنے گی۔",
     "can_my_child_read_the_same_story_again": "کیا بچہ وہی کہانی پھر پڑھ سکتا ہے؟",
-    "yes_after_finishing_a_story_tap_save_story_to_add_it_to_your_library_you_can_re_read_saved": "جی ہاں! کہانی ختم ہونے پر \"کہانی محفوظ کریں\" دبائیں تاکہ وہ آپ کی لائبریری میں آ جائے۔ محفوظ کہانیاں جب چاہیں دوبارہ پڑھیں۔",
+    "yes_after_finishing_a_story_tap_save_story_to_add_it_to_your_library_you_can_re_read_saved": "جی ہاں! کہانی ختم کرنے کے بعد اسے اپنی لائبریری میں شامل کرنے کے لیے \"کہانی محفوظ کریں\" پر ٹیپ کریں۔ آپ محفوظ کہانیاں جب چاہیں دوبارہ پڑھ سکتے ہیں، اور ان کی تصویریں ان کے ساتھ محفوظ ہوتی ہیں۔",
     "do_stories_ever_end": "کیا کہانیاں ختم ہوتی ہیں؟",
     "stories_are_designed_to_continue_as_long_as_your_child_wants_when_they_re_ready_to_wrap_up": "جب تک بچہ چاہے، کہانی جاری رہتی ہے! انجام کے لیے \"کہانی مکمل کریں\" دبائیں۔ بعد میں دوسرا حصہ بھی شروع کر سکتے ہیں۔",
     "how_does_the_reading_timer_work": "پڑھنے کا ٹائمر کیسے کام کرتا ہے؟",
@@ -2223,8 +2227,8 @@
     "extra_you_scored_score_out_of_3": "تم نے ۳ میں سے {{score}} نمبر لیے!",
     "extra_remaining_of_limit_free_stories_left_then_try_premium_free_for_days_days": "{{limit}} میں سے {{remaining}} مفت کہانیاں باقی ہیں۔ پھر {{days}} دن پریمیم مفت آزمائیں۔",
     "extra_time_2_read_personalized_reading_adventures_where_your_child_is_the_main_character": "Time-2-Read: پڑھنے کی ذاتی مہمات جن میں آپ کا بچہ مرکزی کردار ہے",
-    "extra_time_2_read_writes_a_brand_new_illustrated_story_around_your_child_their_name_the_things_they_love_and_the_reading_level_they_are_at_it_is_built_for_kids_ages_3_to_15_from_pre_readers_who_listen_along_with_read_aloud_narration_to_confident_readers_who_want_a_challenge": "Time-2-Read آپ کے بچے کے گرد بالکل نئی کہانی لکھتا ہے: اس کا نام، اس کی پسندیدہ چیزیں اور اس کی پڑھنے کی سطح۔ یہ 3 سے 15 سال کے بچوں کے لیے ہے، کہانی سن کر ساتھ چلنے والوں سے لے کر چیلنج چاہنے والے پُراعتماد قارئین تک۔",
-    "extra_your_child_is_the_hero_of_every_story_with_an_illustration_on_every_page": "ہر کہانی کا ہیرو آپ کا بچہ ہے۔",
+    "extra_time_2_read_writes_a_brand_new_illustrated_story_around_your_child_their_name_the_things_they_love_and_the_reading_level_they_are_at_it_is_built_for_kids_ages_3_to_15_from_pre_readers_who_listen_along_with_read_aloud_narration_to_confident_readers_who_want_a_challenge": "Time-2-Read آپ کے بچے کے نام، پسند اور پڑھنے کی سطح کے مطابق نئی تصویری کہانی بناتا ہے۔ یہ ۳ سے ۱۵ سال کے بچوں کے لیے ہے، سن کر سیکھنے والے ننھوں سے لے کر چیلنج چاہنے والے پراعتماد قارئین تک۔",
+    "extra_your_child_is_the_hero_of_every_story_with_an_illustration_on_every_page": "ہر کہانی کا ہیرو آپ کا بچہ ہوتا ہے، ساتھ میں میل کھاتی تصویریں۔",
     "extra_tap_any_word_to_hear_it_with_phonics_help_to_sound_out_tricky_words": "خط کشیدہ لفظ سننے کے لیے اس پر ٹیپ کریں؛ مشکل الفاظ کے لیے آوازوں کی مدد بھی ملتی ہے۔",
     "extra_text_to_speech_narration_and_word_by_word_highlighting": "کہانیاں بلند آواز میں پڑھی جاتی ہیں۔ پریمیم پری کے سے چوتھی جماعت تک الفاظ نمایاں کرتا ہے۔",
     "extra_a_20_minute_reading_timer_built_into_every_story_the_20_minutes_of_screen_time_that_s_actually_reading": "ہر کہانی میں ۲۰ منٹ کا مطالعے کا ٹائمر ہے: اسکرین کا وقت واقعی پڑھنے میں گزرتا ہے۔",
@@ -2426,7 +2430,9 @@
     "discount_code_used_up": "اس ڈسکاؤنٹ کوڈ کے استعمال کی حد پوری ہو چکی ہے",
     "discount_code_validated": "✅ کوڈ کی تصدیق ہو گئی!",
     "internal_server_error": "سرور میں اندرونی خرابی",
-    "plan_tts_free": "آواز کے اوزار: سننا، سمجھانا اور آوازوں کی تقسیم"
+    "plan_tts_free": "آواز کے اوزار: سننا، سمجھانا اور آوازوں کی تقسیم",
+    "stories_with_pictures": "تصویروں والی کہانیاں",
+    "saved_stories_keep_their_pictures": "محفوظ کہانیوں کی تصویریں برقرار رہتی ہیں"
   },
   "readingTutorial": {
     "step1": {
@@ -2540,6 +2546,7 @@
   },
   "save": {
     "toastSaved": "آپ کی کہانیوں کی لائبریری میں محفوظ ہوا",
+    "toastPicturesMissing": "کہانی محفوظ ہو گئی، لیکن کچھ تصاویر محفوظ نہیں ہوئیں۔ تھوڑی دیر میں دوبارہ محفوظ کریں۔",
     "toastError": "کہانی محفوظ نہیں ہو سکی۔ دوبارہ کوشش کریں۔"
   },
   "accessibility": {
@@ -2597,10 +2604,10 @@
   "about": {
     "back": "مرکزی صفحے پر واپس جائیں",
     "title": "Time-2-Read کے بارے میں",
-    "intro": "جب بھی آپ کا بچہ پڑھتا ہے، Time-2-Read اس کے لیے نئی کہانی بناتا ہے۔ کہانی اسی کے گرد بنتی ہے: اس کا نام، اس کی پسندیدہ چیزیں اور آج اس کی پڑھنے کی سطح۔ یہ تقریباً 3 سے 15 سال کے بچوں کے لیے ہے، سن کر ساتھ چلنے والوں سے لے کر چیلنج چاہنے والے پُراعتماد قارئین تک۔",
+    "intro": "Time-2-Read ہر بار پڑھنے پر آپ کے بچے کے لیے ایک نئی تصویری کہانی بناتا ہے۔ کہانی اس کے نام، پسند اور موجودہ پڑھنے کی سطح کے مطابق ہوتی ہے۔ یہ تقریباً ۳ سے ۱۵ سال کے بچوں کے لیے ہے، کہانیاں سننے والے ننھے بچوں سے لے کر نیا چیلنج چاہنے والے پُراعتماد قارئین تک۔",
     "how": "Time-2-Read کیسے کام کرتا ہے؟",
     "setup": "اپنے بچے کا نام، عمر اور دلچسپیاں بتائیں اور پڑھنے کی سطح منتخب کریں۔",
-    "story": "Time-2-Read ایسی کہانی لکھتا ہے جس کا مرکزی کردار آپ کا بچہ ہوتا ہے۔",
+    "story": "Time-2-Read آپ کے بچے کو مرکزی کردار بنا کر کہانی لکھتا ہے، ساتھ میں تصویریں بھی ہوتی ہیں۔",
     "word": "خط کشیدہ لفظ سننے کے لیے اس پر ٹیپ کریں۔ مشکل لفظ پڑھنے کے لیے آوازوں کی مدد بھی ملتی ہے۔",
     "narration": "کہانی بلند آواز میں پڑھی جاتی ہے۔ پریمیم میں پڑھتے ہوئے الفاظ نمایاں ہوتے ہیں، پری کے سے چوتھی جماعت تک۔",
     "timer": "ہر کہانی میں ۲۰ منٹ کا پڑھنے کا ٹائمر شامل ہے۔",

@@ -31,7 +31,8 @@ premium_fallback: browser
 
 | | |
 |---|---|
-| Free | 3 stories in total, no card |
+| Free | 3 stories in total, no card. Stories come with pictures; they are not saved. No quizzes |
+| Premium includes | Saved stories that keep their pictures, and the story quiz (owner, 24 Dec 2026). Premium is decided on the server (`supabase/functions/_shared/premiumPlan.ts`: paid, an active override, a school account or a site admin). A free account or a guest asking `generate-quiz` gets 402 `QUIZ_NOT_IN_PLAN` and no model is called; a plan that cannot be read gets 503 `PLAN_UNKNOWN`. The price did not change |
 | Voice and read-aloud | Signed-in accounts only (her ruling 22 Nov 2026). Free account: voice commands and 5 read-aloud practice sentences a day (`READ_ALOUD_FREE_SENTENCES_PER_DAY`). Counted per the family's local day (the account's IANA zone, set from the browser, changeable once every 30 days). Premium: unlimited practice, meaning no daily practice count; the per-account paid-call ceiling every signed-in account has (`PAID_CALL_LIMITS.user`, 60 clips in 10 minutes, 600 a day: one sentence every 10 seconds for 100 minutes) stays as an abuse ceiling only a script reaches, so the price line is unchanged (decision 22 Nov 2026; raising it is new spend, hers to decide). Guests: neither; `voice-to-text` refuses them at the server |
 | Premium monthly | **$12.99/month** |
 | Premium yearly | **$99/year**: saves $57 (36%) against 12 x $12.99 = $155.88 |
@@ -128,7 +129,7 @@ reads):
 | ElevenLabs refusals logged | 0 (counted from 25 Oct 2026) |
 
 - **Without narration a story costs about $0.02** (gpt-4o-mini text about $0.005,
-  Runware illustrations at $0.0013 an image about $0.016 for 12 pages).
+  Runware illustrations at about $0.0011 an image, about $0.013 for 12 pages).
 - Before the next price change, re-read the usage report. If narrated premium use grows
   past what she wants to spend, the lever is a monthly narration allowance; free readers
   already cost nothing to narrate.

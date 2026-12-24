@@ -32,6 +32,7 @@ import {
   readRunware,
 } from '../_shared/runwareHealth.ts';
 import { pictureSwitch } from '../_shared/pictureSwitch.ts';
+import { PICTURE_MODEL } from '../_shared/pictureModel.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Headers':
@@ -42,7 +43,6 @@ const corsHeaders = {
 const PROMPT_BUILD = 'klein-directed-v2';
 // FLUX.2 [klein] 9B KV: it holds each person's look better than 4B for about the same price.
 // A distilled model: it takes no negative prompt and keeps its own steps.
-const RUNWARE_MODEL = 'runware:400@6';
 const RUNWARE_TIMEOUT_MS = 25000;
 /** Used only when Runware does not say what a picture cost. */
 const COST_PER_IMAGE_USD = 0.0011;
@@ -78,7 +78,10 @@ async function pictureFault(): Promise<{ fault: string | null; fixedScenes?: str
       .insert({ session_id: 'health-check', page_number: 0, tier: 'health', status: 'health', edge_function: 'runware-generate-image' })
       .select('id');
     const probeId = probe.data?.[0]?.id;
-    if (probe.error || !probeId) return { fault: 'records-not-written' };
+    if (probe.error || !probeId) {
+      console.error(`Health probe row not written: ${probe.error?.code ?? 'no id'} ${probe.error?.message ?? 'returned'}`);
+      return { fault: 'records-not-written' };
+    }
     await client.from('image_generation_debug').delete().eq('id', probeId);
 
     const daysAgo = (days: number) => Date.now() - days * 24 * 60 * 60 * 1000;
@@ -181,7 +184,7 @@ async function callRunware(
             positivePrompt,
             width: 1024,
             height: 1024,
-            model: RUNWARE_MODEL,
+            model: PICTURE_MODEL,
             numberResults: 1,
             outputFormat: 'WEBP',
             seed,
@@ -279,7 +282,7 @@ async function logAttempt(entry: {
         input_tokens: 0,
         output_tokens: 0,
         cost: entry.costUsd ?? COST_PER_IMAGE_USD,
-        model_used: RUNWARE_MODEL,
+        model_used: PICTURE_MODEL,
         operation_type: 'image_generation',
         provider: 'runware',
         api_endpoint: 'v1/imageInference',
@@ -321,7 +324,7 @@ serve(async (req) => {
       provider: health.ok ? (health.off ? 'off' : 'ok') : health.reason,
       ...(health.fixedScenes && { fixedScenes: health.fixedScenes }),
       contract: 'POST { pageText, sessionId, pageNumber, userInfo, previousScene?, storySoFar? }',
-      model: RUNWARE_MODEL,
+      model: PICTURE_MODEL,
       costPerImageUsd: COST_PER_IMAGE_USD,
       promptBuild: PROMPT_BUILD,
       hasRunwareApiKey: !!Deno.env.get('RUNWARE_API_KEY'),
@@ -403,7 +406,7 @@ serve(async (req) => {
       seed: built.seed,
       prompt: built.positivePrompt,
       provider: 'runware',
-      model: RUNWARE_MODEL,
+      model: PICTURE_MODEL,
       promptBuild: PROMPT_BUILD,
     });
   } catch (error) {

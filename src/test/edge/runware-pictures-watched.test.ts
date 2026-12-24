@@ -133,9 +133,10 @@ describe("R-KID-01: no name reaches Runware, and every picture is of the child",
   it("the writer is told to put the child first and to show others by role and look", async () => {
     const { r } = await draw("The child hugs a friend beside a glowing egg");
     expect(asked(r)[0].content).toMatch(/it starts with "the child"/);
-    expect(asked(r)[0].content).toMatch(/\[1\], \[2\] for the others, by their place in "cast"/);
+    expect(asked(r)[0].content).toMatch(/call each of the others by exactly their "who"/);
+    expect(asked(r)[0].content).toMatch(/the exact words copied from the current page/);
     expect(asked(r)[0].content).toMatch(/only what the story itself says about them/);
-    expect(asked(r)[0].content).toMatch(/Never write a name or nickname anywhere except in "who"/);
+    expect(asked(r)[0].content).toMatch(/Never write a name or nickname anywhere except in "who" and "action"/);
     expect(writerCalls(r)[0].body).not.toMatch(/Zephyrine/);
   });
 
@@ -199,10 +200,11 @@ describe("R-KID-01: no name reaches Runware, and every picture is of the child",
 
   it("a name in one part of the answer empties that part and keeps the rest of the page", async () => {
     const reply = JSON.stringify({
-      action: "The child flies a red kite with [1]",
+      action: `The child flies a red kite with ${SIBLING}`,
       place: "a green hill with two trees",
-      objects: `${SIBLING}’s red kite`,
-      cast: [{ who: SIBLING, kind: "boy", count: 1, here: true, clothes: `${SIBLING}'s green coat` }],
+      // Not in the cast, so nothing can stand for this name: the whole part is dropped.
+      objects: `${FRIEND}’s red kite`,
+      cast: [{ who: SIBLING, kind: "boy", count: 1, on_page: SIBLING, clothes: `${SIBLING}'s green coat` }],
     });
     const { r, body } = await draw([reply, reply]);
     expect(writerCalls(r)).toHaveLength(2);
@@ -442,8 +444,9 @@ describe("the daily check's answer", () => {
   });
 
   it("goes red when a picture record is refused", async () => {
-    const { body } = await health({ runware: good, insert: () => json({ code: "23502", message: "null value" }, 400) });
+    const { r, body } = await health({ runware: good, insert: () => json({ code: "23502", message: "null value" }, 400) });
     expect(body).toMatchObject({ success: false, provider: "records-not-written" });
+    expect(r.logs.join("\n")).toMatch(/Health probe row not written: 23502 null value/);
   });
 
   it("goes red when stories were made and no picture was recorded", async () => {
@@ -573,5 +576,7 @@ describe("the admin tools obey the picture switch", () => {
     edgeState().env.STORY_PICTURES = value;
     const r = await runFunction("system-diagnostics", asAdmin("system-diagnostics?operation=runware-diagnostic"), "routed", route({ runware: account(12.5) }));
     expect(runwareCalls(r), r.text.slice(0, 400) + r.logs.join(" ").slice(0, 600)).toHaveLength(calls);
+    // The diagnostic asks for the model a reader's picture is drawn with, not an older one.
+    for (const call of runwareCalls(r)) expect(call.body).toContain('"model":"runware:400@6"');
   });
 });

@@ -6,7 +6,7 @@ only; the UI has 8 languages. Designed for reading on a device with adult suppor
 
 ## Give each reader a reason to keep reading
 
-Time2Read writes stories around each reader: their name, look,
+Time2Read writes illustrated stories around each reader: their name, look,
 favorite things and the practice words an adult picks. Every child has a School
 grade and a separate Reads at level, and any story page can be made easier or
 harder with one tap. On Premium, readers at 6th-10th grade step up a level on

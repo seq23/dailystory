@@ -22,6 +22,8 @@ export interface CastMember {
   clothes: string;
   colour: string;
   count: number;
+  /** The words of the current page that name or mean them, as the writer quoted them. */
+  onPage: string;
   /** In this page's picture. */
   here: boolean;
   /** The writer listed the main child; they are drawn from their own settings instead. */
@@ -52,7 +54,8 @@ export function parseCast(raw: unknown): CastMember[] {
       clothes: text(m.clothes),
       colour: text(m.colour),
       count: count >= 1 && count <= 4 ? count : kind === 'children' ? 2 : 1,
-      here: m.here === true,
+      onPage: text(m.on_page),
+      here: false,
     };
   });
 }
@@ -92,11 +95,12 @@ const CLOTHES_COLOURS = ['yellow', 'green', 'red', 'orange', 'pink', 'turquoise'
 
 const GARMENT: Record<Kind, string> = {
   girl: 'dress',
-  boy: 'striped shirt and shorts',
-  woman: 'cardigan and long skirt',
-  man: 'sweater and trousers',
-  'old woman': 'shawl and long skirt',
-  'old man': 'knitted vest and trousers',
+  boy: 'striped shirt and navy shorts',
+  // Every second garment has its own colour, or it changes from page to page.
+  woman: 'cardigan and long navy skirt',
+  man: 'sweater and brown trousers',
+  'old woman': 'shawl and long grey skirt',
+  'old man': 'knitted vest and grey trousers',
   baby: 'romper',
   children: 'play clothes',
   animal: '',
@@ -182,7 +186,7 @@ export function drawCast(
     }
 
     const colour = member.clothes ? '' : free(CLOTHES_COLOURS, start, colours);
-    const clothes = member.clothes || `a ${colour} ${GARMENT[kind]}`;
+    const clothes = member.clothes || `${/^[aeiou]/.test(colour) ? 'an' : 'a'} ${colour} ${GARMENT[kind]}`;
     const itsHair = member.hair ||
       (member.family ? FAMILY_HAIR[kind](child.hairColour) : free(HAIR[kind], start, hair));
     const skin = member.skin || (member.family ? child.skin : FRIEND_SKIN[start % FRIEND_SKIN.length]);
@@ -192,7 +196,8 @@ export function drawCast(
     return {
       member,
       handle: `the ${NOUN[kind]} in ${inClothes}`,
-      description: `${young} with ${itsHair} and ${skin}${member.family ? `, ${child.ancestry}` : ''}, wearing ${clothes}`,
+      // The family shares the child's ancestry, but a grown-up described as a "child" is drawn as one more child.
+      description: `${young} with ${itsHair} and ${skin}${member.family ? `, ${child.ancestry.replace(/\bchild\b/i, NOUN[kind])}` : ''}, wearing ${clothes}`,
     };
   });
 }

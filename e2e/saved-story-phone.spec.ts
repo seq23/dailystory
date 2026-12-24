@@ -1,0 +1,107 @@
+// A saved story reopened on the built site, on a phone and on a computer: the parent sees the
+// story's own words and title with the pictures kept in the account, and nothing is drawn again.
+// A free reader's closing screen says in one line that quizzes are part of Premium.
+// SHOTS=<folder> also writes a picture of each screen; SHOT_PICTURE=<file> is what they show.
+import { readFileSync } from "node:fs";
+import { expect, test, type Page } from "@playwright/test";
+import { makeUser, mockSupabase, signInAs, SUPABASE_HOST } from "./support/mockSupabase";
+
+const SIZES = [
+  { name: "phone", width: 390, height: 844 },
+  { name: "desktop", width: 1280, height: 800 },
+];
+
+const ONE_PIXEL = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+  "base64",
+);
+
+const STORY = {
+  id: "story-garden",
+  title: "Zuri and the Sunflower Seeds",
+  difficulty: "easy",
+  estimatedReadingTime: 1,
+  wordCount: 18,
+  segments: [
+    { text: "Zuri stood at the garden gate holding her red watering can." },
+    { text: "Her friend Rose came running with a blue bucket of water." },
+  ],
+};
+
+const link = (page: number) =>
+  `${SUPABASE_HOST}/storage/v1/object/sign/story-pictures/u/s/page-${page}.webp?token=t`;
+
+async function dismissCookies(page: Page) {
+  const essential = page.getByRole("button", { name: /essential/i });
+  if (await essential.count()) await essential.first().click();
+}
+
+async function shoot(page: Page, name: string) {
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name}.png` });
+}
+
+for (const size of SIZES) {
+  test.describe(size.name, () => {
+    test.use({ viewport: { width: size.width, height: size.height } });
+
+    test("a saved story opens with its own words and its kept pictures, and draws nothing", async ({ page }) => {
+      const user = makeUser();
+      const until = new Date(Date.now() + 15 * 86_400_000).toISOString();
+      const state = await mockSupabase(page, {
+        user,
+        tables: {
+          subscribers: [{ id: "s1", user_id: user.id, email: user.email, subscribed: false, override_premium: true, override_end: until, subscription_tier: "premium" }],
+          saved_stories: [{ id: "44444444-4444-4444-8444-444444444444", user_id: user.id, title: STORY.title, content: STORY, difficulty: "easy", is_favorite: false, created_at: "2026-12-01T00:00:00Z" }],
+        },
+      });
+      await page.route(`${SUPABASE_HOST}/functions/v1/story-pictures`, async (route) => {
+        const asked = route.request().postDataJSON() ?? {};
+        state.calls.push({ fn: "story-pictures", body: asked });
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          headers: { "access-control-allow-origin": "*" },
+          body: JSON.stringify(asked.action === "open" ? { pictures: [{ page: 0, url: link(0) }, { page: 1, url: link(1) }] } : {}),
+        });
+      });
+      await page.route(`${SUPABASE_HOST}/storage/v1/object/sign/**`, (route) =>
+        route.fulfill({
+          status: 200,
+          contentType: process.env.SHOT_PICTURE ? "image/webp" : "image/png",
+          body: process.env.SHOT_PICTURE ? readFileSync(process.env.SHOT_PICTURE) : ONE_PIXEL,
+        }),
+      );
+
+      await signInAs(page, user);
+      await page.goto("/");
+      await dismissCookies(page);
+      await expect(page.getByTestId("premium-badge")).toContainText(/Premium active until/, { timeout: 15_000 });
+      await page.getByTestId("menu-button").first().click();
+      await page.getByText("Story Library", { exact: true }).last().click();
+      await expect(page.getByText(STORY.title).first()).toBeVisible();
+      await shoot(page, `library-${size.name}`);
+      await page.getByRole("button", { name: /^read/i }).first().click();
+
+      await expect(page.getByText(STORY.segments[0].text)).toBeVisible({ timeout: 15_000 });
+      await expect(page.getByText(STORY.title).first()).toBeVisible();
+      await expect(page.locator(`img[src="${link(0)}"]`)).toBeVisible();
+      await shoot(page, `reopened-${size.name}`);
+
+      expect(state.calls.filter((c) => c.fn === "story-pictures").map((c) => c.body.action)).toContain("open");
+      expect(state.calls.filter((c) => c.fn === "runware-generate-image")).toEqual([]);
+    });
+
+    test("a free reader's closing screen says quizzes are part of Premium", async ({ page }) => {
+      const user = makeUser();
+      await mockSupabase(page, { user });
+      await signInAs(page, user);
+      const stats = { wordsRead: 60, timeSpent: 90, pagesRead: 2, isPremium: false };
+      await page.goto(`/session-ended?stats=${encodeURIComponent(JSON.stringify(stats))}`);
+      await dismissCookies(page);
+      const line = page.getByText("Quizzes are part of Premium.");
+      await expect(line).toBeVisible({ timeout: 15_000 });
+      await line.scrollIntoViewIfNeeded();
+      await shoot(page, `quiz-line-${size.name}`);
+    });
+  });
+}

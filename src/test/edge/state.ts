@@ -9,7 +9,7 @@ export interface EdgeState {
   /** Stored files by "bucket/path". */
   storage?: Record<string, Uint8Array>;
   /** How many more calls of each storage kind fail (Infinity = every one). */
-  storageErrors?: { list?: number; remove?: number; upload?: number };
+  storageErrors?: { list?: number; remove?: number; upload?: number; sign?: number };
   /** Makes remove answer without an error while removing nothing. */
   removeIsIgnored?: boolean;
   /** Runs on each remove call, before it: stands in for another request writing meanwhile. */

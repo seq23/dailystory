@@ -35,7 +35,7 @@ function query(table: string) {
   return builder;
 }
 
-function fails(kind: "list" | "remove" | "upload") {
+function fails(kind: "list" | "remove" | "upload" | "sign") {
   const left = edgeState().storageErrors;
   if (!left?.[kind]) return false;
   left[kind]!--;
@@ -104,6 +104,10 @@ export function createClient(_url?: string, _key?: string, options?: { global?: 
           const all = [...found.values()].sort((a, b) => a.name.localeCompare(b.name));
           const from = options?.offset ?? 0;
           return { data: all.slice(from, from + (options?.limit ?? 100)), error: null };
+        },
+        createSignedUrls: async (paths: string[]) => {
+          if (fails("sign")) return { data: null, error: { message: "sign unavailable" } };
+          return { data: paths.map((path) => ({ path, signedUrl: `https://storage.test/sign/${bucket}/${path}?token=t` })), error: null };
         },
         remove: async (paths: string[]) => {
           state.onRemove?.(paths);

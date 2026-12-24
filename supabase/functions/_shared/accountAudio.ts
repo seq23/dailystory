@@ -71,12 +71,12 @@ export async function keepSavedAudio(owner: string | null, hash: string, audio: 
 }
 
 /**
- * Remove every file in the account's folder. True only when a listing shows the folder is
- * empty: a list or remove that fails is retried, and after three failures the answer is false.
+ * Remove every file in one account's folder of a bucket. True only when a listing shows the
+ * folder is empty: a list or remove that fails is retried, and after three failures the
+ * answer is false.
  */
-export async function eraseAccountAudio(sb: Client, userId: string): Promise<boolean> {
-  const folder = accountAudioFolder(userId);
-  const bucket = sb.storage.from(AUDIO_BUCKET);
+export async function eraseFolder(sb: Client, bucketName: string, folder: string): Promise<boolean> {
+  const bucket = sb.storage.from(bucketName);
   for (let round = 0, failures = 0; round < 500 && failures < 3; round++) {
     try {
       const { data, error } = await bucket.list(folder, { limit: PAGE });
@@ -86,9 +86,13 @@ export async function eraseAccountAudio(sb: Client, userId: string): Promise<boo
       if (removed.error || !removed.data?.length) throw new Error(removed.error?.message ?? "nothing was removed");
     } catch (e) {
       failures++;
-      console.error(`Saved audio not yet removed for account ${userId}:`, e instanceof Error ? e.message : e);
+      console.error(`Files in ${bucketName}/${folder} not yet removed:`, e instanceof Error ? e.message : e);
       await new Promise((resolve) => setTimeout(resolve, 200 * failures));
     }
   }
   return false;
+}
+
+export function eraseAccountAudio(sb: Client, userId: string): Promise<boolean> {
+  return eraseFolder(sb, AUDIO_BUCKET, accountAudioFolder(userId));
 }

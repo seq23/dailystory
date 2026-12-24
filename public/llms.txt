@@ -1,6 +1,6 @@
 # Time-2-Read
 
-> Personalized, interactive reading adventures for children aged 3–15, with AI-written stories, phonetic learning, and text-to-speech narration.
+> Personalized, interactive reading adventures for children aged 3–15, with AI-written stories and pictures, phonetic learning, and text-to-speech narration.
 
 Time-2-Read creates never-ending, age-appropriate stories tailored to each child's reading level (PreK–10th grade). The first 3 stories are free; Premium starts with a 7-day free trial, then $12.99/month or $99/year (the yearly plan saves $57, 36%). Every story has a 20-minute reading timer. Premium subscribers get unlimited live story generation, a saved story library, voice narration, and parent analytics.
 
@@ -19,10 +19,10 @@ Time-2-Read creates never-ending, age-appropriate stories tailored to each child
 - [Reading app with a timer for kids](/reading-app-with-timer-for-kids): The 20-minute reading timer built into every personalized story.
 - [Reading app for kids struggling to read](/reading-app-for-kids-struggling-to-read): What to look for in an app for a struggling reader, and when to ask the school for help.
 - [High-interest, low-level (hi-lo) stories](/high-interest-low-level-stories): Age-appropriate topics at an easier reading level, about exactly what your child loves.
-- [Bedtime stories about your child's favorite things](/bedtime-stories-about-your-childs-favorite-things): Dinosaurs, unicorns, trucks or football: a new bedtime story starring your child.
+- [Bedtime stories about your child's favorite things](/bedtime-stories-about-your-childs-favorite-things): Dinosaurs, unicorns, trucks or football: a new illustrated bedtime story starring your child.
 - [Sight word story generator](/sight-word-story-generator): Beginner stories built on Dolch sight words, with your child as the main character.
 - [How to make reading fun for a child with ADHD](/reading-for-kids-with-adhd): Supportive, practical ideas from ADHD and literacy specialists. Not medical advice.
-- [Reading app for ESL kids](/reading-app-for-esl-kids): Easy English stories with underlined words to tap and hear, for children learning English.
+- [Reading app for ESL kids](/reading-app-for-esl-kids): Easy English stories with pictures and underlined words to tap and hear, for children learning English.
 
 ## Legal & Compliance
 

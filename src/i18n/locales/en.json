@@ -99,7 +99,7 @@
     "ctaButtonNew": "Create Your First Story",
     "freeTrial": "Guest User",
     "signIn": "Sign In",
-    "signInTooltip": "Sign in or create account for unlimited stories & premium features!",
+    "signInTooltip": "Sign in or create account for unlimited stories, AI images & premium features!",
     "safetyNote": "Safe, educational content for all children.",
     "footer": {
       "fullStop": ".",
@@ -334,7 +334,7 @@
           "advanced": "Advanced (Level 4)"
         },
         "details": {
-          "preReader": "Ages 3-5 • Simple words and concepts • Focus on recognition",
+          "preReader": "Ages 3-5 • Picture-based learning • Simple words and concepts • Focus on recognition",
           "beginner": "Ages 5-7 • Basic sight words • Simple sentences • Building reading foundation",
           "developing": "Ages 7-9 • Expanding vocabulary • Longer sentences • Growing confidence",
           "independent": "Ages 9-11 • Complex stories • Advanced vocabulary • Independent reading",
@@ -470,7 +470,7 @@
   "readingLevels": {
     "preReader": {
       "title": "Pre-Reader",
-      "desc": "Getting ready to read",
+      "desc": "Getting ready to read with picture support",
       "educational": "Based on pre-literacy skills and Dolch Pre-Primer words"
     },
     "beginner": {
@@ -701,7 +701,9 @@
     "savedCloud": "Saved to your account",
     "savedLocally": "Saved locally",
     "savedQueue": "Will sync when logged in",
-    "saveFailed": "Could not save"
+    "saveFailed": "Could not save",
+    "quizPremium": "Quizzes are part of Premium.",
+    "planUnknown": "We could not check your plan. Please try again."
   },
   "storyDisplay": {
     "readingLevel": "Reading Level",
@@ -968,6 +970,7 @@
   },
   "save": {
     "toastSaved": "Saved to your Story Library",
+    "toastPicturesMissing": "Story saved, but some pictures were not. Save it again in a moment.",
     "toastError": "We couldn’t save your story. Please try again."
   },
   "accessibility": {
@@ -1723,9 +1726,9 @@
     "see_what_the_reading_experience_looks_like_for_free_and_premium_users": "What free and Premium readers get.",
     "interactive_reading_sessions": "Interactive reading sessions",
     "available_to_all_users": "Available to all users",
-    "every_session_features_ai_generated_illustrations_interactive_word_highlighting_text_to_sp": "Each session has a story with underlined words to tap, read-aloud, and a floating reading timer. Stories are words and narration, with no pictures for now.",
+    "every_session_features_ai_generated_illustrations_interactive_word_highlighting_text_to_sp": "Each session has a story with pictures and underlined words to tap, read-aloud, and a floating reading timer.",
     "story_library_amp_profiles": "Story library",
-    "save_unlimited_stories_track_reading_streaks_manage_multiple_child_profiles_and_pick_up_ri": "Save unlimited stories, track reading streaks, and pick up right where you left off.",
+    "save_unlimited_stories_track_reading_streaks_manage_multiple_child_profiles_and_pick_up_ri": "Save unlimited stories with their pictures, track reading streaks, and pick up right where you left off.",
     "vocabulary_amp_quizzes": "Vocabulary & quizzes",
     "build_a_personal_word_bank_test_comprehension_with_quizzes_earn_achievement_badges_and_vie": "Build a personal word bank, test comprehension with quizzes, earn achievement badges, and view parent insights.",
     "remove": "Remove",
@@ -1775,13 +1778,14 @@
     "no_story": "No Story",
     "no_current_story_to_save": "No current story to save.",
     "story_saved_to_your_library": "Story saved to your library!",
+    "story_saved_but_some_pictures_were_not": "Story saved, but some pictures were not. Save it again in a moment.",
     "failed_to_save_story": "Failed to save story.",
     "images_generated_successfully": "Images generated successfully!",
     "failed_to_generate_images": "Failed to generate images.",
     "this_is_where_the_magic_happens_tap_new_story_to_generate_a_personalized_never_ending_stor": "This is where the magic happens! Tap \"New Story\" to generate a personalized, never-ending story for your child. Each story is crafted using AI based on their name, age, grade, and interests.",
     "magic_wand_re_write": "Magic Wand (Re-write)",
-    "see_a_magic_wand_icon_while_reading_tap_it_to_completely_regenerate_the_story_with_fresh_c": "See a magic wand icon while reading? Tap it to completely regenerate the story with fresh content — same child info, brand new adventure.",
-    "every_story_you_save_goes_here_re_read_favorites_anytime_all_the_original_illustrations_ar": "Every story you save goes here. Re-read favorites anytime. You can also mark stories as favorites and organize your collection.",
+    "see_a_magic_wand_icon_while_reading_tap_it_to_completely_regenerate_the_story_with_fresh_c": "See a magic wand icon while reading? Tap it to completely regenerate the story with fresh content and new illustrations — same child info, brand new adventure.",
+    "every_story_you_save_goes_here_re_read_favorites_anytime_all_the_original_illustrations_ar": "Every story you save goes here. Re-read favorites anytime; the pictures that were showing when you saved a story are saved with it. You can also mark stories as favorites and organize your collection.",
     "progress_dashboard": "Progress Dashboard",
     "track_your_child_s_reading_journey_with_real_data_stories_read_reading_time_vocabulary_wor": "Track your child's reading journey with real data — stories read, reading time, vocabulary words learned, quiz scores, game results, and reading streaks. All data is pulled from actual activity, never fake numbers.",
     "reading_timer": "Reading Timer",
@@ -1820,15 +1824,16 @@
     "we_cancelled_part_of_your_subscription_but_could_not_finish": "We cancelled part of your subscription but could not finish, so your account has not been deleted. Please try again in a few minutes, or contact support.",
     "we_could_not_check_and_cancel_your_subscription_just_now": "We could not check and cancel your subscription just now, so your account has not been deleted. Please try again in a few minutes, or contact support.",
     "we_could_not_remove_your_saved_story_audio_just_now": "We could not remove your saved story audio just now, so your account has not been deleted. Please try again in a few minutes.",
+    "we_could_not_remove_your_saved_story_pictures_just_now": "We could not remove your saved story pictures just now, so your account has not been deleted. Please try again in a few minutes.",
     "we_could_not_remove_all_of_your_information": "We could not remove all of your information, so your account is still open. Please try again in a few minutes, or contact support.",
-    "your_account_is_closed_but_some_saved_story_audio": "Your account is closed, but some saved story audio could not be removed yet. Please contact support so we can finish removing it.",
+    "your_account_is_closed_but_some_saved_story_audio": "Your account is closed, but some saved story audio or pictures could not be removed yet. Please contact support so we can finish removing them.",
     "an_unexpected_error_occurred_please_try_again": "An unexpected error occurred. Please try again.",
     "failed_to_update_account_status_please_try_again": "Failed to update account status. Please try again.",
     "consent_withdrawn_non_essential_data_processing_has_been_stopped": "Consent withdrawn. Non-essential data processing has been stopped.",
     "failed_to_withdraw_consent_please_try_again": "Failed to withdraw consent. Please try again.",
     "tap_the_new_story_button_at_the_top": "Tap the New Story button at the top",
     "optionally_add_a_special_request_e_g_a_story_about_dinosaurs": "Optionally add a special request (e.g. \"a story about dinosaurs\")",
-    "watch_as_pages_generate_one_by_one_with_illustrations": "Watch as pages appear one by one",
+    "watch_as_pages_generate_one_by_one_with_illustrations": "Watch as pages appear one by one, then their pictures",
     "navigate_forward_backward_through_the_story_at_any_time": "Navigate forward & backward through the story at any time",
     "tap_finish_story_when_your_child_is_ready_for_an_ending": "Tap \"Finish Story\" when your child is ready for an ending",
     "save_the_story_to_your_library_to_re_read_later": "Save the story to your Library to re-read later!",
@@ -1837,7 +1842,7 @@
     "great_for_when_your_child_wants_another_one": "Great for when your child wants \"another one!\"",
     "tap_save_story_at_the_end_of_any_reading_session": "Tap \"Save Story\" at the end of any reading session",
     "find_all_saved_stories_in_the_library_sidebar_tab": "Find all saved stories in the Library sidebar tab",
-    "tap_any_saved_story_to_re_read_it_with_all_original_images": "Tap any saved story to re-read it",
+    "tap_any_saved_story_to_re_read_it_with_all_original_images": "Tap any saved story to re-read it with its saved pictures",
     "star_your_favorites_for_quick_access": "Star your favorites for quick access",
     "view_stories_read_reading_time_and_vocabulary_count": "View stories read, reading time, and vocabulary count",
     "check_comprehension_scores_from_quizzes": "Check comprehension scores from quizzes",
@@ -1857,9 +1862,9 @@
     "update_payment_method_or_cancel_subscription": "Update payment method or cancel subscription",
     "apply_discount_codes": "Apply discount codes",
     "how_do_i_create_a_new_story": "How do I create a new story?",
-    "go_to_my_stories_from_the_sidebar_then_tap_the_new_story_button_at_the_top_you_can_optiona": "Go to \"My Stories\" from the sidebar, then tap the New Story button at the top. You can optionally add a special request like \"a story about space\" or \"include my dog named Buddy.\" The AI will generate a personalized story page by page.",
+    "go_to_my_stories_from_the_sidebar_then_tap_the_new_story_button_at_the_top_you_can_optiona": "Go to \"My Stories\" from the sidebar, then tap the New Story button at the top. You can optionally add a special request like \"a story about space\" or \"include my dog named Buddy.\" The AI will generate a personalized, illustrated story page by page.",
     "can_my_child_read_the_same_story_again": "Can my child read the same story again?",
-    "yes_after_finishing_a_story_tap_save_story_to_add_it_to_your_library_you_can_re_read_saved": "Yes! After finishing a story, tap \"Save Story\" to add it to your Library. You can re-read saved stories anytime.",
+    "yes_after_finishing_a_story_tap_save_story_to_add_it_to_your_library_you_can_re_read_saved": "Yes! After finishing a story, tap \"Save Story\" to add it to your Library. You can re-read saved stories anytime, and their pictures are saved with them.",
     "do_stories_ever_end": "Do stories ever end?",
     "stories_are_designed_to_continue_as_long_as_your_child_wants_when_they_re_ready_to_wrap_up": "Stories are designed to continue as long as your child wants! When they're ready to wrap up, tap \"Finish Story\" and the AI will write a satisfying ending. You can even continue with a Part II afterward.",
     "how_does_the_reading_timer_work": "How does the reading timer work?",
@@ -2241,8 +2246,8 @@
     "extra_you_scored_score_out_of_3": "You scored {{score}} out of 3!",
     "extra_remaining_of_limit_free_stories_left_then_try_premium_free_for_days_days": "{{remaining}} of {{limit}} free stories left. Then try Premium free for {{days}} days.",
     "extra_time_2_read_personalized_reading_adventures_where_your_child_is_the_main_character": "Time-2-Read: personalized reading adventures where your child is the main character",
-    "extra_time_2_read_writes_a_brand_new_illustrated_story_around_your_child_their_name_the_things_they_love_and_the_reading_level_they_are_at_it_is_built_for_kids_ages_3_to_15_from_pre_readers_who_listen_along_with_read_aloud_narration_to_confident_readers_who_want_a_challenge": "Time-2-Read writes a brand-new story around your child: their name, the things they love, and the reading level they are at. It is built for kids ages 3 to 15, from pre-readers who listen along with read-aloud narration to confident readers who want a challenge.",
-    "extra_your_child_is_the_hero_of_every_story_with_an_illustration_on_every_page": "Your child is the hero of every story.",
+    "extra_time_2_read_writes_a_brand_new_illustrated_story_around_your_child_their_name_the_things_they_love_and_the_reading_level_they_are_at_it_is_built_for_kids_ages_3_to_15_from_pre_readers_who_listen_along_with_read_aloud_narration_to_confident_readers_who_want_a_challenge": "Time-2-Read writes a brand-new illustrated story around your child: their name, the things they love, and the reading level they are at. It is built for kids ages 3 to 15, from pre-readers who listen along with read-aloud narration to confident readers who want a challenge.",
+    "extra_your_child_is_the_hero_of_every_story_with_an_illustration_on_every_page": "Your child is the hero of every story, with pictures to match.",
     "extra_tap_any_word_to_hear_it_with_phonics_help_to_sound_out_tricky_words": "Tap an underlined word to hear it, with phonics help to sound out tricky words.",
     "extra_text_to_speech_narration_and_word_by_word_highlighting": "Stories read aloud. Premium highlights the words from Pre-K to 4th grade.",
     "extra_a_20_minute_reading_timer_built_into_every_story_the_20_minutes_of_screen_time_that_s_actually_reading": "A 20-minute reading timer built into every story: the 20 minutes of screen time that's actually reading.",
@@ -2444,7 +2449,9 @@
     "discount_code_used_up": "This discount code has reached its usage limit",
     "discount_code_validated": "✅ Code validated!",
     "internal_server_error": "Internal server error",
-    "plan_tts_free": "Text-to-speech suite: Hear it, Explain it, and phonetic breakdown"
+    "plan_tts_free": "Text-to-speech suite: Hear it, Explain it, and phonetic breakdown",
+    "stories_with_pictures": "Stories with pictures",
+    "saved_stories_keep_their_pictures": "Saved stories keep their pictures"
   },
   "learningPath": {
     "currentPath": "Your learning path",
@@ -2496,10 +2503,10 @@
   "about": {
     "back": "Back to Home",
     "title": "About Time-2-Read",
-    "intro": "Time-2-Read makes a new story for your child every time they read. The story is built around them: their name, the things they love and the reading level they are at today. It is made for children from about 3 to 15, from pre-readers who listen along to confident readers who want a challenge.",
+    "intro": "Time-2-Read makes a new illustrated story for your child every time they read. The story is built around them: their name, the things they love and the reading level they are at today. It is made for children from about 3 to 15, from pre-readers who listen along to confident readers who want a challenge.",
     "how": "How does Time-2-Read work?",
     "setup": "Tell us your child's name, age and interests, and pick a reading level.",
-    "story": "Time-2-Read writes a story with your child as the main character.",
+    "story": "Time-2-Read writes a story with your child as the main character, with pictures to go with it.",
     "word": "Tap an underlined word to hear it, with phonics help for sounding out tricky words.",
     "narration": "Narration reads the story aloud. With Premium, words are highlighted as it reads, from Pre-K to 4th grade.",
     "timer": "A 20-minute reading timer is built into every story.",

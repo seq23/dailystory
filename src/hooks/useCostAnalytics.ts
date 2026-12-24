@@ -62,7 +62,7 @@ export interface CostPerUnit {
 /** Documented defaults used only when there is no measured data yet. */
 const DEFAULT_UNIT_COSTS = {
   story: 0.0012, // GPT-4o-mini, ~1 page
-  image: 0.0013, // Runware runware:100@1, 1024x1024
+  image: 0.0013, // Runware FLUX.2 klein 9B, 1024x1024
   audio: 0.0018, // ElevenLabs Flash v2.5, 1 request
 };
 

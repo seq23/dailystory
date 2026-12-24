@@ -250,7 +250,7 @@ The guard checks that each line below still holds the named symbol.
 | supabase/functions/generate-adaptive-story/streamlined-handler.ts:185 | DifficultyLevelMapper.fromBackendValue(originalDifficulty) | config.difficulty read backend-first |
 | supabase/functions/template-service/index.ts:177 | DifficultyLevelMapper.fromBackendValue(difficulty) | `difficulty` read backend-first |
 | src/components/ParentDashboard.tsx:912 | minimumGradeForGuardrail(guardrails.minDifficulty, guardrails.minExpertGrade, guardrails.minReadingGrade) | stored minimum → "Never easier than" grade |
-| src/components/CleanStoryDisplay.tsx:1372 | const minGrade = minimumGradeForGuardrail | lock clamp compares grades |
+| src/components/CleanStoryDisplay.tsx:1377 | const minGrade = minimumGradeForGuardrail | lock clamp compares grades |
 | src/lib/readingLevelMap.ts:103 | normalizeStoredLevel | any stored column value → grade |
 <!-- converters:end -->
 
