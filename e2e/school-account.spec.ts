@@ -61,7 +61,7 @@ async function writeStory(page: Page, width: number) {
 }
 
 const picture = (page: Page, name: string) => page.locator(`img[src*="${name}"]`).filter({ visible: true }).first();
-const takingABreak = (page: Page) => page.getByText('Pictures are taking a break', { exact: true }).filter({ visible: true });
+const takingABreak = (page: Page) => page.getByText('This picture did not load', { exact: true }).filter({ visible: true });
 
 // The account could not be checked, so it may be a family: today's picture and notice stay. This also
 // proves the walk below can see the notice it says is absent.

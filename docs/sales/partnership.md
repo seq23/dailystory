@@ -7,7 +7,7 @@ Pre-K-10th grade. Stories are English only; the UI has 8 languages.
 
 Support an adult-guided English reading routine across schools, libraries or
 after-school sites. The current family reader offers personalized AI stories,
-illustrations, levels that adjust (one tap, plus an automatic step-up on Premium
+levels that adjust (one tap, plus an automatic step-up on Premium
 at 6th-10th), pick-what-happens-next choices on Premium, narration, word help and
 quizzes on a device, and schools have a live reading workspace. A partner can help
 define the cohort, provide supervision and devices, and sustain the routine.
