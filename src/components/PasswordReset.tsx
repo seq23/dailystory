@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
+import { parentAuthMessage } from "@/lib/authMessages";
 import { ArrowLeft, Mail } from "lucide-react";
 
 interface PasswordResetProps {
@@ -32,7 +33,7 @@ export const PasswordReset = ({ onBack }: PasswordResetProps) => {
       });
 
       if (error) {
-        toast.error(error.message);
+        toast.error(parentAuthMessage(error.message));
       } else {
         setSent(true);
         toast.success(uiText('Password reset email sent! Check your inbox.'));

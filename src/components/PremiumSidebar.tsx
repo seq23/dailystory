@@ -62,14 +62,15 @@ const GROUP_LABELS: Record<string, string> = {
   grownup: "For grown-ups",
 };
 
+// Getters: a list built once at load kept the first language after a parent switched.
 const sidebarItems = [
-  { title: uiText("My Stories"), url: "stories", icon: BookOpen, description: uiText("Read or start a new story"), premium: false, group: "child" },
-  { title: uiText("Story Library"), url: "library", icon: Library, description: uiText("Saved stories"), premium: true, group: "child" },
-  { title: uiText("Progress"), url: "progress", icon: BarChart3, description: uiText("Stories read and words learned"), premium: false, group: "child" },
-  { title: uiText("Grown-up settings"), url: "account", icon: CreditCard, description: uiText("Children, plan, code, sign-in"), premium: false, group: "grownup" },
-  { title: uiText("Reading settings"), url: "profile", icon: Settings, description: uiText("Story language and reading level"), premium: false, group: "grownup" },
-  { title: uiText("Parent dashboard"), url: "parent", icon: User, description: uiText("Reports, word lists, controls"), premium: false, group: "grownup" },
-  { title: uiText("Help"), url: "home", icon: Home, description: uiText("How it works and questions"), premium: false, group: "grownup" },
+  { get title() { return uiText("My Stories"); }, url: "stories", icon: BookOpen, get description() { return uiText("Read or start a new story"); }, premium: false, group: "child" },
+  { get title() { return uiText("Story Library"); }, url: "library", icon: Library, get description() { return uiText("Saved stories"); }, premium: true, group: "child" },
+  { get title() { return uiText("Progress"); }, url: "progress", icon: BarChart3, get description() { return uiText("Stories read and words learned"); }, premium: false, group: "child" },
+  { get title() { return uiText("Grown-up settings"); }, url: "account", icon: CreditCard, get description() { return uiText("Children, plan, code, sign-in"); }, premium: false, group: "grownup" },
+  { get title() { return uiText("Reading settings"); }, url: "profile", icon: Settings, get description() { return uiText("Story language and reading level"); }, premium: false, group: "grownup" },
+  { get title() { return uiText("Parent dashboard"); }, url: "parent", icon: User, get description() { return uiText("Reports, word lists, controls"); }, premium: false, group: "grownup" },
+  { get title() { return uiText("Help"); }, url: "home", icon: Home, get description() { return uiText("How it works and questions"); }, premium: false, group: "grownup" },
 ];
 
 export const PremiumSidebar = ({ currentView, onViewChange, userInfo, isPremium, hasPremium, premiumUntil, planKnown = false }: PremiumSidebarProps) => {

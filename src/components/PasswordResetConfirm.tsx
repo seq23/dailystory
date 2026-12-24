@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
+import { parentAuthMessage } from "@/lib/authMessages";
 import { Eye, EyeOff, Check, X } from "lucide-react";
 
 export const PasswordResetConfirm = () => {
@@ -56,7 +57,7 @@ export const PasswordResetConfirm = () => {
       });
 
       if (error) {
-        toast.error(error.message);
+        toast.error(parentAuthMessage(error.message));
       } else {
         toast.success(uiText("Password updated successfully! You can now sign in."));
         // Redirect to login after a short delay

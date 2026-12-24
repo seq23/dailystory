@@ -60,16 +60,16 @@ export async function redeemAccessCode(code?: string): Promise<RedeemResult> {
         const viaDiscount = await applyDiscountCode(typed);
         if (viaDiscount) return viaDiscount;
       }
-      return { ok: false, message: (await checkoutErrorMessage(error, data)) ?? (data as { message?: string } | null)?.message ?? ACCESS_CODE_MESSAGES[ACCESS_CODE_UNAVAILABLE] };
+      return { ok: false, message: uiText((await checkoutErrorMessage(error, data)) ?? (data as { message?: string } | null)?.message ?? ACCESS_CODE_MESSAGES[ACCESS_CODE_UNAVAILABLE]) };
     }
-    const body = (data ?? {}) as { activated?: boolean; alreadyPremium?: boolean; premium_until?: string | null; message?: string };
+    const body = (data ?? {}) as { activated?: boolean; alreadyPremium?: boolean; premium_until?: string | null; trial_days?: number; message?: string };
     if (body.activated || body.alreadyPremium) {
       if (typeof window !== "undefined") window.dispatchEvent(new Event(SUBSCRIPTION_CHANGED_EVENT));
-      return { ok: true, premiumUntil: body.premium_until ?? null, message: body.message ?? "Premium is on.", alreadyPremium: body.alreadyPremium };
+      return { ok: true, premiumUntil: body.premium_until ?? null, message: body.trial_days ? uiText("Code accepted. Premium is on for {{days}} days.", { days: body.trial_days }) : uiText(body.message ?? "Premium is on."), alreadyPremium: body.alreadyPremium };
     }
-    return { ok: false, message: body.message ?? ACCESS_CODE_MESSAGES[ACCESS_CODE_UNAVAILABLE] };
+    return { ok: false, message: uiText(body.message ?? ACCESS_CODE_MESSAGES[ACCESS_CODE_UNAVAILABLE]) };
   } catch {
-    return { ok: false, message: ACCESS_CODE_MESSAGES[ACCESS_CODE_UNAVAILABLE] };
+    return { ok: false, message: uiText(ACCESS_CODE_MESSAGES[ACCESS_CODE_UNAVAILABLE]) };
   }
 }
 
@@ -93,7 +93,9 @@ async function applyDiscountCode(code: string): Promise<RedeemResult | null> {
     const body = (data ?? {}) as { activated?: boolean; end_date?: string; message?: string };
     if (error || !body.activated) return null;
     if (typeof window !== "undefined") window.dispatchEvent(new Event(SUBSCRIPTION_CHANGED_EVENT));
-    return { ok: true, premiumUntil: body.end_date ?? null, message: body.message ?? "Premium is on." };
+    // The server's welcome sentence carries a day count and is English only.
+    const welcome = i18n.language?.startsWith("en") ? body.message : undefined;
+    return { ok: true, premiumUntil: body.end_date ?? null, message: welcome ?? uiText("Premium is on.") };
   } catch {
     return null;
   }

@@ -32,10 +32,10 @@ export const ProgressDashboard = ({ userInfo, userId, isVisible, onClose, isPrem
     const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
     const diffDays = Math.floor(diffHours / 24);
     
-    if (diffHours < 1) return 'Just now';
-    if (diffHours < 24) return `${diffHours}h ago`;
-    if (diffDays === 1) return 'Yesterday';
-    return `${diffDays} days ago`;
+    if (diffHours < 1) return uiText('Just now');
+    if (diffHours < 24) return uiText('{{hours}}h ago', { hours: diffHours });
+    if (diffDays === 1) return uiText('Yesterday');
+    return uiText('{{days}} days ago', { days: diffDays });
   };
 
   // Determine reading level based on activity

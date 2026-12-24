@@ -3,6 +3,7 @@
 // (27 Oct 2026, final live tests: a signed-in parent on Pricing, reached from "See plans",
 // tapped "Start 7-day free trial" and landed on the sign-up form, so a family with free
 // stories left had no way to start the trial). Guard: src/test/guards/pricing-trial.test.ts.
+import { uiText } from "@/i18n/uiText";
 import { supabase } from "@/integrations/supabase/client";
 import { DebugLogger } from "@/services/DebugLogger";
 import { checkoutBody, checkoutErrorMessage } from "@/lib/accessCode";
@@ -24,7 +25,7 @@ export async function startTrialCheckout(plan: TrialPlan, go: (url: string) => v
     });
     if (fnError || data?.error) {
       const refused = await checkoutErrorMessage(fnError, data);
-      if (refused) return refused;
+      if (refused) return uiText(refused);
       throw fnError ?? new Error(data.error);
     }
     if (!data?.url) throw new Error("Checkout did not return a link");
@@ -32,6 +33,6 @@ export async function startTrialCheckout(plan: TrialPlan, go: (url: string) => v
     return null;
   } catch (err) {
     DebugLogger.error("auth", "Trial checkout failed", err);
-    return CHECKOUT_RETRY_MESSAGE;
+    return uiText(CHECKOUT_RETRY_MESSAGE);
   }
 }

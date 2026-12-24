@@ -75,7 +75,7 @@ export function ChildDialog() {
                         const name = child.display_name;
                         await deleteChild(child.id);
                         setOpen(false);
-                        toast.success(`Removed: ${name}`);
+                        toast.success(uiText("Removed: {{name}}", { name }));
                       } catch (e: any) {
                         toast.error(e?.message ?? uiText("We couldn't remove that child just now. Please try again."));
                       } finally {

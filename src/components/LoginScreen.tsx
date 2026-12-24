@@ -327,7 +327,7 @@ export const LoginScreen = ({ userInfo, onBack }: LoginScreenProps = {}) => {
       if (error) {
         const refused = await checkoutErrorMessage(error, data);
         // Plain words only: never a server's raw text or a setting name.
-        toast.error(refused ?? PAYMENT_TROUBLE);
+        toast.error(uiText(refused ?? PAYMENT_TROUBLE));
         return;
       }
 
@@ -339,7 +339,7 @@ export const LoginScreen = ({ userInfo, onBack }: LoginScreenProps = {}) => {
         toast.error(uiText("Checkout didn't open. Please try again."));
       }
     } catch (error) {
-      toast.error(PAYMENT_TROUBLE);
+      toast.error(uiText(PAYMENT_TROUBLE));
       DebugLogger.error('auth', 'Payment process failed', error);
     } finally {
       setLoading(false);
@@ -553,7 +553,7 @@ export const LoginScreen = ({ userInfo, onBack }: LoginScreenProps = {}) => {
                       <p role={discountValidation.isValid ? "status" : "alert"} className={`text-sm ${discountValidation.isValid ? 'text-green-700' : 'text-red-600'}`} data-testid="signup-code-message">
                         {isAccessCode
                           ? uiText("✓ Code accepted: {{days}} days of Premium, free. No card needed.", { days: discountValidation.trialDays })
-                          : discountValidation.message}
+                          : uiText(discountValidation.message)}
                       </p>
                     )}
                   </div>

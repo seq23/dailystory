@@ -4078,10 +4078,10 @@ const handleRestartTimer = () => {
           <p className="text-white text-xl font-medium mb-2">
             {(() => {
               const elapsed = Date.now() - loaderStartRef.current;
-              if (elapsed < 10000) return "Creating your magical story...";
-              if (elapsed < 20000) return "Our story wizards are working hard...";
-              if (elapsed < 40000) return "Almost there! Perfecting every detail...";
-              return "Putting the final touches...";
+              if (elapsed < 10000) return uiText("Creating your magical story...");
+              if (elapsed < 20000) return uiText("Our story wizards are working hard...");
+              if (elapsed < 40000) return uiText("Almost there! Perfecting every detail...");
+              return uiText("Putting the final touches...");
             })()}
           </p>
           <p className="text-white/70 text-sm">

@@ -31,7 +31,11 @@ interface ParentDashboardProps {
 
 export const ParentDashboard = ({ userInfo, isVisible, onClose }: ParentDashboardProps) => {
   useUiLanguage();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // Monday first; 2024-01-01 was a Monday. Arabic and Urdu short names are whole words, too wide for seven phone columns.
+  const weekdayStyle = ['ar', 'ur'].includes(i18n.language) ? 'narrow' : 'short';
+  const weekdays = Array.from({ length: 7 }, (_, index) =>
+    new Intl.DateTimeFormat(i18n.language, { weekday: weekdayStyle }).format(new Date(2024, 0, 1 + index)));
   const { toast } = useToast();
   const [saving, setSaving] = useState(false);
   const [guardrails, setGuardrails] = useState<{ lockDifficulty: boolean; minDifficulty: string; minExpertGrade: ExpertGradeLevel; minReadingGrade?: string | null; allowDecreaseBelowMin: boolean }>({
@@ -360,10 +364,10 @@ export const ParentDashboard = ({ userInfo, isVisible, onClose }: ParentDashboar
                   </CardHeader>
                   <CardContent>
                     <div className="grid grid-cols-7 gap-2 text-center">
-                      {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, index) => {
+                      {weekdays.map((day, index) => {
                         const maxMin = Math.max(...progress.weeklyMinutes, 1);
                         return (
-                          <div key={day} className="space-y-2">
+                          <div key={index} className="space-y-2">
                             <div className="text-sm font-medium">{day}</div>
                             <div className="bg-muted rounded-lg p-3 h-20 flex items-end justify-center">
                               <div
@@ -475,11 +479,11 @@ export const ParentDashboard = ({ userInfo, isVisible, onClose }: ParentDashboar
                   </CardHeader>
                   <CardContent>
                     <div className="grid grid-cols-7 gap-2 text-center">
-                      {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, index) => {
+                      {weekdays.map((day, index) => {
                         const mins = progress.weeklyMinutes[index];
                         const metGoal = mins >= dailyTimeGoal;
                         return (
-                          <div key={day} className="space-y-1">
+                          <div key={index} className="space-y-1">
                             <div className="text-xs font-medium">{day}</div>
                             <div className={`rounded-lg p-2 h-16 flex items-end justify-center ${metGoal ? 'bg-primary/10' : 'bg-muted'}`}>
                               <div

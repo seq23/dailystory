@@ -322,9 +322,9 @@ export const SpecialRequestDialog: React.FC<SpecialRequestDialogProps> = ({
                 key={idea}
                 type="button"
                 className="max-w-full whitespace-normal break-words rounded-full border px-3 py-1.5 text-left text-sm hover:border-primary"
-                onClick={() => handleInputChange('specialRequest', value.trim() ? `${value.trim()}, ${idea.toLowerCase()}` : idea)}
+                onClick={() => handleInputChange('specialRequest', value.trim() ? `${value.trim()}, ${uiText(idea).toLocaleLowerCase()}` : uiText(idea))}
               >
-                + {idea}
+                + {uiText(idea)}
               </button>
             ))}
           </div>

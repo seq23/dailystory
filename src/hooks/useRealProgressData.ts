@@ -163,8 +163,8 @@ export function useRealProgressData(userId?: string): RealProgressData {
           recentActivity.push({
             date: g.created_at,
             type: 'game',
-            title: g.game_type,
-            description: `Scored ${g.score}/${g.max_score}`
+            title: uiText('Reading Games'),
+            description: uiText('Scored {{score}}/{{total}}', { score: g.score, total: g.max_score })
           });
         });
 

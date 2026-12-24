@@ -1,3 +1,4 @@
+import { uiText } from "@/i18n/uiText";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -12,13 +13,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { DebugLogger } from "@/services/DebugLogger";
 
-const feedbackSchema = z.object({
+// Built when the form opens, so its two warnings are in the language on screen.
+const buildFeedbackSchema = () => z.object({
   rating: z.number().min(1).max(5),
-  category: z.string().min(1, "Please select a category"),
-  message: z.string().min(1, "Please enter your feedback"),
+  category: z.string().min(1, uiText("Please select a category")),
+  message: z.string().min(1, uiText("Please enter your feedback")),
 });
 
-type FeedbackFormData = z.infer<typeof feedbackSchema>;
+type FeedbackFormData = z.infer<ReturnType<typeof buildFeedbackSchema>>;
 
 interface FeedbackFormProps {
   onClose: () => void;
@@ -31,7 +33,7 @@ export function FeedbackForm({ onClose }: FeedbackFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<FeedbackFormData>({
-    resolver: zodResolver(feedbackSchema),
+    resolver: zodResolver(buildFeedbackSchema()),
     defaultValues: {
       rating: 0,
       category: "",

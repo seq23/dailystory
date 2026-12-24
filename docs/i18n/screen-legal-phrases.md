@@ -316,3 +316,51 @@ Back-translation: The data could not be exported. Please try again.
 - ur: ڈیٹا برآمد نہیں ہو سکا۔ براہِ کرم دوبارہ کوشش کریں۔
 - hi: डेटा निर्यात नहीं हो सका। कृपया फिर से कोशिश करें।
 - zh: 数据导出失败。请再试一次。
+
+## 27. Code accepted. Premium is on for {{days}} days.
+
+Back-translation: The code was accepted. Premium is on for that many days.
+
+- es: Código aceptado. Premium está activo durante {{days}} días.
+- fr: Code accepté. Premium est activé pour {{days}} jours.
+- pt: Código aceito. O Premium está ativo por {{days}} dias.
+- ar: تم قبول الرمز. اشتراك Premium مفعَّل لمدة {{days}} يومًا.
+- ur: کوڈ قبول ہو گیا۔ Premium {{days}} دن کے لیے چالو ہے۔
+- hi: कोड स्वीकार हो गया। Premium {{days}} दिनों के लिए चालू है।
+- zh: 代码已接受。Premium 已开通 {{days}} 天。
+
+## 28. You already have Premium.
+
+Back-translation: You already have Premium.
+
+- es: Ya tienes Premium.
+- fr: Vous avez déjà Premium.
+- pt: Você já tem o Premium.
+- ar: لديك اشتراك Premium بالفعل.
+- ur: آپ کے پاس پہلے ہی Premium ہے۔
+- hi: आपके पास पहले से Premium है।
+- zh: 您已经拥有 Premium。
+
+## 29. Invalid or expired discount code
+
+Back-translation: The discount code is not valid, or it has run out.
+
+- es: Código de descuento no válido o caducado
+- fr: Code de réduction non valide ou expiré
+- pt: Código de desconto inválido ou vencido
+- ar: رمز الخصم غير صالح أو منتهي الصلاحية
+- ur: ڈسکاؤنٹ کوڈ درست نہیں یا اس کی مدت ختم ہو چکی ہے
+- hi: डिस्काउंट कोड अमान्य है या उसकी अवधि खत्म हो चुकी है
+- zh: 优惠码无效或已过期
+
+## 30. This discount code has reached its usage limit
+
+Back-translation: This discount code has been used as many times as allowed.
+
+- es: Este código de descuento alcanzó su límite de usos
+- fr: Ce code de réduction a atteint sa limite d’utilisation
+- pt: Este código de desconto atingiu o limite de usos
+- ar: بلغ رمز الخصم هذا الحد الأقصى للاستخدام
+- ur: اس ڈسکاؤنٹ کوڈ کے استعمال کی حد پوری ہو چکی ہے
+- hi: इस डिस्काउंट कोड की उपयोग सीमा पूरी हो चुकी है
+- zh: 此优惠码已达到使用次数上限
