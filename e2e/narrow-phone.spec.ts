@@ -93,3 +93,29 @@ test('the whole California privacy page at 390px names the real delete screen, w
   await expect(page.getByText('open "Grown-up settings" and choose "Delete My Account"')).toBeVisible();
   await wholePage(page, 390, testInfo.outputPath('ccpa-whole-en-390.png'));
 });
+
+for (const width of WIDTHS) {
+  for (const lang of ['en', 'ar']) {
+    test(`the whole home page, signed out, at ${width}px in ${lang} has no sideways scroll`, async ({ page }, testInfo) => {
+      await open(page, width, lang, '/');
+      await expect(page.locator('[data-component="welcome-hero"]')).toBeVisible();
+      await expect(page.getByTestId('footer-pitch')).toBeAttached();
+      await expect(page.getByTestId('made-by')).toBeAttached(); // the second footer, site links
+      await page.screenshot({ path: testInfo.outputPath(`home-first-${lang}-${width}.png`) });
+      await wholePage(page, width, testInfo.outputPath(`home-whole-${lang}-${width}.png`));
+    });
+  }
+
+  test(`the whole GDPR page at ${width}px shows the request steps with no sideways scroll`, async ({ page }, testInfo) => {
+    await open(page, width, 'en', '/gdpr');
+    await expect(page.getByRole('heading', { name: 'How do you make a request?' })).toBeVisible();
+    await expect(page.locator('ol > li')).toHaveCount(4);
+    await wholePage(page, width, testInfo.outputPath(`gdpr-whole-en-${width}.png`));
+  });
+}
+
+test('the classroom first step at 320px offers the home plan with no sideways scroll', async ({ page }, testInfo) => {
+  await open(page, 320, 'en', '/schools/read');
+  await expect(page.getByRole('link', { name: 'Reading at home? Start a free week' })).toBeVisible();
+  await wholePage(page, 320, testInfo.outputPath('classroom-first-en-320.png'));
+});
