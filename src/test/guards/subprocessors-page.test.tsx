@@ -357,7 +357,7 @@ describe("/subprocessors", () => {
     expect(el.dataProcessed).toMatch(/signed-in accounts that used voice mode \(until December 23, 2026\), what the reader said/);
     expect(el.dataProcessed).toMatch(/Anthropic’s Claude through ElevenLabs, with backups from Google, Anthropic or OpenAI/);
     // 23 Dec 2026: the conversation text is deleted after 30 days; the record of the call is not.
-    expect(el.dataProcessed).toMatch(/deletes the text of those voice conversations after 30 days\. A record that each call happened stays, and deleting an account does not remove it$/);
+    expect(el.dataProcessed).toMatch(/deletes the text of those voice conversations after 30 days\. A record that each call happened stays, and deleting an account does not remove it\. A parent or school can ask us to delete those call records, and any story text sent until December 23, 2026 that we can trace to the child, by writing to privacy@time-2-read\.com$/);
     const READS_ALOUD = /aloud|text-to-speech|\bTTS\b|narrat|story text|tapped words|words a reader taps/i;
     const QUALIFIED = /until December (5|23), 2026|moved from ElevenLabs|instead of ElevenLabs|from ElevenLabs to|never ElevenLabs|never called to read aloud|no longer/i;
     const sales = readdirSync(join(root, "docs/sales")).filter((f) => f.endsWith(".md")).map((f) => `docs/sales/${f}`);

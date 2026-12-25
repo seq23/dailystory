@@ -102,7 +102,7 @@
 | **Recipients** | Cloudflare Workers AI (processor) reads aloud for every account |
 | **Transfers to Third Countries** | USA/EU |
 | **Transfer Safeguards** | Cloudflare DPA; for what was sent to ElevenLabs before those changes (home accounts until December 23, 2026; linked and school accounts until December 5, 2026), its standard API terms (DPA in progress) |
-| **Retention Period** | Time-2-Read stores no voice clips; generated narration audio is cached in our own storage (audio ElevenLabs made, for home accounts until December 23, 2026 and for linked and school accounts until December 5, 2026, is kept and no longer played); Cloudflare states that Workers AI keeps no inputs or outputs after the request; ElevenLabs deletes the text of voice-mode conversations held before December 23, 2026 after 30 days, a record that each call happened stays, and deleting an account does not remove it |
+| **Retention Period** | Time-2-Read stores no voice clips; generated narration audio is cached in our own storage (audio ElevenLabs made, for home accounts until December 23, 2026 and for linked and school accounts until December 5, 2026, is kept and no longer played); Cloudflare states that Workers AI keeps no inputs or outputs after the request; ElevenLabs deletes the text of voice-mode conversations held before December 23, 2026 after 30 days, a record that each call happened stays, and deleting an account does not remove it. Account deletion does not reach what ElevenLabs may still hold from when it was used (until December 23, 2026): voice-mode call records, and story text we can trace to the child, are deleted on written request to privacy@time-2-read.com. |
 | **Technical Measures** | Encrypted in transit (TLS) |
 
 ### 3.6 Payment Processing

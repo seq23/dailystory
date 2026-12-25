@@ -52,7 +52,7 @@ export default function GDPR() {
       icon: Trash2,
       title: "Right to Erasure (Article 17)",
       description: "You have the right to request deletion of your personal data ('right to be forgotten').",
-      action: "Use the 'Delete Account' feature in your account settings."
+      action: "Use the 'Delete Account' feature in your account settings. For what an earlier voice service may still hold, email privacy@time-2-read.com."
     },
     {
       icon: Shield,
@@ -275,7 +275,7 @@ export default function GDPR() {
 
         {/* Last Updated */}
         <p className="text-xs text-muted-foreground mt-8 text-center">
-          Last updated: December 24, 2026
+          Last updated: December 25, 2026
         </p>
       </main>
       <SiteFooterNav />

@@ -48,7 +48,7 @@ const Privacy = () => {
         </Link>
         <h1 className="text-3xl md:text-4xl font-bold text-foreground">{uiText("Privacy Policy")}</h1>
         <p className="text-muted-foreground mt-2">Effective date: November 22, 2026</p>
-        <p className="text-xs text-muted-foreground">Last updated: December 24, 2026</p>
+        <p className="text-xs text-muted-foreground">Last updated: December 25, 2026</p>
       </header>
 
       <section className="container mx-auto px-4 pb-12 space-y-6">
@@ -97,6 +97,14 @@ const Privacy = () => {
             <li><strong>Security/audit logs:</strong> 90 days</li>
             <li><strong>Debug logs:</strong> 30 days</li>
             <li><strong>Voice clips:</strong> Not kept by us. The recording and the words heard are used once to act on the command or score the practice, then dropped. Cloudflare Workers AI turns the clip into text, for every account: Cloudflare says it does not train on it or keep it after answering (<a className="underline break-words [overflow-wrap:anywhere]" href="https://developers.cloudflare.com/workers-ai/platform/data-usage/">developers.cloudflare.com/workers-ai/platform/data-usage/</a>, checked 23 Dec 2026). The clip is not sent to OpenAI</li>
+            <li>
+              <strong>ElevenLabs (voice service used until December 23, 2026):</strong> it deletes the text of past
+              voice-mode conversations after 30 days, and a record that each call happened stays. It may also still
+              hold story text it was sent to read aloud (with your child’s first name when the story used it) and
+              words a reader tapped. Deleting your account does not reach these. To have the call records, and any
+              story text we can trace to your child, deleted, write to{" "}
+              <a href="mailto:privacy@time-2-read.com">privacy@time-2-read.com</a>.
+            </li>
             <li><strong>COPPA incident records:</strong> 2 years</li>
             <li><strong>Inactive accounts:</strong> Anonymized after 3 years of inactivity</li>
           </ul>
@@ -132,7 +140,7 @@ const Privacy = () => {
           <ul>
             <li><strong>Access</strong> (Art. 15) — Download all your data via the "Download My Data" button in account settings</li>
             <li><strong>Rectification</strong> (Art. 16) — Edit your profile information at any time</li>
-            <li><strong>Erasure</strong> (Art. 17) — Delete your account, your saved stories and your saved story audio. Deleting the account also cancels any subscription and stops future charges. A security record of the deletion is kept, and school records follow the school's agreement.</li>
+            <li><strong>Erasure</strong> (Art. 17) — Delete your account, your saved stories and your saved story audio. Deleting the account also cancels any subscription and stops future charges. A security record of the deletion is kept, and school records follow the school's agreement. For what ElevenLabs may still hold, see Data Retention above.</li>
             <li><strong>Restrict Processing</strong> (Art. 18) — Freeze your account without deleting it</li>
             <li><strong>Data Portability</strong> (Art. 20) — Export your data in JSON format</li>
             <li><strong>Object</strong> (Art. 21) — Opt out of analytics/marketing via cookie preferences</li>
