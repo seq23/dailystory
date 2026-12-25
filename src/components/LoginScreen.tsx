@@ -568,7 +568,7 @@ export const LoginScreen = ({ userInfo, onBack }: LoginScreenProps = {}) => {
                       onChange={(e) => setIsGuardian(e.target.checked)}
                     />
                     <span>
-                      {uiText("I'm the parent or guardian (18 or older). My children read under this account, and I agree to the")}{" "}
+                      {uiText("I'm the parent or guardian (18 or older). My children read under this account. I allow the microphone, only when tapped, for voice commands and read-aloud practice, and I agree to the")}{" "}
                       <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline">{uiText("privacy policy")}</a>{uiText(". We never ask children for an email address.")}
                     </span>
                   </label>
