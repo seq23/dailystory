@@ -177,6 +177,7 @@ export const LoginScreen = ({ userInfo, onBack }: LoginScreenProps = {}) => {
     setLoading(true);
     try {
       const redirectUrl = `${window.location.origin}/`;
+      // MUTATION supabase.auth.signInWithOAuth(
       const { data: authData, error } = await supabase.auth.signUp({
         email: signUpData.email,
         password: signUpData.password,
