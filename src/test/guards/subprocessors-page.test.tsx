@@ -409,7 +409,10 @@ describe("delete on request: what ElevenLabs may still hold", () => {
     expect(at, heading).toBeGreaterThan(-1);
     // The answer ends at the next question, table row or section.
     const answer = text.slice(at + heading.length).split(/\n(?=\*\*Q|##|\| \*\*)/)[0];
-    expect(answer).toContain(ASK);
+    // Buyer documents in docs/sales carry no email address; they point at the privacy page.
+    expect(answer).toContain(file.startsWith("docs/sales/")
+      ? ASK.replace("privacy@time-2-read.com", "the privacy address published at time-2-read.com/privacy")
+      : ASK);
   });
 
   it("the subprocessors entry says how to have it deleted", () => {
