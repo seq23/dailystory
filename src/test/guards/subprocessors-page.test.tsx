@@ -381,6 +381,7 @@ describe("/subprocessors", () => {
       expect(readFileSync(join(root, `docs/compliance/${name}.md`), "utf8"), name).toContain(el.dataProcessed);
     }
     page();
+    expect(screen.getByText(/^Last updated:/).textContent).toBe("Last updated: December 25, 2026");
     expect(screen.getByTestId("latest-change").textContent).toMatch(/December 24, 2026: Voice clips from home accounts are now turned into text by Cloudflare Workers AI.*no longer sent to OpenAI/);
     expect(readFileSync(join(root, "src/pages/Privacy.tsx"), "utf8")).toMatch(/Until December 24, 2026, clips from home accounts/);
     expect(screen.getByTestId("earlier-change").textContent).toMatch(/Reading aloud for linked and school accounts moved from ElevenLabs to Cloudflare Workers AI/);
