@@ -28,7 +28,8 @@ describe('the sign-up tick', () => {
 
   it('says what the microphone is for, and that it opens on a tap', () => {
     expect(tick('en')).toContain('only when tapped, for voice commands and read-aloud practice');
-    expect(readFileSync('src/pages/Privacy.tsx', 'utf8')).toContain('opens only when a child or adult taps it');
+    const privacy = readFileSync('src/pages/Privacy.tsx', 'utf8').replace(/\s+/g, ' ');
+    expect(privacy).toContain('opens only when a child or adult taps it');
   });
 
   it('is what the sign-up screen shows', () => {
