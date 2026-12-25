@@ -160,3 +160,19 @@ for (const [lang, stop] of Object.entries(STOPS)) {
     await expect(pitch.getByRole('link')).toHaveCount(2);
   });
 }
+
+// The grown-up tick is the consent for the microphone: pictured in every language the screen has.
+const MICROPHONE = { en: 'microphone', es: 'micrófono', fr: 'micro', ar: 'الميكروفون', hi: 'माइक्रोफ़ोन', pt: 'microfone', ur: 'مائیکروفون', zh: '麦克风' };
+for (const width of WIDTHS) {
+  for (const [lang, word] of Object.entries(MICROPHONE)) {
+    test(`the sign-up tick names the microphone at ${width}px in ${lang}`, async ({ page }, testInfo) => {
+      await open(page, width, lang, '/auth');
+      const tick = page.getByTestId('signup-guardian-consent');
+      await expect(tick).toContainText(word);
+      await expect(tick.getByRole('link')).toHaveAttribute('href', '/privacy');
+      await tick.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      await page.screenshot({ path: testInfo.outputPath(`signup-tick-${lang}-${width}.png`) });
+      await nothingCut(page);
+    });
+  }
+}
