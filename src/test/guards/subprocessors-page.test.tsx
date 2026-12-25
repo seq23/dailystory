@@ -18,6 +18,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import Subprocessors, { tierAnswer } from "@/pages/Subprocessors";
 import Privacy from "@/pages/Privacy";
 import DataTransfers from "@/pages/DataTransfers";
+import FERPA from "@/pages/FERPA";
+import GDPR from "@/pages/GDPR";
 import { DPA_LABEL, subprocessors, type DpaStatus, type Subprocessor } from "@/data/subprocessors";
 import { TEXT_CHAIN } from "../../../supabase/functions/_shared/storyTextProvider";
 import { VOICE_ROUTE } from "../../../supabase/functions/_shared/readAloudVoice";
@@ -400,6 +402,7 @@ describe("delete on request: what ElevenLabs may still hold", () => {
     ["docs/compliance/DPA_TEMPLATE.md", "**Deletion requests** (GDPR Article 17)"],
     ["docs/compliance/GDPR_RECORDS_OF_PROCESSING.md", "| **Retention Period** | Time-2-Read stores no voice clips"],
     ["docs/sales/privacy-security.md", "## Controls supported by source"],
+    ["docs/sales/faq.md", "## Can we export, correct or delete student records?"],
   ])("%s answers it under %s", (file, heading) => {
     const text = read(file);
     const at = text.indexOf(heading);
@@ -411,7 +414,16 @@ describe("delete on request: what ElevenLabs may still hold", () => {
 
   it("the subprocessors entry says how to have it deleted", () => {
     expect(subprocessors.find((v) => v.name === "ElevenLabs")!.dataProcessed)
-      .toMatch(/does not remove it\. To have those records, and any old story text we can trace to a child, deleted, a parent or school can write to privacy@time-2-read\.com$/);
+      .toMatch(/does not remove it\. A parent or school can ask us to delete those call records, and any story text sent until December 23, 2026 that we can trace to the child, by writing to privacy@time-2-read\.com$/);
+  });
+
+  it.each([
+    ["FERPA", FERPA],
+    ["GDPR", GDPR],
+  ])("the %s page does not leave account deletion as the whole answer", (_name, Page) => {
+    render(<MemoryRouter><Page /></MemoryRouter>);
+    expect(squash(document.body.textContent ?? "")).toMatch(/earlier voice service may still hold[^.]*privacy@time-2-read\.com/);
+    expect(screen.getByText(/^Last updated:/).textContent).toBe("Last updated: December 25, 2026");
   });
 
   it("the privacy page tells a parent what is still held and how to have it deleted", () => {
