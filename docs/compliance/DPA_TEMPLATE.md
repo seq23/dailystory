@@ -96,7 +96,7 @@ Time-2-Read relies on:
 Processor shall assist Controller in responding to:
 
 - **Access requests** (GDPR Article 15) — via `export-user-data` edge function
-- **Deletion requests** (GDPR Article 17) — via `delete-user-account` edge function with cascading deletion
+- **Deletion requests** (GDPR Article 17) — via `delete-user-account` edge function with cascading deletion. Account deletion does not reach what ElevenLabs may still hold from when it was used (until December 23, 2026): voice-mode call records, and story text we can trace to the child, are deleted on written request to privacy@time-2-read.com.
 - **Data portability requests** (GDPR Article 20) — JSON export of all user data
 - **Rectification requests** (GDPR Article 16) — via account settings
 - **Restriction requests** (GDPR Article 18) — via account freeze functionality

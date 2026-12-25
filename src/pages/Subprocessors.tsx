@@ -80,7 +80,7 @@ const Subprocessors = () => {
           Third-party services that process data on behalf of Time-2-Read
         </p>
         <p className="text-sm text-muted-foreground">
-          Last updated: December 24, 2026
+          Last updated: December 25, 2026
         </p>
         <p className="text-sm text-muted-foreground mt-1" data-testid="latest-change">
           December 24, 2026: Voice clips from home accounts are now turned into text by Cloudflare Workers AI,

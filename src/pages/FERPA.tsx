@@ -37,7 +37,7 @@ export default function FERPA() {
     {
       icon: Trash2,
       title: "Data Deletion",
-      description: "Upon request or at the end of the school relationship, all student data is permanently deleted within 30 days."
+      description: "Upon request or at the end of the school relationship, all student data is permanently deleted within 30 days. For what an earlier voice service may still hold that we can trace to a student, write to privacy@time-2-read.com."
     }
   ];
 
@@ -295,7 +295,7 @@ export default function FERPA() {
 
         {/* Last Updated */}
         <p className="text-xs text-muted-foreground mt-8 text-center">
-          Last updated: January 22, 2026
+          Last updated: December 25, 2026
         </p>
       </main>
       <SiteFooterNav />

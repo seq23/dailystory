@@ -87,6 +87,8 @@ workflow. Family account exports/deletions do not administer school records.
 Agree practical access, correction, retention, backup and termination procedures
 before real data; do not promise comprehensive automatic erasure.
 
+Account deletion does not reach what ElevenLabs may still hold from when it was used (until December 23, 2026): voice-mode call records, and story text we can trace to the child, are deleted on written request to the privacy address published at time-2-read.com/privacy.
+
 ## How soon can we start?
 
 Use the conditional [implementation timeline](implementation.md). Begin discovery

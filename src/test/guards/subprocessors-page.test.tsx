@@ -18,6 +18,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import Subprocessors, { tierAnswer } from "@/pages/Subprocessors";
 import Privacy from "@/pages/Privacy";
 import DataTransfers from "@/pages/DataTransfers";
+import FERPA from "@/pages/FERPA";
+import GDPR from "@/pages/GDPR";
 import { DPA_LABEL, subprocessors, type DpaStatus, type Subprocessor } from "@/data/subprocessors";
 import { TEXT_CHAIN } from "../../../supabase/functions/_shared/storyTextProvider";
 import { VOICE_ROUTE } from "../../../supabase/functions/_shared/readAloudVoice";
@@ -355,7 +357,7 @@ describe("/subprocessors", () => {
     expect(el.dataProcessed).toMatch(/signed-in accounts that used voice mode \(until December 23, 2026\), what the reader said/);
     expect(el.dataProcessed).toMatch(/Anthropic’s Claude through ElevenLabs, with backups from Google, Anthropic or OpenAI/);
     // 23 Dec 2026: the conversation text is deleted after 30 days; the record of the call is not.
-    expect(el.dataProcessed).toMatch(/deletes the text of those voice conversations after 30 days\. A record that each call happened stays, and deleting an account does not remove it$/);
+    expect(el.dataProcessed).toMatch(/deletes the text of those voice conversations after 30 days\. A record that each call happened stays, and deleting an account does not remove it\. A parent or school can ask us to delete those call records, and any story text sent until December 23, 2026 that we can trace to the child, by writing to privacy@time-2-read\.com$/);
     const READS_ALOUD = /aloud|text-to-speech|\bTTS\b|narrat|story text|tapped words|words a reader taps/i;
     const QUALIFIED = /until December (5|23), 2026|moved from ElevenLabs|instead of ElevenLabs|from ElevenLabs to|never ElevenLabs|never called to read aloud|no longer/i;
     const sales = readdirSync(join(root, "docs/sales")).filter((f) => f.endsWith(".md")).map((f) => `docs/sales/${f}`);
@@ -379,9 +381,70 @@ describe("/subprocessors", () => {
       expect(readFileSync(join(root, `docs/compliance/${name}.md`), "utf8"), name).toContain(el.dataProcessed);
     }
     page();
+    expect(screen.getByText(/^Last updated:/).textContent).toBe("Last updated: December 25, 2026");
     expect(screen.getByTestId("latest-change").textContent).toMatch(/December 24, 2026: Voice clips from home accounts are now turned into text by Cloudflare Workers AI.*no longer sent to OpenAI/);
     expect(readFileSync(join(root, "src/pages/Privacy.tsx"), "utf8")).toMatch(/Until December 24, 2026, clips from home accounts/);
     expect(screen.getByTestId("earlier-change").textContent).toMatch(/Reading aloud for linked and school accounts moved from ElevenLabs to Cloudflare Workers AI/);
     expect(screen.getByTestId("previous-change").textContent).toMatch(/Reading aloud for home accounts also moved from ElevenLabs to Cloudflare Workers AI, and the talking voice helper was switched off/);
+  });
+});
+
+// 25 Dec 2026: deleting an account never reaches ElevenLabs, so every paper that answers
+// "how do I delete it" gives the same answer, and there are written steps behind it.
+describe("delete on request: what ElevenLabs may still hold", () => {
+  const ASK = "Account deletion does not reach what ElevenLabs may still hold from when it was used (until December 23, 2026): voice-mode call records, and story text we can trace to the child, are deleted on written request to privacy@time-2-read.com.";
+  const read = (f: string) => readFileSync(join(root, f), "utf8");
+
+  it.each([
+    ["docs/compliance/SECURITY_QUESTIONNAIRE_ANSWERS.md", "**Q25:"],
+    ["docs/compliance/SECURITY_QUESTIONNAIRE_ANSWERS.md", "**Q118:"],
+    ["docs/compliance/CUSTOMER_TRUST_PACKAGE.md", "**Q: How do you handle deletion requests?**"],
+    ["docs/compliance/ENTERPRISE_COMPLIANCE_CHECKLIST.md", "### \"How do you handle deletion requests?\""],
+    ["docs/compliance/DPA_TEMPLATE.md", "**Deletion requests** (GDPR Article 17)"],
+    ["docs/compliance/GDPR_RECORDS_OF_PROCESSING.md", "| **Retention Period** | Time-2-Read stores no voice clips"],
+    ["docs/sales/privacy-security.md", "## Controls supported by source"],
+    ["docs/sales/faq.md", "## Can we export, correct or delete student records?"],
+  ])("%s answers it under %s", (file, heading) => {
+    const text = read(file);
+    const at = text.indexOf(heading);
+    expect(at, heading).toBeGreaterThan(-1);
+    // The answer ends at the next question, table row or section.
+    const answer = text.slice(at + heading.length).split(/\n(?=\*\*Q|##|\| \*\*)/)[0];
+    // Buyer documents in docs/sales carry no email address; they point at the privacy page.
+    expect(answer).toContain(file.startsWith("docs/sales/")
+      ? ASK.replace("privacy@time-2-read.com", "the privacy address published at time-2-read.com/privacy")
+      : ASK);
+  });
+
+  it("the subprocessors entry says how to have it deleted", () => {
+    expect(subprocessors.find((v) => v.name === "ElevenLabs")!.dataProcessed)
+      .toMatch(/does not remove it\. A parent or school can ask us to delete those call records, and any story text sent until December 23, 2026 that we can trace to the child, by writing to privacy@time-2-read\.com$/);
+  });
+
+  it.each([
+    ["FERPA", FERPA],
+    ["GDPR", GDPR],
+  ])("the %s page does not leave account deletion as the whole answer", (_name, Page) => {
+    render(<MemoryRouter><Page /></MemoryRouter>);
+    expect(squash(document.body.textContent ?? "")).toMatch(/earlier voice service may still hold[^.]*privacy@time-2-read\.com/);
+    expect(screen.getByText(/^Last updated:/).textContent).toBe("Last updated: December 25, 2026");
+  });
+
+  it("the privacy page tells a parent what is still held and how to have it deleted", () => {
+    render(<MemoryRouter><Privacy /></MemoryRouter>);
+    const items = screen.getAllByRole("listitem").map((li) => squash(li.textContent ?? ""));
+    const held = items.find((t) => t.startsWith("ElevenLabs (voice service used until December 23, 2026)"));
+    expect(held).toMatch(/text of past voice-mode conversations after 30 days, and a record that each call happened stays/);
+    expect(held).toMatch(/may also still hold story text it was sent to read aloud \(with your child’s first name when the story used it\) and words a reader tapped/);
+    expect(held).toMatch(/Deleting your account does not reach these\. To have the call records, and any story text we can trace to your child, deleted, write to privacy@time-2-read\.com/);
+    expect(items.find((t) => t.startsWith("Erasure (Art. 17)"))).toMatch(/ElevenLabs.*Data Retention/);
+    expect(screen.getByText(/^Last updated:/).textContent).toBe("Last updated: December 25, 2026");
+  });
+
+  it("the written steps delete both kinds of record", () => {
+    const steps = read("docs/privacy/delete-on-request.md");
+    expect(steps).toContain("DELETE /v1/convai/conversations/{conversation_id}");
+    expect(steps).toContain("DELETE /v1/history/{history_item_id}");
+    expect(steps).toContain("GET /v1/history?search=");
   });
 });

@@ -39,6 +39,9 @@ rows rather than storing the source CSV. A school administrator can delete a
 child and dependent school records. These are source/test findings, not evidence
 that a real institution or provider connection has been accepted in production.
 
+Account deletion does not reach what ElevenLabs may still hold from when it was used (until December 23, 2026): voice-mode call records, and story text we can trace to the child, are deleted on written request to the privacy address published at time-2-read.com/privacy.
+The written steps are in [delete on request](../privacy/delete-on-request.md).
+
 ## Requirements still open
 
 Before real data, resolve school or guardian authority, notices, the permitted
