@@ -115,3 +115,22 @@ for (const width of [320, 390] as const) {
     });
   }
 }
+
+// GDPR and FERPA are card pages, not prose. Where account deletion does not reach (the earlier voice
+// service, 25 Dec 2026), the page says so next to the delete answer, whole on a phone screen.
+for (const width of [320, 390] as const) {
+  for (const path of ['/gdpr', '/ferpa'] as const) {
+    test(`${path} says how to delete what an account cannot, at ${width} px`, async ({ page }, testInfo) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.route('**/*', route =>
+        /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/)/.test(route.request().url()) ? route.continue() : route.abort());
+      await page.goto(path);
+      const consent = page.getByRole('button', { name: 'Only needed', exact: true });
+      if (await consent.isVisible().catch(() => false)) await consent.click();
+      const answer = page.getByText(/earlier voice service may still hold.*privacy@time-2-read\.com/);
+      await expect(answer).toBeVisible({ timeout: 20_000 });
+      await nothingCut(page);
+      await page.screenshot({ path: testInfo.outputPath(`${path.slice(1)}-${width}.png`), fullPage: true });
+    });
+  }
+}
