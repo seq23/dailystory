@@ -5,12 +5,9 @@
 // the body (23 Nov 2026). Pure (deps injected): guard src/test/guards/caller-check.test.ts.
 import { bearerToken, escapeHtml, json, rateRefusal, type GetUser, type RateHit, type RateWindow } from "../_shared/callerCheck.ts";
 
-// Where feedback goes (23 Nov 2026, proven by a TEST submission to production): the app's
-// Resend team has no verified domain, so it sends only from resend.dev and only to the team
-// owner's own address. Feedback addressed to the hello inbox was refused (403) every
-// time. Until time-2-read.com is verified in that team, the one inbox that receives it is the
-// owner's, held in the COST_REPORT_EMAIL secret (never in the repo).
-export const FEEDBACK_FROM = "Time2Read Feedback <reports@resend.dev>";
+// Sent from time-2-read.com with the app's own send-only key (26 Dec 2026). Feedback goes to
+// the owner's inbox, held in the COST_REPORT_EMAIL secret (never in the repo).
+export const FEEDBACK_FROM = "Time2Read Feedback <hello@time-2-read.com>";
 export const MAX_FEEDBACK_BODY_BYTES = 16 * 1024;
 const TEN_MIN = 600;
 const DAY = 86400;

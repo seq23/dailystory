@@ -283,6 +283,19 @@ describe('wiring, senders and the database', () => {
     expect(sync).toContain('LIFECYCLE_MAILING_ADDRESS');
     expect(sync).toContain('LIFECYCLE_CRON_SECRET');
   });
+  it("the project's email key is the app's own, synced from the repo secret", () => {
+    const sync = read('.github/workflows/sync-edge-secrets.yml');
+    expect(sync).toContain('RESEND_API_KEY: ${{ secrets.RESEND_SEND__TIME2READ }}');
+    expect(sync).toMatch(/for n in [A-Z0-9_ ]*\bRESEND_API_KEY\b[A-Z0-9_ ]*; do/);
+  });
+  it('every sender is on time-2-read.com: the key can send from nowhere else', () => {
+    const files = readdirSync('supabase/functions', { recursive: true }).map(String).filter((f) => f.endsWith('.ts'));
+    const senders = files.flatMap((f) => [...read(`supabase/functions/${f}`)
+      .matchAll(/(?:\bfrom:|FROM\s*=)\s*[`'"]([^`'"\n]*@[^`'"\n]*)[`'"]/g)].map((m) => `${f}: ${m[1]}`));
+    expect(senders.length).toBeGreaterThanOrEqual(6);
+    expect(senders.filter((s) => !/@time-2-read\.com>?$/.test(s))).toEqual([]);
+    expect(senders.filter((s) => /\bst@/.test(s))).toEqual([]);
+  });
   it('the migration is additive and keys the sent log by (account, kind)', () => {
     const sql = read('supabase/migrations/20261101090000_lifecycle_emails.sql');
     expect(sql).toMatch(/primary key \(user_id, email_kind\)/);

@@ -661,12 +661,12 @@ describe("traffic-alert and cost-report answer only the schedule (or an admin)",
     for (const later of ["createClient(", ".from(", "api.resend.com"]) expect(src.indexOf(later, entry)).toBeGreaterThan(check);
   });
 
-  it("traffic-alert and feedback mail only the owner's inbox secret (the one address the app's Resend team reaches)", () => {
+  it("traffic-alert and feedback mail only the owner's inbox secret, from the app's own domain", () => {
     const alert = read("supabase/functions/traffic-alert/index.ts");
     expect(alert).toMatch(/const ALERT_EMAIL = \(Deno\.env\.get\('COST_REPORT_EMAIL'\) \|\| ''\)\.trim\(\);\s*if \(!ALERT_EMAIL\) throw new Error\('NAMED STOP COST_REPORT_EMAIL/);
     expect(read("supabase/functions/send-feedback-notification/index.ts")).toContain('inbox: (Deno.env.get("COST_REPORT_EMAIL") ?? "").trim(),');
     for (const f of ["traffic-alert/index.ts", "send-feedback-notification/handler.ts", "send-feedback-notification/index.ts"]) {
-      expect(read(`supabase/functions/${f}`).replace(/[\w.-]+@resend\.dev/g, ""), f).not.toMatch(/[\w.+-]+@[a-z][\w-]*\.[a-z]{2,}/i);
+      expect(read(`supabase/functions/${f}`).replace(/hello@time-2-read\.com/g, ""), f).not.toMatch(/[\w.+-]+@[a-z][\w-]*\.[a-z]{2,}/i);
     }
   });
 
@@ -677,7 +677,7 @@ describe("traffic-alert and cost-report answer only the schedule (or an admin)",
     expect(src.indexOf("api.resend.com")).toBeGreaterThan(check);
     expect(src).toContain("Deno.env.get('COST_REPORT_EMAIL')");
     expect(src).toMatch(/NAMED STOP \$\{!resendKey \? 'RESEND_API_KEY' : 'COST_REPORT_EMAIL'\}/);
-    expect(src.replace(/reports@resend\.dev/g, "")).not.toMatch(/[\w.+-]+@[a-z][\w-]*\.[a-z]{2,}/i);
+    expect(src.replace(/hello@time-2-read\.com/g, "")).not.toMatch(/[\w.+-]+@[a-z][\w-]*\.[a-z]{2,}/i);
     expect(src).not.toMatch(/token\s*===\s*serviceKey/);
   });
 

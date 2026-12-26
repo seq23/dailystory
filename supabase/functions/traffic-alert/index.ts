@@ -6,9 +6,8 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-// The app's Resend team has no verified domain, so it sends only from resend.dev and only to
-// the team owner's own address; the privacy inbox refused every alert (403). The owner's
-// inbox is the COST_REPORT_EMAIL secret (never in the repo) until time-2-read.com is verified.
+// Sent from time-2-read.com with the app's own send-only key (26 Dec 2026). The alert goes to
+// the owner's inbox, held in the COST_REPORT_EMAIL secret (never in the repo).
 const COST_ALERT_THRESHOLD = 100;
 const SPIKE_MULTIPLIER = 1.5;
 const DROP_MULTIPLIER = 0.5;
@@ -305,7 +304,7 @@ serve(async (req: Request) => {
         'Authorization': `Bearer ${resendApiKey}`,
       },
       body: JSON.stringify({
-        from: 'Time2Read Alerts <onboarding@resend.dev>',
+        from: 'Time2Read Alerts <hello@time-2-read.com>',
         to: [ALERT_EMAIL],
         subject: `🚨 ${alertType} | Sessions: ${currentSessions} (${sessionChangePercent}% vs baseline) | Total Cost: $${totalCumulativeCost.toFixed(2)}`,
         html: emailHtml,

@@ -2409,6 +2409,7 @@
     "auth_wrong_password": "L’e-mail et le mot de passe ne correspondent pas. Réessayez ou touchez « Mot de passe oublié ? ».",
     "auth_already_registered": "Un compte existe déjà avec cet e-mail. Touchez « Se connecter ».",
     "auth_longer_password": "Choisissez un mot de passe plus long (au moins 8 caractères, avec un chiffre).",
+    "auth_leaked_password": "Ce mot de passe est apparu dans une fuite de données, il n'est donc pas sûr. Choisissez-en un autre.",
     "auth_email_not_confirmed": "Ouvrez l’e-mail que nous vous avons envoyé, touchez le lien, puis connectez-vous.",
     "auth_too_many_tries": "Trop de tentatives. Patientez une minute, puis réessayez.",
     "auth_check_email": "Vérifiez l’adresse e-mail.",

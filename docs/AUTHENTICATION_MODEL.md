@@ -456,12 +456,13 @@ name resolution order is:
 > the email (e.g. `"e2e.uitest.0605-n7"`). The signup form already collects a
 > Display Name, so no new input was added — the fix simply prefers that value.
 
-### 🔑 Test-Script Note — Breached-Password Rejection (HTTP 422)
+### 🔑 Breached passwords are not refused today
 
-Signup rejects breached/pwned passwords (Supabase HaveIBeenPwned check) with a
-`422`. This is **correct security behavior**, not a bug. Automated E2E/test
-scripts must use a strong, non-breached password (e.g. a random 16+ char mix);
-common samples like `TestPass123!` will be rejected.
+Supabase's leaked-password check (HaveIBeenPwned) is **off**: it needs a paid
+Supabase plan, and the project is on the free one (decided 26 Dec 2026: no paid
+plan for now). Checked that day: a sign-up with a password from a public leak list
+was accepted. If the check is ever turned on, `parentAuthMessage`
+(`src/lib/authMessages.ts`) already tells the parent to choose a different password.
 
 ### 🔍 Check-Subscription Function
 

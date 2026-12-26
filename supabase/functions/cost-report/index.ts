@@ -181,7 +181,7 @@ serve(async (req) => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          from: 'Time2Read Reports <reports@resend.dev>',
+          from: 'Time2Read Reports <hello@time-2-read.com>',
           to: [adminEmail],
           subject: `📊 Cost Report: ${startDate} → ${endDate} | $${grandTotalCost.toFixed(2)}`,
           html: emailHtml,

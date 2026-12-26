@@ -2385,6 +2385,7 @@
     "auth_wrong_password": "That email and password don't match. Try again, or tap \"Forgot your password?\".",
     "auth_already_registered": "There's already an account with that email. Tap \"Sign in\" instead.",
     "auth_longer_password": "Please choose a longer password (at least 8 characters, with a number).",
+    "auth_leaked_password": "That password has shown up in a data leak, so it isn't safe to use. Please choose a different one.",
     "auth_email_not_confirmed": "Please open the email we sent you and tap the link, then sign in.",
     "auth_too_many_tries": "Too many tries. Please wait a minute and try again.",
     "auth_check_email": "Please check the email address.",

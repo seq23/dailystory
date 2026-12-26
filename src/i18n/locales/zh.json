@@ -2391,6 +2391,7 @@
     "auth_wrong_password": "邮箱和密码不匹配。请再试一次，或点按“忘记密码？”。",
     "auth_already_registered": "这个邮箱已经注册过账户。请改为点按“登录”。",
     "auth_longer_password": "请设置更长的密码（至少 8 个字符，并包含一个数字）。",
+    "auth_leaked_password": "这个密码在数据泄露中出现过，因此不安全。请换一个不同的密码。",
     "auth_email_not_confirmed": "请打开我们发给您的邮件，点按其中的链接，然后登录。",
     "auth_too_many_tries": "尝试次数过多。请稍等一分钟再试。",
     "auth_check_email": "请检查邮箱地址。",
