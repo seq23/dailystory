@@ -599,7 +599,7 @@ export const blueOceanGuides: LandingPageConfig[] = [
     ],
     sections: [
       {
-        heading: "What helps English learners read at home",
+        heading: "What helps English learners read at home?",
         bullets: [
           "Reading at the right level: text where your child knows most of the words.",
           "Hearing the words: listening while following the text links sound and spelling.",
@@ -608,13 +608,13 @@ export const blueOceanGuides: LandingPageConfig[] = [
         ],
       },
       {
-        heading: "Keep the home language strong",
+        heading: "Why keep the home language strong?",
         paragraphs: [
           "Colorín Colorado, a national resource for educators and families of English language learners, shares reading tips for families in 16 languages. They include talking with your child in your home language, the benefits of being bilingual, and sharing stories and songs from your culture. English reading practice works alongside your home language, not instead of it.",
         ],
       },
       {
-        heading: "How Time-2-Read supports English learners",
+        heading: "How does Time-2-Read support English learners?",
         bullets: [
           "Choose a reading level from pre-K upward, separate from your child's age.",
           "Turn on narration to hear the story, or tap an underlined word.",
@@ -628,21 +628,21 @@ export const blueOceanGuides: LandingPageConfig[] = [
     faqs: [
       {
         q: "Is Time-2-Read good for ESL kids?",
-        a: "It can be a helpful practice tool: you set an easier English reading level, the story has pictures and can be read aloud, and underlined words can be tapped to hear them.",
+        a: "It can be a helpful practice tool for a child who is learning English. You set an easier English reading level, and each story comes with pictures and can be read aloud. Underlined words can be tapped to hear how they sound. It is practice, not a replacement for English language classes.",
       },
       {
         q: "Are the stories available in other languages?",
-        a: "Stories are currently in English. We recommend keeping your home language strong with books, songs and conversation alongside English reading.",
+        a: "Stories are currently in English, so your child practices reading English with each one. We recommend keeping your home language strong alongside that practice: share books and songs in your language, and talk about each story together in whichever language lets your child say the most.",
       },
       {
         q: "What ages is it for?",
-        a: "Ages 3 to 15, with reading levels from pre-K up to 10th grade.",
+        a: "Time-2-Read is for ages 3 to 15, with reading levels from pre-K up to 10th grade. You pick the reading level separately from your child's age, so a child who is new to English can start lower and move up as reading gets easier.",
       },
       {
         q: "Can older ESL kids use it without the stories feeling babyish?",
-        a: "Yes. You choose the topic and the reading level separately, so a 12-year-old can read about their interests in simpler English.",
+        a: "Yes. You choose the topic and the reading level separately, so a 12-year-old can read about their interests in simpler English. A story about soccer or space does not have to sound babyish. Your child stays the main character, and you can raise the level when reading gets comfortable.",
       },
-      { q: "How much does Time-2-Read cost?", a: pricingAnswer },
+      { q: "How much does Time-2-Read cost?", a: `${pricingAnswer} You do not need a card for the free stories. If you start the trial, it renews automatically until you cancel in Grown-up settings; cancel before the trial ends and you pay nothing.` },
     ],
   },
 ];
