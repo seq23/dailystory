@@ -291,7 +291,7 @@ describe('wiring, senders and the database', () => {
   it('every sender is on time-2-read.com: the key can send from nowhere else', () => {
     const files = readdirSync('supabase/functions', { recursive: true }).map(String).filter((f) => f.endsWith('.ts'));
     const senders = files.flatMap((f) => [...read(`supabase/functions/${f}`)
-      .matchAll(/(?:\bfrom:|_FROM\s*=)\s*[`'"]([^`'"\n]*@[^`'"\n]*)[`'"]/g)].map((m) => `${f}: ${m[1]}`));
+      .matchAll(/(?:\bfrom:|FROM\s*=)\s*[`'"]([^`'"\n]*@[^`'"\n]*)[`'"]/g)].map((m) => `${f}: ${m[1]}`));
     expect(senders.length).toBeGreaterThanOrEqual(6);
     expect(senders.filter((s) => !/@time-2-read\.com>?$/.test(s))).toEqual([]);
     expect(senders.filter((s) => /\bst@/.test(s))).toEqual([]);
