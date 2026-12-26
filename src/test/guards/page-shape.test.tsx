@@ -14,6 +14,7 @@ import LandingPage from "@/pages/LandingPage";
 import GDPR from "@/pages/GDPR";
 import About from "@/pages/About";
 import { landingPages } from "@/data/landingPages";
+import { blueOceanGuides } from "@/data/blueOceanGuides";
 
 afterEach(cleanup);
 
@@ -82,6 +83,15 @@ describe("sampled page shape", () => {
       expect(h2s.filter((h) => !QUESTION.test(h)), p.slug).toEqual([]);
       expect(p.faqs.filter((f) => !words40to60(f.a)).map((f) => f.q), p.slug).toEqual([]);
     }
+  });
+
+  // q1, 26 Dec 2026: the sample failed the ESL guide on question headings and FAQ answer length.
+  it("the ESL guide asks its H2s as questions and answers in 40 to 60 words", () => {
+    const slug = "reading-app-for-esl-kids";
+    const { h2s } = renderMain(<LandingPage slug={slug} />);
+    expect(h2s.filter((h) => h !== "Sources" && !QUESTION.test(h))).toEqual([]);
+    const { faqs } = blueOceanGuides.find((p) => p.slug === slug)!;
+    expect(faqs.filter((f) => !words40to60(f.a)).map((f) => f.q)).toEqual([]);
   });
 
   it.each([["/about", <About />], ["/gdpr", <GDPR />]] as const)("%s shows 3 to 6 answered questions", (path, page) => {
