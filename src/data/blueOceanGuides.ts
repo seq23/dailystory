@@ -146,7 +146,7 @@ export const blueOceanGuides: LandingPageConfig[] = [
     kind: "guide",
     title: "Kids Reading App With a 20-Minute Timer | Time-2-Read",
     metaDescription:
-      "A kids' reading app with a built-in 20-minute timer: personalized illustrated stories at your child's level, with underlined words to tap and hear. First 3 stories free.",
+      "A kids' reading app with a built-in 20-minute timer: personalized illustrated stories at your child's level, with words to tap and hear. First 3 stories free.",
     h1: "A Reading App With a Built-In Timer for Kids",
     navLabel: "Reading app with a timer",
     heroSubtitle:

@@ -402,7 +402,7 @@ const collectionPages: LandingPageConfig[] = [
     slug: "books-for-toddlers",
     title: "Books for Toddlers — Personalized & Narrated | Time-2-Read",
     metaDescription:
-      "Gentle, personalized books for toddlers with pictures and read-aloud narration. Free to start, no signup needed.",
+      "Gentle, personalized books for toddlers ages 3 and up, with pictures and read-aloud narration. Free to start, no signup needed.",
     h1: "Books for Toddlers",
     navLabel: "Books for toddlers",
     heroSubtitle: "Sweet, simple stories for toddlers — illustrated, read aloud and personalized just for them.",
