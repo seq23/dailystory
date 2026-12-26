@@ -46,6 +46,18 @@ describe('messages built in code reach an Arabic parent in Arabic', () => {
     expect(parentAuthMessage(raw)).toMatch(ARABIC);
   });
 
+  it('a leaked password says choose a different one, never a longer one', async () => {
+    // Supabase's own text (supabase/auth internal/api/password.go).
+    const raw = 'Password is known to be weak and easy to guess, please choose a different one.';
+    const arabic = parentAuthMessage(raw);
+    expect(arabic).toMatch(ARABIC);
+    expect(arabic).not.toBe(parentAuthMessage('Password should be at least 8 characters'));
+    await i18n.changeLanguage('en');
+    expect(parentAuthMessage(raw)).toBe("That password has shown up in a data leak, so it isn't safe to use. Please choose a different one.");
+    // Too short AND leaked arrives as one message: a longer copy is still refused.
+    expect(parentAuthMessage(`Password should be at least 8 characters. ${raw}`)).toContain('choose a different one');
+  });
+
   it('a checkout that cannot open', async () => {
     invoke.mockRejectedValue(new Error('down'));
     expect(await startTrialCheckout('monthly', () => {})).toMatch(ARABIC);

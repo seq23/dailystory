@@ -2377,6 +2377,7 @@
     "auth_wrong_password": "El correo y la contraseña no coinciden. Inténtalo de nuevo o toca «¿Olvidaste tu contraseña?».",
     "auth_already_registered": "Ya existe una cuenta con ese correo. Toca «Iniciar sesión».",
     "auth_longer_password": "Elige una contraseña más larga (al menos 8 caracteres, con un número).",
+    "auth_leaked_password": "Esa contraseña ha aparecido en una filtración de datos, así que no es segura. Elige otra distinta.",
     "auth_email_not_confirmed": "Abre el correo que te enviamos, toca el enlace y luego inicia sesión.",
     "auth_too_many_tries": "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
     "auth_check_email": "Revisa la dirección de correo.",

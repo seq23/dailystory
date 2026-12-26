@@ -2529,6 +2529,7 @@
     "auth_wrong_password": "O e-mail e a senha não conferem. Tente de novo ou toque em “Esqueceu sua senha?”.",
     "auth_already_registered": "Já existe uma conta com esse e-mail. Toque em “Entrar”.",
     "auth_longer_password": "Escolha uma senha mais longa (pelo menos 8 caracteres, com um número).",
+    "auth_leaked_password": "Essa senha apareceu em um vazamento de dados, por isso não é segura. Escolha uma senha diferente.",
     "auth_email_not_confirmed": "Abra o e-mail que enviamos, toque no link e depois entre.",
     "auth_too_many_tries": "Muitas tentativas. Espere um minuto e tente de novo.",
     "auth_check_email": "Confira o endereço de e-mail.",
