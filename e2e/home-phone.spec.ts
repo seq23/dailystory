@@ -31,6 +31,45 @@ test('the home page holds still while it loads, and can be zoomed', async ({ pag
   expect(await hasFace(page, 'Noto Sans SC')).toBe(false);
 });
 
+// The app script is held back, so anything painted before it arrives came with the page itself.
+const HELD_MS = 5000;
+const holdTheApp = (page: Page) =>
+  page.route(/\/assets\/.*\.js$/, async (route) => {
+    await new Promise((r) => setTimeout(r, HELD_MS));
+    await route.continue();
+  });
+
+test('the largest paint comes with the page, not after the app script', async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 823 });
+  await mockSupabase(page);
+  await holdTheApp(page);
+  await page.addInitScript(() => {
+    const w = window as unknown as { paints: number[] };
+    w.paints = [];
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries()) w.paints.push(e.startTime);
+    }).observe({ type: 'largest-contentful-paint', buffered: true });
+  });
+  await page.goto('/');
+  await page.waitForFunction(() => (window as unknown as { __t2rBooted?: boolean }).__t2rBooted === true);
+  await page.waitForLoadState('networkidle');
+  const paints = await page.evaluate(() => (window as unknown as { paints: number[] }).paints);
+  expect(paints.length).toBeGreaterThan(0);
+  expect(Math.max(...paints)).toBeLessThan(HELD_MS);
+});
+
+test('a tap on Start before the app is running is not lost', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mockSupabase(page);
+  await holdTheApp(page);
+  await page.goto('/', { waitUntil: 'commit' });
+  // force: the button bounces until the app takes over, so it never counts as holding still.
+  await page.locator('[data-boot-action="start"]').click({ force: true });
+  expect(await page.evaluate(() => (window as unknown as { __t2rBooted?: boolean }).__t2rBooted)).toBeFalsy();
+  await page.waitForFunction(() => (window as unknown as { __t2rBooted?: boolean }).__t2rBooted === true);
+  await expect(page.locator('[data-component="welcome-hero"]')).toHaveCount(0);
+});
+
 test('a Chinese screen still gets its fonts', async ({ page }) => {
   await mockSupabase(page);
   await page.addInitScript(() => window.localStorage.setItem('i18nextLng', 'zh'));

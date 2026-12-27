@@ -22,9 +22,11 @@ import carouselImage4 from "@/assets/carousel-4-library-reading.jpg";
 interface WelcomeHeroProps {
   onGetStarted: () => void;
   onSignIn?: () => void;
+  /** False in the pre-built home page, where HomeIntro's h1 is the page's one heading. */
+  pageHeading?: boolean;
 }
 
-export const WelcomeHero = ({ onGetStarted, onSignIn }: WelcomeHeroProps) => {
+export const WelcomeHero = ({ onGetStarted, onSignIn, pageHeading = true }: WelcomeHeroProps) => {
   const { t, i18n } = useTranslation();
   const [api, setApi] = useState<CarouselApi>();
   const [isShaking, setIsShaking] = useState(true);
@@ -61,7 +63,7 @@ export const WelcomeHero = ({ onGetStarted, onSignIn }: WelcomeHeroProps) => {
       <header className="relative z-20 bg-black/15 backdrop-blur-sm border-b border-white/20">
         <div className="container mx-auto px-3 sm:px-6 py-3 sm:py-6">
           {/* Single descriptive page heading for SEO + screen readers */}
-          <h1 className="sr-only"> {uiText("Time-2-Read — Interactive AI Reading Adventures for Kids")} </h1>
+          {pageHeading && <h1 className="sr-only"> {uiText("Time-2-Read — Interactive AI Reading Adventures for Kids")} </h1>}
 
           {/* Mobile Layout - Fixed Overlap Prevention */}
           <div className="flex sm:hidden justify-between items-center gap-2 min-h-[50px]">
@@ -125,6 +127,7 @@ export const WelcomeHero = ({ onGetStarted, onSignIn }: WelcomeHeroProps) => {
                     variant="outline" 
                     size="sm"
                     onClick={onSignIn}
+                    data-boot-action="signin"
                     className="bg-white text-purple-900 border-white hover:bg-white/90 text-sm font-semibold shadow-lg px-3 h-10"
                   >
                     <span> {uiText("Sign in")} </span>
@@ -178,6 +181,7 @@ export const WelcomeHero = ({ onGetStarted, onSignIn }: WelcomeHeroProps) => {
                       variant="outline" 
                       size="sm"
                       onClick={onSignIn}
+                      data-boot-action="signin"
                       className="bg-white text-purple-900 border-white hover:bg-white/90 text-sm font-semibold shadow-lg px-4 h-10"
                     >
                       <span> {uiText("Sign in or create account")} </span>
@@ -251,7 +255,8 @@ export const WelcomeHero = ({ onGetStarted, onSignIn }: WelcomeHeroProps) => {
                   <CarouselItem className="carousel-item">
                     <div className="relative">
                       <img 
-                        src={carouselImage2} 
+                        src={carouselImage2}
+                        loading="lazy"
                         alt={uiText("Asian boy reading on laptop at home")}
                         className="w-full h-48 sm:h-64 md:h-80 lg:h-96 object-cover rounded-2xl md:rounded-3xl shadow-glow border-2 md:border-4 border-white/20"
                       />
@@ -266,7 +271,8 @@ export const WelcomeHero = ({ onGetStarted, onSignIn }: WelcomeHeroProps) => {
                   <CarouselItem className="carousel-item">
                     <div className="relative">
                       <img 
-                        src={carouselImage3} 
+                        src={carouselImage3}
+                        loading="lazy"
                         alt={uiText("Hispanic girl reading on phone in park")}
                         className="w-full h-48 sm:h-64 md:h-80 lg:h-96 object-cover rounded-2xl md:rounded-3xl shadow-glow border-2 md:border-4 border-white/20"
                       />
@@ -281,7 +287,8 @@ export const WelcomeHero = ({ onGetStarted, onSignIn }: WelcomeHeroProps) => {
                   <CarouselItem className="carousel-item">
                     <div className="relative">
                       <img 
-                        src={carouselImage4} 
+                        src={carouselImage4}
+                        loading="lazy"
                         alt={uiText("White boy reading on tablet in library")}
                         className="w-full h-48 sm:h-64 md:h-80 lg:h-96 object-cover rounded-2xl md:rounded-3xl shadow-glow border-2 md:border-4 border-white/20"
                       />
@@ -356,6 +363,7 @@ export const WelcomeHero = ({ onGetStarted, onSignIn }: WelcomeHeroProps) => {
                 variant="hero" 
                 size="xl" 
                 onClick={onGetStarted}
+                data-boot-action="start"
                 className={`relative rounded-full bg-gradient-to-r from-[hsl(200_90%_35%)] to-[hsl(271_80%_50%)] text-white hover:scale-105 shadow-glow transition-all duration-300 hover:shadow-2xl hover:shadow-primary/50 group overflow-hidden ${
                   isShaking ? 'animate-bounce-gentle' : ''
                 } hover:animate-none`}

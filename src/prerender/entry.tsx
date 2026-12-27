@@ -10,6 +10,7 @@ import { flushSync } from "react-dom";
 import { MemoryRouter } from "react-router-dom";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { HomeIntro } from "@/components/HomeIntro";
+import { WelcomeHero } from "@/components/WelcomeHero";
 import { ReadingCollectionsLinks } from "@/components/ReadingCollectionsLinks";
 import { landingPages } from "@/data/landingPages";
 import LandingPage from "@/pages/LandingPage";
@@ -33,8 +34,19 @@ const HOME_TITLE = "Time-2-Read - Interactive Reading Adventures for Kids";
 
 export const prerenderRoutes: { path: string; element: ReactElement }[] = [
   // The homepage app (AuthWrapper) needs a live session; its static twin is the
-  // same HomeIntro + collection links that Index renders beneath the app.
-  { path: "/", element: <div className="homepage"><HomeIntro /><ReadingCollectionsLinks /><SiteFooterNav /></div> },
+  // welcome screen a signed-out visitor gets, then what Index renders beneath it.
+  // The welcome screen is here so its largest photo paints with the page, not after
+  // the app script (Lighthouse LCP). HomeIntro keeps the page's one h1.
+  { path: "/", element: (
+    <div className="homepage prerender-home">
+      <div className="min-h-[100dvh]">
+        <div className="min-h-[100dvh]">
+          <WelcomeHero pageHeading={false} onGetStarted={() => {}} onSignIn={() => {}} />
+        </div>
+      </div>
+      <HomeIntro /><ReadingCollectionsLinks /><SiteFooterNav />
+    </div>
+  ) },
   { path: "/pricing", element: <Pricing /> },
   { path: "/privacy", element: <Privacy /> },
   { path: "/terms", element: <Terms /> },
