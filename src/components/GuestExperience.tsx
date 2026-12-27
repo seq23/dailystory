@@ -76,6 +76,17 @@ export const GuestExperience = () => {
     } });
   }, [location.pathname, location.search, navigate]);
   
+  // A Start or Sign in tap made on the pre-built home page, before the app was running
+  // (scripts/prerender-run.mjs keeps it).
+  useEffect(() => {
+    const win = window as Window & { __t2rEarlyTap?: string };
+    const tap = win.__t2rEarlyTap;
+    delete win.__t2rEarlyTap;
+    if (location.pathname !== '/' || !tap) return;
+    setCurrentState(tap === "signin" ? "login" : "form");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Initialize security monitoring for guests
   useSecurityMonitoring();
 

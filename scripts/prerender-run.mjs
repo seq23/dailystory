@@ -62,7 +62,13 @@ for (const { path } of prerenderRoutes) {
   if (ld) out = out.replace("</head>", `    ${ld}\n  </head>`);
   // Served as the SPA fallback too (dist/index.html), so the static markup is
   // dropped before first paint on any path it was not rendered for.
-  const guard = `<script>(function(){var r=document.getElementById("root"),p=location.pathname.replace(/\\/+$/,"")||"/";if(r&&r.getAttribute("data-prerendered")!==p)r.innerHTML="";})();</script>`;
+  // The home page's copy is the signed-out welcome screen, so a signed-in browser drops it too. A tap
+  // on its Start or Sign in button before the app has started is kept for GuestExperience to act on.
+  const home = path === "/"
+    ? `if(r&&Object.keys(localStorage).some(function(k){return /^sb-.+-auth-token$/.test(k)}))r.innerHTML="";`
+      + `document.addEventListener("click",function(e){var b=!window.__t2rBooted&&e.target.closest&&e.target.closest("[data-boot-action]");if(b)window.__t2rEarlyTap=b.getAttribute("data-boot-action")});`
+    : "";
+  const guard = `<script>(function(){var r=document.getElementById("root"),p=location.pathname.replace(/\\/+$/,"")||"/";if(r&&r.getAttribute("data-prerendered")!==p)r.innerHTML="";${home}})();</script>`;
   out = out.replace('<div id="root"></div>', `<div id="root" data-prerendered="${path}">${r.html}</div>\n    ${guard}`);
   const file = path === "/" ? join(distDir, "index.html") : join(distDir, path.slice(1), "index.html");
   mkdirSync(dirname(file), { recursive: true });

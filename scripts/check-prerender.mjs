@@ -110,6 +110,10 @@ for (const loc of locs) {
   if (path !== "/" && !types.includes("BreadcrumbList")) fails.push(`${path}: no BreadcrumbList JSON-LD`);
   if (path === "/") {
     if (!types.includes("WebSite")) fails.push("/: no WebSite JSON-LD");
+    // a10: the welcome screen and its first photo ship in the HTML, so the largest paint never waits for the app.
+    if (!/data-component="welcome-hero"[\s\S]*?<img[^>]*fetchpriority="high"/i.test(root?.[2] ?? "")) fails.push("/: the pre-built home page lost the welcome screen's first photo (a10)");
+    const h1s = (root?.[2] ?? "").match(/<h1\b/g)?.length ?? 0;
+    if (h1s !== 1) fails.push(`/: ${h1s} h1 headings in the pre-built home page (want exactly 1)`);
     const app = nodes.find((n) => n["@type"] === "SoftwareApplication");
     const priced = (app?.offers ?? []).filter((o) => Number(o.price) > 0 && o.priceCurrency);
     if (priced.length < 2) fails.push("/: no SoftwareApplication with priced Offers (monthly and yearly)");

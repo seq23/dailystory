@@ -846,6 +846,15 @@ All colors MUST be HSL.
     padding-right: max(1rem, env(safe-area-inset-right));
   }
   
+  /* The pre-built home page wears the padding MobileWrapper adds under 900px (use-mobile.tsx), so the
+     app's photo is the same size as the one already painted and the screen does not jump. */
+  @media (max-width: 899px) {
+    .prerender-home { padding: 1rem; }
+  }
+  @media (min-width: 768px) and (max-width: 899px) {
+    .prerender-home { padding: 12px; }
+  }
+
   /* Mobile text scaling prevention */
   .mobile-text-fixed {
     -webkit-text-size-adjust: 100%;
