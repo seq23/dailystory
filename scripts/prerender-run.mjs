@@ -14,6 +14,9 @@ const SITE = "https://time-2-read.com";
 const template = readFileSync(join(distDir, "index.html"), "utf8");
 if (!template.includes('<div id="root"></div>')) { console.error("PRERENDER_NO_EMPTY_ROOT dist/index.html has no empty #root (already prerendered?)"); process.exit(1); }
 
+// The Business Hub verification tag belongs to the homepage only, not generated inner routes.
+const innerTemplate = template.replace(/^\s*<meta name="business-profile-verification"[^>]*>\r?\n/m, "");
+
 const dom = new JSDOM(template, { url: `${SITE}/`, pretendToBeVisual: true });
 const w = dom.window;
 w.matchMedia ??= () => ({ matches: false, media: "", addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, onchange: null, dispatchEvent: () => false });
@@ -46,7 +49,7 @@ for (const { path } of prerenderRoutes) {
   const chars = textLen(r.html);
   if (chars < 300) throw new Error(`PRERENDER_THIN_PAGE ${path} rendered ${chars} chars of text`);
   if (!r.title) throw new Error(`PRERENDER_NO_TITLE ${path}`);
-  let out = template;
+  let out = path === "/" ? template : innerTemplate;
   out = out.replace(/<title>[^<]*<\/title>/, `<title>${esc(r.title)}</title>`);
   out = setAttr(out, /(<meta name="description" content=")([^"]*)(")/, r.description);
   out = setAttr(out, /(<meta property="og:title" content=")([^"]*)(")/, r.title);
@@ -82,7 +85,7 @@ for (const { path } of prerenderRoutes) {
 for (const appRoute of ["/auth"]) {
   const file = join(distDir, appRoute.slice(1), "index.html");
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, template);
+  writeFileSync(file, innerTemplate);
 }
 // Old addresses that moved ship a page that sends the browser on (scripts/moved-pages.mjs).
 for (const [from, to] of Object.entries(MOVED)) {
@@ -90,7 +93,7 @@ for (const [from, to] of Object.entries(MOVED)) {
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, movedPage(to));
 }
-const notFound = template
+const notFound = innerTemplate
   .replace(/<title>[^<]*<\/title>/, "<title>Page not found | Time-2-Read</title>")
   .replace("</head>", `    <meta name="robots" content="noindex" />\n  </head>`);
 if (notFound === template) { console.error("PRERENDER_404_TEMPLATE the shell has no <title> to rename"); process.exit(1); }
