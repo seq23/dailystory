@@ -4,10 +4,12 @@ Settled facts about how Time2Read runs, moved here from assistant memory on 31 O
 guide is [`OPERATIONS_GUIDE.md`](OPERATIONS_GUIDE.md).
 
 ## Email
-- Time2Read has **its own Google Workspace mailbox** on time-2-read.com (the other side businesses
-  use shared Cloudflare aliases; this one does not). Every Time2Read contact, support and sender
-  address, and any outreach for the brand, goes through that mailbox — never a shared personal
-  mailbox and never a Cloudflare alias.
+- Every address at time-2-read.com forwards to the owner's side-accounts Gmail: a catch-all in
+  Cloudflare Email Routing, so any name works, `privacy@` and `hello@` included (owner decision,
+  1 Jan 2027). The old Google Workspace mailbox is deleted; no one can sign in to or send from it.
+- **DNS is at Cloudflare** since 1 Jan 2027; the domain is still registered and renewed at
+  Squarespace. Add or change records at Cloudflare. Site records stay "DNS only" (proxy off).
+- App mail is still sent through Resend (see Sender below).
 - `privacy@time-2-read.com` on heygetonmylevel's privacy and terms pages is correct; leave it.
 
 ## Analytics
