@@ -13,7 +13,7 @@ New pages publish straight away once they pass the gates.
   `.github/workflows/guides-deploy.yml`. It never waits for a Lovable Publish;
   the app shell at time-2-read.com stays on Lovable.
 - Why a subdomain, not time-2-read.com/questions: DNS for time-2-read.com is at
-  Squarespace Domains (Google Domains name servers) and the apex points at
+  Cloudflare (DNS, since 1 Jan 2027; registered at Squarespace) and the apex points at
   Lovable, so no path on the apex can be routed elsewhere. A subdomain needs one
   CNAME record.
 
@@ -40,7 +40,7 @@ to main and dispatches the guides deploy. Nothing to switch by hand.
 To go live (both are account steps):
 1. Repo secret `CLOUDFLARE_API_TOKEN` (Pages: Edit) on seq23/dailystory
    (`CLOUDFLARE_ACCOUNT_ID` is already set), then run Guides Deploy once.
-2. DNS at Squarespace Domains: `CNAME guides → time-2-read-guides.pages.dev`.
+2. DNS at Cloudflare (proxy off): `CNAME guides → time-2-read-guides.pages.dev`.
 3. Optional, for page-level Search Console checks: a Domain property
    `sc-domain:time-2-read.com` with the existing service account as a user.
    Until then CHECK writes `not read` for guide URLs; FIND still reads the
